@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/station/container_rust_door_b"},"facing=east":{"model":"dontmove:block/station/container_rust_door_b","y":90},"facing=south":{"model":"dontmove:block/station/container_rust_door_b","y":180},"facing=west":{"model":"dontmove:block/station/container_rust_door_b","y":270}}}

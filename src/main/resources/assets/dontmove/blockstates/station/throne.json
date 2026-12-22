@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/station/throne"},"facing=east":{"model":"dontmove:block/station/throne","y":90},"facing=south":{"model":"dontmove:block/station/throne","y":180},"facing=west":{"model":"dontmove:block/station/throne","y":270}}}

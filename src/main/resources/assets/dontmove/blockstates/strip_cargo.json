@@ -1,0 +1,1 @@
+{"variants":{"axis=y":{"model":"dontmove:block/station/strip_cargo"},"axis=z":{"model":"dontmove:block/station/strip_cargo","x":90},"axis=x":{"model":"dontmove:block/station/strip_cargo","x":90,"y":90}}}
