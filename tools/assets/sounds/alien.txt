@@ -1,0 +1,36 @@
+alien.morph_start | cloth and tendons tightening as a person folds forward, one low wet breath | 0.5 | 2
+alien.morph_spine | vertebrae popping outward in a quick ripple, shoulders widening | 0.5 | 3
+alien.morph_claws | long finger bones sliding out and clicking into place | 0.4 | 3
+alien.morph_skull | hollow shell unfolding around the head, dull bone knock at the end | 0.5 | 2
+alien.morph_tail | heavy segmented tail unrolling and slapping the floor | 0.6 | 2
+alien.revert | the change backwards: tail reeled in, shell and bones folding, a human gasp of air at the end | 1.5 | 2
+alien.revert_forced | electric collapse of the whole body in one violent crunch | 0.7 | 2
+alien.claw_swing | fast whoosh of long claws through air | 0.35 | 4
+alien.claw_hit | claws raking cloth and a solid body thud, no gore | 0.35 | 4
+alien.lunge_charge | low crouch, joints loading, rising inhale | 0.35 | 2
+alien.lunge_leap | explosive push off the floor and a big body rushing past | 0.5 | 3
+alien.lunge_hit | full body tackle impact | 0.5 | 3
+alien.lunge_miss | claws skidding over metal while it catches itself | 0.7 | 3
+alien.stab | tail coiling overhead then cracking forward | 0.6 | 3
+alien.stab_hit | dense piercing thud | 0.35 | 3
+alien.sweep | wide heavy tail swing with rattling segments | 0.8 | 3
+alien.sweep_hit | thick slap that knocks someone off their feet | 0.4 | 3
+alien.grab_reach | arms shooting forward, fingers spreading | 0.5 | 2
+alien.grab_catch | hands closing around a torso, a jolt of fabric | 0.4 | 3
+alien.throw | strained heave and release | 0.5 | 3
+alien.struggle | short cloth twist and fist against bone | 0.2 | 5
+alien.escape | body slipping loose, creature hissing in annoyance | 0.6 | 2
+alien.listen | breath stops, skull tilts with three dry clicks, a faint resonance | 1.2 | 2
+alien.skull_click | two irregular dry clicks from inside the shell | 0.4 | 5
+alien.breath | irregular air drawn through a hollow skull | 1.4 | 5
+alien.hurt | sharp wheeze through the shell | 0.4 | 4
+alien.stagger | long wheeze and stumbling weight | 0.8 | 2
+alien.step | weighted foot, soft pad then claw tips on the floor | 0.3 | 6
+alien.crawl_step | one claw set placed on metal, quiet and deliberate | 0.2 | 6
+alien.attach | four claws biting into a wall in quick succession | 0.4 | 3
+alien.land | very heavy landing with settling joints | 0.6 | 3
+alien.vent_enter | leap, louvres clanging open, body sliding into sheet metal | 0.9 | 2
+alien.vent_exit | sliding out of a metal opening, louvres swinging | 0.7 | 2
+alien.tail_drop | tail slithering through louvres and hanging, quiet rattle | 0.9 | 2
+alien.tail_scrape | bone blade dragged over a hard floor | 0.4 | 6
+alien.denied | muted private double tick, refused input | 0.15 | 1

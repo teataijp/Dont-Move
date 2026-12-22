@@ -3,9 +3,35 @@
   "minVersion": "0.8",
   "package": "com.dontmove.alien.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "LivingPushMixin",
+    "MovePacketMixin",
+    "PlayerBodyMixin",
+    "StalkerCommandMixin",
+    "StalkerModMixin",
+    "StalkerNetworkMixin",
+    "StalkerNoiseMixin"
+  ],
+  "client": [
+    "BoneFrameMixin",
+    "BoneMathAccess",
+    "BoneVisibilityMixin",
+    "ClapperAnimatableMixin",
+    "ClapperModelMixin",
+    "ClientEntityMixin",
+    "ClientLivingMixin",
+    "ClientTravelMixin",
+    "RopeMixin",
+    "StalkerCameraMixin",
+    "StalkerClientEventsMixin",
+    "StalkerClientStateMixin",
+    "StalkerMorphMixin",
+    "StalkerVisionMixin",
+    "TailPhysicsMixin",
+    "TongueAccess"
+  ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "plugin": "com.dontmove.alien.mixin.AlienMixinPlugin"
 }
