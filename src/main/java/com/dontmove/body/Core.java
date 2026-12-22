@@ -134,7 +134,7 @@ final class Core {
         for (double[] r : RING) if (space.drop(pad(b, r[0] * 0.22, r[1] * 0.22, 0.08), 0.1) >= 0.09) { x += r[0]; z += r[1]; }
         double l = Math.hypot(x, z);
         if (l < 0.5) return false;
-        b.vel = b.vel.add(x / l * 0.03, 0, z / l * 0.03);
+        b.vel = b.vel.add(x / l * 0.045, 0, z / l * 0.045);
         b.still = Math.min(b.still, 19);
         return true;
     }

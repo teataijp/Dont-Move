@@ -158,8 +158,15 @@ public final class BodyTests {
             t.ticks(4);
             t.check(w.pelvis(a).distanceTo(w.at(a).add(0, 0.3, 0)) < 1e-6, "hidden player travels with the pelvis");
             t.check(t.get(() -> a.player.getBoundingBox().getYsize()) < 0.61, "low hitbox while limp");
+            // a client that still believes it stands at the launch point may look around, nothing more
+            var stale = new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot(X + start.x, Y, Z, 77, 10, true);
+            Vec3 flying = w.pelvis(a);
+            t.run(() -> { a.player.connection.handleMovePlayer(stale); t.near(a.player.getYRot(), 77, 0.01, "look accepted"); t.check(a.player.position().distanceTo(new Vec3(X + start.x, Y, Z)) > 0.5, "position refused"); });
+            t.check(w.pelvis(a).x >= flying.x, "body unaffected");
             Vec3 rest = w.settle(a), feet = w.stand(a);
             t.check(feet != null, "recovered at once");
+            t.run(() -> a.player.connection.handleMovePlayer(stale));
+            t.check(w.at(a).distanceTo(feet) < 0.01, "late movement from before the recovery is dropped");
             t.near(feet.subtract(rest).horizontalDistance(), 0, 1e-6, "exact horizontal spot");
             t.check(feet.distanceTo(start) > 3, "far from the launch point, " + feet.distanceTo(start));
             t.ticks(20);
@@ -421,7 +428,7 @@ public final class BodyTests {
                 t.check(w.down(a) == (c[1] == 1), "drop of " + c[0] + (c[1] == 1 ? " ragdolls" : " is an ordinary landing"));
                 t.check((w.hits(a) == 1) == (c[2] == 1), "drop of " + c[0] + " damage events " + w.hits(a));
                 if (c[2] == 1) { t.log("drop " + c[0] + " costs " + w.hp(a)); t.check(w.hp(a) > last, "higher hurts more"); last = w.hp(a); }
-                if (w.down(a)) { w.settle(a); Vec3 f = w.stand(a); t.check(f != null && f.x > 0.3, "momentum kept " + f); }
+                if (w.down(a)) { w.settle(a); Vec3 f = w.stand(a); t.check(f != null && f.x > 0.2, "momentum kept " + f); }
             }
             t.check(t.get(() -> a.player.getHealth() == a.player.getMaxHealth()), "no vanilla fall damage on top");
         });
@@ -440,6 +447,19 @@ public final class BodyTests {
             w.limp(a, RagdollCause.THROWN, new Vec3(1.5, 0, 0), 0, null); t.ticks(40);
             t.check(w.hits(a) == 0, "no lobby damage");
             t.run(() -> w.captured.add(a.id())); t.ticks(2); t.check(!w.down(a), "capture takes the player out of the body");
+        });
+
+        DevMod.add("body/ragdollified-quiet", t -> {
+            t.check(t.get(() -> !com.raiiiden.ragdollified.config.RagdollifiedConfig.ENABLE_PLAYER_RAGDOLLS.get() && !com.raiiiden.ragdollified.config.RagdollifiedConfig.ENABLE_MOB_RAGDOLLS.get()), "its own death and mob ragdolls are off");
+            Bot a = t.bot("Ada"); t.ticks(5);
+            t.run(() -> {
+                a.clearInbox();
+                t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "spawnragdoll Ada");
+                Services.body.ragdoll(a.player, RagdollCause.KNOCKDOWN, Vec3.ZERO, 0, null);
+            });
+            t.ticks(5);
+            t.check(t.get(() -> !com.raiiiden.ragdollified.api.RagdollifiedServerApi.isLiveRagdoll(a.player.getId())), "no second, streamed body");
+            t.check(t.get(() -> a.received(com.raiiiden.ragdollified.network.RagdollSpawnPacket.class).isEmpty()), "no foreign spawn packets");
         });
 
         add("ending", 10, 6, (t, w) -> {

@@ -18,7 +18,7 @@ final class Limp {
     Vec3 pos, prev, vel;
     float yaw;
     boolean grounded, asleep, physics, hidden, queued;
-    int lock, age, acked = -1;
+    int lock, age, acked = -1, asked = -100;
     private int lastSequence, dry;
     private final ArrayDeque<BodyNet.Frame> frames = new ArrayDeque<>();
     /** Built-in tumble, used only without the articulated body. Degrees away from upright. */

@@ -189,9 +189,9 @@ public final class BodyClient {
         }
         boolean body = Ragdolls.exists(l.entity);
         if (Ragdolls.usable()) {
-            if (!body && !l.physics) Ragdolls.spawn(p, l);
+            if (!body && !l.physics) { if (l.age - l.asked > 10 && Ragdolls.spawn(p, l)) l.asked = l.age; } // it is built on the physics thread, a tick or two later
             else if (body && !l.physics) { l.physics = true; if (l.cause == RagdollCause.TASER) Ragdolls.spasm(l.entity, l.lock); }
-            else if (!body) l.physics = false; // removed by somebody else: make a new one
+            else if (!body) { l.physics = false; l.asked = -100; } // removed by somebody else: make a new one
             boolean seen = articulated(p);
             Ragdolls.steer(l, seen);
             body &= seen;

@@ -43,7 +43,11 @@ public final class DamageCurves {
     /** Speed after free fall over this height, with the game's gravity and drag. */
     public static double landing(double height) {
         double v = 0;
-        for (double y = 0; y < height && v < 3; y += v) v = (v + 0.08) * 0.98;
+        for (double y = 0; v < 3; ) {
+            double next = (v + 0.08) * 0.98;
+            if (y + next >= height) return v + (next - v) * Math.max(0, height - y) / next;
+            y += next; v = next;
+        }
         return v;
     }
 

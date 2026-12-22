@@ -95,7 +95,7 @@ final class Bodies implements BodyService, Core.Hooks {
             b.launch(cause, v, source, chain);
         } else if (cause == RagdollCause.VOLUNTARY) {
             return false;
-        } else if (cause == RagdollCause.THROWN || !b.thrown || b.struck) {
+        } else if (relocated(b) || cause == RagdollCause.THROWN || !b.thrown || b.struck) {
             boolean keep = cause == RagdollCause.TASER;
             b.launch(cause, keep ? b.vel.add(v) : v, source, chain);
         } else {
@@ -105,6 +105,16 @@ final class Bodies implements BodyService, Core.Hooks {
         place(b);
         if (DEV) DontMove.LOG.info("[body] #{} {} release {} cause {} velocity {}", b.serial, p.getScoreboardName(), show(b.release), b.cause, show(b.vel));
         Net.level(p.serverLevel(), startPacket(b));
+        return true;
+    }
+
+    /** Only a deliberate teleport can separate the player from the body; the body then goes along and starts from rest. */
+    private static boolean relocated(Body b) {
+        if (b.placed == null || b.player.position().distanceToSqr(b.placed) <= 0.25) return false;
+        b.pos = b.player.position().add(0, Body.HALF, 0);
+        b.launch(b.cause, Vec3.ZERO, b.source, b.chain);
+        b.thrown = false;
+        b.placed = b.feet();
         return true;
     }
 
@@ -139,17 +149,15 @@ final class Bodies implements BodyService, Core.Hooks {
         // also when this tick's movement already reached the floor: the body then meets it with the speed of the drop
         m.peakY = p.getY();
         Vec3 v = m.velocity();
-        start(p, RagdollCause.FALL, new Vec3(v.x, -DamageCurves.landing(drop), v.z), 0, null, 0);
+        double down = DamageCurves.landing(drop);
+        if (landed) down = down / 0.98 - 0.08; // the body's first step adds one more tick of gravity
+        start(p, RagdollCause.FALL, new Vec3(v.x, -down, v.z), 0, null, 0);
     }
 
     private void tick(ServerLevel level, Body b) {
         ServerPlayer p = b.player;
         if (p.hasDisconnected() || p.level() != level || b.roundId != Services.round.roundId() || !allowed(p, b.age < 5 ? b.cause : RagdollCause.IMPACT)) { retire(b); return; }
-        if (b.placed != null && p.position().distanceToSqr(b.placed) > 0.25) {
-            b.pos = p.position().add(0, Body.HALF, 0); // something moved the player on purpose
-            b.launch(b.cause, Vec3.ZERO, b.source, b.chain);
-            b.thrown = false;
-        }
+        relocated(b);
         b.age++;
         b.pairs.values().removeIf(until -> until < b.age);
         Core.step(level, b, this);

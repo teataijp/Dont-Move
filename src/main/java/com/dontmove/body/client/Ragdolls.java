@@ -40,15 +40,17 @@ public final class Ragdolls {
         DontMove.LOG.warn("Ragdollified {} failed, using the built-in ragdoll: {}", what, t.toString());
     }
 
-    static void spawn(AbstractClientPlayer p, Limp l) {
-        if (!usable) return;
+    /** False when the previous body of this player is still being taken away; ask again. */
+    static boolean spawn(AbstractClientPlayer p, Limp l) {
+        if (!usable) return false;
         try {
-            if (RagdollifiedApi.hasRagdoll(p.getId())) RagdollifiedApi.remove(p.getId());
+            if (RagdollifiedApi.hasRagdoll(p.getId())) { RagdollifiedApi.remove(p.getId()); return false; }
             RagdollifiedApi.spawn(p, SpawnOptions.builder().persistent(true).hideEntity(false)
                     .spawnTransform(new RagdollSpawnTransform(l.pos.subtract(0, 0.9, 0), p.yBodyRot, 0, l.vel.scale(20), false)).build());
+            return true;
         } catch (IllegalStateException e) {
-            // one is still being removed; the caller tries again next tick
-        } catch (Throwable t) { fail("spawn", t); }
+            return false;
+        } catch (Throwable t) { fail("spawn", t); return false; }
     }
 
     static boolean exists(int entity) {
