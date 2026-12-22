@@ -76,7 +76,7 @@ final class Wards {
         // waiting corner
         v.sofa(17, 5, 19, 5, "north"); v.put(18, 3, "table_low"); v.prop(18, F + .5, 3); v.pot(20, 5, "leaves_deep"); v.put(17, 3, at("chair", "east")); v.put(17, F + 2, 3, at("monitor_medical", "east"));
         // quarantine: one pod in use
-        v.put(25, 5, "tank_cap"); for (int y = 1; y < 4; y++) v.put(25, F + y, 5, "tank_medical"); v.put(24, 5, at("console_medical", "north")); v.put(25, 4, at("rack_medical", "north")); v.prop(25, F + 1, 4); v.put(24, F + 2, 5, at("monitor_medical", "north"));
+        v.put(25, 5, "tank_cap"); for (int y = 1; y < 4; y++) v.put(25, F + y, 5, "tank_medical"); v.put(24, 5, at("console_medical", "north")); v.put(25, 4, at("rack_medical", "north")); v.prop(25, F + 1, 4); v.put(24, F + 2, 5, at("monitor_medical", "north")); v.put(22, F + 3, 5, at("sconce", "north")); v.put(23, F + 3, 5, at("sconce", "north"));
         // ward cubicles along the east wall, each one different
         for (int z = -8; z <= 4; z += 3) for (int x = 32; x <= 34; x++) for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 0 ? x == 32 ? "titanium" : "panel_medical" : x == 32 ? y == 3 ? "ivory_slab" : z == -8 || z == 4 ? "strip_medical" : "ivory_rib" : y == 3 ? "ivory_slab" : "partition");
         for (int z = -7; z <= 2; z += 3) {
@@ -97,7 +97,7 @@ final class Wards {
         // upstairs: records and the observers' bench
         v.rails("rail_glass");
         for (int z = -18; z <= -14; z++) v.put(17, UP, z, at(z % 2 == 0 ? "bookcase" : "rack_medical", "east")); v.put(17, UP, -19, at("drawers", "south")); v.weapon(17, UP + 1, -19); v.put(18, UP, -19, at("counter_medical", "south")); v.prop(18, UP + 1, -19); v.put(19, UP, -19, at("console_medical", "south"));
-        for (int z = -18; z <= -14; z += 2) v.put(17, UP + 1, z, at("bookcase", "east")); v.put(19, UP, -16, at("chair", "east")); for (int x = 22; x <= 25; x++) if (x != 24) v.put(x, UP, -10, at("bench", "north")); v.put(24, UP, -10, at("console_medical", "north"));
+        for (int z = -18; z <= -14; z += 2) v.put(17, UP + 1, z, at("bookcase", "east")); v.put(19, UP, -16, at("chair", "east")); v.put(19, UP, -14, at("drawers", "west")); v.prop(19, UP + 1, -14); v.put(19, UP, -13, at("bookcase", "west")); v.put(19, UP + 1, -13, "lantern"); for (int x = 22; x <= 25; x++) if (x != 24) v.put(x, UP, -10, at("bench", "north")); v.put(24, UP, -10, at("console_medical", "north"));
         v.pendant(30, F + 7, -15); v.pendant(32, F + 7, -10); v.pendant(19, F + 7, -1); v.pendant(19, F + 7, 3);
         tray(v, 23, 1, 34, 1, F + 8, "cable"); tray(v, 23, -5, 34, -5, F + 8, "pipe_alu");
         skin(v, (a, y) -> y == 5 ? "panel_medical" : y > 5 ? a == 3 ? "ivory_rib" : "ivory_tile" : a == 3 ? "ivory_rib" : y == 4 ? "ivory_panel" : null);
@@ -147,7 +147,9 @@ final class Wards {
         // cold store fittings
         for (int x = 58; x <= 61; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -17, at(y == 2 ? "rack_lab" : "fridge", "north")); v.put(62, -17, at("counter_lab", "north")); v.weapon(62, F + 1, -17); v.put(58, -18, at("drawers", "east")); v.prop(58, F + 1, -18);
         vat(v, 65, -19, 3, null); vat(v, 65, -17, 4, null); v.put(65, -18, at("counter_lab", "west")); v.prop(65, F + 1, -18);
+        vat(v, 61, -24, 3, "cable");
         // clean room bench
+        for (int x = 46; x <= 48; x++) { v.put(x, 3, at("counter_lab", "north")); v.put(x, F + 2, 3, at(x == 47 ? "monitor_lab" : "bottle_shelf", "north")); if (x != 47) v.prop(x, F + 1, 3); } v.put(47, F + 1, 3, "lantern"); v.put(44, F + 3, 1, at("monitor_lab", "east")); v.put(44, F + 3, 2, at("monitor_lab", "east"));
         v.put(44, -2, at("locker_low", "east")); v.put(44, F + 1, -2, at("locker", "east")); v.put(44, 0, at("rack_lab", "east")); v.shelf(44, F + 1, 0, "east", true); v.put(44, 3, at("rack_lab", "east")); v.shelf(44, F + 1, 3, "east", false); v.counter(49, -2, 49, 0, "west", 1); v.put(48, -2, at("counter_lab", "south")); v.prop(48, F + 1, -2); v.shelf(49, F + 2, -1, "west", false); v.put(49, F + 2, 0, at("monitor_lab", "west"));
         // specimen wall: breaks the view from the west entrance
         for (int z = -11; z <= -6; z++) { boolean t = z % 2 != 0; v.put(50, z, t ? "tank_cap" : "titanium_panel"); for (int y = 1; y < 4; y++) v.put(50, F + y, z, t ? y == 3 ? "tank_top" : "tank_lab" : y == 3 ? "titanium_slab" : "partition"); } planter(v, 51, -11, "leaves_violet"); planter(v, 51, -6, "flower_violet"); v.put(51, -9, at("bench", "east")); v.put(51, -8, at("bench", "east"));
@@ -165,7 +167,7 @@ final class Wards {
         v.put(44, UP, -2, at("drawers", "east")); v.weapon(44, UP + 1, -2); v.put(44, UP, -1, at("console_lab", "east")); v.put(44, UP, 0, at("rack_lab", "east")); v.put(44, UP, 1, at("rack_lab", "east")); v.put(46, UP, 3, at("counter_lab", "north")); v.prop(46, UP + 1, 3); v.put(47, UP, 3, at("counter_lab", "north")); v.prop(47, UP + 1, 3);
         v.pendant(63, F + 6, -12); v.pendant(63, F + 6, -7); v.pendant(59, F + 6, 1); v.pendant(52, F + 6, -24); v.pendant(47, F + 6, -24);
         tray(v, 44, -15, 56, -15, F + 9, "pipe_alu"); tray(v, 44, -9, 56, -9, F + 9, "cable");
-        v.put(48, UP, 3, "planter_ivory"); v.put(48, UP + 1, 3, "leaves_violet"); v.put(46, UP, 0, "table_ivory"); v.prop(46, UP + 1, 0); v.put(47, UP, 0, at("chair", "west"));
+        v.put(48, UP, 3, "planter_ivory"); v.put(48, UP + 1, 3, "leaves_violet"); v.put(46, UP, 0, "table_ivory"); v.prop(46, UP + 1, 0); v.put(47, UP, 0, at("chair", "west")); for (int x = 44; x <= 45; x++) v.put(x, UP, 3, at("sofa_lab_arm", "north")); v.put(48, UP, -2, at("bookcase", "south")); v.put(47, UP, -2, at("bookcase", "south")); v.put(47, UP + 1, -2, "lantern");
         skin(v, (a, y) -> y == 5 ? "panel_lab" : y > 5 ? a == 3 ? "ivory_rib" : "alu_panel" : a == 2 || a == 4 ? "ivory_panel" : a == 3 && y > 1 ? "ivory_tile" : null);
         v.floors((x, z) -> {
             if (x > 45 && x < 53 && z < -4 && z > -10 && (x + Math.abs(z + 7)) % 4 == 0) return "floor2_lab"; if (x > 50 && x < 57 && z < -13 && z > -20 && (x + z) % 4 == 0) return "floor2_lab";
@@ -214,7 +216,7 @@ final class Wards {
         v.put(-12, 42, at("rack_life", "east")); v.put(-12, F + 1, 42, at("rack_life", "east")); v.put(-12, 39, at("drawers", "east")); v.weapon(-12, F + 1, 39);
         // south hall by the windows
         v.put(5, 57, at("bench", "north")); v.put(4, 57, at("bench", "north")); v.put(-4, 57, at("bench", "north")); v.put(-3, 57, at("bench", "north")); planter(v, -5, 57, "leaves_deep"); planter(v, 2, 57, "leaves_green");
-        v.put(-11, 52, at("locker_low", "east")); v.weapon(-11, F + 1, 52); v.put(-11, 51, "crate"); v.prop(-11, F + 1, 51); v.put(-11, 50, "barrel"); v.put(9, 53, "crate"); v.weapon(9, F + 1, 53); v.put(8, 54, "crate"); v.prop(8, F + 1, 54); v.put(7, 55, at("counter_life", "north")); v.prop(7, F + 1, 55); v.put(6, 56, at("counter_life", "north")); v.prop(6, F + 1, 56);
+        v.put(-11, 52, at("locker_low", "east")); v.weapon(-11, F + 1, 52); v.put(-12, 51, "crate"); v.prop(-12, F + 1, 51); v.put(-12, 50, "barrel"); v.put(9, 53, "crate"); v.weapon(9, F + 1, 53); v.put(8, 54, "crate"); v.prop(8, F + 1, 54); v.put(7, 55, at("counter_life", "north")); v.prop(7, F + 1, 55); v.put(6, 56, at("counter_life", "north")); v.prop(6, F + 1, 56);
 
         // bioreactors either side of the hatch: a glowing nave down to the windows
         for (int x : new int[]{-5, 1}) for (int z = 49; z <= 53; z++) { if (z % 2 != 0) { v.put(x, z, "tank_cap"); for (int y = 1; y < 5; y++) v.put(x, F + y, z, "tank_life"); v.put(x, F + 5, z, "tank_top"); v.up(x, F + 6, z, "pipe_alu"); } else { v.put(x, z, "planter_titanium"); v.put(x, F + 1, z, z == 50 ? "leaves_deep" : "fern"); v.put(x, F + 5, z, "panel_life"); } }
@@ -222,13 +224,13 @@ final class Wards {
         for (int z = 30; z <= 51; z++) { if (v.free(-12, F + 6, z) && z > 32) v.set(-12, F + 6, z, "pipe_life"); if (v.free(11, F + 6, z)) v.set(11, F + 6, z, "pipe_alu"); if (v.free(11, F + 7, z) && z < 47) v.set(11, F + 7, z, "pipe_life"); }
         for (int z = 34; z <= 36; z++) { inset(v, -9, 0, z, at("locker_low", "west")); inset(v, -9, 1, z, "greeble"); inset(v, -8, 0, z, at("rack_life", "east")); inset(v, -8, 1, z, z == 35 ? "screen_life" : at("rack_life", "east")); } inset(v, -9, 2, 34, "panel_life"); inset(v, -9, 3, 33, "panel_life"); inset(v, -8, 2, 34, "panel_life");
         for (int z = 47; z <= 50; z++) { inset(v, 4, 0, z, at("locker_low", "east")); inset(v, 4, 1, z, z % 2 == 0 ? "greeble" : at("rack_life", "east")); if (z < 50) inset(v, 4, 2, z, "panel_life"); }
-        v.put(11, 47, at("console_life", "west")); v.put(9, 47, at("rack_life", "north")); v.put(-3, 37, at("console_life", "north")); v.put(-12, 45, at("console_life", "east"));
+        v.put(11, 47, at("console_life", "west")); v.put(9, 47, at("rack_life", "north")); v.put(-3, 37, at("console_life", "north"));
         v.banner(-8, F + 4, 30); v.banner(11, F + 5, 39);
 
         v.rails("rail_metal");
-        v.put(-9, UP, 30, at("rack_life", "south")); v.put(-6, UP, 30, at("console_life", "south")); v.put(-5, UP, 30, at("counter_life", "south")); v.prop(-5, UP + 1, 30); v.put(6, UP, 30, at("drawers", "south")); v.weapon(6, UP + 1, 30); v.put(7, UP, 30, "crate"); v.prop(7, UP + 1, 30);
+v.shelf(-12, F, 33, "east", false); v.shelf(-12, F + 1, 33, "east", false); v.shelf(-8, UP, 30, "south", true); v.shelf(-7, UP, 30, "south", false); v.put(-9, UP, 30, at("rack_life", "south")); v.put(-6, UP, 30, at("console_life", "south")); v.put(-5, UP, 30, at("counter_life", "south")); v.prop(-5, UP + 1, 30); v.put(6, UP, 30, at("drawers", "south")); v.weapon(6, UP + 1, 30); v.put(7, UP, 30, "crate"); v.prop(7, UP + 1, 30);
         tray(v, -12, 47, 11, 47, F + 9, "cable"); tray(v, -12, 53, 11, 53, F + 9, "pipe_alu");
         skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 5 ? "panel_life" : y > 5 ? a == 3 ? "titanium_rib" : "alu_panel" : a == 3 ? "titanium_rib" : a == 2 && y == 3 ? "greeble" : null);
-        v.floors((x, z) -> z == 37 && x > -8 && x < 8 || z == 47 && x > -6 && x < 6 ? "inlay_life" : z == 45 && x >= -5 && x < 1 ? "hazard" : null);
+        v.floors((x, z) -> z == 37 && x > -8 && x < 8 || z == 47 && x > -6 && x < 6 ? "inlay_life" : z == 45 && x >= -5 && x < 1 ? "hazard" : x > -5 && x < 1 && z > 48 && (x + z) % 2 == 0 || z > 32 && z < 37 && x > -7 && x < 6 && Math.floorMod(x + z, 4) == 0 || x > 7 && x < 11 && z > 31 && z < 45 && (x + z) % 4 == 0 ? "floor2_life" : null);
     }
 }
