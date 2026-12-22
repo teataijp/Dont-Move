@@ -166,7 +166,7 @@ public final class Amenities {
         @Override public void draw(Sink s, View v) {
             Integer st = v.self() == null ? null : inside.get(v.self());
             level = Math.max(v.mic(), level * .93f);
-            s.panel(face(local(), 0, 1.95f, .36f, .96f, 80), g -> {
+            s.panel(face(local(), 0, 1.95f, .325f, .96f, 80), g -> {
                 g.frame(80, 78, "MIC CHECK", Panel.CYAN);
                 if (st == null) { g.centered("STEP INSIDE", 40, 32, 1, Panel.INK); g.centered("TO TEST YOUR VOICE", 40, 44, .7f, Panel.DIM); return; }
                 boolean ok = st == VoiceService.Status.CONNECTED.ordinal(), off = st == VoiceService.Status.DISCONNECTED.ordinal();
