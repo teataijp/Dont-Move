@@ -48,6 +48,7 @@ public final class RoundTests {
     private static void backToLobby(TestCtx t) throws Exception {
         fast(t, 230);
         t.until(230, "lobby after results", () -> phase() == RoundPhase.LOBBY);
+        t.run(() -> t.server.tickRateManager().stopSprinting());
         t.check(t.get(() -> corpses(t).isEmpty() && Services.round.participants().isEmpty()), "clean lobby");
         t.check(t.get(() -> t.level().players().stream().allMatch(p -> Services.station.shuttleBounds().contains(p.position()))), "everyone in the shuttle");
     }
