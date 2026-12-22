@@ -30,6 +30,10 @@ public abstract class GamePacketListenerMixin {
     @Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = HOP, shift = At.Shift.AFTER), cancellable = true)
     private void dontmove$creative(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) { if (WorldRules.frozenInventory(player)) ci.cancel(); }
 
+    /** The debug copy key would show operators another player's hidden slot and ammunition. */
+    @Inject(method = "handleEntityTagQuery", at = @At(value = "INVOKE", target = HOP, shift = At.Shift.AFTER), cancellable = true)
+    private void dontmove$inspect(net.minecraft.network.protocol.game.ServerboundEntityTagQueryPacket packet, CallbackInfo ci) { if (WorldRules.frozenInventory(player)) ci.cancel(); }
+
     @Inject(method = "handlePlayerAction", at = @At(value = "INVOKE", target = HOP, shift = At.Shift.AFTER), cancellable = true)
     private void dontmove$action(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
         switch (packet.getAction()) {

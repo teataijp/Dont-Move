@@ -415,8 +415,9 @@ public final class RoundEngine implements RoundService {
         if (killer != null && q.victim != null && !q.victim.equals(killer.uuid)) killer.add(Stat.RESCUES, 1);
         Vec3 pelvis = Services.body.isRagdolled(id) ? Services.body.pelvis(id) : null;
 
-        safe("item drop", () -> Services.items.dropAll(p));
+        // First, so that somebody who dies inside a duct does not leave their items up there.
         safe("capture release", () -> Services.alien.release(id));
+        safe("item drop", () -> Services.items.dropAll(p));
         if (q.form != Form.HUMAN) safe("form release", () -> Services.alien.forceRevert(p));
         // Read after the release: it brings someone who died in a duct or on a ceiling down to the floor.
         Vec3 at = pelvis != null ? pelvis : p.position();

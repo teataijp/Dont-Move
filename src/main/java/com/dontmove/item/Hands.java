@@ -73,8 +73,8 @@ final class Hands {
         if (!free(p)) { h.charge = -1; h.spraying = false; return; }
         // the click's own view direction: movement packets of the same frame may arrive a moment later
         h.yaw = a.yaw(); h.pitch = Math.max(-90, Math.min(90, a.pitch()));
-        ItemStack s = p.getInventory().getSelected(); PropDef d = PropItem.def(s);
-        if (d == null) return;
+        ItemStack s = p.getInventory().getSelected(); PropDef d = PropItem.body(s);
+        if (d == null || PropItem.def(s) == null && a.req().ordinal() < ItemNet.Req.CHARGE_ON.ordinal()) return;
         sync(p, h, s);
         switch (a.req()) {
             case DOWN -> primary(p, h, s, d);
@@ -478,7 +478,7 @@ final class Hands {
         if (s.isEmpty()) return false;
         inv.setItem(inv.selected, s);
         sync(p, hold(p), s);
-        anim(p, ItemNet.Act.PICKUP, PropItem.def(s));
+        anim(p, ItemNet.Act.PICKUP, PropItem.body(s));
         Sfx.playExcept(null, p, lodged ? "weapon.knife_pull" : "item.pickup", .7f, 1);
         return true;
     }

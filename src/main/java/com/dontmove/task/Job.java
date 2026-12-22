@@ -105,13 +105,13 @@ public abstract class Job {
 
     protected void take(ServerPlayer p, ItemStack held) { held.shrink(1); }
 
-    /** Hands out a component: a free pocket, otherwise on the floor in front, otherwise refuse. */
+    /** Hands out a component into a free pocket. Never onto the floor: that would let one person flood the room. */
     protected boolean give(ServerPlayer p, Fix f, ItemStack s) {
         if (TaskItems.stow(p, s)) return true;
-        if (Services.items.spawn(level, f.pos.add(f.front().scale(f.kind.d / 32 + 0.45)).add(0, 1.0, 0), s, f.front().scale(0.05), null) != null) return true;
         m.note(p, "hands_full", false);
         return false;
     }
+
     protected ServerPlayer player(UUID id) {
         ServerPlayer p = id == null ? null : level.getServer().getPlayerList().getPlayer(id);
         return p != null && p.level() == level ? p : null;

@@ -15,5 +15,6 @@ public final class AlienModule {
         NeoForge.EVENT_BUS.addListener(s::tick);
         NeoForge.EVENT_BUS.addListener(s::onLogin);
         NeoForge.EVENT_BUS.addListener(s::onLogout);
+        NeoForge.EVENT_BUS.addListener(s::stopped);
     }
 }

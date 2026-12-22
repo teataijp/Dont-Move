@@ -143,7 +143,8 @@ final class Bodies implements BodyService, Core.Hooks {
         double drop = m.peakY - p.getY();
         if (drop < 0.6) return;
         boolean landed = !p.level().noCollision(p, p.getBoundingBox().expandTowards(0, -0.1, 0));
-        boolean soft = p.isInWater() || p.isPassenger() || p.getAbilities().flying || Services.alien.isTransformed(p.getUUID());
+        boolean soft = p.isInWater() || p.isPassenger() || p.getAbilities().flying || Services.alien.isTransformed(p.getUUID())
+                || Services.alien.isCaptured(p.getUUID()) || Services.alien.isInVent(p.getUUID()); // carried or climbing is not falling
         if (landed || soft) m.peakY = p.getY();
         if (soft || drop < DamageCurves.RAGDOLL_DROP) return;
         // also when this tick's movement already reached the floor: the body then meets it with the speed of the drop

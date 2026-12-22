@@ -19,6 +19,7 @@ import org.joml.Quaterniond;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.SplittableRandom;
@@ -27,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** ItemService: creation, exactly-once transfer to the world, and the round's item placement. */
 final class Items implements ItemService {
     private static final AtomicInteger SERIAL = new AtomicInteger(1);
-    private static final int MAX_PROPS = 200;
+    private static final int MAX_PROPS = 200, MAX_CARRIED = 40;
 
     @Override public ItemStack stack(String id) { return stack(id, new SplittableRandom()); }
 
@@ -41,10 +42,10 @@ final class Items implements ItemService {
     }
 
     @Override public @Nullable Entity spawn(ServerLevel level, Vec3 pos, ItemStack stack, Vec3 velocity, @Nullable ServerPlayer thrower) {
-        if (stack.isEmpty() || PropItem.def(stack) == null) return null;
+        if (stack.isEmpty() || PropItem.body(stack) == null) return null;
         ItemStack s = stack.copyWithCount(1);
-        if (PropItem.serial(s) == 0) { Gun g = ((PropItem) s.getItem()).gun; s.set(ItemModule.SECRET.get(), new Secret(SERIAL.getAndIncrement(), g == null ? -1 : g.rollAmmo(new SplittableRandom()))); }
-        float yaw = level.random.nextFloat() * 360; PropDef d = PropItem.def(s);
+        if (s.getItem() instanceof PropItem item && PropItem.serial(s) == 0) { Gun g = item.gun; s.set(ItemModule.SECRET.get(), new Secret(SERIAL.getAndIncrement(), g == null ? -1 : g.rollAmmo(new SplittableRandom()))); }
+        float yaw = level.random.nextFloat() * 360; PropDef d = PropItem.body(s);
         Vec3 spin = velocity.lengthSqr() < 1e-6 ? Vec3.ZERO : new Vec3(level.random.nextGaussian(), level.random.nextGaussian(), level.random.nextGaussian()).scale(d.upright ? .02 : .12);
         return PropEntity.create(level, pos, s, Hands.facing(yaw, 0), velocity, spin, thrower);
     }
@@ -52,14 +53,14 @@ final class Items implements ItemService {
     @Override public void dropAll(ServerPlayer p) {
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (!(inv.getItem(i).getItem() instanceof PropItem)) continue;
+            if (PropItem.body(inv.getItem(i)) == null) continue;
             toss(p, inv.removeItemNoUpdate(i), HitShapes.velocity(p).scale(.6).add(p.getRandom().nextGaussian() * .05, .12, p.getRandom().nextGaussian() * .05));
         }
     }
 
     @Override public void ejectVisible(ServerPlayer p, Vec3 velocity) {
         Inventory inv = p.getInventory();
-        if (inv.selected > 1 || !(inv.getSelected().getItem() instanceof PropItem)) return;
+        if (inv.selected > 1 || PropItem.body(inv.getSelected()) == null) return;
         toss(p, inv.removeItemNoUpdate(inv.selected), velocity);
     }
 
@@ -68,6 +69,12 @@ final class Items implements ItemService {
         Vec3 pelvis = Services.body.isRagdolled(p.getUUID()) ? Services.body.pelvis(p.getUUID()) : null;
         if (spawn(l, pelvis != null ? pelvis : p.position().add(0, Math.min(1, p.getBbHeight() * .55), 0), s, vel, p) == null)
             com.dontmove.DontMove.LOG.warn("Item {} could not enter the world", s);
+    }
+
+    /** Job components are handed out without limit, so only the newest ones may lie around. */
+    static void thin(ServerLevel level) {
+        List<? extends PropEntity> l = level.getEntities(ItemModule.PROP.get(), e -> e.solid() && !(e.stack().getItem() instanceof PropItem));
+        if (l.size() > MAX_CARRIED) l.stream().min(Comparator.comparingInt(Entity::getId)).ifPresent(Entity::discard);
     }
 
     static void wipe(ServerPlayer p) {

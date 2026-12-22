@@ -22,6 +22,17 @@ public final class PropDef {
     /** Registration order, also the network id in effect payloads. */
     public transient int index;
 
+    /** A harmless loose body for a carried object that is not in the table. Sizes in model pixels; everything else comes from a similar prop. */
+    public static PropDef carried(String like, double halfX, double halfY, double halfZ, double centerY) {
+        PropDef b = Props.get(like), d = new PropDef();
+        d.id = b.id; d.index = b.index; d.shape = "box"; d.style = b.style; d.sound = b.sound; d.use = "";
+        d.mass = b.mass; d.restitution = b.restitution; d.friction = b.friction; d.throwSpeed = b.throwSpeed; d.hard = b.hard; d.drag = b.drag;
+        d.reach = b.reach; d.cooldown = b.cooldown; d.windup = b.windup; d.upright = true;
+        d.half = new float[]{(float) halfX, (float) halfY, (float) halfZ}; d.center = new float[]{8, (float) centerY, 8};
+        d.grip = b.grip; d.fpPos = b.fpPos; d.fpRot = b.fpRot; d.armDir = b.armDir; d.rooms = List.of(); d.weight = Map.of(); d.parts = Map.of();
+        return d;
+    }
+
     public boolean gun() { return use.equals("gun"); }
     public boolean round() { return !shape.equals("box"); }
     public boolean sphere() { return shape.equals("sphere"); }

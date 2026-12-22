@@ -92,10 +92,12 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
         e.body.righting = vel.lengthSqr() < .09;
         if (thrower != null) { e.thrower = thrower.getUUID(); e.throwerId = thrower.getId(); e.grace = 7; }
         e.syncRot(); e.setPos(pos);
-        return level.addFreshEntity(e) ? e : null;
+        if (!level.addFreshEntity(e)) return null;
+        if (!(stack.getItem() instanceof PropItem)) Items.thin(level);
+        return e;
     }
 
-    private void init(ItemStack s) { entityData.set(STACK, s); def = PropItem.def(s); if (def != null) body = new PropBody(def); }
+    private void init(ItemStack s) { entityData.set(STACK, s); def = PropItem.body(s); if (def != null) body = new PropBody(def); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(STACK, ItemStack.EMPTY); b.define(ROT, new Quaternionf()); b.define(LODGED, false); }
 
@@ -128,7 +130,7 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (!level().isClientSide) return;
-        if (key.equals(STACK)) { def = PropItem.def(stack()); setBoundingBox(makeBoundingBox()); }
+        if (key.equals(STACK)) { def = PropItem.body(stack()); setBoundingBox(makeBoundingBox()); }
         if (key.equals(ROT)) {
             Quaternionf q = entityData.get(ROT);
             if (!placed) { rotO.set(q); rotN.set(q); placed = true; setBoundingBox(makeBoundingBox()); }
