@@ -430,12 +430,12 @@ public final class Painter {
     }
     private static void cards(Draw d, View v) {
         int[] sp = v.clue.getIntArray("sp"), c = {0xFF5FB4FF, 0xFFFFD75A, 0xFF7FE08A};
-        for (int k = 0; k < 3; k++) d.icon(DROP + k, -1.6 + 5 * k, 5, 2.2, 0.1, c[k]);
+        for (int k = 0; k < 3; k++) d.icon(DROP + k, -3.2 + 5.4 * k, 5, 2.2, 0.1, c[k]);
         for (int i = 0; i < 3; i++) {
             double y = 2.2 - i * 3.6; int s = Math.floorMod(spread(sp, i), 6), n[] = v.clue.getIntArray("n" + i);
             d.rect(-11.2, y - 1.6, 11.2, y + 1.6, 0.05, 0x28FFFFFF);
             d.icon(SPECIES + s, -8.6, y, 3, 0.1, SPECIES_COLOR[s]);
-            for (int k = 0; k < 3; k++) { double x = -3 + 5 * k; d.text(String.valueOf(spread(n, k)), x - 0.5, y, 0.1, 2, WHITE); for (int q = 0; q < 3; q++) d.rect(x + 1.2 + q * 0.95, y - 0.7, x + 1.9 + q * 0.95, y + 0.7, 0.1, q < spread(n, k) ? c[k] : 0xFF33414F); }
+            for (int k = 0; k < 3; k++) { double x = -4.2 + 5.4 * k; d.text(String.valueOf(spread(n, k)), x - 0.4, y, 0.1, 1.9, WHITE); for (int q = 0; q < 3; q++) d.rect(x + 1 + q * 0.8, y - 0.7, x + 1.6 + q * 0.8, y + 0.7, 0.1, q < spread(n, k) ? c[k] : 0xFF33414F); }
         }
     }
     private static void harvest(Draw d, View v) {
@@ -634,6 +634,7 @@ public final class Painter {
         d.rect(-2.4, 19.6, 2.4, 22.2, 2.6, 0xFF050B14); d.text(String.valueOf(Math.round(g)), 0, 20.9, 2.7, 2, WHITE);
         d.push().to(0, 10, 3.2).rz(-v.ease("s", v.i("s") * 7, 0.3)); d.model("m_wheel"); d.pop();
         d.text(v.tr("task.dontmove.ui.gauge") + " " + (v.index + 1), 2, 4.2, 5.65, 1.6, 0xFF14202E); person(d, v, -7, 4.3, 5.65, 2.2);
+        pips(d, 0, 6.6, 1.05, v.done() ? 6 : v.i("hold"), 6, 1.4, GREEN);
         if (v.i("occ") != 0) d.icon(PERSON, -7, 4.3, 2.2, 5.7, 0xFF0E8F4A);
     }
 
@@ -767,6 +768,7 @@ public final class Painter {
         d.pop();
     }
     private static void monitor(Draw d, View v) {
+        d.push().size(1.6); // as wide as the divider panel behind it
         d.model("cal_monitor");
         double hw = 17.6, hh = 8.6;
         d.push().to(0, 21.5, 2.1);
@@ -776,7 +778,7 @@ public final class Painter {
         if (v.clue == null) {
             if (v.done()) complete(d, 0, 0, 10);
             else { d.icon(FEET, 0, 1.6, 6, 0.1, alpha(CYAN, 0.45 + 0.4 * v.wave(0.1))); d.text(v.tr("task.dontmove.ui.reader"), 0, -4.4, 0.1, 1.7, alpha(WHITE, 0.75)); }
-            d.pop(); return;
+            d.pop().pop(); return;
         }
         int[] s = v.clue.getIntArray("s"); int now = v.done() ? s.length : v.clue.getInt("i"); boolean spoiled = v.clue.getInt("x") != 0;
         int rows = s.length > 5 ? 2 : 1, per = (s.length + rows - 1) / rows;
@@ -793,6 +795,6 @@ public final class Painter {
         }
         if (now >= s.length) d.rect(-hw + 1, -hh + 1, hw - 1, hh - 1, 0.04, alpha(GREEN, 0.22 + 0.1 * v.wave(0.3)));
         if (spoiled) d.icon(CROSS, 0, -6.5, 2, 0.14, RED); else d.text(Math.min(now, s.length) + " / " + s.length, 0, -6.7, 0.1, 1.2, DIM);
-        d.pop();
+        d.pop().pop();
     }
 }

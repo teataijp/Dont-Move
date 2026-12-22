@@ -36,6 +36,17 @@ def face(mat, w, h):
         core = np.clip(edge / max(1.0, min(w, h) / 3), 0, 1)
         img = c[None, None] * (0.80 + 0.20 * core)[..., None] + 26 * core[..., None]
         return pack_img(img, a)
+    if kind in ('mark', 'markglow'):
+        # Crisp symbol cut out of the sheet: triangle, square, circle, diamond, star.
+        i = int(arg); q = 4; im = Image.new('L', (w * q, h * q)); d = ImageDraw.Draw(im); W, H = w * q - 1, h * q - 1
+        if i == 0: d.polygon([(W / 2, 0), (W, H), (0, H)], fill=255)
+        elif i == 1: d.rectangle([W * .06, H * .06, W * .94, H * .94], fill=255)
+        elif i == 2: d.ellipse([0, 0, W, H], fill=255)
+        elif i == 3: d.polygon([(W / 2, 0), (W, H / 2), (W / 2, H), (0, H / 2)], fill=255)
+        else: d.polygon([(W / 2 + (W / 2 if k % 2 == 0 else W * .21) * math.sin(k * math.pi / 5), H * .53 - (H * .53 if k % 2 == 0 else H * .22) * math.cos(k * math.pi / 5)) for k in range(10)], fill=255)
+        on = np.asarray(im.resize((w, h), Image.BOX)) > 127
+        img = np.repeat(np.repeat(np.array(rgb(MARKS[i]), float)[None, None], h, 0), w, 1) * (1.08 - .16 * y / h)[..., None]
+        return pack_img(img, np.where(on, 255.0, 0.0))
     if kind in ('flat', 'flatglow'):
         return pack_img(np.repeat(np.repeat(np.array(rgb(arg), float)[None, None], h, 0), w, 1), a)
     if kind == 'glass':
@@ -202,19 +213,15 @@ NONE = dict(rotation=[0, 0, 0], translation=[0, 0, 0], scale=[1, 1, 1])
 
 # ---------------------------------------------------------------- shared furniture
 def shape(m, i, cx, cy, z, s, glow=True, depth=.5):
-    """Embossed mark 0..4 on a front face, so marks work without colour."""
-    c = ('glow:' if glow else 'c:') + MARKS[i]
-    if i in (2, 4): c = ('flatglow:' if glow else 'flat:') + MARKS[i]
-    z1 = z + depth
-    if i == 0:
-        for k in range(4): m.b(cx - s * (4 - k) / 4, cy - s + k * s / 2, z, cx + s * (4 - k) / 4, cy - s + (k + 1) * s / 2, z1, c)
-    elif i == 1: m.b(cx - s * .85, cy - s * .85, z, cx + s * .85, cy + s * .85, z1, c)
-    elif i == 2: m.cyl(cx, cy, z, s, depth, c, 'z')
-    elif i == 3: m.b(cx - s * .72, cy - s * .72, z, cx + s * .72, cy + s * .72, z1, c, ('z', 45, (cx, cy, z)))
-    else:
-        # Five-pointed enough at this scale: a tall spine, wide arms and two spread feet.
-        m.b(cx - s * .3, cy - s * .1, z, cx + s * .3, cy + s * 1.05, z1, c).b(cx - s * 1.05, cy + s * .05, z, cx + s * 1.05, cy + s * .45, z1 + .01, c)
-        for q in (-1, 1): m.b(cx - s * .24, cy - s * 1.1, z, cx + s * .24, cy + s * .2, z1 + .02 + q * .01, c, ('z', q * 22.5, (cx, cy + s * .2, z)))
+    """Mark 0..4 on a front face, so marks work without colour."""
+    m.b(cx - s, cy - s, z + depth * .5, cx + s, cy + s, z + depth * .5 + .02, f"{'markglow' if glow else 'mark'}:{i}", skip='nweud')
+
+def rear(m, w, y0, y1, z, rot=None):
+    """Service side for machinery that stands free in a room: recessed panel, louvres, cable run and lit edges."""
+    m.b(-w / 2, y0, z - .5, w / 2, y1, z, 'black', rot)
+    h = y1 - y0
+    m.b(-w * .34, y0 + h * .2, z - .9, w * .12, y1 - h * .2, z - .5, 'vent', rot).b(w * .2, y0 + h * .2, z - .9, w * .36, y1 - h * .2, z - .5, 'alu', rot)
+    for s in (-1, 1): m.b(s * w * .46, y0 + h * .1, z - .7, s * w * .42, y1 - h * .1, z - .5, 'tintglow', rot)
 
 def kiosk(name, extra=None):
     m = Model(name).base(20, 13)
@@ -225,6 +232,7 @@ def kiosk(name, extra=None):
     m.b(-13.6, 16.5, -2.6, -13.2, 28.5, -1.2, 'tintglow', r).b(13.2, 16.5, -2.6, 13.6, 28.5, -1.2, 'tintglow', r)
     m.b(-4, 14.1, -.6, 4, 14.9, .3, 'tintglow', r)
     if extra: extra(m)
+    rear(m, 23, 16, 29, -3.4, r)
     return m
 
 def wall(name):
@@ -233,6 +241,7 @@ def wall(name):
     m.b(-16, 8, -2.4, 16, 32, .6, 'ivory').b(-15.4, 8.8, .6, 15.4, 31.4, 1.4, 'black').b(-14.6, 9.6, 1.4, 14.6, 30.8, 1.6, 'screen')
     m.b(-16, 31.4, -.6, 16, 32, 1.7, 'tintglow').b(-6, 7.3, -1.4, 6, 8.2, .4, 'tintglow')
     for s in (-1, 1): m.b(s * 16, 11, -1.5, s * 15.2, 29, 1.7, 'black')
+    rear(m, 28, 10.5, 30, -2.4)
     return m
 
 def rack(name):
@@ -267,7 +276,9 @@ def fixtures():
         m.b(t - .7, 33.4 - 2, -4, t + .7, 35 - 1, 0, 'c:' + MARKS[i])
     m.b(9.8, 8, 5, 14.4, 14.4, 5.5, 'black').b(10.6, 9, 5.5, 13.6, 13.4, 6.6, 'c:E8763A').b(-14.2, 7, 5, -9.4, 18, 5.4, 'vent')
     Model('dispenser_glass').b(-4.6, 6, -3.4, 4.6, 17.4, 4.6, 'glass:CFF3FF')
+    rear(m, 27, 6, 30, -7)
     m = Model('analyzer').base(24, 18)
+    rear(m, 19, 9, 23, -8)
     m.b(-11, 2.6, -8, 11, 8, 8, 'ivory').b(-11, 8, -8, 11, 24, -5, 'ivory').b(-11, 8, -5, -8, 24, 5, 'ivory').b(8, 8, -5, 11, 24, 5, 'ivory').b(-11.5, 24, -8.4, 11.5, 27.4, 6, 'black')
     m.b(-7, 8, -4, 7, 8.8, 5, 'dark').b(-2.4, 8.8, -2.4, 2.4, 9.4, 2.4, 'alu').b(-7, 23.3, -4, 7, 24, 4, 'tintglow').b(-9, 3.6, 8, 9, 7, 8.4, 'black')
     for s in (-1, 1): m.b(s * 8, 11, 5, s * 11, 21, 5.4, 'vent').b(s * 7.4, 9, -4.6, s * 8, 23, -3.8, 'tintglow')
@@ -299,6 +310,7 @@ def fixtures():
         x = -9.3 + 9.3 * i
         m.b(x - 4.2, 8, 3, x - 3.4, 24.4, 6.5, 'alu').b(x + 3.4, 8, 3, x + 4.2, 24.4, 6.5, 'alu').b(x - 3.4, 8, 3, x + 3.4, 9, 7, 'dark').b(x - 3.4, 3.4, 9, x + 3.4, 7.4, 9.5, 'black')
     m.cyl(0, 28, -2, 6.4, 2, 'alu').cyl(0, 30, -2, 4.4, 2, 'tintglow')
+    rear(m, 28, 9, 24, -10)
 
     # 03
     m = Model('power_panel').b(-16, 0, -6, 16, 2, 6, 'black').b(-16, 2, -5.5, 16, 32, 1, 'ivory').b(-15.2, 17, 1, 15.2, 31.2, 2, 'black').b(-15.2, 3, 1, 15.2, 15.6, 2, 'dark')
@@ -307,6 +319,8 @@ def fixtures():
         x = -12 + 6 * i
         m.b(x - 2.4, 21.4, 2, x + 2.4, 26.2, 3.4, 'alu').b(x - 1.5, 22.3, 3.4, x + 1.5, 25.3, 3.5, 'rubber')
         m.b(x - 2.3, 4, 2, x + 2.3, 8.4, 3.2, 'black').b(x - 1.7, 12, 2, x + 1.7, 13, 5, 'alu'); shape(m, i, x, 5.9, 3.2, 1.4)
+
+    rear(m, 28, 4, 30, -5.5)
 
     # 04
     m = Model('stove').base(30, 19)
@@ -439,7 +453,7 @@ def fixtures():
     for s in (-1, 1):
         m.b(-9, 2.4, s * 22.6, 9, 3, s * 21.2, 'tintglow').b(s * 22.6, 2.4, -9, s * 21.2, 3, 9, 'tintglow')
         for q in (-1, 1): m.b(s * 22.6, 2.4, q * 22.6, s * 17, 3, q * 21.4, 'glow:5FE8F0').b(s * 22.6, 2.4, q * 21.4, s * 21.4, 3, q * 17, 'glow:5FE8F0')
-    m = Model('cal_monitor').b(-24, 0, -6, 24, 2, 6, 'black').b(-22, 2, -5, 22, 9, 3, 'c:2346B8').b(-20, 9, -3, 20, 10.4, 6, 'c:E3E8F6').b(-24, 2, -5, -19, 32, 4, 'c:1C2F80').b(19, 2, -5, 24, 32, 4, 'c:1C2F80').b(-19, 10.4, -4, 19, 32, 1, 'c:1C2F80')
+    m = Model('cal_monitor').b(-24, 0, -6, 24, 2, 6, 'black').b(-22, 2, -5, 22, 9, 3, 'c:2346B8').b(-20, 9, -3, 20, 10.4, 6, 'c:E3E8F6').b(-24, 2, -5, -19, 32, 4, 'c:1C2F80').b(19, 2, -5, 24, 32, 4, 'c:1C2F80').b(-19, 10.4, -4, 19, 32, 1, 'c:1C2F80').b(-22, 0, -10, 22, 30, -4, 'c:1C2F80')
     m.b(-18.6, 12, 1, 18.6, 31, 1.8, 'black').b(-17.8, 12.8, 1.8, 17.8, 30.2, 2, 'screen').b(-9, 31.2, 1, 9, 32, 3, 'glow:5FE8F0')
     for s in (-1, 1): m.b(s * 22.6, 8, 4, s * 20.4, 28, 4.5, 'tintglow').b(s * 24, 29, -5, s * 17, 32, 5, 'c:2E55D6')
     m.b(-6, 4, 3, 6, 6, 3.4, 'glow:5FE8F0')
