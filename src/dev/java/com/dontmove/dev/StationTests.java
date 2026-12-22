@@ -104,16 +104,17 @@ public final class StationTests {
     }
 
     private static void moving(TestCtx t) throws Exception {
-        loaded(t); Bot belt = t.bot("Belt"), rider = t.bot("Rider");
+        loaded(t); Bot belt = t.bot("Belt");
         BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-56, 64, -56, 56, 64, 56)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
         t.run(() -> belt.player.teleportTo(b.getX() + .5, 64.9, b.getZ() + .5)); t.ticks(4); Vec3 a = t.get(() -> belt.player.position());
         // the same move-then-friction step a real client runs for its own player
         t.run(() -> { belt.physics = false; var p = belt.player; p.setDeltaMovement(Vec3.ZERO); for (int i = 0; i < 20; i++) { Vec3 v = p.getDeltaMovement(); p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(v.x, -.08, v.z)); p.setDeltaMovement(p.getDeltaMovement().multiply(.546, 0, .546)); } });
         double moved = t.get(() -> belt.player.position().distanceTo(a)); t.log("belt carried " + moved); t.check(moved > 1.5, "conveyor does not carry");
         t.until(200, "crane", () -> !t.level().getEntities(StationModule.CRANE.get(), e -> true).isEmpty()); var crane = t.get(() -> t.level().getEntities(StationModule.CRANE.get(), e -> true).get(0));
-        t.run(() -> rider.player.teleportTo(crane.getX(), 70.05, crane.getZ())); t.ticks(3); Vec3 from = t.get(crane::position); double far = 0;
-        for (int i = 0; i < 26; i++) { t.ticks(10); far = Math.max(far, t.get(() -> crane.position().distanceTo(from))); double off = t.get(() -> Math.hypot(rider.player.getX() - crane.getX(), rider.player.getZ() - crane.getZ())); t.check(off < .3 && t.get(() -> rider.player.getY()) > 69.9, "rider fell off by " + off); }
-        t.log("crane travelled " + far); t.check(far > 6, "crane did not move");
+        // players are carried by their own client with this same code; a stand-in body exercises it on the server
+        var rider = t.get(() -> { var a2 = new net.minecraft.world.entity.decoration.ArmorStand(t.level(), crane.getX(), 70.05, crane.getZ()); t.level().addFreshEntity(a2); return a2; }); t.ticks(3); Vec3 from = t.get(crane::position); double far = 0;
+        for (int i = 0; i < 26; i++) { t.ticks(10); far = Math.max(far, t.get(() -> crane.position().distanceTo(from))); double off = t.get(() -> Math.hypot(rider.getX() - crane.getX(), rider.getZ() - crane.getZ())); t.check(off < .3 && t.get(() -> rider.getY()) > 69.9, "rider fell off by " + off); }
+        t.run(rider::discard); t.log("crane travelled " + far); t.check(far > 6, "crane did not move");
     }
 
     private static void cost(TestCtx t) throws Exception {

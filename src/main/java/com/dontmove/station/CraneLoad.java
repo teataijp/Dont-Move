@@ -1,6 +1,5 @@
 package com.dontmove.station;
 
-import com.dontmove.api.Services;
 import com.dontmove.station.deck.Crane;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,8 +30,7 @@ public final class CraneLoad extends Entity {
     }
     /** Real players are carried by their own client; the server carries everything else. */
     private boolean carries(Entity e) {
-        if (level().isClientSide) return e instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer();
-        return !(e instanceof ServerPlayer p) || !Services.round.isGhost(p.getUUID()) && !net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(p.connection, MachineClock.Epoch.TYPE.id());
+        return level().isClientSide ? e instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer() : !(e instanceof ServerPlayer);
     }
 
     @Override protected AABB makeBoundingBox() {

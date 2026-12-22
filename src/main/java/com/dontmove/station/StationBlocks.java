@@ -112,11 +112,12 @@ public final class StationBlocks {
     }
     /** Belts carry whatever stands on them. Runs on both sides, so players move smoothly on their own client. */
     static final class Conveyor extends Facing {
-        static final double SPEED = .12;
+        /** Blocks per tick once friction and push balance. */
+        static final double SPEED = .12, PUSH = SPEED * .83;
         Conveyor(Properties p) { super(p); }
         @Override public void stepOn(Level l, BlockPos pos, BlockState s, Entity e) {
             if (e.isSpectator()) return; Vec3 v = e.getDeltaMovement(); Direction d = s.getValue(FACING); double along = v.x * d.getStepX() + v.z * d.getStepZ();
-            if (along < SPEED) e.setDeltaMovement(v.add(d.getStepX() * SPEED * .46, 0, d.getStepZ() * SPEED * .46));
+            if (along < SPEED * 1.05) e.setDeltaMovement(v.add(d.getStepX() * PUSH, 0, d.getStepZ() * PUSH));
         }
     }
     static class Links extends Shaped {
