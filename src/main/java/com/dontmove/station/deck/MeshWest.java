@@ -53,5 +53,20 @@ final class MeshWest {
         if (held) { arm(p, turn, wy - 1.17, wz); parcel(p, n); }
     }
     private static Meshes.Pen arm(Meshes.Pen p, double turn, double y, double z) { double a = Math.PI + turn; return p.at(Math.sin(a) * z, y, Math.cos(a) * z).yaw(a); }
-    private static void claw(Meshes.Pen p, double t) {}
+    /** Grab on a trolley: takes scrap from the pit (x +2.5), drops it on the belt (x -3.5), where it rides off to the crusher. */
+    private static void claw(Meshes.Pen p, double t) {
+        double T = 300, k = t / T; long n = (long) Math.floor(k); k -= n;
+        double pit = 2.5, belt = -3.5, x = pit + (belt - pit) * (ramp(k, .3, .48) - ramp(k, .66, .86)), down = -3.2 - 4.6 * (ramp(k, .02, .14) - ramp(k, .18, .3)) - 2.6 * (ramp(k, .48, .54) - ramp(k, .6, .66));
+        double open = 1 - ramp(k, .14, .18) + ramp(k, .555, .575); boolean held = k > .165 && k < .56; double sway = Math.sin(t * .09) * .05 * (ramp(k, .3, .36) - ramp(k, .5, .56) + ramp(k, .66, .7) - ramp(k, .9, 1));
+        p.at(x, .5, 0); p.box(-.7, -.5, -.75, .7, .1, .75, -1, "greeble", LIT); p.box(-.72, -.3, -.77, .72, -.2, .77, 0xFFAEFF32, null, GLOW); for (int s = -1; s <= 1; s += 2) for (int r = -1; r <= 1; r += 2) p.box(s * .5 - .16, .02, r * .6 - .1, s * .5 + .16, .34, r * .6 + .1, -1, "titanium", LIT);
+        for (int s = -1; s <= 1; s += 2) { double y = down + .5; p.at(x + s * .28, 0, 0).roll(sway); p.box(-.025, y, -.025, .025, 0, .025, 0xFF9098A8, "alu", LIT); }
+        double hx = x + sway * -down * .9; p.at(hx, down, 0); p.box(-.5, .1, -.5, .5, .6, .5, -1, "hazard", LIT); p.box(-.3, -.25, -.3, .3, .1, .3, -1, "titanium_panel", LIT); p.cube(0, .36, .52, .07, held ? 0xFFFF4B32 : 0xFFAEFF32, null, GLOW);
+        for (int i = 0; i < 4; i++) { p.at(hx, down, 0).yaw(i * Math.PI / 2 + Math.PI / 4).pitch(-.25 - open * .55); p.box(-.13, -1, .22, .13, 0, .36, -1, "alu", LIT); p.pitch(0); p.box(-.13, -1.12, -.12, .13, -.98, .36, -1, "titanium", LIT); }
+        if (held) scrap(p.at(hx, down - .72, 0), n);
+        else if (k >= .56) { double e = (k - .56) * T, fall = Math.max(-9.3, down - .72 - .02 * e * e), ride = Math.max(0, e - 13) * .055; if (ride < 5.6) scrap(p.at(belt, fall, ride), n); }
+        double e = (k + .44) * T - 13; if (e * .055 < 5.6) scrap(p.at(belt, -9.3, e * .055), n - 1);
+        // work light on the scrap
+        p.at(x, 0, 0); for (int i = 0; i < 4; i++) { p.at(x, .1, 0).yaw(i * Math.PI / 2 + .4); p.quad(-.2, 0, .2, .4, 0, 0, 0, -8, 1.5, Meshes.alpha(0xE8FF9A, .035), null, HOLO); }
+    }
+    private static void scrap(Meshes.Pen p, long n) { double y = Math.floorMod(n * 7, 6L); p.yaw(y).pitch(.3 * (y % 2)); p.box(-.38, -.3, -.3, .3, .3, .32, -1, n % 2 == 0 ? "greeble" : "container_rust_t", LIT); p.box(-.1, -.42, -.42, .44, .05, .1, -1, n % 3 == 0 ? "alu_panel" : "crate", LIT); p.box(-.5, .02, -.08, .5, .12, .06, -1, "alu", LIT); }
 }
