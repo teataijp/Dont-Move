@@ -66,6 +66,12 @@ public final class ClientRunner {
 
     private void tick() {
         clientTicks++;
+        if (Boolean.getBoolean("dontmove.solo") && mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen b) {
+            // Vanilla's one-time "Experimental Settings" question for worlds with a custom dimension.
+            for (var w : List.copyOf(b.children())) if (w instanceof net.minecraft.client.gui.components.Button x && x.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents c && c.getKey().equals("selectWorld.backupJoinSkipButton")) {
+                DontMove.LOG.info("[DMCLIENT] confirming the experimental settings question"); x.onPress(); return;
+            }
+        }
         if (mc.player == null || mc.getConnection() == null) { hello = false; camPos = null; trackName = null; film = null; return; }
         if (!hello && !(mc.screen instanceof ReceivingLevelScreen) && mc.getOverlay() == null) {
             hello = true;
