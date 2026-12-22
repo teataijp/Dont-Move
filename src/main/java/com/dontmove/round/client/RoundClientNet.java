@@ -90,6 +90,7 @@ public final class RoundClientNet {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !ClientState.station || mc.isPaused()) return;
         phaseAge++;
+        Docking.tick(mc);
         if (phaseLeft > 0) phaseLeft--;
         if (ClientState.phase == RoundPhase.ACTIVE) {
             ClientState.activeTicks++;
@@ -106,6 +107,7 @@ public final class RoundClientNet {
     static void disconnected() {
         if (hudWasHidden != null) { Minecraft.getInstance().options.hideGui = hudWasHidden; hudWasHidden = null; }
         endResults();
+        Docking.reset();
         panel = null; participant = false; phaseLeft = phaseAge = 0;
         ClientState.reset();
     }

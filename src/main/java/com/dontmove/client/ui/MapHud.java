@@ -42,6 +42,8 @@ public final class MapHud implements InputContext {
     @Override public void hold(Action k, int ticks) { if (k == Action.MAP) idle = 0; }
     @Override public void release(Action k, int ticks) { if (k == Action.MAP) open = false; }
 
+    public static boolean isOpen() { return INSTANCE.open; }
+
     void tick() {
         if (open && (++idle > 5 || !active())) open = false; // lost focus, opened a screen, changed phase
         if (Compat.onStation()) MapRenderer.prepare();
