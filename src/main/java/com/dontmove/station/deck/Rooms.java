@@ -31,6 +31,14 @@ final class Rooms {
     }
     private static void banners(View v, double... radii) { for (double r : radii) for (int s : new int[]{-1, 1}) v.banner(s, r, 70); }
 
+    /** Waist-high planter with a frosted screen on it: breaks sight lines without closing a route. */
+    private static void divider(View v, int x0, int z0, int x1, int z1) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean end = x == x0 && z == z0 || x == x1 && z == z1; v.put(x, z, end ? "titanium_panel" : "panel_" + v.k);
+            if (end) { v.put(x, F + 1, z, "strip_" + v.k); v.put(x, F + 2, z, "titanium_slab"); } else { v.put(x, F + 1, z, "partition"); v.put(x, F + 2, z, "partition"); }
+        }
+    }
+
     private static void command(View v) {
         v.task("10/rings", -10, -49, "east"); v.area(14, -7, -36);
         v.fill(-3, F, -50, 3, F, -47, "titanium_panel");
@@ -114,6 +122,7 @@ final class Rooms {
         // scanner
         v.discFloor(0, -42, 0, 3, "floor2_medical"); v.discFloor(0, -42, 3, 3.9, "inlay_medical");
         v.put(0, -43, "bed_head[facing=south]"); v.put(0, -42, "bed_foot[facing=south]"); v.machine(0, F + 1, -41, "scanner"); v.put(-2, -44, "rack_medical[facing=south]"); v.put(-2, F + 1, -44, "monitor_medical[facing=south]"); v.put(2, -44, "console_medical[facing=south]"); v.prop(0, F + .7, -42);
+        divider(v, 4, -41, 4, -39); divider(v, -7, -44, -4, -44);
         // reception
         v.counter(-6, -36, -3, -36, "south", 1); v.counter(-3, -37, -3, -38, "east", 1); v.put(-5, -38, "chair[facing=south]"); v.put(-5, F + 1, -36, "lantern"); v.shelf(-8, F, -38, "east", true); v.shelf(-8, F + 1, -38, "east", false); v.shelf(-8, F, -37, "east", false);
         v.sofa(4, -32, 7, -32, "north"); v.pot(8, -38, "leaves_deep"); v.pot(-7, -32, "flower_white"); v.pot(-6, -32, "leaves_green");
@@ -136,6 +145,7 @@ final class Rooms {
         v.hazard("arc", Hazard.Kind.ARC, new double[]{24, F, -46, 25, F + 2.2, -45}, new double[]{0, .28, .4}, 120, 30, 30, 0, 3);
         v.hazard("exhaust", Hazard.Kind.FAN, new double[]{28, F, -35, 31, F + 3, -30}, new double[]{0, .06, .16}, 200, 30, 60, 40, 0);
         v.hazard("blades", Hazard.Kind.BLADES, new double[]{16, F, -43, 19, F + 3, -42.35}, new double[]{0, .3, .5}, 200, 0, 200, 0, 5);
+        divider(v, 15, -39, 15, -36);
         // workshop
         v.counter(20, -33, 25, -33, "south", 1); v.put(21, F + 1, -33, "monitor_engineering[facing=south]"); v.shelf(26, F, -33, "south", true); v.shelf(26, F + 1, -33, "south", false); v.put(22, -31, "stool"); v.put(24, -31, "stool");
         v.shelf(20, F, -27, "north", true); v.shelf(20, F + 1, -27, "north", false); v.shelf(21, F, -27, "north", false); v.drawers(22, -27, "north", true); v.put(23, -27, "crate"); v.prop(23, F + 1, -27); v.put(24, -27, "crate"); v.put(24, F + 1, -27, "crate"); v.weapon(24, F + 2, -27);
@@ -196,9 +206,11 @@ final class Rooms {
         }
         // central pump and its overhead distribution cross
         for (int x = -2; x <= 2; x++) for (int z = -42; z <= -40; z++) for (int y = 0; y < 4; y++) { boolean core = x == 0 && z == -41; if (y == 3 && !core) continue; v.put(x, F + y, z, core ? "strip_life" : y == 2 ? (Math.abs(x) == 2 ? "titanium" : "panel_life") : (x + z + y) % 3 == 0 ? "greeble" : "titanium_panel"); }
+        for (int x = -1; x <= 1; x++) for (int y = 1; y < 3; y++) { v.set(x, F + y, -40, y == 1 ? "titanium_panel" : "screen_life"); v.set(x, F + y, -42, y == 1 ? "titanium_panel" : "screen_life"); }
         for (int y = 4; y < 8; y++) v.set(0, F + y, -41, "pipe_life"); for (int x = -9; x <= 9; x++) v.set(x, F + 7, -41, "pipe_life"); for (int s : new int[]{-9, 9}) for (int y = 8; y < 10; y++) v.set(s, F + y, -41, "pipe_life");
         for (int z = -39; z >= -45; z -= 2) if (z != -41) v.set(0, F + 7, z, "pipe_alu");
         v.put(-3, -41, "greeble"); v.floor(-4, -41, "hazard"); v.floor(-7, -41, "hazard"); v.hazard("burst", Hazard.Kind.WATER, new double[]{-8, F, -41, -3, F + 2.2, -40}, new double[]{-.3, .1, 0}, 160, 24, 40, 0, 1);
+        divider(v, 5, -38, 5, -36); divider(v, -10, -39, -7, -39);
         // living filter wall
         for (int x = -2; x <= 0; x++) for (int y = 0; y < 4; y++) v.put(x, F + y, -52, y == 0 ? "planter_titanium" : (x + y) % 2 == 0 ? "leaves_deep" : "leaves_green");
         v.sofa(-7, -32, -5, -32, "north"); v.shelf(5, F, -32, "north", true); v.shelf(6, F, -32, "north", false); v.shelf(5, F + 1, -32, "north", false); v.drawers(7, -32, "north", true); v.pot(-8, -38, "leaves_deep"); v.pot(8, -37, "leaves_deep");
@@ -213,6 +225,7 @@ final class Rooms {
             for (int x = 15; x <= 26; x++) v.put(x, z, "conveyor[facing=east]");
             v.put(14, F, z, "greeble"); v.put(14, F + 1, z, "hazard"); v.put(14, F + 2, z, "greeble");
         }
+        divider(v, 16, -37, 19, -37); divider(v, 21, -31, 21, -29);
         // crusher portal
         for (int x : new int[]{20, 24}) for (int y = 0; y < 7; y++) { v.put(x, F + y, -46, y % 3 == 1 ? "hazard" : "titanium_panel"); v.put(x, F + y, -43, y % 3 == 1 ? "hazard" : "titanium_panel"); }
         for (int x = 20; x <= 24; x++) for (int z = -46; z <= -43; z++) { v.put(x, F + 7, z, z == -43 || z == -46 ? "panel_waste" : "greeble"); }
@@ -284,7 +297,7 @@ final class Rooms {
         v.task("07/tray1", 16, -48, "south"); v.task("07/tray2", 21, -47, "south"); v.task("07/tray3", 26, -45, "south"); v.task("07/cards", 33, -39, "west"); v.task("07/harvest", 11, -36, "east"); v.area(14, 14, -31);
         v.tree(20, -37, "leaves_green", 5, 2); v.tree(27, -34, "leaves_magenta", 3, 1);
         // stream with a stepping bridge
-        for (int x = 14; x <= 31; x++) { int z = -42; if (x >= 21 && x <= 22 || x >= 25 && x <= 29 || x == 14) continue; v.floor(x, z, "water_block"); }
+        for (int x = 14; x <= 31; x++) { int z = -42; if (x >= 21 && x <= 22 || x >= 26 && x <= 28 || x == 14) continue; v.floor(x, z, "water_block"); }
         for (int[] b : new int[][]{{14, -46}, {24, -46}, {29, -44}, {31, -42}, {19, -49}}) { v.put(b[0], b[1], "planter_ivory"); v.put(b[0], F + 1, b[1], "leaves_deep"); if (b[0] != 14) v.put(b[0], F + 2, b[1], "leaves_green"); }
         for (int x = 20; x <= 24; x++) { v.put(x, -29, "planter_ivory"); v.put(x, F + 1, -29, "crop"); }
         for (int x = 20; x <= 24; x += 2) { v.set(x, F + 7, -29, "vine"); }

@@ -37,21 +37,21 @@ public final class Lights {
         for (int x = -54; x <= 54; x++) for (int z = -54; z <= 54; z++) {
             if (Math.floorMod(x, 5) != 0 || Math.floorMod(z + (Math.floorMod(x, 10) == 0 ? 0 : 3), 6) != 0) continue;
             double r = Math.hypot(x, z); if (r > 53) continue;
-            for (int y : r < 30 ? new int[]{67, 73, 79} : new int[]{67}) if (d.get(x, y, z) == null && !enclosed(d, x, y, z, r) && d.get(x, y - 1, z) == null) d.set(x, y, z, "light[level=15]");
+            for (int y : r < 30 ? new int[]{67, 73, 79} : new int[]{67, 70}) if (d.get(x, y, z) == null && !enclosed(d, x, y, z, r) && d.get(x, y - 1, z) == null) d.set(x, y, z, "light[level=15]");
         }
         Lights l = new Lights(d);
         for (int pass = 0; pass < 2; pass++) for (int y = Deck.F; y <= 85; y++) for (int x = -54; x <= 54; x++) for (int z = -54; z <= 54; z++) {
             double r = Math.hypot(x, z); if (r > 53.9 || y >= 77 && r > 29.6) if (!(y < 80 && r < 53.9)) continue;
             if (d.get(x, y, z) != null || enclosed(d, x, y, z, r)) continue;
             boolean stand = solidTop(d.get(x, y - 1, z)) && d.get(x, y + 1, z) == null;
-            int want = pass == 0 ? (stand ? 12 : 99) : 8;
+            int want = pass == 0 ? (stand ? 12 : 99) : 11;
             if (pass == 0 && !stand || pass == 1 && (x + y + z) % 3 != 0) continue;
             if (l.at(x, y, z) >= want) continue;
             for (int[] o : new int[][]{{2, 2, 2}, {1, 2, 1}, {0, 2, 0}, {2, 1, 0}, {0, 1, 2}, {0, 1, 0}, {0, 0, 0}}) {
                 int X = x + o[0], Y = y + o[1], Z = z + o[2];
                 if (d.get(X, Y, Z) != null || enclosed(d, X, Y, Z, Math.hypot(X, Z)) || Y >= 72 && Y <= 75 && duct(d, X, Y, Z)) continue;
                 if (o[0] + o[2] > 1 && (d.opaque(x + 1, Y, z) || d.opaque(x, Y, z + 1) || d.opaque(x + 1, Y, z + 1))) continue;
-                d.set(X, Y, Z, "light[level=" + (pass == 0 ? 15 : 12) + "]"); l.seed(X, Y, Z, pass == 0 ? 15 : 12); l.run(); break;
+                d.set(X, Y, Z, "light[level=" + (pass == 0 ? 15 : 14) + "]"); l.seed(X, Y, Z, pass == 0 ? 15 : 14); l.run(); break;
             }
         }
     }

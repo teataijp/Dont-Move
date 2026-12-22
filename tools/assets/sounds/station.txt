@@ -1,0 +1,12 @@
+station.fan | large industrial turbine exhaust spinning up, roaring steadily, then winding down; ends inside 3 s | 3.0 | 2
+station.steam | pressurised steam jet bursting from a pipe, bright hiss with a soft tail | 1.7 | 3
+station.water_jet | heavy water jet hitting a wall and floor, wet and full, with splashing tail | 2.0 | 3
+station.arc | electrical arc between two coils, irregular loud crackle and buzz | 1.5 | 3
+station.sizzle | hot oil and metal sizzling on an industrial stove | 3.0 | 2
+station.crusher | hydraulic press slamming shut on scrap, deep metal impact then slow hydraulic retreat | 2.3 | 2
+station.incinerator | gas burners igniting in a closed chamber, whoosh into a steady furnace roar | 3.0 | 2
+station.vanes | heavy reactor control vanes sweeping past, low rotating whoosh and motor hum, loopable | 3.0 | 2
+station.turbine | turbine rotor hum with blade pass flutter, loopable | 3.0 | 2
+station.klaxon | short two-tone machine warning klaxon, muffled, clearly industrial | 1.5 | 1
+station.valve_hiss | small valve releasing before a jet, quiet warning hiss with a tick | 0.8 | 3
+station.crane_move | overhead gantry crane starting, electric motor and rail rumble, stopping with a clunk | 7.0 | 1

@@ -75,7 +75,7 @@ def glowbar(t, x0, y0, x1, y1, col, core=.75):
 
 def empty(name): t = T(name, grain=0, blotch=0, alpha=0); return t
 
-IVORY, TITAN, ALU = hexc(0xEAE6E8), hexc(0x23252F), hexc(0xA9B1BD)
+IVORY, TITAN, ALU = hexc(0xEAE6E8), hexc(0x23252F), hexc(0xAAB6CC)
 WOOD, WOOD2 = hexc(0xA8713F), hexc(0x5B3A26)
 WARM = hexc(0xFFC98A)
 CYAN = hexc(0x35E6FF)
@@ -222,13 +222,13 @@ def tex_composites():
     t = T('hull', IVORY * .93, .012, .03); t.panel()
     for x0, y0, x1, y1 in ((0, 0, 40, 24), (40, 0, 64, 40), (0, 24, 24, 64), (24, 40, 64, 64), (24, 24, 40, 40)):
         t.mul(x0, y0, x1, y1, 1 + t.r.uniform(-.07, .05)).panel(x0, y0, x1, y1, .7, 1.05, .93)
-    t.inset(28, 28, 36, 36, .5); t.save()
+    t.save()
     t = T('hull_dark', TITAN * 1.25, .02, .04)
     for x0, y0, x1, y1 in ((0, 0, 24, 40), (24, 0, 64, 20), (24, 20, 48, 64), (48, 20, 64, 64), (0, 40, 24, 64)):
         t.mul(x0, y0, x1, y1, 1 + t.r.uniform(-.15, .2)).panel(x0, y0, x1, y1, .55, 1.5, .8)
     t.save()
     # brushed duct plating
-    t = T('duct', ALU * .80, 0, .02).brush(.05, 1)
+    t = T('duct', ALU * .92, 0, .02).brush(.05, 1)
     for y in (0, 32): t.mul(0, y, S, y + 2, .55).mul(0, y + 2, S, y + 5, 1.18).mul(0, y + 28, S, y + 32, .8)
     for x in (6, 22, 38, 54):
         for y in (3, 35): t.bolt(x, y)

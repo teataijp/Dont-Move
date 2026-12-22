@@ -31,7 +31,7 @@ final class Ducts {
             for (int i = -1; i <= 1 && !near; i++) for (int j = -1; j <= 1; j++) near |= in.contains(Deck.key(x + i, 0, z + j));
             if (!near) continue; d.ducts.add(Deck.key(x, 0, z));
             for (int y = Deck.GRATE; y <= Deck.DUCT + 2; y++) d.set(x, y, z, inside && (y == Deck.DUCT || y == Deck.DUCT + 1) ? null : "duct");
-            if (inside && Math.floorMod(x * 3 + z * 5, 17) == 0) d.set(x, Deck.DUCT + 1, z, "light[level=9]");
+            if (inside && Math.floorMod(x * 3 + z * 5, 17) == 0) d.set(x, Deck.DUCT + 1, z, "light[level=12]");
         }
         int[][] part = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
         for (Deck.VentAt v : d.vents) {

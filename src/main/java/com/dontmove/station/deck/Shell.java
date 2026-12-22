@@ -28,7 +28,38 @@ final class Shell {
             else if (r < OUT1) wedge(d, x, z, r, off, w);
             if (r >= RING0 && r < OUT1 + .6) roofs(d, x, z, r, deg, off, w);
         }
+        roofscape(d);
     }
+
+    /** Roofscape seen from the shuttle: vaults, solar wings, dishes, stacks and beacons. */
+    private static void roofscape(Deck d) {
+        for (int w = 0; w < 12; w++) {
+            int top = roof(w) + 1; String k = KEY[w]; double b = Math.toRadians(w * 30);
+            for (int x = -56; x <= 56; x++) for (int z = -56; z <= 56; z++) {
+                double r = Math.hypot(x, z), off = Math.toDegrees(Math.atan2(x, -z)) - w * 30; off = ((off + 540) % 360) - 180; if (Math.abs(off) > 13.2 || r < 33.5 || r > 53) continue;
+                double t = Math.sin(Math.toRadians(off)) * r;
+                if (w == 10) { if (r > 35.2 && r < 50.6 && Math.abs(off) < 10.5) for (int y = ceil(w) + 1; y <= top; y++) { Spec s = d.get(x, y, z); if (s == null || !s.toString().equals("duct")) d.set(x, y, z, y == top ? null : y == top - 1 ? "glass_clear" : (String) null); } continue; }
+                if (Math.abs(t) < 3.4 && r > 35 && r < 51) { d.set(x, top, z, Math.abs(t) > 2.5 || r < 36 || r > 50 ? "hull_dark" : (int) r % 5 == 0 ? "strip_" + k + (Math.abs(Math.sin(b)) > .5 ? "[axis=z]" : "[axis=x]") : "hull"); if (Math.abs(t) < 1.6 && r > 36.5 && r < 49.5) d.set(x, top + 1, z, (int) r % 4 == 0 ? "titanium_rib" : "hull"); }
+                else if (Math.abs(off) > 7 && Math.abs(off) < 12 && r > 36 && r < 49 && (int) (r / 1.0) % 5 != 0) d.set(x, top, z, "titanium_tile");
+            }
+            int mx = (int) Math.round(Math.sin(b) * 52.5), mz = (int) Math.round(-Math.cos(b) * 52.5);
+            if (w % 2 == 1) { for (int y = 0; y < 6; y++) d.set(mx, top + y, mz, y == 5 ? "strip_" + k : y == 0 ? "greeble" : "rod"); } else { d.set(mx, top, mz, "greeble"); d.set(mx, top + 1, mz, "lamp_cool"); }
+        }
+        // floodlights keep the hull readable from the shuttle
+        for (int a = 0; a < 360; a += 5) {
+            double b = Math.toRadians(a), s = Math.sin(b), c = -Math.cos(b); int w = (int) Math.floor((a + 15) / 30.0) % 12;
+            for (int y : new int[]{66, 73}) glow(d, s * 59.5, y + a % 10 / 5 * 2, c * 59.5);
+            if (a % 10 == 0) { glow(d, s * 50, roof(w) + 4, c * 50); glow(d, s * 34, 84, c * 34); } if (a % 15 == 0) glow(d, s * 41, roof(w) + 4, c * 41); if (a % 30 == 0) glow(d, s * 25, 91, c * 25);
+        }
+        // glazed dome over the oculus and a crown of lights around the drum
+        for (int x = -32; x <= 32; x++) for (int z = -32; z <= 32; z++) {
+            double r = Math.hypot(x, z), rad = Math.abs((Math.toDegrees(Math.atan2(x, -z)) + 367.5) % 15 - 7.5) * Math.PI / 180 * r;
+            for (int y = 88; y <= 92; y++) { double e = Math.sqrt(r * r + (y - 86) * (y - 86) * 3.2); if (e >= 10 && e < 11.2 && r > 0) d.set(x, y, z, rad < .5 ? "hull_dark" : "glass_clear"); }
+            if (r > 29.2 && r < 31.6) d.set(x, 89, z, rad < 1 ? "lamp_warm" : "hull_dark"); else if (r >= 13 && r < 14.2) d.set(x, 88, z, rad < .8 ? "lamp_cool" : "hull_dark"); else if (r > 20.4 && r < 21.6) d.set(x, 88, z, "strip_atrium");
+        }
+    }
+
+    private static void glow(Deck d, double x, int y, double z) { int X = (int) Math.round(x), Z = (int) Math.round(z); if (d.get(X, y, Z) == null) d.set(X, y, Z, "light[level=15]"); }
 
     private static void hull(Deck d, int x, int z, double r, double deg, int w) {
         double rib = Math.abs((deg + 3.75) % 7.5 - 3.75) * Math.PI / 180 * r; int top = roof(w);

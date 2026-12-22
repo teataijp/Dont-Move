@@ -118,6 +118,12 @@ public final class Audit {
             double x = pad.x() + ex, y = pad.y() + ey, z = pad.z() + ez;
             for (double mx = -2.4; mx <= 2.41; mx += .4) for (double mz = -1; mz <= 1.01; mz += .5) for (double my = .1; my <= 6; my += .5) { rays++; if (clear(x, y, z, mon.x() + mx, mon.y() + my, mon.z() + mz)) { bad.add("pad eye " + ex + "," + ey + "," + ez + " sees monitor point " + mx + "," + my + "," + mz); return; } }
         }
+        // third-person cameras: four blocks from any eye on the pad in every direction, stopped by walls like the real one
+        for (double ex = -1.4; ex <= 1.41; ex += 1.4) for (double ez = -1.4; ez <= 1.41; ez += 1.4) for (int yaw = 0; yaw < 360; yaw += 12) for (int pitch = -40; pitch <= 60; pitch += 20) {
+            double a = Math.toRadians(yaw), b = Math.toRadians(pitch), x = pad.x() + ex, y = pad.y() + 1.62, z = pad.z() + ez, cx = x + Math.cos(a) * Math.cos(b) * 4, cy = y + Math.sin(b) * 4, cz = z + Math.sin(a) * Math.cos(b) * 4;
+            if (!clear(x, y, z, cx, cy, cz)) continue;
+            for (double mx = -1; mx <= 5; mx += .75) for (double mz = -1; mz <= 1.9; mz += .7) for (double my = .1; my <= 6; my += .9) { rays++; if (clear(cx, cy, cz, mon.x() + mx, mon.y() + my, mon.z() + mz)) { bad.add("third-person camera at " + cx + "," + cy + "," + cz + " sees monitor side point " + mx + "," + my + "," + mz); return; } }
+        }
         info.add("pad rays blocked " + rays);
     }
 

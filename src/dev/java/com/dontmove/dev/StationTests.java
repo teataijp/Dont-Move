@@ -105,7 +105,7 @@ public final class StationTests {
 
     private static void moving(TestCtx t) throws Exception {
         loaded(t); Bot belt = t.bot("Belt"), rider = t.bot("Rider");
-        BlockPos b = t.get(() -> { for (BlockPos p : BlockPos.betweenClosed(-56, 64, -56, 56, 64, 56)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor"))) return p.immutable(); throw new AssertionError("no conveyor"); });
+        BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-56, 64, -56, 56, 64, 56)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
         t.run(() -> belt.player.teleportTo(b.getX() + .5, 64.9, b.getZ() + .5)); t.ticks(4); Vec3 a = t.get(() -> belt.player.position());
         // the same move-then-friction step a real client runs for its own player
         t.run(() -> { belt.physics = false; var p = belt.player; p.setDeltaMovement(Vec3.ZERO); for (int i = 0; i < 20; i++) { Vec3 v = p.getDeltaMovement(); p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(v.x, -.08, v.z)); p.setDeltaMovement(p.getDeltaMovement().multiply(.546, 0, .546)); } });
