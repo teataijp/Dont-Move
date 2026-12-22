@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/shuttle_gutter"},"facing=east":{"model":"dontmove:block/shuttle_gutter","y":90},"facing=south":{"model":"dontmove:block/shuttle_gutter","y":180},"facing=west":{"model":"dontmove:block/shuttle_gutter","y":270}}}

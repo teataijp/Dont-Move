@@ -1,0 +1,43 @@
+lobby.ball_bounce | rubber basketball bounce on a sprung floor, hollow and round | 0.35 | 4
+lobby.ball_throw | short cloth and air whoosh of a ball leaving the hands | 0.3 | 3
+lobby.rim | basketball glancing a metal rim, short ringing clank | 0.6 | 3
+lobby.net | ball swishing through a cord net | 0.5 | 3
+lobby.score | bright two note chime, scoreboard ticks up | 0.6 | 1
+lobby.pickup | soft grab of a small object | 0.2 | 3
+lobby.stow | object sliding into a padded locker | 0.4 | 2
+lobby.bowl_release | heavy ball set down and starting to roll on polished wood | 0.9 | 2
+lobby.bowl_thud | heavy resin ball knocking against wood | 0.4 | 3
+lobby.pins | wooden bowling pins clattering | 0.8 | 5
+lobby.lane_beep | friendly single beep from a lane computer | 0.25 | 1
+lobby.strike | short celebratory fanfare with three rising notes | 1.3 | 1
+lobby.pinset | mechanical pinsetter lowering and releasing pins | 1.4 | 1
+lobby.bowl_return | ball rumbling along a return track and stopping | 1.5 | 1
+lobby.cue_up | chalk twist on a cue tip | 0.5 | 2
+lobby.cue_hit | leather cue tip striking a ball | 0.15 | 3
+lobby.pool_click | two phenolic balls clicking | 0.12 | 4
+lobby.pool_rail | ball against a rubber cushion | 0.15 | 3
+lobby.pool_pocket | ball dropping into a pocket and rolling away underneath | 0.8 | 3
+lobby.pool_rack | fifteen balls being racked, wooden triangle lifted | 1.2 | 1
+lobby.gun_fire | toy-like light practice laser zap, clearly not a real weapon | 0.25 | 3
+lobby.gun_empty | dull plastic click | 0.12 | 2
+lobby.gun_rack | plastic gun slotting into a rack with a charging hum | 0.6 | 1
+lobby.target_hit | crisp metal plate ping with a tiny confirm tone | 0.45 | 3
+lobby.arcade_start | cheerful eight bit coin and start jingle | 0.9 | 1
+lobby.arcade_over | eight bit descending game over jingle | 1.0 | 1
+lobby.arcade_hit | soft synth pluck | 0.12 | 2
+lobby.arcade_miss | low square wave buzz | 0.25 | 1
+lobby.arcade_move | tiny square wave blip | 0.06 | 1
+lobby.arcade_tone0 | square wave tone, E5 | 0.35 | 1
+lobby.arcade_tone1 | square wave tone, C#5 | 0.35 | 1
+lobby.arcade_tone2 | square wave tone, A4 | 0.35 | 1
+lobby.arcade_tone3 | square wave tone, E4 | 0.35 | 1
+lobby.photo_beep | camera countdown beep | 0.15 | 1
+lobby.photo_shutter | large camera shutter with flash charge whine | 0.8 | 1
+lobby.bag_hit | fist or body into a heavy leather bag with chain rattle | 0.5 | 4
+lobby.bag_ready | two rising ready blips | 0.3 | 1
+lobby.vend | vending machine coil turning, packet drops into the tray | 1.2 | 2
+lobby.deny | soft polite refusal double tone | 0.3 | 1
+lobby.sip | can opened and a short sip | 0.9 | 2
+lobby.munch | crunchy snack bite | 0.6 | 3
+lobby.terminal | glassy console wake up tone | 0.4 | 1
+lobby.return | warm teleport shimmer, setting someone down safely | 0.8 | 1

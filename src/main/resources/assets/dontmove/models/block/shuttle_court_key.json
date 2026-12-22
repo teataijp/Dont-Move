@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"dontmove:block/lobby/court_key","up":"dontmove:block/lobby/court_key","north":"dontmove:block/lobby/court_key","south":"dontmove:block/lobby/court_key","west":"dontmove:block/lobby/court_key","east":"dontmove:block/lobby/court_key","particle":"dontmove:block/lobby/court_key"}}
