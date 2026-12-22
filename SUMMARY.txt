@@ -1,0 +1,283 @@
+commit 09df5ee87dc7ba49898738fcb95d6ad589752a67  tour tour/all  2026-12-22T10:48:11Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/all: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/all: shot shuttle-first-person size=1280x720 brightness=36 varied=99%
+[DMTEST]   tour/all: shot shuttle-third-person size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot shuttle-overview-a size=1280x720 brightness=48 varied=99%
+[DMTEST]   tour/all: shot shuttle-overview-b size=1280x720 brightness=45 varied=99% (world still loading)
+[DMTEST]   tour/all: shot shuttle-window size=1280x720 brightness=48 varied=99%
+[DMTEST]   tour/all: shot exterior size=1280x720 brightness=41 varied=99%
+[DMTEST]   tour/all: STEP OK shuttle 47614 ms
+[DMTEST]   tour/all: STEP OK arrival 0 ms
+[DMTEST]   tour/all: shot lobby-shuttle_sofa size=1280x720 brightness=43 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_counter size=1280x720 brightness=44 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_planter size=1280x720 brightness=44 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_stool size=1280x720 brightness=44 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_pendant size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_table size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_lamp_table size=1280x720 brightness=51 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_pit size=1280x720 brightness=35 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_arcade size=1280x720 brightness=41 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_part size=1280x720 brightness=38 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_cue_rack size=1280x720 brightness=36 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_gutter size=1280x720 brightness=36 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_ball_rack size=1280x720 brightness=44 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_hoop size=1280x720 brightness=52 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_pool_end size=1280x720 brightness=43 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_sconce size=1280x720 brightness=45 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_pool size=1280x720 brightness=38 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_lane size=1280x720 brightness=38 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_booth size=1280x720 brightness=47 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_bag size=1280x720 brightness=38 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_bench size=1280x720 brightness=51 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_plinth size=1280x720 brightness=55 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_holo size=1280x720 brightness=49 varied=99%
+[DMTEST]   tour/all: shot lobby-shuttle_range size=1280x720 brightness=38 varied=99%
+[DMTEST]   tour/all: 36 distinct lobby fixtures
+[DMTEST]   tour/all: STEP OK shuttle-activities 103287 ms
+[DMTEST]   tour/all: shot host-panel size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot host-panel-scrolled size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: STEP OK host-panel 5768 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/all: shot reveal-alien-actor size=1280x720 brightness=18 varied=66%
+[DMTEST]   tour/all: shot reveal-alien-camera size=1280x720 brightness=98 varied=99%
+[DMTEST]   tour/all: shot active-alien size=1280x720 brightness=52 varied=99%
+[DMTEST]   tour/all: STEP OK round-alien 9364 ms
+[DMTEST]   tour/all: shot room-00-atrium size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot room-00-atrium-b size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot room-01-command-in size=1280x720 brightness=78 varied=99%
+[DMTEST]   tour/all: shot room-01-command-out size=1280x720 brightness=61 varied=99%
+[DMTEST]   tour/all: shot room-02-communications-in size=1280x720 brightness=65 varied=99%
+[DMTEST]   tour/all: shot room-02-communications-out size=1280x720 brightness=70 varied=99%
+[DMTEST]   tour/all: shot room-03-laboratory-in size=1280x720 brightness=81 varied=99%
+[DMTEST]   tour/all: shot room-03-laboratory-out size=1280x720 brightness=82 varied=99%
+[DMTEST]   tour/all: shot room-04-medical-in size=1280x720 brightness=88 varied=99%
+[DMTEST]   tour/all: shot room-04-medical-out size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot room-05-engineering-in size=1280x720 brightness=56 varied=99%
+[DMTEST]   tour/all: shot room-05-engineering-out size=1280x720 brightness=65 varied=99%
+[DMTEST]   tour/all: shot room-06-reactor-in size=1280x720 brightness=56 varied=99%
+[DMTEST]   tour/all: shot room-06-reactor-out size=1280x720 brightness=53 varied=99%
+[DMTEST]   tour/all: shot room-07-life_support-in size=1280x720 brightness=71 varied=99%
+[DMTEST]   tour/all: shot room-07-life_support-out size=1280x720 brightness=63 varied=99%
+[DMTEST]   tour/all: shot room-08-waste-in size=1280x720 brightness=53 varied=99%
+[DMTEST]   tour/all: shot room-08-waste-out size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot room-09-cargo-in size=1280x720 brightness=63 varied=99%
+[DMTEST]   tour/all: shot room-09-cargo-out size=1280x720 brightness=68 varied=99%
+[DMTEST]   tour/all: shot room-10-cafeteria-in size=1280x720 brightness=74 varied=99%
+[DMTEST]   tour/all: shot room-10-cafeteria-out size=1280x720 brightness=72 varied=99%
+[DMTEST]   tour/all: shot room-11-hydroponics-in size=1280x720 brightness=74 varied=99%
+[DMTEST]   tour/all: shot room-11-hydroponics-out size=1280x720 brightness=73 varied=99%
+[DMTEST]   tour/all: shot room-12-lounge-in size=1280x720 brightness=64 varied=99%
+[DMTEST]   tour/all: shot room-12-lounge-out size=1280x720 brightness=51 varied=99%
+[DMTEST]   tour/all: shot atrium-first-person size=1280x720 brightness=102 varied=99%
+[DMTEST]   tour/all: STEP OK rooms 147034 ms
+[DMTEST]   tour/all: shot tab-map size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot tab-map-closed size=1280x720 brightness=102 varied=99%
+[DMTEST]   tour/all: STEP OK map 3899 ms
+[DMTEST]   tour/all: shot vent-atrium size=1280x720 brightness=74 varied=99%
+[DMTEST]   tour/all: shot vent-engineering size=1280x720 brightness=48 varied=99%
+[DMTEST]   tour/all: STEP OK vents 8878 ms
+[DMTEST]   tour/all: shot task-task_07 size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot task-task_07-prompt size=1280x720 brightness=73 varied=99%
+[DMTEST]   tour/all: shot task-task_07-use size=1280x720 brightness=73 varied=99%
+[DMTEST]   tour/all: shot task-task_02 size=1280x720 brightness=62 varied=99%
+[DMTEST]   tour/all: shot task-task_02-prompt size=1280x720 brightness=35 varied=99%
+[DMTEST]   tour/all: shot task-task_02-use size=1280x720 brightness=51 varied=99%
+[DMTEST]   tour/all: shot task-task_03 size=1280x720 brightness=55 varied=99%
+[DMTEST]   tour/all: shot task-task_03-prompt size=1280x720 brightness=49 varied=99%
+[DMTEST]   tour/all: shot task-task_03-use size=1280x720 brightness=50 varied=99%
+[DMTEST]   tour/all: shot task-task_04 size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot task-task_04-prompt size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot task-task_04-use size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: STEP OK tasks 39963 ms
+[DMTEST]   tour/all: 75 items: [mop, sample_rack, data_cartridge, mouse, foam_dart, mask, calculator, crowbar, mug, briefcase, pan, pill_bottle, plush_toy, pen, cushion, pressure_monitor, rubber_duck, microscope_slide, squeeze_bottle, knife, rubber_chicken, plate, pool_cue, toolbox, numbered_mug, taser, keyboard, hammer, desk_phone, burger, air_horn, wet_floor_sign, vial, battery, rolling_pin, desert_eagle, banana_peel, bowling_pin, bread, parcel, stapler, wrench, filter_cartridge, cable_spool, trash_bag, screwdriver, papers, chemical_container, cup_noodles, coolant_cell, foam_launcher, specimen_jar, soda, trowel, basketball, banana, plant_tray, bulb_horn, extinguisher, antenna, chair, syringe, fork, spoon, crushed_can, gloves, shotgun, health_scanner, magazine, pool_ball, bowling_ball, watering_can, fuel_container, traffic_cone, clipboard]
+[DMTEST]   tour/all: shot item-mop-fp size=1280x720 brightness=88 varied=99%
+[DMTEST]   tour/all: shot item-sample_rack-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-data_cartridge-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-mouse-fp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-foam_dart-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-mask-fp size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot item-calculator-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-tp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-aim size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-aim-tp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-fire size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-crowbar-fire-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-mug-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-briefcase-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-pan-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-pill_bottle-fp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-plush_toy-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-pen-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-cushion-fp size=1280x720 brightness=88 varied=99%
+[DMTEST]   tour/all: shot item-pressure_monitor-fp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-rubber_duck-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-microscope_slide-fp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-squeeze_bottle-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-knife-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-knife-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-knife-aim size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-knife-aim-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-knife-fire size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-knife-fire-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-rubber_chicken-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-plate-fp size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: shot item-pool_cue-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-toolbox-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-numbered_mug-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-taser-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-taser-tp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-taser-aim size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-taser-aim-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-taser-fire size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-taser-fire-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-keyboard-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-hammer-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-desk_phone-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-burger-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-air_horn-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-wet_floor_sign-fp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-vial-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-battery-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-rolling_pin-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-aim size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-aim-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-fire size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-desert_eagle-fire-tp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-banana_peel-fp size=1280x720 brightness=98 varied=99%
+[DMTEST]   tour/all: shot item-bowling_pin-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-bread-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-parcel-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-stapler-fp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-wrench-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-filter_cartridge-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-cable_spool-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-trash_bag-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-screwdriver-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-papers-fp size=1280x720 brightness=102 varied=99%
+[DMTEST]   tour/all: shot item-chemical_container-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-cup_noodles-fp size=1280x720 brightness=96 varied=99%
+[DMTEST]   tour/all: shot item-coolant_cell-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-foam_launcher-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-specimen_jar-fp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-soda-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-trowel-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-basketball-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-banana-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-plant_tray-fp size=1280x720 brightness=90 varied=99%
+[DMTEST]   tour/all: shot item-bulb_horn-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-extinguisher-fp size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot item-antenna-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-chair-fp size=1280x720 brightness=82 varied=99%
+[DMTEST]   tour/all: shot item-syringe-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-fork-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-spoon-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-crushed_can-fp size=1280x720 brightness=95 varied=99%
+[DMTEST]   tour/all: shot item-gloves-fp size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-fp size=1280x720 brightness=86 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-tp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-aim size=1280x720 brightness=89 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-aim-tp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-fire size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot item-shotgun-fire-tp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-health_scanner-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-magazine-fp size=1280x720 brightness=93 varied=99%
+[DMTEST]   tour/all: shot item-pool_ball-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-bowling_ball-fp size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot item-watering_can-fp size=1280x720 brightness=90 varied=99%
+[DMTEST]   tour/all: shot item-fuel_container-fp size=1280x720 brightness=92 varied=99%
+[DMTEST]   tour/all: shot item-traffic_cone-fp size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot item-clipboard-fp size=1280x720 brightness=101 varied=99%
+[DMTEST]   tour/all: STEP OK items 140956 ms
+[DMTEST]   tour/all: shot ragdoll-start size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: shot ragdoll-first-person size=1280x720 brightness=98 varied=99%
+[DMTEST]   tour/all: shot ragdoll-rest size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: shot ragdoll-recovering size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: shot ragdoll-recovered size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: recovery error 0.000 blocks
+[DMTEST]   tour/all: STEP OK ragdoll 13166 ms
+[DMTEST]   tour/all: shot morph-1 size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: shot morph-2 size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot morph-3 size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot morph-4 size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot morph-5 size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot creature-front size=1280x720 brightness=91 varied=99%
+[DMTEST]   tour/all: shot creature-back size=1280x720 brightness=88 varied=99%
+[DMTEST]   tour/all: shot creature-side size=1280x720 brightness=99 varied=99%
+[DMTEST]   tour/all: shot creature-claw size=1280x720 brightness=99 varied=99%
+[DMTEST]   tour/all: shot creature-tail size=1280x720 brightness=99 varied=99%
+[DMTEST]   tour/all: STEP OK morph 20030 ms
+[DMTEST]   tour/all: shot creature-fp-silent size=1280x720 brightness=87 varied=99%
+[DMTEST]   tour/all: shot creature-fp-pulse size=1280x720 brightness=86 varied=99%
+[DMTEST]   tour/all: shot creature-fp-listen size=1280x720 brightness=79 varied=99%
+[DMTEST]   tour/all: STEP OK creature-view 11871 ms
+[DMTEST]   tour/all: shot crawl-wall size=1280x720 brightness=53 varied=99%
+[DMTEST]   tour/all: shot crawl-wall-fp size=1280x720 brightness=62 varied=99%
+[DMTEST]   tour/all: shot crawl-high size=1280x720 brightness=44 varied=99%
+[DMTEST]   tour/all: shot crawl-high-fp size=1280x720 brightness=56 varied=99%
+[DMTEST]   tour/all: STEP OK surface-crawl 11954 ms
+[DMTEST]   tour/all: STEP FAIL grab-throw: java.lang.AssertionError: timed out waiting for: captured
+[DMTEST]   tour/all: shot revert-mid size=1280x720 brightness=82 varied=99%
+[DMTEST]   tour/all: shot revert-done size=1280x720 brightness=82 varied=99%
+[DMTEST]   tour/all: STEP OK revert 3382 ms
+[DMTEST]   tour/all: shot corpse size=1280x720 brightness=116 varied=99%
+[DMTEST]   tour/all: STEP OK corpse 5259 ms
+[DMTEST]   tour/all: shot ghost-first-person size=1280x720 brightness=100 varied=99%
+[DMTEST]   tour/all: shot ghost-self size=1280x720 brightness=97 varied=99%
+[DMTEST]   tour/all: shot ghost-hidden-from-living size=1280x720 brightness=65 varied=99%
+[DMTEST]   tour/all: STEP OK ghost 4997 ms
+[DMTEST]   tour/all: shot results-aliens-lineup size=1280x720 brightness=30 varied=99%
+[DMTEST]   tour/all: shot results-aliens-lineup-b size=1280x720 brightness=20 varied=99%
+[DMTEST]   tour/all: shot results-aliens-stats size=1280x720 brightness=20 varied=99%
+[DMTEST]   tour/all: shot results-aliens-awards size=1280x720 brightness=77 varied=99%
+[DMTEST]   tour/all: shot lobby-after-aliens size=1280x720 brightness=77 varied=99%
+[DMTEST]   tour/all: STEP OK results-aliens 14983 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/all: shot reveal-citizen-actor size=1280x720 brightness=26 varied=66%
+[DMTEST]   tour/all: shot reveal-citizen-camera size=1280x720 brightness=18 varied=66%
+[DMTEST]   tour/all: shot active-citizen size=1280x720 brightness=94 varied=99%
+[DMTEST]   tour/all: STEP OK round-citizen 6988 ms
+[DMTEST]   tour/all: shot results-citizens-lineup size=1280x720 brightness=32 varied=99%
+[DMTEST]   tour/all: shot results-citizens-lineup-b size=1280x720 brightness=33 varied=99%
+[DMTEST]   tour/all: shot results-citizens-stats size=1280x720 brightness=23 varied=99%
+[DMTEST]   tour/all: shot results-citizens-awards size=1280x720 brightness=77 varied=99%
+[DMTEST]   tour/all: shot lobby-after-citizens size=1280x720 brightness=76 varied=99%
+[DMTEST]   tour/all: STEP OK results-citizens 14013 ms
+[DMTEST]   tour/all: PERF ATRIUM Actor frames=20 avgMs=332.7 p50Ms=331.2 p95Ms=386.2 p99Ms=386.2 maxMs=386.2
+[DMTEST]   tour/all: PERF ATRIUM Camera frames=20 avgMs=337.7 p50Ms=335.5 p95Ms=417.8 p99Ms=417.8 maxMs=417.8
+[DMTEST]   tour/all: PERF REACTOR Actor frames=30 avgMs=220.7 p50Ms=222.6 p95Ms=283.7 p99Ms=291.3 maxMs=291.3
+[DMTEST]   tour/all: PERF REACTOR Camera frames=25 avgMs=266.1 p50Ms=250.5 p95Ms=337.8 p99Ms=355.0 maxMs=355.0
+[DMTEST]   tour/all: PERF server tick p50=2.27 ms p95=5.84 ms max=7.00 ms
+[DMTEST]   tour/all: STEP OK performance 35856 ms
+[DMTEST]   tour/all: Actor glErrors={} heapMb=474
+[DMTEST]   tour/all: Camera glErrors={} heapMb=531
+[DMTEST]   tour/all: STEP OK gl-errors 1231 ms
+[DMTEST]   tour/all: TOUR ok=22 skipped=0 failed=[grab-throw]
+[DMTEST] FAIL tour/all : java.lang.AssertionError: tour steps failed: [grab-throw]
+[DMTEST] SUITE FAIL passed=0 skipped=0 failed=1 [tour/all]
+INTEGRATED SERVER OK
+--- errors in server
+342:[10:45:30] [dm-tests/ERROR] [co.do.DontMove/]: tour step grab-throw
+395:[10:47:18] [dm-tests/ERROR] [co.do.DontMove/]: fixture failed
+--- errors in client-Actor
+188:[10:35:01] [Worker-Main-1/ERROR] [minecraft/ModelManager]: Failed to load model dontmove:models/block/station/sink.json
+189:com.google.gson.JsonParseException: Expected between 1 and 6 unique faces, got 0
+215:[10:35:04] [Worker-Main-1/WARN] [minecraft/ModelBakery]: Unable to load model: 'dontmove:block/station/sink' referenced from: dontmove:block/station/sink: java.io.FileNotFoundException: dontmove:models/block/station/sink.json
+296:[10:35:28] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+188:[10:35:06] [Worker-Main-1/ERROR] [minecraft/ModelManager]: Failed to load model dontmove:models/block/station/sink.json
+189:com.google.gson.JsonParseException: Expected between 1 and 6 unique faces, got 0
+215:[10:35:09] [Worker-Main-1/WARN] [minecraft/ModelBakery]: Unable to load model: 'dontmove:block/station/sink' referenced from: dontmove:block/station/sink: java.io.FileNotFoundException: dontmove:models/block/station/sink.json
+266:[10:35:29] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Solo
+188:[10:47:39] [Worker-Main-1/ERROR] [minecraft/ModelManager]: Failed to load model dontmove:models/block/station/sink.json
+189:com.google.gson.JsonParseException: Expected between 1 and 6 unique faces, got 0
+215:[10:47:40] [Worker-Main-1/WARN] [minecraft/ModelBakery]: Unable to load model: 'dontmove:block/station/sink' referenced from: dontmove:block/station/sink: java.io.FileNotFoundException: dontmove:models/block/station/sink.json
+287:[10:47:50] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
