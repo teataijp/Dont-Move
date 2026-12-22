@@ -89,5 +89,5 @@ public final class AlienView {
         return 360 * k * k * (3 - 2 * k) % 360;
     }
 
-    Vector3d up() { return surface != null ? new Vector3d(surface.up) : new Vector3d(0, 1, 0); }
+    public Vector3d up() { return surface != null ? new Vector3d(surface.up) : new Vector3d(0, 1, 0); }
 }

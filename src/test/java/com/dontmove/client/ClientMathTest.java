@@ -33,6 +33,8 @@ public class ClientMathTest {
             new Matrix4f(v).invert().transform(world);
             Vector4f clip = new Matrix4f(p).mul(v).transform(new Vector4f(world)), cam = new Matrix4f(bob).mul(v).transform(new Vector4f(world));
             near(i.linear(clip.z / clip.w * .5f + .5f), -cam.z, d * .02, "linear depth at " + d);
+            Vector3f at = i.rotation.transform(new Vector3f(world.x, world.y, world.z)).add(i.offset); // where shadows and lights are placed
+            near(at.distance(cam.x, cam.y, cam.z), 0, .002 + d * 1e-4, "camera space point at " + d);
         }
         Vector3f s = i.screen(new Matrix4f(v).invert().transformDirection(new Vector3f(0, 0, -1)), new Vector3f());
         ok(s.z > .9f && Math.abs(s.x - .5f) < .1f && Math.abs(s.y - .5f) < .1f, "forward is near the centre " + s);

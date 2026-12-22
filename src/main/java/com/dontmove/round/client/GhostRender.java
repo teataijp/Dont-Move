@@ -1,5 +1,6 @@
 package com.dontmove.round.client;
 
+import com.dontmove.DontMove;
 import com.dontmove.client.ClientState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /** Draws ghosts for other ghosts: their own skin, translucent, self-lit and tinted blue, inside a faint halo. */
 final class GhostRender {
+    private static final RenderType GLOW = RenderType.eyes(DontMove.id("textures/misc/white.png"));
     private static boolean nested;
     private GhostRender() {}
 
@@ -28,7 +30,8 @@ final class GhostRender {
             pose.pushPose();
             pose.translate(0, -0.03, 0);
             pose.scale(1.09f, 1.04f, 1.09f);
-            draw(e, p, pose, new Tint(source, body, 0.15f, 0.55f, 1f, 0.12f + 0.08f * pulse));
+            // Additive, so dark skins still read as a pale blue light rather than a grey shape.
+            draw(e, p, pose, new Tint(source, GLOW, 0.05f + 0.03f * pulse, 0.17f + 0.07f * pulse, 0.32f + 0.10f * pulse, 1));
             pose.popPose();
         } finally { nested = false; }
     }

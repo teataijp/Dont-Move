@@ -63,6 +63,7 @@ public class GL11C {
   public static String glGetProgramInfoLog(int p, int m) { return log("glGetProgramInfoLog", p); } public static String glGetShaderInfoLog(int p, int m) { return log("glGetShaderInfoLog", p); }
   static void mat(String n, int l, float[] m) { try { MemorySegment.copy(m, 0, T, JAVA_FLOAT, 0, m.length); cache(n, FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, JAVA_BYTE, ADDRESS)).invokeExact(l, 1, (byte) 0, T); } catch (Throwable x) { throw new RuntimeException(x); } }
   public static void glUniformMatrix3fv(int l, boolean t, float[] m) { mat("glUniformMatrix3fv", l, m); } public static void glUniformMatrix4fv(int l, boolean t, float[] m) { mat("glUniformMatrix4fv", l, m); }
+  public static void glUniform4fv(int l, float[] v) { try (Arena a = Arena.ofConfined()) { cache("glUniform4fv", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, ADDRESS)).invokeExact(l, v.length / 4, a.allocateArray(JAVA_FLOAT, v)); } catch (Throwable x) { throw new RuntimeException(x); } }
   public static int[] read(int w, int h) { try (Arena a = Arena.ofConfined()) { MemorySegment s = a.allocate((long) w * h * 4, 4); cache("glReadPixels", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, JAVA_INT, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS)).invokeExact(0, 0, w, h, 0x1908, 0x1401, s); return s.toArray(JAVA_INT); } catch (Throwable x) { throw new RuntimeException(x); } }
 }
 '''
