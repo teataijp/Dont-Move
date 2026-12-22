@@ -1,0 +1,58 @@
+# Creature and station cues seen in code while those modules were being written; their own files win when present.
+alien.step | heavy steps | 0.4 | 5
+alien.crawl_step | claws click | 0.25 | 6
+alien.tail_scrape | a tail scrapes | 0.8 | 5
+alien.tail_drop | a tail drops | 0.7 | 3
+alien.breath | something breathes | 1.8 | 5
+alien.skull_click | a skull clicks | 0.35 | 5
+alien.denied | short dry cue | 0.2 | 2
+alien.hurt | the creature shrieks | 0.7 | 5
+alien.stagger | the creature staggers | 1.0 | 3
+alien.morph_start | something is wrong with someone | 0.7 | 2
+alien.morph_spine | a spine cracks | 0.45 | 2
+alien.morph_claws | claws extend | 0.45 | 2
+alien.morph_skull | a skull splits open | 0.5 | 2
+alien.morph_tail | a tail unfurls | 0.6 | 2
+alien.revert | bones settle | 1.5 | 3
+alien.revert_forced | the creature collapses into a person | 1.2 | 2
+alien.claw_swing | claws slash | 0.35 | 5
+alien.claw_hit | claws strike | 0.4 | 4
+alien.lunge_charge | it coils | 0.7 | 3
+alien.lunge_leap | it lunges | 0.7 | 4
+alien.lunge_hit | a heavy hit | 0.5 | 3
+alien.lunge_miss | claws skid | 0.7 | 3
+alien.grab_reach | it reaches out | 0.45 | 3
+alien.grab_catch | it grabs someone | 0.7 | 3
+alien.stab | a tail stabs | 0.45 | 4
+alien.stab_hit | a tail strikes | 0.4 | 3
+alien.sweep | a tail sweeps | 0.65 | 4
+alien.sweep_hit | a heavy hit | 0.5 | 3
+alien.throw | it hurls someone | 0.7 | 3
+alien.listen | it listens | 1.4 | 2
+alien.struggle | someone struggles | 0.5 | 5
+alien.escape | someone breaks free | 0.7 | 3
+alien.attach | claws dig in | 0.4 | 3
+alien.detach | short dry cue | 0.45 | 3
+alien.vent_enter | something enters a vent | 0.8 | 3
+alien.vent_exit | a tail slides from a vent | 1.0 | 3
+alien.vent_move | something moves in the vents | 0.4 | 5
+alien.land | something heavy lands | 0.7 | 3
+alien.tail_rattle | a tail rattles | 0.9 | 4
+alien.tail_drag | a tail drags | 0.6 | 4
+alien.joint | joints crack | 0.5 | 5
+alien.claw_wall | claws scratch metal | 0.45 | 4
+station.fan | a fan roars | 3.42 | 3
+station.steam | steam blasts | 2.2 | 3
+station.water_jet | water jets | 2.2 | 3
+station.arc | electricity arcs | 1.4 | 3
+station.sizzle | a hot surface sizzles | 3.42 | 3
+station.crusher | the crusher slams | 2.4 | 3
+station.incinerator | the incinerator ignites | 3.0 | 2
+station.vanes | heavy vanes turn | 3.42 | 3
+station.turbine | a turbine whines | 3.42 | 3
+station.klaxon | a warning klaxon | 1.2 | 1
+station.valve_hiss | a valve hisses | 0.8 | 3
+station.crane_move | a crane moves | 3.0 | 2
+station.vent_open | a vent grate opens | 0.7 | 3
+station.vent_close | a vent grate shuts | 0.5 | 3
+station.step_overhead | footsteps overhead | 0.4 | 5

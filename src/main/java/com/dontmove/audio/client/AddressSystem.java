@@ -1,0 +1,65 @@
+package com.dontmove.audio.client;
+
+import com.dontmove.api.Sfx;
+import com.dontmove.client.ui.Ui;
+import com.dontmove.core.Room;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** Station address system: chime, synthetic voice from the nearest fixed ceiling speaker, and an on-screen caption. */
+final class AddressSystem {
+    private static final int CHIME = 34;
+    private static Component text;
+    private static int age, length;
+
+    private AddressSystem() {}
+
+    static void announce(int line, Vec3 ear) {
+        String key = "dontmove.pa." + line;
+        text = Component.translatable(key);
+        age = 0; length = CHIME + 64 + text.getString().length() * 6 / 5;
+        Vec3 at = speaker(ear);
+        play("pa.chime", at, 0.7f, 0);
+        play("pa.line_" + line, at, 0.9f, CHIME);
+    }
+
+    private static void play(String name, Vec3 at, float volume, int delay) {
+        var s = new SimpleSoundInstance(Sfx.event(name).getLocation(), SoundSource.VOICE, volume, 1, RandomSource.create(), false, 0, SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false);
+        var m = Minecraft.getInstance().getSoundManager();
+        if (delay == 0) m.play(s); else m.playDelayed(s, delay);
+    }
+
+    /** One speaker per department, four around the plaza, one in the shuttle. */
+    private static Vec3 speaker(Vec3 ear) {
+        if (ear.z < -98) return new Vec3(0, 96, -125);
+        Room r = Room.at(ear.x, ear.z);
+        if (r != null && r != Room.ATRIUM) return new Vec3(r.x(41, 0), 64 + Math.min(r.ceiling - 1, 8), r.z(41, 0));
+        double a = Math.toRadians(Math.floor(Math.toDegrees(Math.atan2(ear.x, -ear.z)) / 90) * 90 + 45);
+        return new Vec3(Math.sin(a) * 19, 71, -Math.cos(a) * 19);
+    }
+
+    static void tick() { if (text != null && ++age > length) text = null; }
+    static void reset() { text = null; }
+
+    static void render(GuiGraphics g, DeltaTracker delta) {
+        if (text == null || age < CHIME / 2 || Minecraft.getInstance().options.hideGui) return;
+        List<FormattedCharSequence> lines = Ui.font().split(text, Math.min(280, g.guiWidth() - 40));
+        String title = Component.translatable("dontmove.pa.title").getString();
+        int w = Ui.font().width(title);
+        for (var l : lines) w = Math.max(w, Ui.font().width(l));
+        int x = (g.guiWidth() - w) / 2, y = 26;
+        Ui.panel(g, x - 7, y - 5, w + 14, 16 + lines.size() * 10 + 4);
+        Ui.text(g, title, x, y, Ui.CYAN);
+        for (int i = 0; i < lines.size(); i++) g.drawString(Ui.font(), lines.get(i), x, y + 13 + i * 10, Ui.INK, false);
+    }
+}
