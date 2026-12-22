@@ -1,0 +1,1 @@
+{"parent":"dontmove:item/task_cartridge_0","overrides":[{"predicate":{"custom_model_data":1},"model":"dontmove:item/task_cartridge_1"},{"predicate":{"custom_model_data":2},"model":"dontmove:item/task_cartridge_2"}]}

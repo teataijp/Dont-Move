@@ -261,7 +261,7 @@ final class JobsA {
 
         Kitchen(TaskManager m, Random r) { super(m, 4, r); show(); }
         void show() {
-            for (int i = 0; i < 2; i++) stove.put("p" + i, pan[i][0]).put("c" + i, pan[i][0] < 0 ? 0 : Math.min(20, pan[i][1] / 10));
+            for (int i = 0; i < 2; i++) stove.put("p" + i, pan[i][0]).put("c" + i, pan[i][0] < 0 ? 0 : Math.min(70, pan[i][1] / 5));
             stove.put("w", window);
             prep.put("s", stack.stream().mapToInt(Integer::intValue).toArray());
         }

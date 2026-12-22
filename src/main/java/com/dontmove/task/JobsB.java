@@ -432,8 +432,9 @@ final class JobsB {
             tell(p, 0);
             return move(p, f, "pad_on", 1, PAD);
         }
+        /** Rotation is sent as a relative change of zero, so the operator's camera never jumps. */
         private void anchor(ServerPlayer p) {
-            p.connection.teleport(pad.pos.x, pad.pos.y + 3 / 16.0, pad.pos.z, 0, 0, RelativeMovement.ROTATION);
+            p.connection.teleport(pad.pos.x, pad.pos.y + 3 / 16.0, pad.pos.z, p.getYRot(), p.getXRot(), RelativeMovement.ROTATION);
         }
         private void restart() { seq = null; at = 0; spoiled = false; pause = 0; }
         private void tell(ServerPlayer p, int result) { if (p != null) Net.to(p, new TaskNet.PadState(operator != null, reader != null, result)); }
