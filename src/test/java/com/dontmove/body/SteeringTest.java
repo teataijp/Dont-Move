@@ -19,7 +19,11 @@ public final class SteeringTest {
     static boolean jolt;
     record Rest(double worst, double error, double torso, double torsoUp, double limbUp, double speed) {}
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws java.io.IOException {
+        // the game's own logging setup would leave a logs folder in the project
+        java.nio.file.Path quiet = java.nio.file.Files.createTempFile("dm-log", ".xml");
+        java.nio.file.Files.writeString(quiet, "<Configuration status=\"OFF\"><Loggers><Root level=\"OFF\"/></Loggers></Configuration>");
+        System.setProperty("log4j2.configurationFile", quiet.toUri().toString());
         com.raiiiden.zarith.core.jolt.ZarithJolt.setGameDirectory(java.nio.file.Path.of(System.getProperty("java.io.tmpdir"), "dm-jolt"));
         jolt = com.raiiiden.zarith.core.jolt.ZarithJolt.load();
         java.util.Random r = new java.util.Random(Integer.getInteger("seed", 7));
