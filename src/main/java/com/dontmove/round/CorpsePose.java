@@ -21,45 +21,51 @@ public enum CorpsePose {
     ON_RIGHT_SIDE(90, 0, 10, 0, -70, 0, 0, -38, 0, 0, -36, 0, 0, 14, 0, 0),
     ON_LEFT_SIDE(-90, 0, -10, 0, -30, 0, 0, -84, 0, 0, 20, 0, 0, -44, 0, 0),
     FETAL(90, 26, 0, 0, -88, 0, 0, -72, 0, 0, -82, 0, 0, -66, 0, 0),
-    HALF_TURNED(-128, 0, -24, 0, -48, 0, 12, 10, 0, -70, -24, 0, 0, 18, 0, -8),
-    RUNNER(128, 0, 20, 0, 44, 0, 10, -58, 0, -6, 38, 0, 0, -42, 0, 0);
+    HALF_TURNED(-152, 0, -24, 0, 0, 0, 62, 0, 0, -150, 0, 0, 26, -12, 0, -4),
+    RUNNER(155, 0, 20, 0, 0, 0, 148, 0, 0, -52, -10, 0, 8, 0, 0, -30);
 
     public final float roll;
     /** [part][axis] in radians: head, right arm, left arm, right leg, left leg. */
     public final float[][] limbs = new float[5][3];
-    private float liftWide = Float.NaN, liftSlim = Float.NaN;
+    private final float tilt, liftWide, liftSlim;
 
     CorpsePose(float roll, float... deg) {
         this.roll = (float) Math.toRadians(roll);
         for (int i = 0; i < 15; i++) limbs[i / 3][i % 3] = (float) Math.toRadians(deg[i]);
+        // A rigid body settles until both ends touch: take the small pitch that puts the pelvis lowest.
+        float best = 0, low = Float.MAX_VALUE;
+        for (float t = -0.24f; t <= 0.24f; t += 0.005f) { float l = -extremes(t, false)[0]; if (l < low) { low = l; best = t; } }
+        tilt = best;
+        liftWide = -extremes(tilt, false)[0];
+        liftSlim = -extremes(tilt, true)[0];
     }
 
     /** Vanilla part pivots in pixels, same order as limbs. */
-    static final float[][] PIVOTS = {{0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9f, 12, 0}, {1.9f, 12, 0}};
+    private static final class Shape {
+        static final float[][] PIVOTS = {{0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9f, 12, 0}, {1.9f, 12, 0}};
     /** Cubes in pixels relative to the pivots: min corner and size. The outer skin layer adds up to half a pixel. */
-    private static final float[][] CUBES = {{-4, -8, -4, 8, 8, 8}, {-3, -2, -2, 4, 12, 4}, {-1, -2, -2, 4, 12, 4}, {-2, 0, -2, 4, 12, 4}, {-2, 0, -2, 4, 12, 4}};
+        static final float[][] CUBES = {{-4, -8, -4, 8, 8, 8}, {-3, -2, -2, 4, 12, 4}, {-1, -2, -2, 4, 12, 4}, {-2, 0, -2, 4, 12, 4}, {-2, 0, -2, 4, 12, 4}};
+    }
 
     /** Body transform without the vertical lift: model space (y down) to a lying body around its pelvis, head toward +Z. */
-    public Matrix4f base() {
-        return new Matrix4f().rotateX((float) (Math.PI / 2)).rotateY(roll).scale(-1, -1, 1).translate(0, -10 / 16f, 0);
+    public Matrix4f base() { return base(tilt); }
+    private Matrix4f base(float tilt) {
+        return new Matrix4f().rotateX((float) (Math.PI / 2) + tilt).rotateY(roll).scale(-1, -1, 1).translate(0, -10 / 16f, 0);
     }
 
     /** Height that puts the lowest corner of the body exactly on the ground. */
-    public float lift(boolean slim) {
-        float l = slim ? liftSlim : liftWide;
-        if (Float.isNaN(l)) { l = -extremes(slim)[0]; if (slim) liftSlim = l; else liftWide = l; }
-        return l;
-    }
+    public float lift(boolean slim) { return slim ? liftSlim : liftWide; }
 
     /** Lowest and highest y of the unlifted body, in blocks. */
-    float[] extremes(boolean slim) {
-        Matrix4f base = base();
+    float[] extremes(boolean slim) { return extremes(tilt, slim); }
+    private float[] extremes(float tilt, boolean slim) {
+        Matrix4f base = base(tilt);
         float[] out = {Float.MAX_VALUE, -Float.MAX_VALUE};
         corners(base, new float[]{-4, 0, -2, 8, 12, 4}, out);
         for (int i = 0; i < 5; i++) {
-            Matrix4f m = new Matrix4f(base).translate(PIVOTS[i][0] / 16, PIVOTS[i][1] / 16, PIVOTS[i][2] / 16)
+            Matrix4f m = new Matrix4f(base).translate(Shape.PIVOTS[i][0] / 16, Shape.PIVOTS[i][1] / 16, Shape.PIVOTS[i][2] / 16)
                     .rotateZYX(limbs[i][2], limbs[i][1], limbs[i][0]);
-            float[] c = CUBES[i];
+            float[] c = Shape.CUBES[i];
             if (slim && (i == 1 || i == 2)) c = new float[]{i == 1 ? -2 : -1, -2, -2, 3, 12, 4};
             corners(m, c, out);
         }

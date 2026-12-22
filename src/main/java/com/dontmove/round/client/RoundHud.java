@@ -81,8 +81,8 @@ final class RoundHud {
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         switch (ClientState.phase) {
-            case PREPARING -> loading(g, w, h, Math.min(1, age / 6), "round.dontmove.boarding");
-            case RESETTING -> loading(g, w, h, 1, "round.dontmove.returning");
+            case PREPARING -> loading(g, w, h, Math.min(1, age / 6), age, "round.dontmove.boarding");
+            case RESETTING -> loading(g, w, h, 1, age, "round.dontmove.returning");
             case REVEAL -> reveal(g, w, h, REVEAL - RoundClientNet.phaseLeft + pt);
             case RESULTS -> results(g, w, h, age);
             default -> {}
@@ -90,8 +90,11 @@ final class RoundHud {
         g.pose().popPose();
     }
 
-    private static void loading(GuiGraphics g, int w, int h, float a, String key) {
-        g.fill(0, 0, w, h, alpha(0xFF04070D, a));
+    private static void loading(GuiGraphics g, int w, int h, float cover, float age, String key) {
+        g.fill(0, 0, w, h, alpha(0xFF04070D, cover));
+        // Usually over in a few ticks; words only appear when it takes long enough to read them.
+        float a = Mth.clamp((age - 8) / 8, 0, 1);
+        if (a <= 0) return;
         big(g, tr(key), w / 2f, h / 2f - 5, 1.4f, w - 30, alpha(Ui.DIM | 0xFF000000, a));
         float p = (System.currentTimeMillis() % 1400) / 1400f;
         int bar = Math.min(160, w / 2), x = w / 2 - bar / 2, seg = bar / 4, at = Math.round((bar + seg) * p) - seg;

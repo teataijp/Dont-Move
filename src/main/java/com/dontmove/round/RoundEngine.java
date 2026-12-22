@@ -346,15 +346,9 @@ public final class RoundEngine implements RoundService {
 
     @Override public void onObjectiveCommitted(ResourceLocation task, Collection<UUID> contributors) {
         if (phase != RoundPhase.ACTIVE) return;
-        // Deaths that were received before this commit are judged first.
+        // The task module has already credited the contributors. Deaths that were received before this commit are judged first.
         if (checkPending) check(false, false);
         if (phase != RoundPhase.ACTIVE) return;
-        for (UUID id : new LinkedHashSet<>(contributors)) {
-            Participant p = participants.get(id);
-            if (p == null) continue;
-            p.add(Stat.OBJECTIVES, 1);
-            if (p.isAlien()) p.add(Stat.ALIEN_WORK, 1);
-        }
         if (Services.tasks.allComplete()) check(true, false);
     }
 
