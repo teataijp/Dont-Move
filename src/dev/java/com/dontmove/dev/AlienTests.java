@@ -114,12 +114,18 @@ public final class AlienTests {
         if (Boolean.getBoolean("dontmove.clientmixins")) DevMod.add("alien/client-mixins", t -> {
             List<String> bad = new ArrayList<>();
             for (String c : new String[]{"BoneMath", "BoneMath$Frame", "BoneVisibility", "ClapperAnimatable", "ClapperModel", "Rope", "StalkerCamera", "StalkerVision", "TailPhysics", "TongueRenderer", "ClientEvents", "Morph"}) {
-                Class<?> k = Class.forName("com.stalker.client." + c, false, AlienTests.class.getClassLoader());
-                int merged = 0;
-                for (var m : k.getDeclaredMethods()) if (m.getName().contains("dontmove$") || m.getName().contains("$dontmove")) merged++;
-                try { Class.forName(k.getName(), true, k.getClassLoader()); t.log(c + " merged " + merged + ", verified"); }
-                catch (Throwable e) { t.log(c + " merged " + merged + ", init: " + e); if (e instanceof VerifyError) bad.add(c); }
-                if (merged == 0 && !c.equals("BoneMath") && !c.equals("TongueRenderer")) bad.add(c);
+                Class<?> k;
+                // defining the class runs the mixins; a missing target or injection point throws here
+                try { k = Class.forName("com.stalker.client." + c, false, AlienTests.class.getClassLoader()); }
+                catch (Throwable e) { t.log(c + " NOT APPLIED " + e); bad.add(c); continue; }
+                try {
+                    int merged = 0;
+                    for (var m : k.getDeclaredMethods()) if (m.getName().contains("dontmove$")) merged++;
+                    if (merged == 0) bad.add(c);
+                    Class.forName(k.getName(), true, k.getClassLoader());
+                    t.log(c + " applied, " + merged + " merged, verified");
+                } catch (VerifyError e) { t.log(c + " " + e); bad.add(c); }
+                catch (Throwable e) { t.log(c + " applied; not initialised here: " + e.getMessage()); }
             }
             Class.forName("com.stalker.network.ClientState");
             t.check(bad.isEmpty(), "failed " + bad);

@@ -111,10 +111,10 @@ public final class ClapperRender {
         Vec3 at = new Vec3(Mth.lerp(partial, p.xo, p.getX()), Mth.lerp(partial, p.yo, p.getY()), Mth.lerp(partial, p.zo, p.getZ()));
         float s = 0.62f;
         Quaternionf down = SurfaceBasis.rotation(new Vector3d(0, 1, 0), new Vector3d(0, 0, 1));
-        down.rotateZ(Mth.sin((v.tail + partial) * 0.35f) * 0.08f);
+        down.rotateX(Mth.sin((v.tail + partial) * 0.35f) * 0.08f);
         // pelvis in blocks: 0.92 up, 0.45 behind
         Vector3f pelvis = down.transform(new Vector3f(0, 0.92f, 0.45f)).mul(s);
-        double x = g.getX() + .5 - at.x - pelvis.x, y = g.getY() + 0.1 + (1 - out) * 4.2 - at.y - pelvis.y, z = g.getZ() + .5 - at.z - pelvis.z;
+        double x = g.getX() + .5 - at.x - pelvis.x, y = g.getY() + 0.5 + (1 - out) * 4.2 - at.y - pelvis.y, z = g.getZ() + .5 - at.z - pelvis.z;
         ps.pushPose();
         pass = Pass.TAIL;
         drawing = hanging = true;
