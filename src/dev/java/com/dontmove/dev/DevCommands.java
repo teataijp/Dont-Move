@@ -30,6 +30,11 @@ import static net.minecraft.commands.Commands.literal;
 final class DevCommands {
     private DevCommands() {}
 
+    /** The round module refuses every player command during play. This one exists only in the developer jar, so it stays usable. */
+    static void allow(net.neoforged.neoforge.event.CommandEvent e) {
+        if (e.isCanceled() && e.getParseResults().getReader().getString().matches("/?dmdev( .*)?")) e.setCanceled(false);
+    }
+
     static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(literal("dmdev").requires(s -> Boolean.getBoolean("dontmove.dev"))
             .then(literal("status").executes(c -> { say(c.getSource(), status()); return 1; }))

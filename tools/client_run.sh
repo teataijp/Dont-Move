@@ -9,6 +9,8 @@ PIDS=(); cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; slee
 
 prepare() { mkdir -p "$1/mods" "$1/config"; cp "$ROOT"/libs/*.jar "$ROOT"/build/libs/dontmove-neoforge-*.jar "$1/mods/" || exit 1; printf 'earlyWindowControl = false\n' > "$1/config/fml.toml"; }
 
+voice() { mkdir -p "$1/config/voicechat"; printf 'onboarding_finished=true\nmuted=true\n' > "$1/config/voicechat/voicechat-client.properties"; }
+
 prepare "$R/server"
 cd "$R/server"; echo eula=true > eula.txt; mkdir -p config/voicechat; echo "port=24454" > config/voicechat/voicechat-server.properties
 printf 'online-mode=false\nuse-native-transport=false\nlevel-type=dontmove\\:asterion\nserver-port=25565\nmax-tick-time=-1\nview-distance=10\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
@@ -19,7 +21,7 @@ until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
 echo "server up after $((SECONDS - T0)) s"
 
 client() { # name display
-  prepare "$R/$1"; cd "$R/$1"
+  prepare "$R/$1"; voice "$R/$1"; cd "$R/$1"
   cat > options.txt <<O
 onboardAccessibility:false
 skipMultiplayerWarning:true
@@ -39,11 +41,11 @@ soundCategory_master:0.0
 realmsNotifications:false
 O
   Xvfb ":$2" -screen 0 "${W}x${H}x24" +extension GLX +render -noreset > /dev/null 2>&1 & PIDS+=($!); sleep 2
-  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true" \
-    "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" --quickPlayMultiplayer localhost:25565 > "$OUT/client-$1.log" 2>&1 &
+  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true ${SOLO:-}" \
+    "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" "${@:3}" > "$OUT/client-$1.log" 2>&1 &
   eval "PID_$1=$!"; PIDS+=($!)
 }
-client Actor 91; client Camera 92; cd "$ROOT"
+client Actor 91 --quickPlayMultiplayer localhost:25565; client Camera 92 --quickPlayMultiplayer localhost:25565; cd "$ROOT"
 
 while kill -0 $SRV 2>/dev/null; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi
@@ -52,21 +54,30 @@ while kill -0 $SRV 2>/dev/null; do
   sleep 2
 done
 free -m | tee "$OUT/memory.txt"
+# Integrated server: open a copy of the station world in singleplayer (T01). The dev jar takes one screenshot and quits.
+if [ -z "${TIMED_OUT:-}" ] && [ $((SECONDS - T0)) -lt $((MAX - 150)) ]; then
+  cleanup; PIDS=(); mkdir -p "$R/Solo/saves"; cp -r "$R/server/world" "$R/Solo/saves/station"; rm -f "$R/Solo/saves/station/session.lock"
+  SOLO=-Ddontmove.solo=true client Solo 93 --quickPlaySingleplayer station; cd "$ROOT"
+  for i in $(seq 140); do kill -0 $PID_Solo 2>/dev/null || break; sleep 1; done
+  [ -f "$R/Solo/screenshots/integrated.png" ] && echo "INTEGRATED SERVER OK" | tee "$OUT/solo.txt" || { echo "INTEGRATED SERVER FAILED" | tee "$OUT/solo.txt"; DISPLAY=:93 import -window root "$OUT/screen-Solo.png" 2>/dev/null; }
+fi
 if [ -n "${TIMED_OUT:-}" ] || ! grep -q 'shot ' "$OUT/server.log"; then # what do the windows show?
   for n in Actor:91 Camera:92; do DISPLAY=:${n#*:} import -window root "$OUT/screen-${n%:*}.png" 2>/dev/null; jcmd "$(pgrep -f -- "--username ${n%:*}" | head -1)" Thread.print > "$OUT/threads-${n%:*}.txt" 2>/dev/null; done
 fi
 cleanup; trap - EXIT
 
-for n in Actor Camera; do
+for n in Actor Camera Solo; do
+  [ -d "$R/$n" ] || continue
   mkdir -p "$OUT/$n"; for f in "$R/$n"/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$OUT/$n/$(basename "${f%.png}").jpg"; done
   cp -r "$R/$n/crash-reports" "$OUT/$n/" 2>/dev/null; cp "$R/$n"/hs_err* "$OUT/$n/" 2>/dev/null
 done
 cp -r "$R/server/crash-reports" "$OUT/server-crash-reports" 2>/dev/null
-FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite'
+FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite|Microphone|TargetDataLine'
 { echo "commit ${GITHUB_SHA:-local}  tour $TOUR  $(date -u +%FT%TZ)"
   ls libs | sed 's/^/mod /'
   grep -h '\[DMTEST\]' "$OUT/server.log" | sed 's/.*\[DMTEST\]/[DMTEST]/'
-  for l in server client-Actor client-Camera; do echo "--- errors in $l"; grep -nE '/(ERROR|FATAL)\]|Exception|OpenGL debug message' "$OUT/$l.log" | grep -vE "$FILTER" | cut -c1-300 | sort -u -k2 | sort -n | head -40; done
+  cat "$OUT/solo.txt" 2>/dev/null
+  for l in server client-Actor client-Camera client-Solo; do [ -f "$OUT/$l.log" ] || continue; echo "--- errors in $l"; grep -nE '/(ERROR|FATAL)\]|Exception|OpenGL debug message' "$OUT/$l.log" | grep -vE "$FILTER" | cut -c1-300 | sort -u -k2 | sort -n | head -40; done
 } > "$OUT/SUMMARY.txt"
 cat "$OUT/SUMMARY.txt"
-grep -q 'DMTEST\] SUITE PASS' "$OUT/server.log"
+grep -q 'DMTEST\] SUITE PASS' "$OUT/server.log" && ! grep -q FAILED "$OUT/solo.txt" 2>/dev/null

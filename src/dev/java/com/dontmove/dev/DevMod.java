@@ -38,6 +38,7 @@ public final class DevMod {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> start(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { for (Bot b : BOTS) b.tick(); DevRound.tick(); TestCtx.onTick(); });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> DevCommands.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, DevCommands::allow);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> DevNet.CLIENTS.remove(e.getEntity().getUUID()));
     }
 

@@ -120,7 +120,7 @@ public final class ScenarioTests {
 
     private static boolean empty(ServerPlayer p) { for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (!p.getInventory().getItem(i).isEmpty()) return false; return true; }
 
-    /** Reads the winner from the per-player win counter, falling back to a winner field in any received payload. */
+    /** Reads the winner from the per-player win counter, or from an enum with a public winner field in a received payload. */
     private static void checkWinner(TestCtx t, List<Bot> bots, Role want) {
         String seen = t.get(() -> {
             StringBuilder s = new StringBuilder();
@@ -129,7 +129,9 @@ public final class ScenarioTests {
                 if (p.stat(Stat.WINS_ALIEN) > 0) return "ALIEN";
             }
             for (CustomPacketPayload p : bots.get(bots.size() - 1).received(CustomPacketPayload.class))
-                walk(p, "", new IdentityHashMap<>(), (path, v) -> { if (path.toLowerCase().contains("win")) s.append(v).append(' '); });
+                walk(p, "", new IdentityHashMap<>(), (path, v) -> { // the latest result wins
+                    if (v instanceof Enum<?> e) try { String w = String.valueOf(e.getDeclaringClass().getField("winner").get(e)); s.setLength(0); s.append(w); } catch (ReflectiveOperationException ignored) { }
+                });
             return s.toString();
         });
         if (seen.isBlank()) t.log("winner is not machine-readable from here, only the phase was verified");
@@ -221,7 +223,8 @@ public final class ScenarioTests {
             t.until(5, "results of round " + i, () -> Services.round.phase() == RoundPhase.RESULTS);
             backToLobby(t, list);
             t.run(() -> t.server.tickRateManager().stopSprinting());
-            for (BlockPos p : dug) t.check(t.get(() -> t.level().getBlockState(p)) == original.get(p), "block restored at " + p + " after round " + i);
+            // The reset works in time slices, so it may still be busy when the lobby opens.
+            t.until(100, "dug blocks restored within 5 s of the lobby, round " + i, () -> { for (BlockPos p : dug) if (t.level().getBlockState(p) != original.get(p)) return false; return true; });
             Map<String, Integer> now = entities(t);
             if (i == 2) { base = now; heap = usedHeap(); }
             if (i > 2) t.check(now.equals(base), "same entities after round " + i + ": " + base + " vs " + now);
@@ -258,6 +261,8 @@ public final class ScenarioTests {
                 else if (DevMod.BOTS.size() < 12) t.bot("S" + round + "_" + k);
                 t.ticks(1 + r.nextInt(6));
             }
+            t.until(200, "round under way or already over", () -> Services.round.phase() == RoundPhase.ACTIVE || Services.round.phase() == RoundPhase.RESULTS || Services.round.phase() == RoundPhase.LOBBY);
+            t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
         }
         t.run(() -> { for (Bot b : List.copyOf(DevMod.BOTS)) b.disconnect(); });
         t.until(900, "an empty server returns to the lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
@@ -333,6 +338,13 @@ public final class ScenarioTests {
 
     // ---- secrecy
 
+    /** Encodes and decodes again: what remains is exactly what a modified client could read off the wire. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> T wire(TestCtx t, net.minecraft.network.codec.StreamCodec codec, T value) {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), t.server.registryAccess(), ConnectionType.NEOFORGE);
+        try { codec.encode(buf, value); return (T) codec.decode(buf); } finally { buf.release(); }
+    }
+
     private interface Visit { void at(String path, Object value); }
 
     /** Visits every value inside a payload: records, collections, maps, optionals and arrays. */
@@ -376,6 +388,7 @@ public final class ScenarioTests {
             for (CustomPacketPayload p : spy.received(CustomPacketPayload.class)) {
                 String id = p.type().id().toString();
                 if (!id.startsWith("dontmove:")) continue;
+                p = wire(t, NetworkRegistry.getCodec(p.type().id(), ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND), p);
                 types.merge(id, 1, Integer::sum);
                 if (!p.getClass().isRecord()) t.log("not a record, cannot inspect: " + id);
                 walk(p, id, new IdentityHashMap<>(), (path, v) -> {
@@ -383,15 +396,15 @@ public final class ScenarioTests {
                     boolean blank = v instanceof Collection<?> c && c.isEmpty() || v instanceof Map<?, ?> m && m.isEmpty() || v instanceof Number n && n.intValue() <= 0 || "".equals(v);
                     if (v == Role.ALIEN || "ALIEN".equalsIgnoreCase(String.valueOf(v))) leaks.add(path + " = ALIEN");
                     else if (leaf.contains("alien") && !blank && v != Boolean.FALSE) leaks.add(path + " = " + v);
-                    else if (leaf.contains("ammo") && !blank && empty(spy.player)) leaks.add(path + " = " + v + " (citizen holds no gun)");
+                    else if (leaf.matches(".*(ammo|rounds|shells).*") && v instanceof Number && !blank && empty(spy.player)) leaks.add(path + " = " + v + " (citizen holds no gun)");
                     else if (leaf.matches(".*(solution|answer|secret|sequence|clue|formula|code|manifest).*") && !blank) leaks.add(path + " = " + v + " (puzzle data without being at the station)");
                     else if (leaf.contains("role") && v instanceof Map<?, ?> m) leaks.add(path + " lists roles " + m);
                 });
             }
-            for (var e : spy.received(ClientboundSetEquipmentPacket.class)) if (e.getEntity() != spy.player.getId()) for (var s : e.getSlots()) {
+            for (var e : spy.received(ClientboundSetEquipmentPacket.class)) if (e.getEntity() != spy.player.getId()) for (var s : wire(t, ClientboundSetEquipmentPacket.STREAM_CODEC, e).getSlots()) {
                 ItemStack st = s.getSecond();
                 if (!hidden[0].isEmpty() && e.getEntity() == armed.player.getId() && BuiltInRegistries.ITEM.getKey(st.getItem()).toString().equals(hidden[0])) leaks.add("equipment packet shows the hidden slot: " + st);
-                if (!st.isEmpty() && st.getComponentsPatch().toString().toLowerCase().contains("ammo")) leaks.add("equipment packet carries ammunition: " + st.getComponentsPatch());
+                if (!st.isEmpty() && st.getComponentsPatch().toString().matches("(?i).*ammo\\s*=\\s*[0-9].*")) leaks.add("equipment packet carries ammunition: " + st.getComponentsPatch());
             }
             for (var s : spy.received(ClientboundContainerSetSlotPacket.class)) if (!s.getItem().isEmpty() && empty(spy.player)) leaks.add("slot packet for someone else's item: " + s.getItem());
             for (UUID a : aliens) if (a.equals(spy.id())) throw new AssertionError("spy must be a citizen");

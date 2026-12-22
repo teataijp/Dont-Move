@@ -72,7 +72,20 @@ public final class ClientRunner {
             mc.setWindowActive(true);
             mc.options.pauseOnLostFocus = false;
             answer(0, true, "ready");
+            if (Boolean.getBoolean("dontmove.solo")) solo();
         }
+    }
+
+    /** Integrated-server smoke test: one settled screenshot, then quit. */
+    private void solo() {
+        begin(new DevNet.Op(0, "settle", "12000"));
+        int[] stage = {0};
+        jobs.add(new Pending(new DevNet.Op(0, "solo", ""), () -> {
+            if (jobs.size() > 1) return null;
+            if (stage[0]++ < 20) return null;
+            DontMove.LOG.info("[DMCLIENT] integrated server {} station={}\n{}", mc.hasSingleplayerServer(), ClientState.station, state());
+            shoot("integrated"); mc.stop(); return "ok";
+        }));
     }
 
     private void begin(DevNet.Op op) {
