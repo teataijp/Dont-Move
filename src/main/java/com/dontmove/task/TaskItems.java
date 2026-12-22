@@ -1,6 +1,8 @@
 package com.dontmove.task;
 
 import com.dontmove.DontMove;
+import com.dontmove.item.PropDef;
+import com.dontmove.item.PropItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,37 +19,42 @@ public final class TaskItems {
     static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DontMove.MODID);
 
     /** variant 0 mixed, 1 approved. data v = doses */
-    public static final DeferredItem<Item> FLASK = item("flask");
+    public static final DeferredItem<Item> FLASK = item("flask", "vial", 3.6, 5.9, 3.8, 6.9);
     /** variant = mark 0..2 */
-    public static final DeferredItem<Item> CARTRIDGE = item("cartridge");
+    public static final DeferredItem<Item> CARTRIDGE = item("cartridge", "data_cartridge", 3.4, 6.7, 3.6, 7.3);
     /** variant = cable 0..4. data n = serial of the live cable end */
-    public static final DeferredItem<Item> PLUG = item("plug");
+    public static final DeferredItem<Item> PLUG = item("plug", "data_cartridge", 2.4, 6.2, 2.8, 5.2);
     /** variant = 3 * (beef 0, fish 1) + (raw 0, cooked 1, burnt 2) */
-    public static final DeferredItem<Item> FOOD = item("food");
+    public static final DeferredItem<Item> FOOD = item("food", "burger", 5, 1.1, 5, 2.1);
     /** data v = layers */
-    public static final DeferredItem<Item> MEAL = item("meal");
+    public static final DeferredItem<Item> MEAL = item("meal", "burger", 6, 3.9, 6, 3.9);
     /** variant = 4 * stripe + hazard. data i = parcel, s = serial */
-    public static final DeferredItem<Item> PARCEL = item("parcel");
+    public static final DeferredItem<Item> PARCEL = item("parcel", "parcel", 5.3, 4.2, 4.4, 4);
     /** variant = weight 0..5 */
-    public static final DeferredItem<Item> SAMPLE = item("sample");
+    public static final DeferredItem<Item> SAMPLE = item("sample", "vial", 1.9, 5.5, 2, 6.1);
     /** variant = species 0..5 */
-    public static final DeferredItem<Item> CROP = item("crop");
+    public static final DeferredItem<Item> CROP = item("crop", "plant_tray", 4.4, 6.9, 3.9, 6.9);
     /** variant = kind 0..8. data i = position on the list */
-    public static final DeferredItem<Item> REFUSE = item("refuse");
+    public static final DeferredItem<Item> REFUSE = item("refuse", "trash_bag", 6, 5.6, 4, 5.2);
     /** variant = 2 * mark + charged. data u = unique cell, q = charge 0..1000 */
-    public static final DeferredItem<Item> CELL = item("cell");
+    public static final DeferredItem<Item> CELL = item("cell", "coolant_cell", 3, 6, 2.8, 6.4);
     /** variant = part kind + 4 * model */
-    public static final DeferredItem<Item> PART = item("part");
-    public static final DeferredItem<Item> SCRUBBER = item("scrubber");
+    public static final DeferredItem<Item> PART = item("part", "wrench", 5.6, 5.2, 5.6, 5.2);
+    public static final DeferredItem<Item> SCRUBBER = item("scrubber", "mop", 4.3, 7.5, 2.5, 7.5);
     /** variant 0 clean, 1 clogged */
-    public static final DeferredItem<Item> FILTER = item("filter");
+    public static final DeferredItem<Item> FILTER = item("filter", "filter_cartridge", 3.6, 6, 3.6, 6.6);
 
     private TaskItems() {}
 
-    private static DeferredItem<Item> item(String id) { return ITEMS.registerItem("task_" + id, TaskItem::new, new Item.Properties().stacksTo(1)); }
+    /** like is the prop it falls, rolls and sounds like; then half extents and centre height of its model in pixels. */
+    private static DeferredItem<Item> item(String id, String like, double x, double y, double z, double centre) {
+        return ITEMS.registerItem("task_" + id, p -> new TaskItem(p, PropDef.carried(like, x, y, z, centre)), new Item.Properties().stacksTo(1));
+    }
 
-    static final class TaskItem extends Item {
-        TaskItem(Properties p) { super(p); }
+    static final class TaskItem extends Item implements PropItem.Carried {
+        private final PropDef body;
+        TaskItem(Properties p, PropDef body) { super(p); this.body = body; }
+        @Override public PropDef body() { return body; }
         @Override public Component getName(ItemStack s) {
             String serial = data(s).getString("s");
             return Component.translatable(getDescriptionId() + "." + variant(s), serial);

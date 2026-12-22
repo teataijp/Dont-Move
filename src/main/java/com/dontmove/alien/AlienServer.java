@@ -772,6 +772,8 @@ public final class AlienServer implements AlienService {
         if (c != null) drop(c);
     }
 
+    /** The next world of this session may well reuse the same round id. */
+    void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e) { holds.clear(); creatures.clear(); round = -1; }
     void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !Services.station.isStation(p.level())) return;
         for (Creature c : creatures.values()) {

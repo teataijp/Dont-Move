@@ -229,9 +229,17 @@ final class JobsA {
                 if (!s.isEmpty() && far) { s.shrink(1); m.note(h, "cable_snapped", false); lost[i] = 20; }
                 if (++lost[i] < 20) continue;
                 if (!s.isEmpty()) s.shrink(1);
+                else reel(i);
                 at[i] = -1; holder[i] = null;
                 show();
                 sound(panel, "unplug", 0.6f, 0.7f);
+            }
+        }
+        /** A live end that was dropped or thrown goes home with its cable instead of lying about as a dead copy. */
+        void reel(int plug) {
+            for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(panel.pos, panel.pos).inflate(16))) {
+                ItemStack s = e.getPickResult();
+                if (s != null && !(e instanceof ServerPlayer) && TaskItems.is(s, TaskItems.PLUG) && TaskItems.variant(s) == plug && TaskItems.data(s).getInt("n") == serial[plug]) e.discard();
             }
         }
         ItemStack find(ServerPlayer h, int plug) {

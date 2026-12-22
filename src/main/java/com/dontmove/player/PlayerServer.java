@@ -31,7 +31,7 @@ final class PlayerServer {
 
     static void listen(IEventBus bus) {
         bus.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
-        bus.addListener((ServerStoppedEvent e) -> DATA.clear());
+        bus.addListener((ServerStoppedEvent e) -> { DATA.clear(); BODIES.clear(); });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> DATA.remove(e.getEntity().getUUID()));
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> DATA.remove(e.getEntity().getUUID()));
         bus.addListener((PlayerEvent.StartTracking e) -> {
