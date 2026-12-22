@@ -33,8 +33,8 @@ public final class DeckDump {
         for (int y = Deck.Y0; y < Deck.Y0 + Deck.H; y++) for (int z = Deck.MIN; z < Deck.MIN + Deck.SIZE; z++) for (int x = Deck.MIN; x < Deck.MIN + Deck.SIZE; x++) {
             Spec s = d.get(x, y, z); if (s == null || s.def == null) continue; Meshes.Sink k = sink(q, x + .5, y + .5, z + .5);
             switch (s.def.kind) {
-                case "sign" -> Meshes.sign(Integer.parseInt(s.get("room")), Integer.parseInt(s.get("rot")), k);
-                case "clock" -> Meshes.clock(547, Integer.parseInt(s.get("rot")), k);
+                case "sign" -> Meshes.sign(Integer.parseInt(s.get("room")), Integer.parseInt(s.get("rot")), 0, 0, k);
+                case "clock" -> Meshes.clock(547, Integer.parseInt(s.get("rot")), 0, 0, k);
                 case "machine" -> { String kind = Meshes.kind(Integer.parseInt(s.get("kind"))), h = Meshes.hazard(kind); Meshes.build(kind, com.dontmove.station.deck.Defs.dir(s.get("facing")), t, kind.equals("fire") ? 1 : kind.equals("crusher") ? .4 : 0, k); }
                 default -> {}
             }

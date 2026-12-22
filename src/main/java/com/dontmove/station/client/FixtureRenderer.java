@@ -26,8 +26,15 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
             // fractional time wraps after days, so float precision never degrades the motion
             double t = MachineClock.now(be.getLevel()) % 1_728_000 + partial; String kind = Meshes.kind(s.getValue(StationBlocks.KIND)); Direction f = s.getValue(BlockStateProperties.HORIZONTAL_FACING);
             Meshes.build(kind, f == Direction.NORTH ? 0 : f == Direction.EAST ? 1 : f == Direction.SOUTH ? 2 : 3, t, level(kind, t), out);
-        } else if (s.hasProperty(StationBlocks.ROOM)) Meshes.sign(s.getValue(StationBlocks.ROOM), s.getValue(StationBlocks.ROT), out);
-        else if (s.hasProperty(StationBlocks.ROT)) Meshes.clock(ClientState.phase == RoundPhase.ACTIVE ? (ClientState.remainingTicks + 19) / 20 : 0, s.getValue(StationBlocks.ROT), out);
+        } else if (s.hasProperty(StationBlocks.ROOM)) {
+            int room = s.getValue(StationBlocks.ROOM), open = 0, done = 0;
+            for (ClientState.TaskView v : ClientState.tasks) if (v.room() != null && v.room().ordinal() == room) { if (v.done()) done++; else open++; }
+            Meshes.sign(room, s.getValue(StationBlocks.ROT), open, done, out);
+        }
+        else if (s.hasProperty(StationBlocks.ROT)) {
+            int done = 0; for (ClientState.TaskView v : ClientState.tasks) if (v.done()) done++;
+            Meshes.clock(ClientState.phase == RoundPhase.ACTIVE ? (ClientState.remainingTicks + 19) / 20 : 0, s.getValue(StationBlocks.ROT), done, ClientState.tasks.size(), out);
+        }
         ps.popPose();
     }
     private static double level(String kind, double t) {
@@ -42,7 +49,7 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
     }
     @Override public boolean shouldRenderOffScreen(StationBlockEntity be) { return false; }
     @Override public AABB getRenderBoundingBox(StationBlockEntity be) {
-        BlockState s = be.getBlockState(); AABB b = new AABB(be.getBlockPos()); if (!s.hasProperty(StationBlocks.KIND)) return b.inflate(3.5, .3, 3.5);
+        BlockState s = be.getBlockState(); AABB b = new AABB(be.getBlockPos()); if (!s.hasProperty(StationBlocks.KIND)) return b.inflate(3.5, 1.1, 3.5);
         double[] e = Meshes.bounds(Meshes.kind(s.getValue(StationBlocks.KIND))); return new AABB(b.minX - e[0], b.minY - e[1], b.minZ - e[0], b.maxX + e[0], b.maxY + e[2], b.maxZ + e[0]);
     }
 }

@@ -40,7 +40,7 @@ public final class TaskClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
         TaskClientState.tick();
-        WorkPose.scan(mc.level);
+        if (ClientState.station) WorkPose.scan(mc.level);
         ItemStack held = mc.player.getMainHandItem();
         if (!ItemStack.isSameItemSameComponents(held, shown)) { shown = held.copy(); shownTicks = TaskItems.isTask(held) ? 70 : 0; }
         if (shownTicks > 0) shownTicks--;

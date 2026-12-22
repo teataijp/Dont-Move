@@ -1,10 +1,13 @@
 package com.dontmove.round.client;
 
 import com.dontmove.DontMove;
+import com.dontmove.client.ClientState;
+import com.dontmove.core.Form;
+import com.dontmove.core.MorphRules;
 import com.dontmove.core.Role;
+import com.dontmove.core.RoundPhase;
 import com.dontmove.round.RoundNet;
 import com.mojang.authlib.GameProfile;
-import com.stalker.network.ClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -42,7 +45,6 @@ final class Lineup {
     }
 
     private static final List<Actor> ACTORS = new ArrayList<>();
-    private static boolean changed;
     private Lineup() {}
 
     static void build(RoundNet.Results r) {
@@ -52,23 +54,23 @@ final class Lineup {
         for (RoundNet.Line l : r.lines()) {
             Actor a = new Actor(mc.level, l);
             a.setPos(mc.player.position());
+            a.xo = a.xOld = a.getX(); a.yo = a.yOld = a.getY(); a.zo = a.zOld = a.getZ();
+            a.setOnGround(true);
             ACTORS.add(a);
         }
     }
 
     static void clear() {
-        for (Actor a : ACTORS) if (a.alien) ClientState.setStalker(a.getUUID(), false, false);
+        for (Actor a : ACTORS) ClientState.forms.remove(a.getUUID());
         ACTORS.clear();
-        changed = false;
     }
 
     static void tick() {
         if (ACTORS.isEmpty()) return;
         for (Actor a : ACTORS) a.tickCount++;
-        if (!changed && com.dontmove.client.ClientState.phase == com.dontmove.core.RoundPhase.RESULTS && RoundClientNet.phaseAge >= CHANGE) {
-            changed = true;
-            for (Actor a : ACTORS) if (a.alien) ClientState.setStalker(a.getUUID(), true, true);
-        }
+        if (ClientState.phase != RoundPhase.RESULTS || RoundClientNet.phaseAge < CHANGE) return;
+        Form form = RoundClientNet.phaseAge < CHANGE + MorphRules.TRANSITION ? Form.MORPHING : Form.CREATURE;
+        for (Actor a : ACTORS) if (a.alien) ClientState.forms.put(a.getUUID(), form);
     }
 
     /** Feet at (x, y); size is GUI pixels per block. */
@@ -76,6 +78,8 @@ final class Lineup {
         if (index >= ACTORS.size()) return;
         Actor a = ACTORS.get(index);
         if (a.broken) return;
+        // The creature stands almost three blocks tall: shrink it while it grows, so it fills the same space as the others.
+        if (a.alien) size *= 1 - 0.36f * Mth.clamp((time - CHANGE - 7) / 18, 0, 1);
         float sway = Mth.sin(time * 0.07f + index * 1.7f) * 9;
         a.yBodyRot = a.yBodyRotO = 180 + sway;
         a.setYRot(180 + sway * 1.6f); a.yRotO = a.getYRot();

@@ -65,7 +65,7 @@ public final class ItemModule {
         bus.addListener((PlayerInteractEvent.LeftClickBlock e) -> { if (Services.station.isStation(e.getLevel()) && e.getItemStack().getItem() instanceof PropItem) e.setCanceled(true); });
         // any vanilla drop path still yields exactly one physical object
         bus.addListener((EntityJoinLevelEvent e) -> {
-            if (e.getEntity() instanceof ItemEntity ie && e.getLevel() instanceof ServerLevel l && ie.getItem().getItem() instanceof PropItem && Services.station.isStation(l)) {
+            if (e.getEntity() instanceof ItemEntity ie && e.getLevel() instanceof ServerLevel l && PropItem.body(ie.getItem()) != null && Services.station.isStation(l)) {
                 var stack = ie.getItem().copy(); ie.setItem(net.minecraft.world.item.ItemStack.EMPTY); e.setCanceled(true);
                 var pos = ie.position(); var vel = ie.getDeltaMovement();
                 l.getServer().execute(() -> Services.items.spawn(l, pos, stack, vel, null));

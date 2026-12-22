@@ -69,7 +69,7 @@ public final class VoiceRouter implements VoiceService {
             case PREPARING, REVEAL, ACTIVE -> {
                 if (Services.round.isGhost(p.getUUID())) return Audience.GHOST;
                 Participant me = Services.round.participant(p.getUUID());
-                return me == null || !me.connected ? Audience.LOBBY : me.alive ? Audience.LIVING : Audience.GHOST;
+                return me != null && me.connected && me.alive ? Audience.LIVING : Audience.LOBBY; // the dead who wait aboard the shuttle talk to the others there
             }
             default -> { return Audience.ALL; }
         }

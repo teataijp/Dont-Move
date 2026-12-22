@@ -51,6 +51,7 @@ public final class ItemClient {
     public static void init(IEventBus modBus) {
         ItemNet.sink = ItemClient::receive;
         Inputs.register(HoldInput.INSTANCE);
+        Inputs.register(new CarryInput());
         Poses.register(new HoldPose());
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ItemModule.PROP.get(), PropRenderer::new));
         modBus.addListener((ModelEvent.RegisterAdditional e) -> { for (PropDef d : DEFS) if (!d.parts.isEmpty()) { e.register(PartRenderer.model(d.id, "body")); d.parts.keySet().forEach(p -> e.register(PartRenderer.model(d.id, p))); } });

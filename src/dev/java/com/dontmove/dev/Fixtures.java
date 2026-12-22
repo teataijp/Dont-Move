@@ -6,7 +6,7 @@ final class Fixtures {
     static void registerAll() {
         SmokeTests.register();
         Tour.register();
-        for (String c : new String[]{"RoundTests", "PlayerTests", "BodyTests", "AlienTests", "ItemTests", "StationTests", "TaskTests", "AudioTests", "LobbyTests", "ScenarioTests"}) {
+        for (String c : new String[]{"RoundTests", "PlayerTests", "BodyTests", "AlienTests", "ItemTests", "StationTests", "TaskTests", "AudioTests", "LobbyTests", "ScenarioTests", "ReviewTests", "ComplianceTests"}) {
             try { Class.forName("com.dontmove.dev." + c).getMethod("register").invoke(null); }
             catch (ClassNotFoundException ignored) {}
             catch (ReflectiveOperationException e) { throw new RuntimeException(c, e); }
