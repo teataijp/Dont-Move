@@ -170,7 +170,7 @@ final class TourFight {
         arm(item, v, distance);
         double before = t.get(() -> Services.round.participant(v.id()).health.hp(false));
         a.op("mouse", 1, "down"); t.ticks(8);
-        o.pace(1.5); var x = a.go("burst", item + "-fire", "0,1,2,3,5,9,14"); var y = b.go("burst", item + "-film", "0,1,2,3,5,9");
+        o.pace(1); var x = a.go("burst", item + "-fire", "0,1,2,3,5,9,14"); var y = b.go("burst", item + "-film", "0,1,2,3,5,9");
         a.op("mouse", 0, "hold", 2); x.done(); y.done(); o.pace(20); a.op("mouse", 1, "up"); t.ticks(10);
         double after = t.get(() -> Services.round.participant(v.id()).health.hp(false));
         t.log(item + ": target " + before + " -> " + after + " HP, alive " + t.get(() -> Services.round.participant(v.id()).alive));

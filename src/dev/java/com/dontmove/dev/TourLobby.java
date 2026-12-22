@@ -160,14 +160,15 @@ final class TourLobby {
         for (int i = 0; i < 2 && i < o.bots.size(); i++) { Bot x = o.bots.get(i); int n = i; t.run(() -> { DevRound.tp(x.player, 17.2, 96, -129.9 + n * 1.1, 90, 0); x.player.yBodyRot = 90; }); }
         stand(13.8, 96, -129.5, 12.5, 97.1, -129.5);
         o.shot(a, "photobooth-prompt");
+        film(12.9, 97.8, -127.6, 16.8, 97, -129.7); // before the click: the countdown is short
         a.op("mouse", 1, "hold", 2); t.ticks(3);
         t.check(t.get(p::countdown) > 0, "right click starts the countdown");
+        o.pace(5);
         stand(16.4, 96, -128.4, 12.5, 97.4, -129.5);
         a.op("mouse", 0, "hold", 1); t.ticks(3); a.op("mouse", 0, "hold", 1); // step through two poses
-        film(12.9, 97.8, -127.6, 16.8, 97, -129.7);
         o.both("photobooth-stage-first-person", "photobooth-countdown");
         t.until(120, "the picture", () -> p.photos().size() > before || p.countdown() == 0);
-        o.shot(b, "photobooth-flash");
+        o.shot(b, "photobooth-flash"); o.pace(20);
         t.ticks(30);
         t.check(t.get(() -> !p.photos().isEmpty() && p.photos().get(0).size() >= 3), "the picture holds everyone on the stage");
         film(14.4, 98.6, -122.5, 19, 99.2, -122.5); o.shot(b, "photobooth-wall");
