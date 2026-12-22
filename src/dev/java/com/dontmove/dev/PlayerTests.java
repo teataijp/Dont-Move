@@ -108,22 +108,28 @@ public final class PlayerTests {
             Bot a = bot(t, "Ada"), b = bot(t, "Ben");
             FakeRound r = round(t);
             Participant alien = r.add(a, Role.ALIEN), citizen = r.add(b, Role.CITIZEN);
+            int[] hitAt = {0};
             t.ticks(2);
             t.run(() -> {
                 t.check(Services.health.hurt(a.player, Hit.of(12, DamageKind.KNIFE, b.id())), "hit lands");
                 alien.form = Form.CREATURE;
                 t.check(alien.health.hp(true) == 40, "transforming never heals or carries damage");
                 Services.health.hurt(a.player, Hit.of(16, DamageKind.SHOTGUN, b.id()));
+                hitAt[0] = t.server.getTickCount();
                 t.near(alien.health.hp(false), 8, 0, "human pool"); t.near(alien.health.hp(true), 24, 0, "creature pool");
                 t.check(alien.damageLockUntil == 500 + 200, "reversion locked for ten seconds on the active clock: " + alien.damageLockUntil);
                 t.near(r.stat(b, Stat.DAMAGE_DEALT), 28, 1e-9, "dealt"); t.near(r.stat(a, Stat.DAMAGE_RECEIVED), 28, 1e-9, "received");
             });
-            t.ticks(58);
-            t.check(t.get(() -> alien.health.hp(true)) == 24, "nothing back before three seconds");
-            t.ticks(2 + 41);
-            double c = t.get(() -> alien.health.hp(true)), h = t.get(() -> alien.health.hp(false));
-            t.near(c, 32, 0.61, "creature pool two seconds later"); t.near(h, 12, 0.31, "human pool two seconds later");
-            t.near((c - 24) / (h - 8), 2, 1e-6, "both pools heal together at ten percent each");
+            // Sampled against the server's own tick counter, because this thread may miss ticks while the server catches up.
+            int samples = 0, elapsed = 0;
+            while (elapsed < 110) {
+                double[] v = t.get(() -> new double[]{t.server.getTickCount() - hitAt[0], alien.health.hp(false), alien.health.hp(true)});
+                elapsed = (int) v[0]; int healed = Math.max(0, elapsed - 60);
+                t.near(v[1], 8 + 0.1 * healed, 1e-6, "human pool " + elapsed + " ticks after the hit");
+                t.near(v[2], 24 + 0.2 * healed, 1e-6, "creature pool " + elapsed + " ticks after the hit");
+                samples++; t.ticks(1);
+            }
+            t.check(samples > 40, "sampled the whole recovery: " + samples);
             t.run(() -> {
                 Services.health.hurt(b.player, Hit.of(5, DamageKind.PISTOL, b.id()));
                 t.near(r.stat(b, Stat.DAMAGE_DEALT), 28, 1e-9, "hurting yourself earns nothing"); t.check(citizen.damageLockUntil == 0, "citizens carry no lock");
