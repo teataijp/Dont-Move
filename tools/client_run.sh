@@ -1,0 +1,71 @@
+#!/bin/bash
+# Real dedicated server plus two real clients (software OpenGL under Xvfb), driven by the Tour fixture.
+# Needs: ./gradlew assemble devJar launchScripts, a filled libs/, xvfb, Mesa llvmpipe, ImageMagick.
+# Usage: tools/client_run.sh [tour/all|tour/quick] [max-minutes]      Output: out-ci/
+set -uo pipefail; cd "$(dirname "$0")/.."; ROOT=$PWD
+TOUR=${1:-tour/quick}; MAX=$((${2:-18} * 60)); W=${WIDTH:-1280}; H=${HEIGHT:-720}
+R=$ROOT/build/clientrun; OUT=$ROOT/out-ci; rm -rf "$R" "$OUT"; mkdir -p "$OUT"
+PIDS=(); cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; sleep 2; for p in "${PIDS[@]}"; do kill -9 "$p" 2>/dev/null; done; }; trap cleanup EXIT
+
+prepare() { mkdir -p "$1/mods" "$1/config"; cp libs/*.jar build/libs/dontmove-neoforge-*.jar "$1/mods/"; printf 'earlyWindowControl = false\n' > "$1/config/fml.toml"; }
+
+prepare "$R/server"
+cd "$R/server"; echo eula=true > eula.txt; mkdir -p config/voicechat; echo "port=24454" > config/voicechat/voicechat-server.properties
+printf 'online-mode=false\nuse-native-transport=false\nlevel-type=dontmove\\:asterion\nserver-port=25565\nmax-tick-time=-1\nview-distance=10\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
+tail -f /dev/null | GAME_JVM="-Xmx1300m -Ddontmove.dev=true -Ddontmove.test=$TOUR" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
+SRV=$!; PIDS+=($SRV); T0=$SECONDS
+until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
+  if ! kill -0 $SRV 2>/dev/null || [ $((SECONDS - T0)) -gt 240 ]; then echo "SERVER DID NOT START"; tail -60 "$OUT/server.log"; exit 1; fi; sleep 1; done
+echo "server up after $((SECONDS - T0)) s"
+
+client() { # name display
+  prepare "$R/$1"; cd "$R/$1"
+  cat > options.txt <<O
+onboardAccessibility:false
+skipMultiplayerWarning:true
+joinedFirstServer:true
+tutorialStep:none
+pauseOnLostFocus:false
+narrator:0
+renderDistance:10
+simulationDistance:5
+maxFps:60
+enableVsync:false
+guiScale:2
+fov:0.0
+bobView:true
+glDebugVerbosity:2
+soundCategory_master:0.0
+realmsNotifications:false
+O
+  Xvfb ":$2" -screen 0 "${W}x${H}x24" +extension GLX +render -noreset > /dev/null 2>&1 & PIDS+=($!); sleep 2
+  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true" \
+    "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" --quickPlayMultiplayer localhost:25565 > "$OUT/client-$1.log" 2>&1 &
+  eval "PID_$1=$!"; PIDS+=($!)
+}
+client Actor 91; client Camera 92; cd "$ROOT"
+
+while kill -0 $SRV 2>/dev/null; do
+  if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi
+  if ! kill -0 $PID_Actor 2>/dev/null && ! kill -0 $PID_Camera 2>/dev/null; then sleep 25; break; fi
+  sleep 2
+done
+free -m | tee "$OUT/memory.txt"
+if [ -n "${TIMED_OUT:-}" ] || ! grep -q 'shot ' "$OUT/server.log"; then # what do the windows show?
+  for n in Actor:91 Camera:92; do DISPLAY=:${n#*:} import -window root "$OUT/screen-${n%:*}.png" 2>/dev/null; jcmd "$(pgrep -f -- "--username ${n%:*}" | head -1)" Thread.print > "$OUT/threads-${n%:*}.txt" 2>/dev/null; done
+fi
+cleanup; trap - EXIT
+
+for n in Actor Camera; do
+  mkdir -p "$OUT/$n"; for f in "$R/$n"/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$OUT/$n/$(basename "${f%.png}").jpg"; done
+  cp -r "$R/$n/crash-reports" "$OUT/$n/" 2>/dev/null; cp "$R/$n"/hs_err* "$OUT/$n/" 2>/dev/null
+done
+cp -r "$R/server/crash-reports" "$OUT/server-crash-reports" 2>/dev/null
+FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite'
+{ echo "commit ${GITHUB_SHA:-local}  tour $TOUR  $(date -u +%FT%TZ)"
+  ls libs | sed 's/^/mod /'
+  grep -h '\[DMTEST\]' "$OUT/server.log" | sed 's/.*\[DMTEST\]/[DMTEST]/'
+  for l in server client-Actor client-Camera; do echo "--- errors in $l"; grep -nE '/(ERROR|FATAL)\]|Exception|OpenGL debug message' "$OUT/$l.log" | grep -vE "$FILTER" | cut -c1-300 | sort -u -k2 | sort -n | head -40; done
+} > "$OUT/SUMMARY.txt"
+cat "$OUT/SUMMARY.txt"
+grep -q 'DMTEST\] SUITE PASS' "$OUT/server.log"
