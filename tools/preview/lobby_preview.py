@@ -113,6 +113,7 @@ def build(d):
         elif r['t'] == 'figure': m = mat(r['m']); seed = sum(map(ord, r['name'])); person(m @ yrot(0) @ np.diag([.9375, .9375, .9375, 1]), (0xE9B95C, 0x5FE8F0, 0xC7463C, 0x62F09A, 0x7048B8, 0xE57A2C)[seed % 6], r['pose'], seed)
     return O, S, cells, states, L
 LAB = []
+EXT = os.environ.get('EXT', 'png')
 def save(path, O, S, cells, states, L):
     with open(path, 'wb') as f:
         f.write(struct.pack('<6i', len(texs), len(boxes), len(states), len(insts), len(quads), len(tris))); f.write(struct.pack('<6i', *O, *S))
@@ -131,7 +132,7 @@ VIEWS = {
     'overlook': (1280, 720, 12.5, 98.2, -122.5, 62, 14, 90), 'exterior_front': (1280, 720, 32, 104, -76, 146, 14, 60), 'exterior_back': (1280, 720, -36, 108, -172, -40, 14, 60), 'exterior_low': (1280, 720, 26, 82, -84, 142, -16, 60),
 }
 def montage(out, names, path):
-    ims = [Image.open(os.path.join(out, 'lobby_%s.png' % n)) for n in names]; w, h = ims[0].size; m = Image.new('RGB', (w * 2, h * -(-len(ims) // 2)))
+    ims = [Image.open(os.path.join(out, 'lobby_%s.%s' % (n, EXT))) for n in names]; w, h = ims[0].size; m = Image.new('RGB', (w * 2, h * -(-len(ims) // 2)))
     for i, im in enumerate(ims): m.paste(im, (i % 2 * w, i // 2 * h))
     m.save(path)
 def main():
@@ -146,10 +147,10 @@ def main():
         save('/tmp/dm-scene.bin', *s)
         for v in want:
             if v in VIEWS:
-                k = float(os.environ.get('SCALE', 1)); a = [int(VIEWS[v][0] * k), int(VIEWS[v][1] * k), *VIEWS[v][2:]]; subprocess.check_call([exe, '/tmp/dm-scene.bin', '/tmp/dm.ppm'] + [str(q) for q in a]); Image.open('/tmp/dm.ppm').save(os.path.join(out, 'lobby_%s.png' % v), optimize=True); print(v)
+                k = float(os.environ.get('SCALE', 1)); a = [int(VIEWS[v][0] * k), int(VIEWS[v][1] * k), *VIEWS[v][2:]]; subprocess.check_call([exe, '/tmp/dm-scene.bin', '/tmp/dm.ppm'] + [str(q) for q in a]); Image.open('/tmp/dm.ppm').save(os.path.join(out, 'lobby_%s.%s' % (v, EXT)), quality=88, optimize=True); print(v)
     if os.environ.get('MONTAGE'): montage(out, [v for v in want if v in VIEWS and v[:3] != 'top'], os.environ['MONTAGE'])
-    if 'sheet' in want: sheet(exe, os.path.join(out, 'lobby_props.png'))
-    if 'screens' in want: screens(d, os.path.join(out, 'lobby_screens.png'))
+    if 'sheet' in want: sheet(exe, os.path.join(out, 'lobby_props.' + EXT))
+    if 'screens' in want: screens(d, os.path.join(out, 'lobby_screens.' + EXT))
 def reflect(p): m = np.eye(4); m[0, 0] = -1; m[0, 3] = 2 * p; return m
 def sheet(exe, path):
     items = ['basketball', 'bowling_ball', 'pin', 'pool_ball_1', 'pool_ball_9', 'pool_ball_8', 'practice_gun', 'cue', 'target', 'bag', 'hoop_net', 'snack_fizz', 'snack_crisps', 'snack_mochi', 'B:hoop', 'B:pool', 'B:pool_end', 'B:arcade_0', 'B:arcade_1', 'B:arcade_2', 'B:vending_0', 'B:booth', 'B:bag', 'B:mic', 'B:terminal', 'B:rack', 'B:sofa_11', 'B:planter', 'B:lamp_table', 'B:stool', 'B:ball_rack', 'B:cue_rack', 'B:stairs', 'B:counter', 'B:bench']

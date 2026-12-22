@@ -165,6 +165,7 @@ class M:
     def __init__(s, particle='ivory', render=None): s.e = []; s.tex = {'particle': 'dontmove:block/lobby/' + particle}; s.render = render; s.display = None
     def key(s, t): s.tex[t] = 'dontmove:block/lobby/' + t; return '#' + t
     def box(s, x0, y0, z0, x1, y1, z1, tex, fit=False, rot=None, skip=(), **over):
+        assert min(x0, y0, z0) >= -16 and max(x1, y1, z1) <= 32 and x0 < x1 and y0 < y1 and z0 < z1, (x0, y0, z0, x1, y1, z1)  # the game refuses anything larger
         """tex for all faces; over: up=..., side=..., ends=... names; fit stretches the whole texture over each face."""
         def cuts(a, b):
             if fit or rot: return [(a, b)]
@@ -360,19 +361,19 @@ def pool(m, z0, z1, kind):
     """Walnut table in x -16..32. Playing field is 2.2 x 4.4 blocks, so the rails are 0.4 (sides) and 0.3 (ends) wide."""
     X0, X1 = 8 - 1.1 * 16, 8 + 1.1 * 16
     if kind is None:
-        m.box(X0, 12, z0, X1, 14, z1, 'felt', skip=('down', 'north', 'south')); m.box(-16, 8, z0, X0 - 1.4, 15.4, z1, 'walnut', skip=('north', 'south')); m.box(X1 + 1.4, 8, z0, 32, 15.4, z1, 'walnut', skip=('north', 'south'))
+        m.box(X0, 12, z0, X1, 14, z1, 'felt', skip=('down', 'north', 'south')); m.box(-15.95, 8, z0, X0 - 1.4, 15.4, z1, 'walnut', skip=('north', 'south')); m.box(X1 + 1.4, 8, z0, 31.95, 15.4, z1, 'walnut', skip=('north', 'south'))
         for a, b in ((X0 - 1.4, X0), (X1, X1 + 1.4)):
             m.box(a, 12, z0, b, 15.2, 5.4, 'felt'); m.box(a, 12, 10.6, b, 15.2, z1, 'felt'); m.box(a, 12, 5.4, b, 13.4, 10.6, 'black')
-        m.box(-14, 5, z0, 30, 12, z1, 'walnut', skip=('north', 'south', 'up')); m.box(-16.05, 14.2, z0, -16, 14.8, z1, 'brass', skip=('north', 'south', 'east')); m.box(32, 14.2, z0, 32.05, 14.8, z1, 'brass', skip=('north', 'south', 'west'))
+        m.box(-14, 5, z0, 30, 12, z1, 'walnut', skip=('north', 'south', 'up')); m.box(-16, 14.2, z0, -15.95, 14.8, z1, 'brass', skip=('north', 'south', 'east')); m.box(31.95, 14.2, z0, 32, 14.8, z1, 'brass', skip=('north', 'south', 'west'))
         m.box(-12, 0, -13, -8, 5, -9, 'walnut_frame'); m.box(24, 0, -13, 28, 5, -9, 'walnut_frame'); m.box(-12, 0, 25, -8, 5, 29, 'walnut_frame'); m.box(24, 0, 25, 28, 5, 29, 'walnut_frame')
     else: # the field ends 0.3 short of this piece's far (north) side
         e = .3 * 16
-        m.box(X0, 12, e, X1, 14, 16, 'felt', skip=('down', 'south')); m.box(-16, 8, 0, X0 - 1.4, 15.4, 16, 'walnut', skip=('south',)); m.box(X1 + 1.4, 8, 0, 32, 15.4, 16, 'walnut', skip=('south',)); m.box(X0 - 1.4, 8, 0, X1 + 1.4, 15.4, e - 1.4, 'walnut')
+        m.box(X0, 12, e, X1, 14, 16, 'felt', skip=('down', 'south')); m.box(-15.95, 8, 0, X0 - 1.4, 15.4, 16, 'walnut', skip=('south',)); m.box(X1 + 1.4, 8, 0, 31.95, 15.4, 16, 'walnut', skip=('south',)); m.box(X0 - 1.4, 8, 0, X1 + 1.4, 15.4, e - 1.4, 'walnut')
         m.box(X0 + 2.4, 12, e - 1.4, X1 - 2.4, 15.2, e, 'felt')
         for a, b in ((X0 - 1.4, X0), (X1, X1 + 1.4)): m.box(a, 12, e + 2.4, b, 15.2, 16, 'felt')
         m.box(X0 - 1.4, 12, e - 1.4, X0 + 2.4, 13.4, e + 2.4, 'black'); m.box(X1 - 2.4, 12, e - 1.4, X1 + 1.4, 13.4, e + 2.4, 'black')
         m.box(X0, 13.4, e, X0 + 1.6, 14.02, e + 1.6, 'black'); m.box(X1 - 1.6, 13.4, e, X1, 14.02, e + 1.6, 'black')
-        m.box(-14, 5, 2, 30, 12, 16, 'walnut', skip=('south', 'up')); m.box(-16, 14.2, -.05, 32, 14.8, 0, 'brass', skip=('south',)); m.box(-16.05, 14.2, 0, -16, 14.8, 16, 'brass', skip=('south', 'east')); m.box(32, 14.2, 0, 32.05, 14.8, 16, 'brass', skip=('south', 'west'))
+        m.box(-14, 5, 2, 30, 12, 16, 'walnut', skip=('south', 'up')); m.box(-16, 14.2, -.05, 32, 14.8, 0, 'brass', skip=('south',)); m.box(-16, 14.2, 0, -15.95, 14.8, 16, 'brass', skip=('south', 'east')); m.box(31.95, 14.2, 0, 32, 14.8, 16, 'brass', skip=('south', 'west'))
     return m
 
 SOUNDS = """lobby.ball_bounce | rubber basketball bounce on a sprung floor, hollow and round | 0.35 | 4
