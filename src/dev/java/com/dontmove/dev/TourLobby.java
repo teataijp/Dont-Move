@@ -46,6 +46,7 @@ final class TourLobby {
     /** Walks up to a cradle and picks the ball up with a right click, as a player does. */
     private void take(LobbyItem.Kind k, Vec3 from) throws InterruptedException {
         clearHands();
+        t.run(() -> Lobby.balls(t.level(), k).stream().filter(x -> !x.resting()).toList().forEach(com.dontmove.lobby.LobbyBall::sendHome)); t.ticks(25);
         Vec3 ball = t.get(() -> Lobby.balls(t.level(), k).stream().filter(x -> x.resting()).findFirst().orElseThrow(() -> new AssertionError("no " + k + " in its rack")).getBoundingBox().getCenter());
         stand(from.x, from.y, from.z, ball.x, ball.y, ball.z);
         o.shot(a, "take-" + k.name().toLowerCase());
@@ -63,9 +64,9 @@ final class TourLobby {
             look(180, tries[i][1]); t.ticks(3);
             if (i == 0) o.shot(a, "basketball-hold");
             film(4.6, 92.6, -135.4, .5, 92.7, -139.4);
-            var shots = b.go("burst", "basketball-" + (i + 1), "6,10,14,18,22,26,30,36");
-            o.pace(8);
+            o.pace(2); // one client tick per picture, so the wind-up is exact
             a.op("mouse", 0, "hold", tries[i][0]);
+            var shots = b.go("burst", "basketball-" + (i + 1), "2,5,8,11,14,17,20,24"); o.pace(5);
             shots.done(); o.pace(20); t.ticks(20);
             if (t.get(hoop::total) > start) { film(2.5, 92.5, -134.5, 1.5, 92.9, -141.5); o.shot(b, "basketball-scored"); t.log("basket on try " + (i + 1)); return; }
         }
@@ -196,7 +197,7 @@ final class TourLobby {
     private void amenities() throws Exception {
         clearHands();
         stand(-16.1, 90, -109.5, -17.6, 91.3, -109.5); o.shot(a, "vending-prompt");
-        a.op("mouse", 1, "hold", 2); t.ticks(8); t.check(held() != null, "the vending machine hands something out"); o.shot(a, "vending-snack");
+        a.op("mouse", 1, "hold", 2); t.ticks(34); t.check(held() != null, "the vending machine hands something out"); o.shot(a, "vending-snack");
         a.op("mouse", 0, "hold", 2); t.ticks(6);
         stand(15.9, 90, -114.5, 18.3, 91.6, -114.5); o.shot(a, "microphone-booth");
         stand(13.8, 90, -110.5, 18, 92.3, -110.6); o.shot(a, "results-board");
@@ -208,7 +209,7 @@ final class TourLobby {
     private void push() throws Exception {
         o.place(a.player, new Vec3(1, 90, -134.5), new Vec3(8, 91.6, -134.5)); o.place(b.player, new Vec3(-5.5, 90, -134.5), new Vec3(8, 91.6, -134.5)); t.ticks(10);
         Vec3 from = t.get(() -> a.player.position());
-        a.op("hud", "off"); a.op("cam", 1.5, 92.4, -129.6, .8, 91, -134.5); a.op("settle", 6000);
+        a.op("view", "back"); a.op("settle", 6000); // the pushed client must keep its own camera, or it would not move itself
         o.pace(8);
         var x = a.go("burst", "push", "10,16,20,23,26,30,36");
         b.op("key", "key.keyboard.left.control", "down"); b.op("key", "key.keyboard.w", "hold", 30); b.op("key", "key.keyboard.left.control", "up");

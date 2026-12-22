@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /** HUD, bodies, weapons, vents, death, endings and simulated latency. */
 final class TourFight {
-    private static final Vec3 PLAZA = new Vec3(.5, 64, 13.5);
+    private static final Vec3 PLAZA = new Vec3(.5, 64, 13.5), HALL = new Vec3(13.5, 64, .5);
     private final Tour o; private final TestCtx t; private final RealClient a, b;
     TourFight(Tour o) { this.o = o; t = o.t; a = o.a; b = o.b; }
 
@@ -34,6 +34,19 @@ final class TourFight {
     }
 
     void creature() throws InterruptedException { o.step("vent-creature", () -> { o.needCreature(); vent("creature"); }); }
+
+    /** Puts a client back on its feet and clears the bystanders away. */
+    private void ready(RealClient c, Vec3 at) throws InterruptedException {
+        if (t.get(() -> Services.body.isRagdolled(c.player.getUUID()))) {
+            t.log("NOTE " + c.player.getScoreboardName() + " was still on the floor");
+            c.op("key", "key.keyboard.space", "hold", 2);
+            t.until(160, "standing up", () -> !Services.body.isRagdolled(c.player.getUUID())); t.ticks(12);
+        }
+        t.run(() -> { int i = 0; for (Bot x : o.bots) DevRound.tp(x.player, -6 + 3 * i++, 64, -14.5, 0, 0); });
+        o.place(c.player, at, at.add(open(at).scale(6)).add(0, 1.6, 0)); t.ticks(8);
+    }
+
+    void steady() throws InterruptedException { ready(a, PLAZA); }
 
     /** Horizontal direction with the most free floor from here. */
     private Vec3 open(Vec3 from) {
@@ -129,6 +142,7 @@ final class TourFight {
     }
 
     private void arm(String item, Bot target, double distance) throws InterruptedException {
+        ready(a, PLAZA);
         Vec3 d = open(PLAZA), at = PLAZA.add(d.scale(distance));
         t.run(() -> { ItemStack s = Services.items.stack(item); if (s.isEmpty()) throw new AssertionError("no " + item); DevRound.give(a.player, 0, s); DevRound.tp(target.player, at.x, at.y, at.z, 0, 0); target.look(PLAZA.x, 65.6, PLAZA.z); target.player.yBodyRot = target.player.getYRot(); });
         t.ticks(10);
@@ -143,7 +157,7 @@ final class TourFight {
         Bot v = o.bots.get(4);
         arm("taser", v, 4.5);
         a.op("mouse", 1, "down"); t.ticks(8); o.shot(a, "taser-aim");
-        o.pace(4); var x = a.go("burst", "taser-fire", "0,1,2,3,6"); var y = b.go("burst", "taser-film", "0,1,2,4,8,16");
+        o.pace(2); var x = a.go("burst", "taser-fire", "0,1,2,3,6"); var y = b.go("burst", "taser-film", "0,1,2,4,8,16");
         a.op("mouse", 0, "hold", 2); x.done(); y.done(); o.pace(20); a.op("mouse", 1, "up");
         t.check(t.get(() -> Services.body.isRagdolled(v.id())), "the taser drops its target");
         t.ticks(65);
@@ -156,7 +170,7 @@ final class TourFight {
         arm(item, v, distance);
         double before = t.get(() -> Services.round.participant(v.id()).health.hp(false));
         a.op("mouse", 1, "down"); t.ticks(8);
-        o.pace(3); var x = a.go("burst", item + "-fire", "0,1,2,3,5,9,14"); var y = b.go("burst", item + "-film", "0,1,2,3,5,9");
+        o.pace(1.5); var x = a.go("burst", item + "-fire", "0,1,2,3,5,9,14"); var y = b.go("burst", item + "-film", "0,1,2,3,5,9");
         a.op("mouse", 0, "hold", 2); x.done(); y.done(); o.pace(20); a.op("mouse", 1, "up"); t.ticks(10);
         double after = t.get(() -> Services.round.participant(v.id()).health.hp(false));
         t.log(item + ": target " + before + " -> " + after + " HP, alive " + t.get(() -> Services.round.participant(v.id()).alive));
@@ -189,12 +203,13 @@ final class TourFight {
         o.pace(8); film = b.go("burst", "vent-" + form + "-exit", "4,10,18,24,30,40");
         a.op("key", "key.keyboard.e", "hold", 2); film.done(); o.pace(20);
         t.until(100, "out of the vent", () -> !Services.alien.isInVent(a.player.getUUID()));
-        t.ticks(10);
+        t.ticks(14);
+        t.check(!t.get(() -> Services.body.isRagdolled(a.player.getUUID())), "climbing out of a vent does not knock the alien over");
     }
 
     void death() throws InterruptedException {
         o.step("corpses", () -> {
-            Bot v = o.bots.get(1); Vec3 at = PLAZA.add(open(PLAZA).scale(3));
+            ready(a, HALL); Bot v = o.bots.get(1); Vec3 at = HALL.add(open(HALL).scale(3));
             t.run(() -> DevRound.tp(v.player, at.x, at.y, at.z, 40, 0)); t.ticks(6);
             t.check(t.get(() -> DevRound.kill(v.player, a.player.getUUID())), "lethal hit"); t.ticks(6);
             List<Vec3> all = t.get(() -> { var l = new java.util.ArrayList<Vec3>(); for (var e : t.level().getAllEntities()) if (e instanceof CorpseEntity) l.add(e.position()); return l; });
@@ -206,22 +221,23 @@ final class TourFight {
             }
         });
         o.step("ghosts", () -> {
-            Vec3 d = open(PLAZA), there = PLAZA.add(d.scale(3));
-            o.place(b.player, PLAZA, there.add(0, 1.4, 0)); t.ticks(6);
+            ready(a, HALL);
+            Vec3 d = open(HALL).yRot(.9f), there = HALL.add(d.scale(2.6));
+            o.place(b.player, HALL, there.add(0, 1.4, 0)); t.ticks(6);
             t.check(t.get(() -> DevRound.kill(b.player, a.player.getUUID())), "lethal hit"); t.ticks(16);
             Bot g = o.bots.get(1);
-            t.run(() -> { DevRound.tp(g.player, there.x, there.y, there.z, 0, 0); g.look(PLAZA.x, 65.5, PLAZA.z); g.player.yBodyRot = g.player.getYRot(); });
-            o.place(b.player, PLAZA, there.add(0, 1, 0)); t.ticks(14); b.op("settle", 8000);
+            t.run(() -> { DevRound.tp(g.player, there.x, there.y, there.z, 0, 0); g.look(HALL.x, 65.5, HALL.z); g.player.yBodyRot = g.player.getYRot(); });
+            o.place(b.player, HALL, there.add(0, 1, 0)); t.ticks(14); b.op("settle", 8000);
             t.check(b.state("ghost").equals("true"), "the dead client knows it is a ghost");
             o.shot(b, "ghost-sees-ghost"); b.op("view", "back"); t.ticks(4); o.shot(b, "ghost-third-person"); b.op("view", "first");
-            o.place(a.player, PLAZA.subtract(d.scale(.8)), there.add(0, 1, 0)); t.ticks(12); a.op("settle", 8000); o.shot(a, "living-sees-no-ghost");
+            o.place(a.player, HALL.subtract(d.scale(.8)), there.add(0, 1, 0)); t.ticks(12); a.op("settle", 8000); o.shot(a, "living-sees-no-ghost");
             b.op("key", "key.keyboard.q", "hold", 2); t.ticks(8); o.shot(b, "ghost-menu"); if (!b.state("screen").equals("none")) b.op("close");
         });
     }
 
     void endings(Tour.Body secondRound) throws InterruptedException {
         o.step("final-minute", () -> {
-            o.place(a.player, PLAZA, new Vec3(.5, 67, 0)); t.ticks(6); a.op("settle", 8000);
+            ready(a, new Vec3(-13.5, 64, .5)); o.place(a.player, new Vec3(-13.5, 64, .5), new Vec3(0, 67, .5)); t.ticks(6); a.op("settle", 8000);
             clock(1150); t.ticks(16); o.shot(a, "final-minute");
             a.op("key", "key.keyboard.tab", "down"); t.ticks(10); o.shot(a, "final-minute-map"); a.op("key", "key.keyboard.tab", "up");
             clock(170); t.ticks(12); o.shot(a, "final-seconds");

@@ -62,7 +62,7 @@ O
     "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" "${@:3}" > "$OUT/client-$1.log" 2>&1 &
   eval "PID_$1=$!"; PIDS+=($!)
 }
-client Actor 91 --quickPlayMultiplayer "localhost:$PORT"; client Camera 92 --quickPlayMultiplayer "localhost:$PORT"; cd "$ROOT"
+client Actor 91 --quickPlayMultiplayer "127.0.0.1:$PORT"; client Camera 92 --quickPlayMultiplayer "127.0.0.1:$PORT"; cd "$ROOT"
 
 while kill -0 $SRV 2>/dev/null; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi

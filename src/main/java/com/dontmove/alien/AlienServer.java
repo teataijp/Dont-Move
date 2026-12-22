@@ -32,7 +32,7 @@ public final class AlienServer implements AlienService {
     public static final AlienServer INSTANCE = new AlienServer();
     private static final ResourceLocation SPEED = DontMove.id("alien_speed"), JUMP = DontMove.id("alien_jump"), STEP = DontMove.id("alien_step"), SNEAK = DontMove.id("alien_crawl");
     private static final int LISTEN_TICKS = 100, TAIL_TICKS = 20, STAGGER_TICKS = 20, MISS_TICKS = 16;
-    private static final double CLAW_REACH = 2.6, GRAB_REACH = 2.6, STAB_REACH = 5, SWEEP_REACH = 4.2, LEAP = 1.25, THROW_SPEED = 1.3;
+    private static final double CLAW_REACH = 2.6, GRAB_REACH = 3.3, STAB_REACH = 5, SWEEP_REACH = 4.2, LEAP = 1.25, THROW_SPEED = 1.3;
 
     private final Map<UUID, Creature> creatures = new ConcurrentHashMap<>();
     private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
@@ -106,13 +106,27 @@ public final class AlienServer implements AlienService {
         if (c.attack != null) attack(c, p, part, now);
         if (c.tail > 0) tail(c, p);
         if (c.path != null) path(c, p);
-        if (c.surface != null) hang(c, p);
+        if (c.surface != null && !carriedOff(c, p)) hang(c, p);
         if (c.inVent && c.path == null && fellOut(p)) leaveDuct(c, p);
         pose(c, p);
         speed(c, p);
         if (--c.timersIn <= 0) timers(c, false);
         if (c.form == Form.CREATURE && p.tickCount % 97 == Math.floorMod(c.id.hashCode(), 97)) sfx(p, p.getRandom().nextInt(3) == 0 ? "skull_click" : "breath", 0.7f);
     }
+
+    /** Someone else teleported this body since it was last placed: they win and the wall is history. */
+    private boolean carriedOff(Creature c, ServerPlayer p) {
+        if (c.surface == null || p.position().distanceToSqr(c.surface.feet()) < 2.25) return false;
+        c.surface = null;
+        Participant part = part(c.id);
+        if (part != null && part.locomotion == Locomotion.SURFACE) part.locomotion = Locomotion.NORMAL;
+        p.refreshDimensions();
+        motion(c, true);
+        return true;
+    }
+
+    /** Contact normal while attached, else null. For fixtures and diagnostics. */
+    public @Nullable Vec3 attachedTo(UUID id) { Creature c = creatures.get(id); return c == null || c.surface == null ? null : new Vec3(c.surface.basis.up.x, c.surface.basis.up.y, c.surface.basis.up.z); }
 
     private void hang(Creature c, ServerPlayer p) {
         Vec3 f = c.surface.feet();
@@ -153,8 +167,10 @@ public final class AlienServer implements AlienService {
     private static @Nullable Vec3 settle(ServerPlayer p, AlienBody.Mode m) {
         double w = m.low.width(), h = m.low.height();
         Vec3 at = p.position();
-        for (double r : new double[]{0, .2, .35, .5}) for (int i = 0; i < (r == 0 ? 1 : 8); i++) {
-            Vec3 q = at.add(Math.cos(i * Math.PI / 4) * r, 0.001, Math.sin(i * Math.PI / 4) * r);
+        for (double r : new double[]{0, .2, .35, .5, .7}) for (int i = 0; i < (r == 0 ? 1 : 8); i++) {
+            Vec3 q = at.add(Math.cos(i * Math.PI / 4) * r, 0.001, Math.sin(i * Math.PI / 4) * r), d = q.subtract(at);
+            // never through a pane or partition
+            if (r > 0 && net.minecraft.world.entity.Entity.collideBoundingBox(p, new Vec3(d.x, 0, d.z), Vents.box(at.add(0, .1, 0), .5, .5), p.level(), List.of()).horizontalDistance() < r - 0.01) continue;
             if (p.level().noCollision(p, Vents.box(q, w - 2e-3, h - 2e-3))) return q;
         }
         return null;
@@ -291,7 +307,7 @@ public final class AlienServer implements AlienService {
                 if (window && c.struck.isEmpty()) sweepHits(c, p, a, 1.5, 0.2, 0.45);
                 if (t == a.to + 1 && c.struck.isEmpty()) { c.recover = MISS_TICKS; act(c, Act.RECOVER); sfx(p, "lunge_miss", 1); }
             }
-            case GRAB -> { if (window && c.hold == null) { ServerPlayer v = best(c, p, GRAB_REACH, 0.55); if (v != null) { capture(c, p, v); return; } } }
+            case GRAB -> { if (window && c.hold == null) { ServerPlayer v = best(c, p, GRAB_REACH, 0.5); if (v != null) { capture(c, p, v); return; } } }
             case STAB -> { if (window && c.struck.isEmpty()) stab(c, p, a); }
             case SWEEP -> { if (window) tailSweep(c, p, a, t); }
             case THROW -> { if (t == a.from) hurl(c, p); }
@@ -520,7 +536,7 @@ public final class AlienServer implements AlienService {
 
     void step(ServerPlayer p, StepMsg m) {
         Creature c = creatures.get(p.getUUID());
-        if (c == null || c.surface == null || m.round() != Services.round.roundId() || !Services.round.isLiving(p)) return;
+        if (c == null || c.surface == null || m.round() != Services.round.roundId() || !Services.round.isLiving(p) || carriedOff(c, p)) return;
         SurfaceMover s = c.surface;
         Vector3d h = new Vector3d(m.hx(), m.hy(), m.hz());
         if (!h.isFinite() || !Float.isFinite(m.f()) || !Float.isFinite(m.s()) || !Double.isFinite(m.claim().lengthSqr()) || c.stepBudget < 1) return;

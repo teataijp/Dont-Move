@@ -50,7 +50,7 @@ public final class ClientRunner {
     private final TreeMap<String, Integer> glErrors = new TreeMap<>();
     private final java.util.concurrent.ExecutorService writer = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "dm-pictures"); t.setDaemon(true); return t; });
     /** When this client was moved to the deck, got control, and first had the floor around it (and the whole deck) drawn. */
-    private long revealAt, activeAt, nearAt, deckAt;
+    private long revealAt, activeAt, chunksAt, nearAt, deckAt;
     private com.dontmove.core.RoundPhase lastPhase;
     private boolean hello, perf;
     private long lastFrame, clientTicks, frameNo;
@@ -198,12 +198,15 @@ public final class ClientRunner {
                 label = a[0];
                 mc.getToasts().clear();
                 StringBuilder log = new StringBuilder();
+                List<Runnable> save = new ArrayList<>(); // compressing in between would cost frames
                 return () -> {
                     if (clientTicks - begin < at[next[0]]) return null;
-                    shoot(a[0] + "-" + (char) ('a' + next[0]));
+                    shoot(a[0] + "-" + (char) ('a' + next[0]), save::add);
                     log.append(clientTicks - begin).append(' ');
                     while (next[0] < at.length && at[next[0]] <= clientTicks - begin) next[0]++; // a slow frame may swallow a slot
-                    return next[0] >= at.length ? "at ticks " + log : null;
+                    if (next[0] < at.length) return null;
+                    save.forEach(writer::execute);
+                    return "at ticks " + log;
                 };
             }
             case "trace" -> { // entity id | ticks: how smoothly this client saw it move, and where it ended
@@ -238,7 +241,9 @@ public final class ClientRunner {
         Method m = MouseHandler.class.getDeclaredMethod(n, p); m.setAccessible(true); return m;
     }
 
-    private String shoot(String name) {
+    private String shoot(String name) { return shoot(name, writer::execute); }
+
+    private String shoot(String name, java.util.function.Consumer<Runnable> save) {
         File dir = new File(mc.gameDirectory, "screenshots"); dir.mkdirs();
         NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget());
         long sum = 0; int n = 0, first = img.getPixelRGBA(0, 0), distinct = 0;
@@ -247,7 +252,7 @@ public final class ClientRunner {
         }
         String r = "brightness=" + sum / (3 * n) + " varied=" + 100 * distinct / n + "%";
         DontMove.LOG.info("[DMCLIENT] shot {} {}", name, r);
-        writer.execute(() -> { try (img) { img.writeToFile(new File(dir, name + ".png")); } catch (java.io.IOException e) { DontMove.LOG.error("[DMCLIENT] picture {}", name, e); } });
+        save.accept(() -> { try (img) { img.writeToFile(new File(dir, name + ".png")); } catch (java.io.IOException e) { DontMove.LOG.error("[DMCLIENT] picture {}", name, e); } });
         return r;
     }
 
@@ -265,13 +270,18 @@ public final class ClientRunner {
         if (mc.level == null || mc.player == null) return;
         var phase = ClientState.phase;
         if (phase != lastPhase) {
-            if (phase == com.dontmove.core.RoundPhase.REVEAL) { revealAt = now; activeAt = nearAt = deckAt = 0; }
+            if (phase == com.dontmove.core.RoundPhase.REVEAL) { revealAt = now; activeAt = chunksAt = nearAt = deckAt = 0; }
             if (phase == com.dontmove.core.RoundPhase.ACTIVE && lastPhase == com.dontmove.core.RoundPhase.REVEAL) activeAt = now;
             lastPhase = phase;
         }
         if (revealAt == 0 || deckAt != 0 || mc.player.getZ() < -62) return;
         if (nearAt == 0 && drawn(28)) nearAt = now;
-        if (nearAt != 0 && drawn(52)) { deckAt = now; DontMove.LOG.info("[DMCLIENT] deck {}", deck()); }
+        if (chunksAt == 0 && received()) chunksAt = now;
+        if (nearAt != 0 && chunksAt != 0 && mc.levelRenderer.hasRenderedAllSections()) { deckAt = now; DontMove.LOG.info("[DMCLIENT] deck {}", deck()); }
+    }
+    private boolean received() {
+        for (int x = -4; x < 4; x++) for (int z = -4; z < 4; z++) if (!mc.level.getChunkSource().hasChunk(x, z)) return false;
+        return true;
     }
     /** All floor sections of the deck whose centre lies within this radius have been meshed. */
     private boolean drawn(double radius) {
@@ -281,7 +291,7 @@ public final class ClientRunner {
     }
     private String deck() {
         java.util.function.LongFunction<String> ms = v -> v == 0 || revealAt == 0 ? "never" : String.valueOf((v - revealAt) / 1_000_000);
-        return "controlMs=" + ms.apply(activeAt) + " nearFloorMs=" + ms.apply(nearAt) + " wholeDeckMs=" + ms.apply(deckAt) + " renderDistance=" + mc.options.getEffectiveRenderDistance();
+        return "controlMs=" + ms.apply(activeAt) + " chunksMs=" + ms.apply(chunksAt) + " nearFloorMs=" + ms.apply(nearAt) + " allVisibleMs=" + ms.apply(deckAt) + " renderDistance=" + mc.options.getEffectiveRenderDistance();
     }
 
     private String stats() {

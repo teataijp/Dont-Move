@@ -70,7 +70,7 @@ public final class Tour {
                     TourFight f = new TourFight(this);
                     step("round-alien", () -> round(actor, "alien", true));
                     f.human();
-                    step("morph", this::morph); step("creature-view", this::creatureView); step("surface-crawl", this::crawl); step("grab-throw", this::grab);
+                    step("steady", f::steady); step("morph", this::morph); step("creature-view", this::creatureView); step("surface-crawl", this::crawl); step("grab-throw", this::grab);
                     f.creature();
                     step("revert", this::revert);
                     f.death();
@@ -267,15 +267,25 @@ public final class Tour {
         t.get(() -> { DevRound.need(Services.alien, "alien"); return 0; });
         t.until(1300, "transformation unlock", () -> Services.round.activeTicks() >= 1205);
         place(a.player, new Vec3(.5, 64, 12.5), new Vec3(8, 65, 14)); t.ticks(5);
-        track(b, a.player, 4.5, 1.6, 40); t.ticks(4);
-        a.op("key", "key.keyboard.v", "hold", 2);
-        for (int i = 1; i <= 5; i++) { shot(b, "morph-" + i); t.ticks(5); }
+        track(b, a.player, 5.2, 1.5, 40); t.ticks(4);
+        rate(4);
+        a.op("key", "key.keyboard.v", "hold", 1);
+        t.until(20, "morph accepted", () -> Services.alien.isTransformed(a.player.getUUID()));
+        // one picture per stage: hunch, spine and shoulders, claws, skull, tail
+        int[] at = {3, 9, 15, 21, 27}; int[] age = {0};
+        for (int i = 0; i < 5; i++) { while (age[0] < at[i]) { t.ticks(1); age[0]++; } long k = t.get(() -> (long) t.server.getTickCount()); shot(b, "morph-" + (i + 1)); age[0] += (int) (t.get(() -> (long) t.server.getTickCount()) - k); }
+        rate(20);
         t.until(120, "creature form", () -> Services.alien.isCreature(a.player.getUUID()));
         t.ticks(10); shot(b, "creature-front"); track(b, a.player, 5.5, 2.2, 200); t.ticks(4); shot(b, "creature-back");
         track(b, a.player, 6, 1.4, 95); a.op("key", "key.keyboard.w", "hold", 14); shot(b, "creature-side");
-        a.op("mouse", 0, "hold", 2); t.ticks(3); shot(b, "creature-claw");
-        a.op("key", "key.keyboard.r", "hold", 2); t.ticks(5); shot(b, "creature-tail");
+        rate(5);
+        a.op("mouse", 0, "hold", 1); t.ticks(3); shot(b, "creature-claw"); t.ticks(12);
+        a.op("key", "key.keyboard.r", "hold", 1); t.ticks(9); shot(b, "creature-tail"); t.ticks(12);
+        rate(20);
     }
+
+    /** Slows server and clients together, so a software renderer still gets several frames per tick of a short action. */
+    private void rate(float tps) { t.run(() -> t.server.tickRateManager().setTickRate(tps)); }
 
     void needCreature() { if (!t.get(() -> Services.alien.isCreature(a.player.getUUID()))) throw new DevMod.Skip("actor is not a creature"); }
 
@@ -292,21 +302,42 @@ public final class Tour {
 
     private void crawl() throws Exception {
         needCreature();
-        // Outer hull of the deck: straight out from the Lounge wedge until something solid is met.
-        Vec3 wall = t.get(() -> t.level().clip(new ClipContext(in(Room.LOUNGE, 34, 0, 66), in(Room.LOUNGE, 58, 0, 66), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, a.player)).getLocation());
-        Vec3 dir = new Vec3(wall.x, 0, wall.z).normalize(), from = new Vec3(wall.x, 64, wall.z).subtract(dir.scale(1.6));
-        place(a.player, from, wall); t.ticks(10);
-        track(b, a.player, 6, 1.5, 150);
-        a.op("key", "key.keyboard.w", "down"); t.ticks(6); a.op("key", "key.keyboard.space", "hold", 2); t.ticks(25);
-        shot(b, "crawl-wall"); shot(a, "crawl-wall-fp"); t.ticks(60);
-        shot(b, "crawl-high"); shot(a, "crawl-high-fp");
-        a.op("key", "key.keyboard.w", "up"); a.op("key", "key.keyboard.space", "hold", 2); t.ticks(30);
+        ServerPlayer p = a.player;
+        // a wall in a real room that leads all the way up to a ceiling
+        AlienTests.Climb way = t.get(() -> {
+            Vec3 back = p.position(); float yaw = p.getYRot(), pitch = p.getXRot();
+            AlienTests.Climb best = null;
+            for (Room room : new Room[]{Room.LOUNGE, Room.CAFETERIA, Room.COMMAND, Room.CARGO, Room.HYDROPONICS}) for (double o = -12; o <= 12; o += 1) {
+                AlienTests.Climb c = AlienTests.climb(p, room, o);
+                if (c.end().equals("ceiling") && c.height() > 4 && (best == null || c.height() > best.height())) best = c;
+            }
+            p.setPos(back); p.setYRot(yaw); p.setXRot(pitch); p.refreshDimensions();
+            return best;
+        });
+        t.check(way != null, "a climbable wall exists");
+        Vec3 from = way.from(), wall = from.add(way.dir().scale(3)).add(0, 2.5, 0), in = from.subtract(way.dir().scale(4.5));
+        place(p, from, wall); t.ticks(12);
+        b.op("hud", "off"); b.op("cam", in.x, in.y + 1.8, in.z, wall.x, wall.y + 1.5, wall.z); b.op("settle", 8000);
+        a.op("key", "key.keyboard.w", "down"); t.ticks(8); a.op("key", "key.keyboard.space", "hold", 2);
+        t.until(30, "attached with Space", () -> com.dontmove.alien.AlienServer.INSTANCE.attachedTo(p.getUUID()) != null);
+        t.until(60, "climbing", () -> p.getY() > from.y + 2.2);
+        a.op("key", "key.keyboard.w", "up"); t.ticks(12);
+        shot(b, "crawl-wall"); shot(a, "crawl-wall-fp");
+        a.op("key", "key.keyboard.w", "down");
+        t.until(160, "on the ceiling", () -> { Vec3 n = com.dontmove.alien.AlienServer.INSTANCE.attachedTo(p.getUUID()); return n != null && n.y < -.5; });
+        t.ticks(10); a.op("key", "key.keyboard.w", "up"); t.ticks(12);
+        Vec3 up = t.get(p::position), eye = up.subtract(way.dir().scale(4)).add(0, -2.6, 0);
+        b.op("cam", eye.x, eye.y, eye.z, up.x, up.y + .6, up.z); b.op("settle", 6000);
+        shot(b, "crawl-ceiling"); shot(a, "crawl-ceiling-fp");
+        a.op("key", "key.keyboard.space", "hold", 2);
+        t.until(30, "let go", () -> com.dontmove.alien.AlienServer.INSTANCE.attachedTo(p.getUUID()) == null); t.ticks(30);
     }
 
     /** A grabs B, carries, throws; B recovers at the landing point. */
     private void grab() throws Exception {
         needCreature();
-        place(a.player, new Vec3(.5, 64, 12.5), new Vec3(6, 65, 12.5)); place(b.player, new Vec3(2.6, 64, 12.5), new Vec3(.5, 65.6, 12.5)); t.ticks(12);
+        place(a.player, new Vec3(.5, 64, 12.5), new Vec3(6, 65, 12.5)); place(b.player, new Vec3(2.6, 64, 12.5), new Vec3(.5, 65.6, 12.5)); t.ticks(16);
+        t.check(t.get(() -> a.player.distanceTo(b.player)) < 3, "actor and victim stand together");
         a.op("mouse", 1, "hold", 3);
         t.until(40, "captured", () -> Services.alien.isCaptured(b.player.getUUID()));
         shot(b, "grab-victim-fp"); track(b, a.player, 4.5, 1.6, 70); t.ticks(4); shot(b, "grab-third-person"); shot(a, "grab-alien-fp");
