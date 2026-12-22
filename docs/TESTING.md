@@ -40,20 +40,30 @@ Put `dontmove-dev.jar` next to the mod and start the game and server with `-Ddon
 
 ## Real clients on GitHub
 
-`.github/workflows/client.yml` starts a dedicated server with the world preset, two clients ("Actor" plays, "Camera" films) on software OpenGL
-(Mesa llvmpipe, Xvfb, 1280x720, render distance 10), then opens the same world once in singleplayer. The step list is `Tour.java`;
-the client half that presses keys, moves the camera and takes screenshots is `client/ClientRunner.java`. A failed step does not stop the tour.
+`.github/workflows/client.yml` starts a dedicated server with the world preset and two clients ("Actor" plays, "Camera" films) on software
+OpenGL (Mesa llvmpipe, Xvfb, 1280x720). Each part is its own job and replaces its own results branch:
 
-    echo "tour/all $(date +%s)" > .github/client-run     # tour/quick: shuttle, panel, reveal, Atrium, map, performance
+| Part | Source | Branch | Films |
+|---|---|---|---|
+| `tour/lobby` | `TourLobby` | `ci-lobby` | every activity in use, guide, host panel, then the same world once in singleplayer |
+| `tour/tasks` | `TourTasks` | `ci-tasks` | all 16 jobs, establishing shot and mid-use; job 16 from operator and reader |
+| `tour/fight` | `TourFight`, `Tour` | `ci-fight` | reveal, HUD, ragdolls, guns, alien, vents, ghosts, results, leaderboard (render distance 12) |
+| `tour/items` | `Tour`, `TourFight.latency` | `ci-items` | rooms, map, every item, recovery at 80 and 180 ms (render distance 10) |
+
+    echo "tour/lobby,tour/tasks,tour/items,tour/fight $(date +%s)" > .github/client-run     # name only the parts you need
     git add .github/client-run && git commit -m "Client tour" && git push origin dev/qa
     gh run watch -R teataijp/Dont-Move $(gh run list -R teataijp/Dont-Move -w client -L 1 --json databaseId --jq '.[0].databaseId')
-    tools/fetch_ci.sh                                    # out-ci/SUMMARY.txt, out-ci/Actor/*.jpg, out-ci/Camera/*.jpg, logs
+    tools/fetch_ci.sh lobby tasks items fight          # out-ci/<part>/SUMMARY.txt, Actor/*.jpg, Camera/*.jpg, logs
+
+A failed step does not stop its tour. The client half that presses keys, moves the camera and takes pictures is `client/ClientRunner.java`.
+Clients draw about three frames a second, so bursts slow the server down (`pace`); a picture that needs an exact tick can still miss it.
+Clients of `tour/items` connect through `tools/relay.py`, which delays both directions; the step writes the delay into a file.
+The recovery lines in the log compare the position after getting up on the server and both clients. The latency steps test voluntary slides, not throws.
+`PERF` and deck arrival lines are software rendering on two virtual CPUs shared by three JVMs: compare them between runs, never quote them as
+player frame rates or loading times. Voice cannot be tested there.
 
 Server fixtures run there too, without clients: write `server:scenario $(date +%s)` or `server:restart $(date +%s)` (does both boots) into
-`.github/client-run` instead.
-
-Once the workflow is on `main`: `gh workflow run client -R teataijp/Dont-Move --ref <branch> -f tour=tour/all`.
-Each run replaces branch `ci-output`. `PERF` lines are software rendering on two virtual CPUs: compare them between runs, never quote them as player frame rates.
+`.github/client-run` instead. Once the workflow is on `main`: `gh workflow run client -R teataijp/Dont-Move --ref <branch> -f tour=tour/fight`.
 
 ## Builds
 
@@ -61,8 +71,8 @@ Each run replaces branch `ci-output`. `PERF` lines are software rendering on two
 on `main` only, puts the jar on branch `builds`: `git fetch origin builds && git checkout FETCH_HEAD -- .` in an empty folder.
 
 `tools/fetch_deps.sh` fills `libs/` from `tools/deps.lock`: GeckoLib and Simple Voice Chat from Modrinth by content hash, Stalker from the
-orphan branch `ci-deps`. All are checked by SHA-256. **Ragdollified 1.2.2 and Zarith 0.4.0 are not on Modrinth** with these hashes, so CI uses
-signature-only stubs (`tools/make_stubs.py`, `tools/stubs/*.sig`). They compile and boot, but have no physics: ragdoll pictures from CI are
-not evidence. To use the real files, the owner can set the repository variables `URL_RAGDOLLIFIED` and `URL_ZARITH` to official direct
-download links; the hashes are still enforced. Locally, `MODS_DIR=/home/claude/mcdev/mods tools/fetch_deps.sh` copies the real jars.
+orphan branch `ci-deps`, Ragdollified 1.2.2 and Zarith 0.4.0 from their official CurseForge links (override with the repository variables
+`URL_RAGDOLLIFIED` and `URL_ZARITH`). All are checked by SHA-256 and none may be committed. If a link is emptied, a signature-only stub
+(`tools/make_stubs.py`, `tools/stubs/*.sig`) takes its place: it compiles and boots but has no physics, so ragdoll pictures from such a run
+are not evidence. Locally, `MODS_DIR=/home/claude/mcdev/mods tools/fetch_deps.sh` copies the real jars.
 Regenerate a stub after a dependency update with `tools/make_stubs.py dump <jar> tools/stubs/<mod>.sig com/raiiiden/<mod>/`.
