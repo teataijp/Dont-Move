@@ -1,0 +1,6 @@
+round.reveal | role reveal sting, identical for both roles: one deep soft impact with airy shimmer, no melody | 2.5 | 1
+round.results | results open: broad resolved synth-metal swell, no melody | 3.0 | 1
+round.award | award card lands: short bright glassy tick | 0.4 | 3
+round.last_seconds | soft interface tick for each of the final ten seconds | 0.15 | 1
+round.ui_click | crisp quiet interface click | 0.08 | 2
+round.ui_start | confirming two-tone interface press for Start | 0.5 | 1
