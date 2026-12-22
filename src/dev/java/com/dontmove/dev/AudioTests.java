@@ -52,6 +52,25 @@ public final class AudioTests {
     }
     static void move(Bot b, double x, double y, double z) { b.player.teleportTo(x, y, z); b.player.setPos(x, y, z); }
 
+    private record Lane(double x, double z, double dx, double dz) {
+        Vec3 at(double d) { return new Vec3(x + dx * d, 64, z + dz * d); }
+        void put(Bot b, double d) { move(b, x + dx * d, 64, z + dz * d); }
+    }
+    /** A straight stretch of the real deck with nothing between knee and head height, found by the model itself. */
+    private static Lane lane(TestCtx t, double length) {
+        Lane l = t.get(() -> {
+            StationAcoustics ac = new StationAcoustics(t.level()); ac.tick(1);
+            for (double x = -28.5; x < 29; x++) for (double z = -28.5; z < 29; z++) next: for (int a = 0; a < 360; a += 5) {
+                Lane c = new Lane(x, z, Math.cos(Math.toRadians(a)), Math.sin(Math.toRadians(a)));
+                if (c.at(length).horizontalDistance() > 29 || c.at(0).horizontalDistance() > 29) continue;
+                for (double h : new double[]{.4, .9, 1.27, 1.62}) { var r = ac.route(c.at(0).add(0, h, 0), c.at(length).add(0, h, 0), false, false); if (r == null || r.transmission() < 1) continue next; }
+                return c;
+            }
+            return null;
+        });
+        t.check(l != null, "the deck has a clear lane of " + length + " blocks"); return l;
+    }
+
     private interface Body { void run(TestCtx t, Stage s) throws Exception; }
     private static void add(String name, Body b) {
         DevMod.add("audio/" + name, t -> {
@@ -80,24 +99,25 @@ public final class AudioTests {
             t.check(s.pulses(claw) == 0, "no pulses outside play");
         });
         add("radii-and-listen", (t, s) -> {
-            Bot claw = s.creature("Claw", -14.5, 5), w = s.bot("Walker", Role.CITIZEN, 0, 5);
+            Bot claw = s.creature("Claw", 0, 9), w = s.bot("Walker", Role.CITIZEN, 1, 9); t.ticks(20);
+            Lane lane = lane(t, 30); t.run(() -> lane.put(claw, 0));
             double[][] cases = {{11.5, 1}, {12.5, 0}, {23.5, 0}, {24.5, 0}};
             for (int listen = 0; listen < 2; listen++) for (double[] c : cases) {
                 boolean want = c[0] < (listen == 1 ? 24 : 12);
                 int l = listen;
-                t.run(() -> { Services.noise.clearAll(); claw.clearInbox(); move(w, -14.5 + c[0], 64, 5); if (l == 1) Services.noise.setListening(claw.id(), 5); Services.noise.player(w.player, NoiseKind.WALK, 1); });
+                t.run(() -> { Services.noise.clearAll(); claw.clearInbox(); lane.put(w, c[0]); if (l == 1) Services.noise.setListening(claw.id(), 5); Services.noise.player(w.player, NoiseKind.WALK, 1); });
                 t.ticks(2);
                 t.check((s.pulses(claw) > 0) == want, "walk at " + c[0] + " listening=" + listen);
             }
-            // exactly the given ticks: one new noise per tick at 20 blocks, beyond the open radius of 15
-            t.run(() -> { Services.noise.clearAll(); move(w, 5.5, 64, 5); });
+            // exactly the given ticks: one new noise per tick, all beyond the open radius of 15
+            t.run(() -> { Services.noise.clearAll(); lane.put(w, 20); });
             int[] start = {0}, heard = {0};
             for (int i = 0; i < 12; i++) {
-                double ang = Math.toRadians(-60 + i * 10); int k = i;
+                int k = i;
                 boolean want = t.get(() -> {
                     int now = t.server.getTickCount();
                     if (k == 0) { start[0] = now; Services.noise.setListening(claw.id(), 7); }
-                    claw.clearInbox(); Services.noise.world(t.level(), new Vec3(-14.5 + 20 * Math.cos(ang), 64, 5 + 20 * Math.sin(ang)), NoiseKind.DROP, 1);
+                    claw.clearInbox(); Services.noise.world(t.level(), lane.at(16.2 + k % 6 * 2.4), NoiseKind.DROP, 1);
                     return now < start[0] + 7;
                 });
                 t.ticks(1);
@@ -149,10 +169,11 @@ public final class AudioTests {
             for (int y = 64; y <= 74; y++) for (int z = -8; z <= 19; z++) for (int x = 5; x <= 6; x++) wall.add(new BlockPos(x, y, z));
             t.run(() -> { for (BlockPos p : wall) t.level().setBlock(p, Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2); }); t.ticks(2); s.clear(claw);
             try {
-                t.run(() -> Services.noise.player(w.player, NoiseKind.LAND, 1)); t.ticks(2);
-                t.check(s.pulses(claw) == 0, "a landing ten blocks away behind a thick wall is not heard");
-                t.run(() -> { Services.noise.setListening(claw.id(), 5); Services.noise.player(w.player, NoiseKind.LAND, 1); }); t.ticks(2);
+                t.run(() -> Services.noise.player(w.player, NoiseKind.WALK, 1)); t.ticks(2);
+                t.check(s.pulses(claw) == 0, "a walk ten blocks away behind a thick wall is not heard");
+                t.run(() -> { Services.noise.setListening(claw.id(), 5); Services.noise.player(w.player, NoiseKind.WALK, 1); }); t.ticks(2);
                 t.check(s.pulses(claw) == 1, "listening reaches it with the loss intact");
+                t.ticks(25);   // routes between people standing still are refreshed once a second
                 VoiceRouter.Leg l = leg(t, w, claw);
                 t.check(l != null && Mix.decode(l.mix()).cutoff() < 9000, "voice through the wall is dull");
             } finally { t.run(() -> { for (BlockPos p : wall) t.level().setBlock(p, Blocks.AIR.defaultBlockState(), 2); }); }
@@ -184,11 +205,11 @@ public final class AudioTests {
             for (Bot x : List.of(b, c, late)) t.check(leg(t, a, x) != null && leg(t, x, a) != null, "everyone reunites at results");
         });
         add("voice-detection", (t, s) -> {
-            Bot claw = s.creature("Claw", -14.5, 5), v = s.bot("Talker", Role.CITIZEN, 10, 5);
-            t.ticks(3);
+            Bot claw = s.creature("Claw", 0, 9), v = s.bot("Talker", Role.CITIZEN, 1, 9); t.ticks(20);
+            Lane lane = lane(t, 31); t.run(() -> lane.put(claw, 0)); t.ticks(3);
             Object[][] cases = {{0, false, 11.0, true}, {0, false, 13.0, false}, {1, false, 19.0, true}, {1, false, 21.0, false}, {2, false, 25.0, true}, {2, false, 27.0, false}, {3, false, 29.0, true}, {3, false, 31.0, false}, {0, true, 4.5, true}, {0, true, 6.0, false}, {3, true, 9.5, true}, {3, true, 11.0, false}};
             for (Object[] c : cases) {
-                t.run(() -> { Services.noise.clearAll(); move(v, -14.5 + (double) c[2], 64, 5); v.player.setShiftKeyDown((boolean) c[1]); }); t.ticks(8);
+                t.run(() -> { Services.noise.clearAll(); lane.put(v, (double) c[2]); v.player.setShiftKeyDown((boolean) c[1]); }); t.ticks(8);
                 t.run(() -> { claw.clearInbox(); for (int i = 0; i < 3; i++) AudioModule.VOICE.report(v.id(), (int) c[0]); }); t.ticks(3);
                 t.check((s.pulses(claw) > 0) == (boolean) c[3], "loudness " + c[0] + " crouched " + c[1] + " at " + c[2]);
             }
@@ -227,6 +248,20 @@ public final class AudioTests {
                 t.check(got.isEmpty(), "nothing after death");
             } finally { enc.close(); ears.forEach(api::unregisterAudioListener); }
         });
+        // speech and steps on the authored deck: arches carry, walls muffle, furniture does not silence
+        add("deck-reach", (t, s) -> {
+            s.bot("Ann", Role.CITIZEN, 0, 5); s.bot("Bob", Role.CITIZEN, 1, 5); t.ticks(40);
+            List<String> bad = t.get(() -> survey(t)); t.check(bad.isEmpty(), String.join("; ", bad));
+        });
+        add("machines-heard", (t, s) -> {
+            Bot b = s.bot("Ann", Role.CITIZEN, 0, 5); Map<Room, Set<String>> heard = new EnumMap<>(Room.class);
+            for (Room r : List.of(Room.ENGINEERING, Room.REACTOR, Room.LIFE_SUPPORT, Room.WASTE, Room.CARGO, Room.CAFETERIA, Room.HYDROPONICS)) {
+                t.run(() -> { move(b, r.x(40, 0), 64, r.z(40, 0)); b.clearInbox(); }); t.ticks(210);
+                heard.put(r, t.get(() -> { Set<String> n = new TreeSet<>(); for (var p : b.received(ClientboundSoundPacket.class)) if (Math.hypot(p.getX() - b.player.getX(), p.getZ() - b.player.getZ()) < 26) n.add(p.getSound().value().getLocation().getPath()); return n; }));
+            }
+            t.log(heard.toString());
+            for (var e : heard.entrySet()) t.check(e.getValue().stream().anyMatch(n -> n.startsWith("station.")), "machinery sounds in " + e.getKey());
+        });
         add("sound-range", (t, s) -> {
             t.check(SoundRanges.count() > 100, "sounds.json is packed: " + SoundRanges.count());
             Bot a = s.bot("Ann", Role.CITIZEN, -20, 5), b = s.bot("Bob", Role.CITIZEN, 20, 5); t.ticks(2); s.clear(a, b);
@@ -237,5 +272,40 @@ public final class AudioTests {
             Announcer an = new Announcer(); int prev = -1;
             for (int r = 0; r < 20; r++) { Set<Integer> seen = new HashSet<>(); for (int i = 0; i < Announcer.LINES; i++) { int l = an.next(); t.check(l != prev && seen.add(l), "no repeats"); prev = l; } }
         });
+    }
+
+    /** Standing places of a room on the main deck, spread evenly. */
+    private static List<Vec3> standing(TestCtx t, Room room) {
+        List<Vec3> out = new ArrayList<>();
+        for (int x = -56; x <= 56; x += 2) for (int z = -56; z <= 56; z += 2) {
+            BlockPos p = new BlockPos(x, 64, z);
+            if (Room.at(x + .5, z + .5) != room || Math.hypot(x, z) > 54) continue;
+            if (t.level().getBlockState(p).getCollisionShape(t.level(), p).isEmpty() && t.level().getBlockState(p.above()).getCollisionShape(t.level(), p.above()).isEmpty()
+                    && !t.level().getBlockState(p.below()).getCollisionShape(t.level(), p.below()).isEmpty()) out.add(new Vec3(x + .5, 65.6, z + .5));
+        }
+        return out;
+    }
+    /** Share of its open-air range a sound keeps between two places: 10th percentile and median over all pairs up to max blocks. */
+    private static double[] kept(StationAcoustics ac, List<Vec3> a, List<Vec3> b, double max) {
+        List<Double> k = new ArrayList<>();
+        for (Vec3 p : a) for (Vec3 q : b) { double d = p.distanceTo(q); if (d < 3 || d > max) continue; var r = ac.route(p, q, false, false); k.add(r == null ? 0 : d / r.effective()); }
+        Collections.sort(k); return k.isEmpty() ? new double[]{0, 0} : new double[]{k.get(k.size() / 10), k.get(k.size() / 2)};
+    }
+    private static List<String> survey(TestCtx t) {
+        StationAcoustics ac = new StationAcoustics(t.level()); ac.tick(1); t.log(ac.describe());
+        Map<Room, List<Vec3>> at = new EnumMap<>(Room.class); for (Room r : Room.values()) at.put(r, standing(t, r));
+        List<String> bad = new ArrayList<>(); Room[] v = Room.values(); if (!ac.describe().startsWith("measured")) bad.add("arches not measured");
+        for (int i = 0; i <= 12; i++) {
+            Room r = v[i]; double[] own = kept(ac, at.get(r), at.get(r), 20), next = i == 0 ? null : kept(ac, at.get(r), at.get(v[i % 12 + 1]), 24), hub = i == 0 ? null : kept(ac, at.get(r), at.get(Room.ATRIUM), 24);
+            double wall = 0;   // three blocks either side of the radial wall, away from its arch
+            if (i > 0) for (double rad : new double[]{33.5, 36, 50, 53}) {
+                double k = Math.toDegrees(3 / rad); var w = ac.route(new Vec3(r.x(rad, 15 - k), 65.6, r.z(rad, 15 - k)), new Vec3(r.x(rad, 15 + k), 65.6, r.z(rad, 15 + k)), false, false);
+                if (w != null) wall = Math.max(wall, 6 / w.effective());
+            }
+            t.log(String.format("%-14s range kept p10/p50: inside %.2f/%.2f", r, own[0], own[1]) + (i == 0 ? "" : String.format("  next room %.2f/%.2f  promenade %.2f/%.2f  best through wall %.2f", next[0], next[1], hub[0], hub[1], wall)));
+            if (own[0] < .55 || own[1] < .9) bad.add(r + " furniture silences"); if (i == 0) continue;
+            if (next[1] < .65) bad.add(r + " arch to next room"); if (hub[1] < .75) bad.add(r + " arch to promenade"); if (wall > .6) bad.add(r + " wall leaks " + wall);
+        }
+        return bad;
     }
 }

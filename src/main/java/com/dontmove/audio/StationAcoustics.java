@@ -29,4 +29,7 @@ public final class StationAcoustics {
     public Route route(Vec3 s, Vec3 l, boolean sDuct, boolean lDuct) { return model == null ? null : model.route(point(s), point(l), sDuct, lDuct); }
 
     public static Point point(Vec3 v) { return new Point(v.x, v.y, v.z); }
+
+    /** For fixtures: the measured arches, prefixed by whether the blocks were loaded when they were measured. */
+    public String describe() { return (measured ? "measured " : "defaults ") + model.describe(); }
 }

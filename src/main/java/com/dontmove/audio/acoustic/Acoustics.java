@@ -11,7 +11,7 @@ import com.dontmove.core.Room;
 public final class Acoustics {
     public static final double MAX_RANGE = 200;
     private static final double EAR = 65.6;
-    private static final float ROOM_FILL = 0.45f, FLOOR = 0.004f;
+    private static final float ROOM_FILL = 0.65f, FLOOR = 0.004f;
 
     private enum Zone { STATION, SHUTTLE, NONE }
 
@@ -106,7 +106,7 @@ public final class Acoustics {
         Route best = direct(s, l, d);
         if (best.transmission() > 0.999f) return best;
         if (z == Zone.SHUTTLE || rs == rl && !duct) {
-            Route fill = new Route(d * 1.15, ROOM_FILL, 0.5f, s, 1);
+            Route fill = new Route(d * 1.1, ROOM_FILL, 0.6f, s, 1);
             if (fill.effective() < best.effective()) best = fill;
         }
         if (z == Zone.STATION && !duct && rs != null && rl != null && rs != rl) {
@@ -117,20 +117,25 @@ public final class Acoustics {
     }
 
     private Route direct(Point s, Point l, double d) {
-        float[] out = {1, 1};
-        cast(s, l, out);
-        if (out[0] < 1 && d > 1) {
-            double dx = l.x() - s.x(), dz = l.z() - s.z(), h = Math.max(1e-3, Math.hypot(dx, dz)), ox = -dz / h * 0.6, oz = dx / h * 0.6;
-            float[] alt = new float[2];
-            for (int i = 0; i < 3 && out[0] < 1; i++) {   // small obstacles do not shadow; walls do
-                double k = i == 0 ? 0 : i == 1 ? 1 : -1, up = i == 0 ? 1.1 : 0;
-                alt[0] = alt[1] = 1;
-                cast(s.plus(ox * k, up, oz * k), l.plus(ox * k, up, oz * k), alt);
-                alt[0] *= 0.92f; alt[1] *= 0.85f;
-                if (alt[0] > out[0]) { out[0] = alt[0]; out[1] = alt[1]; }
-            }
-        }
+        float[] out = new float[2];
+        open(s, l, out);
         return new Route(d, out[0], out[1], s, 0);
+    }
+
+    /** Best of the straight line and three close alternatives, so that small obstacles do not shadow but walls do. */
+    private void open(Point s, Point l, float[] out) {
+        out[0] = out[1] = 1;
+        cast(s, l, out);
+        double dx = l.x() - s.x(), dz = l.z() - s.z(), h = Math.max(1e-3, Math.hypot(dx, dz)), ox = -dz / h * 0.6, oz = dx / h * 0.6;
+        if (out[0] >= 1 || h < 1) return;
+        float[] alt = new float[2];
+        for (int i = 0; i < 3; i++) {
+            double k = i == 0 ? 0 : i == 1 ? 1 : -1, up = i == 0 ? 1.1 : 0;
+            alt[0] = alt[1] = 1;
+            cast(s.plus(ox * k, up, oz * k), l.plus(ox * k, up, oz * k), alt);
+            alt[0] *= 0.92f; alt[1] *= 0.85f;
+            if (alt[0] > out[0]) { out[0] = alt[0]; out[1] = alt[1]; }
+        }
     }
 
     /** Grid walk between two points. The cells holding the end points are ignored. */
@@ -172,9 +177,8 @@ public final class Acoustics {
         double len = 0; float level = 1, treble = 1; float[] leg = new float[2];
         for (int i = 0; i <= n; i++) {
             len += p[i].distance(p[i + 1]);
-            leg[0] = leg[1] = 1;
-            cast(p[i], p[i + 1], leg);
-            level *= Math.max(0.6f, leg[0]); treble *= Math.max(0.6f, leg[1]);   // furniture in the way is walked around
+            open(p[i], p[i + 1], leg);
+            level *= Math.max(0.75f, leg[0]); treble *= Math.max(0.7f, leg[1]);   // furniture in the way is walked around
             if (i > 0) {
                 double ax = p[i].x() - p[i - 1].x(), az = p[i].z() - p[i - 1].z(), bx = p[i + 1].x() - p[i].x(), bz = p[i + 1].z() - p[i].z();
                 double cos = (ax * bx + az * bz) / Math.max(1e-6, Math.hypot(ax, az) * Math.hypot(bx, bz));
@@ -186,4 +190,11 @@ public final class Acoustics {
     }
 
     private static int floor(double v) { return (int) Math.floor(v); }
+
+    /** Measured openings, for diagnostics and layout tests: rooms, distance from the deck centre and half width. */
+    public java.util.List<String> describe() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Arch a : arches) out.add(String.format(java.util.Locale.ROOT, "%s-%s r=%.1f half=%.1f", a.a, a.b, Math.hypot(a.x, a.z), a.half));
+        return out;
+    }
 }

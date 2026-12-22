@@ -30,6 +30,9 @@ public final class AudioClient {
     /** Safe from any thread. */
     static boolean station() { return station; }
 
+    /** For diagnostics: ambience really playing and whether room acoustics run on this sound device. */
+    public static String status() { return "beds [" + Ambience.playing() + "] acoustics " + Efx.state(); }
+
     public static void init(IEventBus modBus) {
         AudioPayloads.client = AudioClient::receive;
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(DontMove.id("announcements"), AddressSystem::render));
