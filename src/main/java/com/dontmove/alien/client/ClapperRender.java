@@ -55,13 +55,13 @@ public final class ClapperRender {
     /** Bone filter for the special passes. */
     public static void filter(BakedGeoModel model, boolean head) {
         if (drawing && pass != Pass.FULL) hide(model.topLevelBones(), head);
+        else if (drawing && noArms && !head) hideArms(model.topLevelBones());
     }
 
     private static void hide(List<GeoBone> bones, boolean head) {
         for (GeoBone b : bones) {
             String n = b.getName();
-            boolean show = !head && (pass == Pass.TAIL ? n.startsWith("tail_") : n.startsWith("upper_arm") || n.startsWith("elbow") || n.startsWith("forearm") || n.startsWith("wrist")
-                    || n.startsWith("hand") || n.startsWith("thumb") || n.startsWith("index") || n.startsWith("middle") || n.startsWith("ring") || n.startsWith("little"));
+            boolean show = !head && (pass == Pass.TAIL ? n.startsWith("tail_") : arm(n));
             b.setHidden(!show);
             b.setChildrenHidden(false);
             hide(b.getChildBones(), head);
@@ -87,6 +87,7 @@ public final class ClapperRender {
         if (r == null) return;
         frame = v.pose(p, partial, what == Pass.FULL);
         pass = what;
+        noArms = what == Pass.FULL && gripView(p);
         drawing = true;
         ps.pushPose();
         try {
@@ -95,7 +96,7 @@ public final class ClapperRender {
             ps.scale(frame.scale(), frame.scale(), frame.scale());
             ps.translate(0, -0.02, 0);
             r.render(p, p.getYRot(), partial, ps, buffers, light);
-        } finally { ps.popPose(); drawing = false; pass = Pass.FULL; frame = null; }
+        } finally { ps.popPose(); drawing = noArms = false; pass = Pass.FULL; frame = null; }
         // rope points are already in world space
         if (what == Pass.FULL && !v.transition()) TongueAccess.render(p, partial, ps, buffers, light);
     }
@@ -151,10 +152,50 @@ public final class ClapperRender {
         else if (Minecraft.getInstance().player != null && ClientState.captures.containsKey(Minecraft.getInstance().player.getUUID())) e.setCanceled(true);
     }
 
+    private static long heldSince;
+    private static @Nullable java.util.UUID heldBy;
+    /** How far the captive's view could be drawn back; below ARM_ROOM the claws would fill the picture. */
+    private static double drawnBack;
+    private static final double PULL = 1.0, ARM_ROOM = 0.6;
+
+    /** The captive's eyes: drawn back from the face so all of it is seen over the gripping claws, never inside the model or a wall. Null for everyone else. */
+    public static @Nullable Vec3 captiveEyes(net.minecraft.world.entity.Entity e, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!AlienViews.station || e != mc.player) return null;
+        java.util.UUID by = ClientState.captures.get(e.getUUID());
+        Player alien = by == null ? null : AlienViews.player(by);
+        if (alien == null) { heldBy = null; return null; }
+        long now = System.nanoTime();
+        if (!by.equals(heldBy)) { heldBy = by; heldSince = now; }
+        float k = Mth.clamp((now - heldSince) / 3.0e8f, 0, 1);
+        Vec3 eye = e.getEyePosition(partial), away = eye.subtract(alien.getPosition(partial));
+        double flat = Math.hypot(away.x, away.z), yaw = Math.toRadians(alien.getViewYRot(partial));
+        Vec3 dir = (flat < 0.3 ? new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)) : new Vec3(away.x / flat, 0, away.z / flat)).add(0, 0.16, 0).normalize();
+        HitResult hit = e.level().clip(new ClipContext(eye, eye.add(dir.scale(PULL + 0.25)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, e));
+        double room = hit.getType() == HitResult.Type.MISS ? PULL : Math.max(0, hit.getLocation().distanceTo(eye) - 0.25);
+        drawnBack = room * k * k * (3 - 2 * k);
+        return eye.add(dir.scale(drawnBack));
+    }
+
+    private static boolean gripView(AbstractClientPlayer p) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && p.getUUID().equals(ClientState.captures.get(mc.player.getUUID())) && mc.getCameraEntity() == mc.player && mc.options.getCameraType().isFirstPerson() && drawnBack < ARM_ROOM;
+    }
+    private static boolean noArms;
+
+    private static boolean arm(String n) {
+        return n.startsWith("upper_arm") || n.startsWith("elbow") || n.startsWith("forearm") || n.startsWith("wrist") || n.startsWith("hand") || n.startsWith("thumb")
+                || n.startsWith("index") || n.startsWith("middle") || n.startsWith("ring") || n.startsWith("little");
+    }
+
+    private static void hideArms(List<GeoBone> bones) { for (GeoBone b : bones) { if (arm(b.getName())) b.setHidden(true); b.setChildrenHidden(false); hideArms(b.getChildBones()); } }
+
     /** Keeps the head-height camera out of walls and ceilings: the head may lean through, the view never does. */
     public static Vec3 clipCamera(net.minecraft.world.entity.Entity e, float partial, Vec3 eyes) {
         if (!AlienViews.station) return eyes;
         double h = e.getBbHeight();
+        AlienView v = AlienViews.get(e.getUUID());
+        if (v != null && v.surface != null) { Vector3d up = v.up(); eyes = eyes.add(up.x * 0.35, up.y * 0.35, up.z * 0.35); }
         Vec3 heart = new Vec3(Mth.lerp(partial, e.xo, e.getX()), Mth.lerp(partial, e.yo, e.getY()) + (h > 2 ? 1.6 : h / 2), Mth.lerp(partial, e.zo, e.getZ()));
         Vec3 d = eyes.subtract(heart);
         double len = d.length();

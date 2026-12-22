@@ -70,7 +70,7 @@ public final class TailDrive {
 
     /** After the physics step: the blade dragging over something solid is heard exactly where it touches. */
     public static void contact(double[] tip, boolean grounded) {
-        if (!AlienViews.station || current == null) return;
+        if (!AlienViews.station || current == null || !AlienViews.clapper(current.getUUID())) return; // menu stand-ins have no place in the world
         Vec3 at = new Vec3(tip[0], tip[1], tip[2]);
         Scrape s = SCRAPES.get(current.getId());
         long now = current.level().getGameTime();
