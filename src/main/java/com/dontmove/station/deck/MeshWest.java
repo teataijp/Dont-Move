@@ -26,6 +26,32 @@ final class MeshWest {
         for (int i = 0; i < 22; i++) { double k = (t * .045 + i * .618) % 1, c = i * 2.4; p.at(-1.5 + Math.cos(c) * k * 1.5 + (i % 3) * .5, -1.9 + k * 1.6 - k * k * 1.9, Math.sin(c) * (.5 + k)); p.cube(0, 0, 0, .05 + i % 3 * .015, Meshes.alpha(0xCFF8FF, .8 * (1 - k)), null, HOLO); }
         for (int i = 0; i < 3; i++) { double k = (t * .02 + i / 3.0) % 1; p.at(-1, -2.44, 0); p.ring(.5 + k * 1.6, .06, .02, 16, Meshes.alpha(0xCFF8FF, .6 * (1 - k)), null, HOLO, 0); }
     }
-    private static void sorter(Meshes.Pen p, double t) {}
+    private static double ease(double k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+    private static double ramp(double k, double a, double b) { return ease((k - a) / (b - a)); }
+    private static final String[] PARCEL = {"crate", "container_teal_t", "ivory_panel", "container_rust_t", "container_white_t"};
+    private static void parcel(Meshes.Pen p, long n) { int i = (int) Math.floorMod(n, 5L); double h = i % 2 == 0 ? .3 : .24; p.box(-.34, 0, -.3, .34, h * 2, .3, -1, PARCEL[i], LIT); p.box(-.35, h - .04, -.31, .35, h + .04, .31, i == 2 ? 0xFFFF6A3A : 0xFFFFD21C, null, GLOW); }
+    /** Two-link arm on a turntable. It lifts a parcel off the inbound belt (z -2) and sets it on the outbound one (z +2). */
+    private static void sorter(Meshes.Pen p, double t) {
+        double T = 130, k = t / T; long n = (long) Math.floor(k); k -= n;
+        double turn = Math.PI * (ramp(k, .28, .5) - ramp(k, .78, 1)), low = 1 - ramp(k, .1, .26) + ramp(k, .5, .64) - ramp(k, .68, .8) + ramp(k, .97, 1.13), belt = -.69;
+        if (k < .04) low = Math.min(1, low + ramp(k, -.03, .1)); boolean held = k > .08 && k < .66;
+        // parcels riding in and out, two blocks further every cycle
+        double in = ramp(k, .3, .75), away = ramp(k, .75, .98);
+        for (int i = 0; i < 2; i++) { if (i == 0 && k > .08 && in == 0) {} double x = -2 * i - 2 + 2 * in; if (x > -3.4) { p.at(x, belt, -2); parcel(p, n + 1 + i); } }
+        if (!held && k <= .08) { p.at(0, belt, -2); parcel(p, n); }
+        if (k >= .66) { p.at(2 * away, belt, 2); parcel(p, n); } if (2 + 2 * away < 3.4) { p.at(2 + 2 * away, belt, 2); parcel(p, n - 1); }
+        // shoulder, elbow, wrist
+        double r = 2, h = belt + .62 + (1 - low) * 1.7, a = 1.85, b = 1.75, sy = .75, dy = h + .55 - sy, d = Math.min(a + b - .02, Math.hypot(r, dy)), e = Math.acos((a * a + d * d - b * b) / (2 * a * d)) + Math.atan2(dy, r), f = Math.acos((a * a + b * b - d * d) / (2 * a * b));
+        p.at(0, 0, 0); p.box(-.5, -.5, -.5, .5, -.2, .5, -1, "hazard", LIT); p.yaw(Math.PI + turn);
+        p.box(-.42, -.2, -.42, .42, .3, .42, -1, "titanium_panel", LIT); for (int s = -1; s <= 1; s += 2) p.box(s * .36 - .1, .3, -.25, s * .36 + .1, 1.02, .25, -1, "container_yellow_t", LIT); p.box(-.43, .02, -.43, .43, .08, .43, 0xFFFFD21C, null, GLOW);
+        double ez = Math.cos(e) * a, ey = sy + Math.sin(e) * a, g = e + f - Math.PI;
+        p.at(0, sy, 0).yaw(Math.PI + turn).pitch(-e); p.box(-.2, -.2, -.3, .2, .2, a + .2, -1, "container_yellow_t", LIT); p.box(-.24, -.05, .3, .24, .05, a - .4, -1, "titanium", LIT); p.box(-.46, -.16, -.16, .46, .16, .16, -1, "titanium", LIT);
+        arm(p, turn, ey, ez).pitch(-g); p.box(-.15, -.15, 0, .15, .15, b, -1, "ivory_panel", LIT); p.box(-.3, -.2, -.2, .3, .2, .2, -1, "titanium_panel", LIT); p.box(-.31, -.06, -.06, .31, .06, .06, 0xFFFFD21C, null, GLOW);
+        double wz = ez + Math.cos(g) * b, wy = ey + Math.sin(g) * b;
+        arm(p, turn, wy, wz); p.box(-.16, -.4, -.16, .16, .16, .16, -1, "titanium", LIT); p.box(-.42, -.52, -.12, .42, -.4, .12, -1, "alu", LIT); double c = held ? .38 : .5; for (int s = -1; s <= 1; s += 2) p.box(s * c - .04, -.95, -.2, s * c + .04, -.45, .2, -1, "hazard", LIT);
+        p.cube(0, -.44, .14, .06, held ? 0xFF52F08A : 0xFFFF8A1E, null, GLOW);
+        if (held) { arm(p, turn, wy - 1.17, wz); parcel(p, n); }
+    }
+    private static Meshes.Pen arm(Meshes.Pen p, double turn, double y, double z) { double a = Math.PI + turn; return p.at(Math.sin(a) * z, y, Math.cos(a) * z).yaw(a); }
     private static void claw(Meshes.Pen p, double t) {}
 }
