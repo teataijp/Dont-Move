@@ -1,0 +1,13 @@
+{
+  "key.categories.dontmove": "Don't Move",
+  "key.dontmove.throw": "Drop / hold to throw",
+  "key.dontmove.ragdoll": "Go limp",
+  "key.dontmove.morph": "Transform (Alien)",
+  "key.dontmove.vent": "Use ceiling vent (Alien)",
+  "key.dontmove.map": "Station map",
+  "key.dontmove.host": "Host settings",
+  "key.dontmove.listen": "Listen (creature)",
+  "key.dontmove.tail": "Tail attack (creature)",
+  "key.dontmove.swap": "Switch item (besides the wheel)",
+  "hud.dontmove.empty": "EMPTY"
+}
