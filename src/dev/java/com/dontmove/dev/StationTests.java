@@ -1,6 +1,7 @@
 package com.dontmove.dev;
 
 import com.dontmove.api.*;
+import com.dontmove.core.Layout;
 import com.dontmove.core.RagdollCause;
 import com.dontmove.core.RoundPhase;
 import com.dontmove.station.*;
@@ -23,16 +24,51 @@ public final class StationTests {
     private static volatile RoundPhase phase = RoundPhase.ACTIVE;
 
     public static void register() {
-        DevMod.add("station/deck", StationTests::deck);
-        DevMod.add("station/vents", StationTests::vents);
-        DevMod.add("station/reset", StationTests::reset);
-        DevMod.add("station/hazards", StationTests::hazards);
-        DevMod.add("station/moving", StationTests::moving);
+        both("deck", StationTests::deck); both("vents", StationTests::vents); both("reset", StationTests::reset); both("hazards", StationTests::hazards); both("moving", StationTests::moving);
+        DevMod.add("station/choice", StationTests::choice);
         DevMod.add("station/cost", StationTests::cost);
     }
 
+    private static void both(String n, DevMod.Test b) { DevMod.add("station/" + n, b); DevMod.add("ship/" + n, onShip(b)); }
+    /** Runs a fixture on Asterion II and puts the first map back afterwards. */
+    static DevMod.Test onShip(DevMod.Test b) { return t -> { use(t, Layout.SHIP); try { b.run(t); } finally { use(t, Layout.WHEEL); } }; }
+    static int use(TestCtx t, Layout map) throws InterruptedException {
+        loaded(t); if (t.get(() -> Layout.now() == map)) return 0;
+        t.run(() -> Services.station.use(t.level(), map)); int n = 0; while (t.get(() -> Services.station.rebuilding()) && n < 1200) { t.ticks(1); n++; }
+        t.check(n < 1200, "the other map never finished"); return n;
+    }
+
+    /** The host picks the other map in the lobby: the whole station is exchanged, clients are told, and a round played there starts on finished ground. */
+    private static void choice(TestCtx t) throws Exception {
+        loaded(t); Bot host = t.bot("Host"), guest = t.bot("Guest"), third = t.bot("Third"); t.ticks(5);
+        t.check(t.get(() -> Layout.now() == Layout.WHEEL && differences(t.level()) == 0), "the first map stands by default");
+        t.run(() -> { guest.clearInbox(); guest.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 1)); }); t.ticks(3);
+        t.check(t.get(() -> Layout.now() == Layout.WHEEL), "guests cannot change the map");
+        long t0 = System.nanoTime(); t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 1)));
+        t.check(t.get(() -> Layout.now() == Layout.SHIP && Services.station.rebuilding()), "the host's choice starts the exchange");
+        t.check(t.get(() -> guest.received(com.dontmove.station.MachineClock.Epoch.class).stream().anyMatch(e -> e.map() == 1)), "everyone is told which map stands");
+        // starting right away has to wait for the last block
+        t.check(t.get(() -> Services.round.start(t.server, host.id())) == null, "start");
+        t.until(1200, "reveal", () -> Services.round.phase() == RoundPhase.REVEAL); t.log("exchange took " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+        int left = t.get(() -> differences(t.level())), old = t.get(() -> leftovers(t.level())); t.log(left + " blocks differ, " + old + " left over"); t.check(left < 40 && old == 0, "the ship is complete and nothing of the wheel is left: " + left + ", " + old);
+        t.until(400, "active", () -> Services.round.phase() == RoundPhase.ACTIVE); t.ticks(20);
+        for (Bot b : List.of(host, guest, third)) t.check(t.get(() -> b.player.getY() == 64 && Layout.SHIP.zone(b.player.getX(), b.player.getZ()) != null), "standing aboard the ship at " + b.player.position());
+        t.run(() -> { for (Bot b : List.of(host, guest, third)) Services.round.onDeath(b.player, Hit.of(1, com.dontmove.core.DamageKind.DEV, null)); });
+        t.until(500, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY); t.ticks(5);
+        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.RESET, "", 0))); t.ticks(2);
+        t.check(t.get(() -> Layout.now() == Layout.SHIP), "default values do not swap the map");
+        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 0)));
+        t.until(1200, "wheel again", () -> !Services.station.rebuilding());
+        t.check(t.get(() -> Layout.now() == Layout.WHEEL && differences(t.level()) == 0 && leftovers(t.level()) == 0), "and back without a trace");
+    }
+    /** Blocks in deck chunks the current map does not use at all. */
+    private static int leftovers(ServerLevel l) {
+        int n = 0; for (long k : StationTemplate.get().area()) { if (StationTemplate.get().chunk(ChunkPos.getX(k), ChunkPos.getZ(k)) != null) continue; for (var s : l.getChunk(ChunkPos.getX(k), ChunkPos.getZ(k)).getSections()) if (!s.hasOnlyAir()) n++; }
+        return n;
+    }
+
     private static void loaded(TestCtx t) throws InterruptedException {
-        t.until(900, "deck chunks", () -> { for (int x = -4; x < 4; x++) for (int z = -4; z < 4; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
+        t.until(900, "deck chunks", () -> { for (int x = -5; x < 5; x++) for (int z = -5; z < 5; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
         t.ticks(40);
     }
     private static int block(ServerLevel l, int x, int y, int z) { return l.getBrightness(LightLayer.BLOCK, new BlockPos(x, y, z)); }
@@ -44,14 +80,14 @@ public final class StationTests {
             return new Audit(Deck.get(), (x, y, z) -> memo.computeIfAbsent(l.getBlockState(p.set(x, y, z)), s -> s.getCollisionShape(l, p).toAabbs().stream().map(b -> new double[]{b.minX * 16, b.minY * 16, b.minZ * 16, b.maxX * 16, b.maxY * 16, b.maxZ * 16}).toArray(double[][]::new)), (x, y, z) -> block(l, x, y, z)).run();
         });
         a.info.forEach(t::log); a.bad.stream().limit(30).forEach(s -> t.log("VIOLATION " + s)); t.check(a.bad.isEmpty(), a.bad.size() + " layout violations in the live world");
-        t.check(t.get(() -> Services.station.vents().size()) == 13 && Services.station.spawnAnchors().size() >= 12 && Services.station.weaponAnchors().size() >= 40 && Services.station.propAnchors().size() >= 150, "service data");
+        t.check(t.get(() -> Services.station.vents().size()) == Deck.get().vents.size() && Services.station.spawnAnchors().size() >= 12 && Services.station.weaponAnchors().size() >= 40 && Services.station.propAnchors().size() >= 150, "service data");
     }
 
     private static void vents(TestCtx t) throws Exception {
         loaded(t);
         t.run(() -> {
-            ServerLevel l = t.level(); int n = 0; for (BlockPos p : BlockPos.betweenClosed(-56, 60, -56, 56, 90, 56)) if (l.getBlockState(p).getBlock() instanceof VentGrateBlock) n++;
-            t.check(n == 13, "vent grates in the world: " + n);
+            ServerLevel l = t.level(); int n = 0; for (BlockPos p : BlockPos.betweenClosed(-76, 60, -76, 76, 90, 76)) if (l.getBlockState(p).getBlock() instanceof VentGrateBlock) n++;
+            t.check(n == Deck.get().vents.size(), "vent grates in the world: " + n);
             for (StationService.Vent v : Services.station.vents()) {
                 BlockState s = l.getBlockState(v.grate()); t.check(s.getBlock() instanceof VentGrateBlock, "grate at " + v); l.setBlock(v.grate(), s.setValue(VentGrateBlock.OPEN, true), 3);
                 AABB shaft = new AABB(v.grate()).inflate(.95, 0, .95); t.check(l.noCollision(shaft), "open vent still blocks " + v.room());
@@ -105,7 +141,7 @@ public final class StationTests {
 
     private static void moving(TestCtx t) throws Exception {
         loaded(t); Bot belt = t.bot("Belt");
-        BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-56, 64, -56, 56, 64, 56)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
+        BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-76, 64, -76, 76, 64, 76)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
         t.run(() -> belt.player.teleportTo(b.getX() + .5, 64.9, b.getZ() + .5)); t.ticks(4); Vec3 a = t.get(() -> belt.player.position());
         // the same move-then-friction step a real client runs for its own player
         t.run(() -> { belt.physics = false; var p = belt.player; p.setDeltaMovement(Vec3.ZERO); for (int i = 0; i < 20; i++) { Vec3 v = p.getDeltaMovement(); p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(v.x, -.08, v.z)); p.setDeltaMovement(p.getDeltaMovement().multiply(.546, 0, .546)); } });

@@ -58,6 +58,7 @@ public final class RoundTests {
         @Override public int completed() { return done; }
         @Override public int total() { return total; }
     }
+    private static Bot citizens(List<Bot> c) { return c.stream().filter(b -> !part(b).isAlien()).findFirst().orElseThrow(); }
     private interface Body { void run() throws Exception; }
     private static void withTasks(TaskService s, Body b) throws Exception { var old = Services.tasks; Services.tasks = s; try { b.run(); } finally { Services.tasks = old; } }
 
@@ -154,6 +155,7 @@ public final class RoundTests {
             ResourceLocation job = ResourceLocation.fromNamespaceAndPath("dontmove", "test");
             withTasks(tasks, () -> {
                 int rounds0 = t.get(() -> RoundRecords.profile(c.get(0).id()) == null ? 0 : (int) RoundRecords.profile(c.get(0).id()).stat(Stat.ROUNDS));
+                double wins0 = t.get(() -> total(c, Stat.WINS_ALIEN));
                 record Case(String name, Victory.Cause expect, java.util.function.Consumer<List<Bot>> event) {}
                 List<Case> cases = List.of(
                         new Case("citizens eliminated", Victory.Cause.CITIZENS_ELIMINATED, l -> l.stream().filter(b -> !part(b).isAlien()).forEach(b -> kill(b, null))),
@@ -212,7 +214,7 @@ public final class RoundTests {
                 }
                 int total = done;
                 t.check(t.get(() -> (int) RoundRecords.profile(c.get(0).id()).stat(Stat.ROUNDS)) == rounds0 + total, "one participation per round");
-                t.check(t.get(() -> c.stream().mapToDouble(b -> RoundRecords.profile(b.id()).stat(Stat.WINS_ALIEN)).sum()) == 3, "alien wins counted once each");
+                t.check(t.get(() -> total(c, Stat.WINS_ALIEN)) == wins0 + 3, "alien wins counted once each");
                 t.run(() -> c.get(0).send(act(RoundNet.Op.RESET, "", 0)));
             });
         });
@@ -338,7 +340,7 @@ public final class RoundTests {
             t.ticks(2);
             t.check(t.get(() -> phase() == RoundPhase.ACTIVE && !Services.round.isLiving(again.player) && !part(again).alive && corpses(t).size() == 1), "no respawn by reconnecting");
             t.check(t.get(() -> again.last(RoundNet.OwnRole.class)) == null && !t.get(() -> again.last(RoundNet.State.class)).alive(), "reconnect stays dead");
-            t.run(() -> kill(alien, null));
+            t.run(() -> { kill(alien, null); for (Bot b : c) kill(b, null); });
             backToLobby(t);
             t.check(t.get(() -> RoundRecords.profile(late.id())) == null, "observers earn nothing");
             t.check(t.get(() -> RoundRecords.profile(cit.id()).streak) == streaks.get(cit.id()) + 1, "weight kept across the reconnect");
@@ -484,6 +486,7 @@ public final class RoundTests {
                     @Override public boolean isStation(net.minecraft.world.level.Level l) { return station.isStation(l); }
                     @Override public List<Anchor> lobbyAnchors() { return station.lobbyAnchors(); }
                     @Override public void reset(ServerLevel l) { resets[0]++; }
+                    @Override public void use(ServerLevel l, com.dontmove.core.Layout m) { resets[0]++; }
                 };
                 try { engineStart(t.server); } finally { Services.station = station; }
             });
@@ -506,7 +509,7 @@ public final class RoundTests {
                 last = id;
                 boolean citizensWin = rnd.nextBoolean();
                 int aliens = aliens(t, c).size();
-                t.run(() -> { for (Bot b : c) if (part(b).isAlien() == citizensWin) kill(b, null); });
+                t.run(() -> { if (citizensWin) DevRound.completeObjectives(List.of(citizens(c).id())); else for (Bot b : c) if (!part(b).isAlien()) kill(b, null); });
                 t.ticks(1);
                 expectWins += citizensWin ? 8 - aliens : aliens;
                 int stale = id;

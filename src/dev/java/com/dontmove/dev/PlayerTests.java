@@ -327,5 +327,21 @@ public final class PlayerTests {
             t.run(() -> Services.body = new BodyService() { @Override public boolean isRagdolled(UUID u) { return true; } }); t.ticks(3);
             t.check(t.get(() -> b.last(Act.class).flags() == 0), "losing control lowers the hand");
         });
+
+        fixture("surrender", t -> {
+            Bot a = bot(t, "Ada"), b = bot(t, "Ben"); t.ticks(5);
+            t.run(() -> { a.player.getInventory().setItem(0, Services.items.stack("wrench")); a.player.getInventory().setItem(1, Services.items.stack("mug")); b.clearInbox(); }); t.ticks(2);
+            int before = t.get(() -> t.level().getEntitiesOfClass(com.dontmove.item.PropEntity.class, a.player.getBoundingBox().inflate(4)).size());
+            t.run(() -> a.send(new Payloads.Intent((byte) (Act.MOVING | Act.SURRENDER)))); t.ticks(4);
+            t.check(t.get(() -> a.player.getMainHandItem().isEmpty() && !a.player.getInventory().getItem(1).isEmpty()), "the held item is let go, the other slot is kept");
+            t.check(t.get(() -> t.level().getEntitiesOfClass(com.dontmove.item.PropEntity.class, a.player.getBoundingBox().inflate(4)).size()) == before + 1, "it lies on the floor exactly once");
+            t.check(t.get(() -> { var m = b.last(Act.class); return m != null && m.entityId() == a.player.getId() && m.flags() == Act.SURRENDER; }), "everyone sees the hands go up");
+            t.run(() -> a.player.getInventory().selected = 1); t.ticks(3);
+            t.check(t.get(() -> !a.player.getInventory().getItem(1).isEmpty() && b.last(Act.class).flags() == 0), "reaching for the other item lowers the hands and drops nothing");
+            t.run(() -> a.player.getInventory().selected = 0); t.run(() -> a.send(new Payloads.Intent((byte) Act.SURRENDER))); t.ticks(3);
+            t.check(t.get(() -> b.last(Act.class).flags() == Act.SURRENDER), "empty hands go up as well");
+            t.run(() -> a.send(new Payloads.Intent((byte) 0))); t.ticks(3);
+            t.check(t.get(() -> b.last(Act.class).flags() == 0), "and come down again");
+        });
     }
 }
