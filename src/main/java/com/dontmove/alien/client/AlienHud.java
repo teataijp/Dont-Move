@@ -62,12 +62,15 @@ final class AlienHud {
 
     private static void abilities(GuiGraphics g, AlienView v, int w, int h) {
         String atk = Inputs.keyName.apply(Action.ATTACK), tail = Inputs.keyName.apply(Action.TAIL);
-        Object[][] tiles = {{atk + " …", "lunge", 0}, {Inputs.keyName.apply(Action.USE), "grab", 1}, {tail, "stab", 2}, {tail + " …", "sweep", 3},
+        Object[][] tiles = {{hold(atk), "lunge", 0}, {Inputs.keyName.apply(Action.USE), "grab", 1}, {tail, "stab", 2}, {hold(tail), "sweep", 3},
                 {Inputs.keyName.apply(Action.LISTEN), "listen", 4}, {Inputs.keyName.apply(Action.MORPH), "revert", 5}};
-        int tw = 46, x = w / 2 - (tw + 4) * tiles.length / 2 + 2, y = h - 64;
+        int total = -4, y = h - 64;
+        for (Object[] t : tiles) total += tileWidth((String) t[0]) + 4;
+        int x = w / 2 - total / 2;
         boolean busy = v.transition() || v.vent;
         for (Object[] t : tiles) {
             int i = (int) t[2], left = AlienViews.timers[i];
+            int tw = tileWidth((String) t[0]);
             tile(g, x, y, tw, (String) t[0], (String) t[1], left, AlienViews.timerSpan[i], i == 4 && ClientState.listenTicks > 0, busy && i < 5);
             x += tw + 4;
         }
@@ -77,12 +80,15 @@ final class AlienHud {
         }
     }
 
+    private static String hold(String key) { return Component.translatable("dontmove.alien.hold", key).getString(); }
+    private static int tileWidth(String key) { return Math.max(46, Ui.font().width(key) + 10); }
+
     private static void tile(GuiGraphics g, int x, int y, int w, String key, String name, int left, int span, boolean on, boolean off) {
         Ui.panel(g, x, y, w, 24);
         if (left > 0) g.fill(x, y + 23 - Math.round(22f * left / Math.max(span, left)), x + w, y + 23, 0x50FF4B62);
         int c = on ? Ui.CYAN : left > 0 || off ? Ui.DIM : Ui.INK;
         String n = left > 0 ? time(left) : Component.translatable("dontmove.alien." + name).getString();
-        Ui.centered(g, key.length() > 7 ? key.substring(0, 7) : key, x + w / 2, y + 3, left > 0 && AlienViews.denied > 0 && name.equals("revert") ? Ui.RED : Ui.DIM);
+        Ui.centered(g, key, x + w / 2, y + 3, left > 0 && AlienViews.denied > 0 && name.equals("revert") ? Ui.RED : Ui.DIM);
         Ui.centered(g, n, x + w / 2, y + 13, c);
     }
 
@@ -94,7 +100,7 @@ final class AlienHud {
         if (left > 0) readyFor = 0; else if (readyFor == 0) { readyFor = 1; readyTick = p.tickCount; }
         boolean recent = p.tickCount - readyTick < 80 && p.tickCount >= readyTick;
         if (left > 200 && AlienViews.denied == 0 || left == 0 && !recent) return;
-        tile(g, 10, h - 34, 50, Inputs.keyName.apply(Action.MORPH), "morph", left, AlienViews.timerSpan[5], left == 0, false);
+        tile(g, 10, h - 34, tileWidth(Inputs.keyName.apply(Action.MORPH)) + 4, Inputs.keyName.apply(Action.MORPH), "morph", left, AlienViews.timerSpan[5], left == 0, false);
     }
 
     /** Cool, darker edges that brighten for a moment with every sound. The centre of the picture is never touched. */

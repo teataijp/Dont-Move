@@ -86,7 +86,11 @@ public final class AlienViews {
                     if (mine) { if (x.snap()) AlienInput.attach(x.pos(), b); }
                     else { v.surface = b; v.startTurn(); }
                 } else {
-                    if (mine) AlienInput.leave(); else if (v.surface != null) { v.startTurn(); v.surface = null; }
+                    if (mine) {
+                        AlienInput.leave();
+                        Player p = player(x.id());
+                        if (x.snap() && p != null && p.position().distanceToSqr(x.pos()) > 1) p.setPos(x.pos());
+                    } else if (v.surface != null) { v.startTurn(); v.surface = null; }
                     v.vent = x.mode() == 2;
                     v.tail = -1;
                 }

@@ -29,6 +29,7 @@ public final class AlienTests {
         final List<String> ragdolls = new ArrayList<>(), listens = new ArrayList<>();
         Vec3 thrown;
         final List<StationService.Vent> vents = new ArrayList<>();
+        final Map<BlockPos, net.minecraft.nbt.CompoundTag> data = new HashMap<>();
         final Map<BlockPos, BlockState> undo = new LinkedHashMap<>();
         volatile int base = 5000, since;
         volatile boolean frozen;
@@ -87,8 +88,10 @@ public final class AlienTests {
         void place(Bot b, double x, double y, double z) { b.player.teleportTo(x, y, z); b.player.connection.resetPosition(); b.player.setDeltaMovement(Vec3.ZERO); }
         Participant part(Bot b) { return parts.get(b.id()); }
         void ask(Bot b, Ask a) { t.run(() -> b.send(new AskMsg(id, a, b.player.getYRot(), b.player.getXRot()))); }
-        void set(int x, int y, int z, Block b) { BlockPos p = new BlockPos(x, y, z); undo.putIfAbsent(p, t.level().getBlockState(p)); t.level().setBlock(p, b.defaultBlockState(), 2); }
+        void set(int x, int y, int z, Block b) { BlockPos p = new BlockPos(x, y, z); var be = t.level().getBlockEntity(p); if (undo.putIfAbsent(p, t.level().getBlockState(p)) == null && be != null) data.put(p, be.saveWithFullMetadata(t.level().registryAccess())); t.level().setBlock(p, b.defaultBlockState(), 2); }
         void box(int x0, int y0, int z0, int x1, int y1, int z1, Block b) { t.run(() -> { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) set(x, y, z, b); }); }
+        /** An empty flat hall in place of the plaza furniture; close() restores the deck. */
+        void arena() { box(-6, 64, -6, 34, 79, 22, Blocks.AIR); box(-6, 63, -6, 34, 63, 22, Blocks.WHITE_CONCRETE); }
         /** Skips straight to the finished creature. */
         void beast(Bot b) throws InterruptedException {
             ask(b, Ask.MORPH);
@@ -100,12 +103,48 @@ public final class AlienTests {
                 Services.alien.clearAll();
                 Services.round = r0; Services.health = h0; Services.body = b0; Services.items = i0; Services.tasks = k0; Services.noise = n0; Services.station = s0;
                 undo.forEach((p, s) -> t.level().setBlock(p, s, 2));
+                data.forEach((p, d) -> { var be = t.level().getBlockEntity(p); if (be != null) be.loadWithComponents(d, t.level().registryAccess()); });
             });
         }
     }
 
     interface Body { void run(TestCtx t, Rig r) throws Exception; }
-    private static void add(String n, Body b) { DevMod.add("alien/" + n, t -> { try (Rig r = new Rig(t)) { b.run(t, r); } }); }
+    private static void add(String n, Body b) { DevMod.add("alien/" + n, t -> { try (Rig r = new Rig(t)) { r.arena(); b.run(t, r); } }); }
+    /** On the authored deck as it is. */
+    private static void addOnDeck(String n, Body b) { DevMod.add("alien/" + n, t -> { try (Rig r = new Rig(t)) { b.run(t, r); } }); }
+
+    record Climb(String end, double height, Vec3 from, Vec3 dir) {}
+
+    /** Walks a creature-sized body at the wall on a bearing, attaches and holds forward. Moves p; the caller puts it back. */
+    static Climb climb(ServerPlayer p, Room room, double off) {
+        Level level = p.level();
+        double x = Math.sin(Math.toRadians(room.bearing() + off)), z = -Math.cos(Math.toRadians(room.bearing() + off)), r0 = room == Room.ATRIUM ? 24 : 40;
+        Vec3 dir = new Vec3(x, 0, z);
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(new Vec3(x * r0, 65.6, z * r0), new Vec3(x * 58, 65.6, z * 58), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        Vec3 w = hit.getLocation(), at = new Vec3(w.x - x * 2.2, 64, w.z - z * 2.2);
+        p.setPos(at); p.refreshDimensions();
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || !level.noCollision(p)) return new Climb("skipped", 0, at, dir);
+        p.setYRot((float) Math.toDegrees(Math.atan2(-x, z))); p.setXRot(0);
+        for (int i = 0; i < 9; i++) p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(x * .22, -.2, z * .22));
+        // furniture deflected the walk: nothing upright in front of the chest, so nothing to attach to
+        if (level.noCollision(p, new net.minecraft.world.phys.AABB(p.getX() - .6, p.getY() + .7, p.getZ() - .6, p.getX() + .6, p.getY() + 1.9, p.getZ() + .6).move(x * .4, 0, z * .4))) return new Climb("skipped", 0, at, dir);
+        SurfaceMover s = SurfaceMover.attach(p);
+        if (s == null) return new Climb("NO-HOLD", 0, p.position(), dir);
+        double start = s.feet().y, last = start;
+        int idle = 0;
+        for (int i = 0; i < 260; i++) {
+            SurfaceMover.Result q = s.step(p, 1, 0, SurfaceMover.WALK);
+            double h = s.feet().y - start;
+            if (!SurfaceMover.free(p, s.feet())) return new Climb("CLIPPED", h, at, dir);
+            if (q == SurfaceMover.Result.LOST) return new Climb("LOST", h, at, dir);
+            if (q == SurfaceMover.Result.LANDED) return new Climb("top", h, at, dir);
+            if (s.basis.up.y < -.5) return new Climb("ceiling", h, at, dir);
+            idle = Math.abs(s.feet().y - last) < 1e-3 ? idle + 1 : 0;
+            last = s.feet().y;
+            if (idle > 30) return new Climb("stuck", h, at, dir);
+        }
+        return new Climb("stuck", last - start, at, dir);
+    }
 
     static int last(Bot b, Act a) { int n = 0; for (ActMsg m : b.received(ActMsg.class)) if (m.act() == a.ordinal()) n++; return n; }
 
@@ -374,8 +413,31 @@ public final class AlienTests {
             t.check(!t.get(() -> Services.alien.isInVent(a.id())) && t.get(() -> a.player.getForcedPose()) == null, "nothing left behind");
         });
 
+        // Every room's outer wall and pillars, climbed the way a player does it: walk up, press Space, hold W.
+        addOnDeck("deck-walls", (t, r) -> {
+            Bot a = r.join("Alma", Role.ALIEN, 0.5, 64, 0.5);
+            Vec3 open = r.s0.spawnAnchors().get(0).pos();
+            t.run(() -> r.place(a, open.x, open.y, open.z)); t.ticks(3);
+            r.beast(a);
+            t.run(() -> a.physics = false);
+            Map<String, Integer> n = new TreeMap<>();
+            for (Room room : Room.values()) {
+                StringBuilder line = new StringBuilder();
+                for (double off = -12; off <= 12; off += 2) for (double base : room == Room.ATRIUM ? new double[]{0, 60, 120, 180, 240, 300} : new double[]{0}) {
+                    double o = off + base;
+                    Climb c = t.get(() -> climb(a.player, room, o));
+                    n.merge(c.end, 1, Integer::sum);
+                    if (!c.end.equals("skipped")) line.append(String.format(" %.0f:%s+%.0f", o, c.end, c.height));
+                }
+                t.log(room.name() + line);
+            }
+            t.log("totals " + n);
+            t.check(!n.containsKey("NO-HOLD") && !n.containsKey("CLIPPED") && !n.containsKey("LOST"), "walls that refuse or drop the creature: " + n);
+            t.check(n.getOrDefault("ceiling", 0) + n.getOrDefault("top", 0) > 4 * n.getOrDefault("stuck", 0), "climbs mostly get somewhere " + n);
+        });
+
         // The authored deck, once the station module is present: every grate must work both ways for both bodies, joined by real ducts.
-        add("real-vents", (t, r) -> {
+        addOnDeck("real-vents", (t, r) -> {
             t.run(() -> r.vents.addAll(r.s0.vents()));
             if (r.vents.size() != 13) { t.log("graybox deck without vents, nothing to check"); return; }
             Bot a = r.join("Alma", Role.ALIEN, 0.5, 64, 0.5);
@@ -421,6 +483,43 @@ public final class AlienTests {
                 }
             }
             t.check(bad.isEmpty(), String.join("; ", bad));
+        });
+
+        // 0 to 180 ms: the creature sees and aims at where the victim was, and the press arrives late, while the victim walks or sprints off.
+        add("grab-latency", (t, r) -> {
+            Bot a = r.join("Alma", Role.ALIEN, 0.5, 64, 0.5), c = r.join("Cid", Role.CITIZEN, 0.5, 64, 2.6);
+            t.ticks(2);
+            r.beast(a);
+            StringBuilder out = new StringBuilder();
+            int missed = 0;
+            for (int lag : new int[]{0, 2, 4}) for (double[] w : new double[][]{{0, 0}, {.215, 0}, {0, .215}, {.15, .15}, {.35, 0}}) for (double miss : new double[]{-12, 12}) {
+                r.clock(r.now() + 1000, false);
+                t.run(() -> { c.walk = Vec3.ZERO; r.place(a, 0.5, 64, 0.5); r.place(c, 0.5, 64, 2.7); });
+                t.ticks(16);
+                int[] tick = {0};
+                t.run(() -> { r.place(c, 0.5, 64, 2.7); c.walk = new Vec3(w[0], 0, w[1]); a.look(0.5, 65.2, 2.7); a.player.setYRot(a.player.getYRot() + (float) miss); a.player.setYHeadRot(a.player.getYRot());
+                    r.probe = () -> { if (++tick[0] == lag + 1) a.send(new AskMsg(r.id, Ask.GRAB, a.player.getYRot(), a.player.getXRot())); }; });
+                t.ticks(lag + 14);
+                boolean got = t.get(() -> Services.alien.isCaptured(c.id()));
+                if (!got) { missed++; out.append(" lag").append(lag * 50).append("ms walk").append(Arrays.toString(w)).append(" aim").append(miss); }
+                t.run(() -> { r.probe = () -> {}; Services.alien.release(c.id()); });
+            }
+            t.log("missed " + missed + " of 30:" + out);
+            t.check(!out.toString().contains("[0.0, 0.0]") && missed <= 6, "grabs that should land:" + out);
+        });
+
+        add("teleport-off-wall", (t, r) -> {
+            r.box(4, 64, 3, 12, 70, 3, Blocks.STONE);
+            Bot a = r.join("Alma", Role.ALIEN, 8.5, 64, 2.2);
+            t.ticks(2);
+            r.beast(a);
+            t.run(() -> { r.place(a, 8.5, 64, 2.2); a.player.setYRot(0); a.player.setXRot(0); });
+            r.ask(a, Ask.SURFACE);
+            t.ticks(5);
+            t.check(t.get(() -> AlienServer.INSTANCE.attachedTo(a.id())) != null, "attached");
+            t.run(() -> r.place(a, 0.5, 64, 12.5));
+            t.ticks(5);
+            t.check(t.get(() -> a.player.position()).distanceTo(new Vec3(0.5, 64, 12.5)) < 0.3 && t.get(() -> AlienServer.INSTANCE.attachedTo(a.id())) == null, "a teleport takes the creature off the wall");
         });
 
         add("t13-struggle", (t, r) -> {

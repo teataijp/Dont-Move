@@ -19,6 +19,8 @@ public final class SurfaceMover {
     public enum Result { OK, LANDED, LOST }
     public static final double HALF = 0.6, WALK = 0.25, RUN = 0.36;
     private static final double STICK = 0.3, PROBE = HALF + 0.35;
+    /** Tolerance for "the whole displacement is free"; anything looser would let the body sink into corners. */
+    private static final double EXACT = 1e-5;
     private static final int TURN_COOLDOWN = 5;
 
     /** Centre of the body cube. */
@@ -54,21 +56,71 @@ public final class SurfaceMover {
         double len = wish.length();
         if (len > 1) wish.div(len);
         wish.mul(speed);
-        Vector3d moved = sweep(p, c, wish, HALF);
+        Vector3d before = new Vector3d(c), moved = sweep(p, c, wish, HALF);
         c.add(moved);
-        if (turnCooldown == 0 && len > 0.05) {
-            Vector3d n = inner(p, new Vector3d(wish).sub(moved), speed * Math.min(1, len));
-            if (n != null) return turn(n);
+        if (len > 0.05 && moved.length() < wish.length() * 0.4) {
+            Vector3d dir = new Vector3d(wish).normalize();
+            if (hop(p, dir)) return Result.OK;
+            if (turnCooldown == 0) {
+                Vector3d n = inner(p, new Vector3d(wish).sub(moved), speed * Math.min(1, len));
+                if (n != null) return turn(n);
+            }
+            slip(p, dir, speed);
         }
         boolean centre = solid(p, c, basis.up, PROBE);
         if (!centre && turnCooldown == 0 && len > 0.05) {
+            if (recess(p, new Vector3d(wish).normalize())) return Result.OK;
             Vector3d n = outer(p, wish);
             if (n != null) return turn(n);
         }
         Vector3d stick = new Vector3d(basis.up).mul(-STICK), stuck = sweep(p, c, stick, HALF);
         boolean contact = stuck.distance(stick) > 1e-3;
-        if (contact || centre) c.add(stuck);
-        return contact || centre ? Result.OK : Result.LOST;
+        if (contact || centre) { c.add(stuck); return Result.OK; }
+        // an edge nobody can round: hold on to the last good spot instead of dropping off
+        if (len > 0.05 && (solid(p, before, basis.up, PROBE) || sweep(p, before, stick, HALF).distance(stick) > 1e-3)) { c.set(before); return Result.OK; }
+        return Result.LOST;
+    }
+
+    /** Climbs over a lip or trim up to a block proud of the surface, keeping the same surface. */
+    private boolean hop(Player p, Vector3d dir) {
+        for (double h : new double[]{0.3, 0.65, 1.1}) {
+            Vector3d out = new Vector3d(basis.up).mul(h), on = new Vector3d(dir).mul(HALF + 0.15);
+            if (sweep(p, c, out, HALF).distance(out) > EXACT) return false;
+            Vector3d q = new Vector3d(c).add(out);
+            if (sweep(p, q, on, HALF).distance(on) > EXACT) continue;
+            if (settle(p, q.add(on), h + 0.4)) return true;
+        }
+        return false;
+    }
+
+    /** Crosses into a recess or over a ledge up to a block deep, keeping the same surface. */
+    private boolean recess(Player p, Vector3d dir) {
+        Vector3d on = new Vector3d(dir).mul(HALF);
+        return sweep(p, c, on, HALF).distance(on) <= EXACT && settle(p, new Vector3d(c).add(on), 1.15);
+    }
+
+    /** Presses the body from q onto the current surface within the given depth and takes that place when it holds. */
+    private boolean settle(Player p, Vector3d q, double depth) {
+        Vector3d in = new Vector3d(basis.up).mul(-depth), got = sweep(p, q, in, HALF);
+        if (got.distance(in) < 1e-3) return false;
+        q.add(got);
+        if (!solid(p, q, basis.up, PROBE)) return false;
+        c.set(q);
+        return true;
+    }
+
+    /** Something catches only one shoulder: slide sideways past it. */
+    private void slip(Player p, Vector3d dir, double speed) {
+        Vector3d side = new Vector3d(dir).cross(basis.up);
+        for (int s = -1; s <= 1; s += 2) {
+            Vector3d over = new Vector3d(side).mul(s * HALF), on = new Vector3d(dir).mul(0.3);
+            // stay on the wall while doing it
+            Vector3d beside = new Vector3d(c).add(over);
+            if (!solid(p, beside, basis.up, PROBE)) continue;
+            if (sweep(p, c, over, HALF).distance(over) > EXACT || sweep(p, new Vector3d(c).add(over), on, HALF).distance(on) > 0.01) continue;
+            c.add(over.normalize(speed));
+            return;
+        }
     }
 
     private Result turn(Vector3d n) {
@@ -96,8 +148,9 @@ public final class SurfaceMover {
             rest.setComponent(axis, 0);
             Vector3d n = new Vector3d().setComponent(axis, Math.signum(v));
             Vector3d out = new Vector3d(n).mul(HALF), down = new Vector3d(basis.up).mul(-HALF), in = new Vector3d(n).mul(-HALF - 0.1);
-            if (sweep(p, c, out, HALF).distance(out) > 0.05) continue;
-            Vector3d q = new Vector3d(c).add(out);
+            Vector3d gone = sweep(p, c, out, HALF);
+            if (gone.distance(out) > 0.05) continue;
+            Vector3d q = new Vector3d(c).add(gone);
             Vector3d fall = sweep(p, q, down, HALF);
             if (fall.distance(down) > 0.15) continue;
             q.add(fall);
@@ -122,18 +175,23 @@ public final class SurfaceMover {
             boolean ceiling = d == Direction.UP;
             if (ceiling && look.y < 0.35 && p.onGround()) continue;
             Vector3d into = new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ()), n = new Vector3d(into).negate();
-            Vector3d from = new Vector3d(p.getX(), p.getY() + (ceiling ? Math.max(HALF, h - HALF) : Math.max(HALF, Math.min(1.3, h - HALF))), p.getZ());
-            if (!p.level().noCollision(p, cube(from, HALF - 1e-4))) continue;
+            Vector3d mid = new Vector3d(p.getX(), p.getY() + (ceiling ? Math.max(HALF, h - HALF) : Math.max(HALF, Math.min(1.3, h - HALF))), p.getZ());
+            if (!p.level().noCollision(p, cube(mid, HALF - 1e-4))) continue;
+            // on stepped, curved walls only a shoulder may touch: look a little to either side for a proper hold
+            for (double shift : ceiling ? new double[]{0} : new double[]{0, 0.35, -0.35, 0.7, -0.7}) {
+            Vector3d slide = new Vector3d(into.z, 0, -into.x).mul(shift), from = new Vector3d(mid).add(slide);
+            if (sweep(p, mid, slide, HALF).distance(slide) > EXACT) continue;
             Vector3d reach = new Vector3d(into).mul(ceiling ? 1.3 : 0.8), got = sweep(p, from, reach, HALF);
             if (got.distance(reach) < 1e-3) continue;
             Vector3d at = new Vector3d(from).add(got);
             if (!solid(p, at, n, PROBE)) continue;
-            double score = 1.5 + look.x * into.x + look.y * into.y + look.z * into.z - got.length() * 0.5;
+            double score = 1.5 + look.x * into.x + look.y * into.y + look.z * into.z - got.length() * 0.5 - Math.abs(shift) * 0.4;
             if (score <= bestScore) continue;
             SurfaceBasis b = SurfaceBasis.floor(p.getYRot());
             b.cross(n);
             best = new SurfaceMover(new Vec3(at.x, at.y - HALF, at.z), b);
             bestScore = score;
+            }
         }
         return best;
     }

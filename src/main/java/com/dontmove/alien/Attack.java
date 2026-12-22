@@ -9,7 +9,7 @@ import com.dontmove.core.DamageKind;
 public enum Attack {
     CLAW(12, 3, 6, 6, 17, 0.15, DamageKind.CLAW, 0.6),
     LUNGE(18, 7, 13, 10, 160, 0.6, DamageKind.LUNGE, 1),
-    GRAB(22, 9, 13, 0, 300, 0.45, null, 1),
+    GRAB(14, 5, 10, 0, 300, 0.8, null, 1.6),
     STAB(18, 9, 11, 12, 200, 0.6, DamageKind.TAIL_STAB, 1),
     SWEEP(20, 8, 14, 5, 240, 0.5, DamageKind.TAIL_SWEEP, 1),
     THROW(12, Grip.RELEASE, Grip.RELEASE, 0, 0, 0.3, null, 1);
