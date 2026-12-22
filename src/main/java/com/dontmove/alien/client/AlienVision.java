@@ -45,9 +45,9 @@ public final class AlienVision {
 
     private AlienVision() {}
 
-    /** A living player was heard. Repeats extend the reveal, never beyond three seconds from now. */
+    /** A living player was heard. Repeats extend the reveal, never beyond three seconds from now. Zero or less ends it at once (death). */
     public static void pulse(int entityId, int ticks) {
-        if (ticks <= 0) return;
+        if (ticks <= 0) { PULSES.remove(entityId); return; }
         PULSES.merge(entityId, clock + Math.min(ticks, MAX_PULSE), Math::max);
         heard = 1;
     }
@@ -67,6 +67,9 @@ public final class AlienVision {
         return AlienViews.station && me != null && ClientState.living() && ClientState.form(me.getUUID()).creaturePool();
     }
 
+    /** The dead are never part of a living creature's world, neither as bodies nor as silhouettes. */
+    private static boolean ghost(Entity e) { return e instanceof Player p && p != Minecraft.getInstance().player && ClientState.ghosts.contains(p.getUUID()); }
+
     private static boolean human(Entity e) {
         LocalPlayer me = Minecraft.getInstance().player;
         return e instanceof Player p && p != me && ClientState.form(p.getUUID()) == Form.HUMAN && !ClientState.ghosts.contains(p.getUUID());
@@ -76,7 +79,7 @@ public final class AlienVision {
     private static boolean pulsing(Entity e) { return PULSES.getOrDefault(e.getId(), -1) > clock; }
 
     /** True when nothing of this entity may be drawn: body, gear, shadow, name, particles. Bodies drawn elsewhere must ask too. */
-    public static boolean hides(Entity e) { return active() && human(e) && !close(e) && !pulsing(e); }
+    public static boolean hides(Entity e) { return active() && (ghost(e) || human(e) && !close(e) && !pulsing(e)); }
     /** Visible only as an outline because it was heard. */
     public static boolean outlined(Entity e) { return active() && human(e) && !close(e) && pulsing(e); }
     public static int outlineColor() { return COLOR; }

@@ -380,7 +380,8 @@ public final class AlienTests {
             t.ticks(2);
             List<String> bad = new ArrayList<>();
             for (boolean beast : new boolean[]{false, true}) {
-                if (beast) { r.clock(20000, false); t.run(() -> r.place(a, 0.5, 64, 0.5)); t.ticks(3); r.beast(a); }
+                if (beast) { r.clock(20000, false); Vec3 open = r.s0.spawnAnchors().get(0).pos(); t.run(() -> r.place(a, open.x, open.y, open.z)); t.ticks(3); r.beast(a); }
+                t.log((beast ? "creature" : "human") + " pass, problems so far " + bad);
                 for (StationService.Vent v : r.vents) {
                     String n = (beast ? "creature " : "human ") + v.room();
                     t.run(() -> r.place(a, v.exit().x, v.exit().y, v.exit().z));
