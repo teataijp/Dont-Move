@@ -45,6 +45,7 @@ public final class ReviewTests {
         DevMod.add("review/duct-climb", ReviewTests::climb);
         DevMod.add("review/duct-leaver", ReviewTests::leaver);
         DevMod.add("review/voice-shuttle", ReviewTests::voice);
+        DevMod.add("review/morph-key", ReviewTests::morph);
         DevMod.add("review/chaos", ReviewTests::chaos);
     }
 
@@ -134,6 +135,22 @@ public final class ReviewTests {
         end(t);
     }
 
+    /** The real key, on the real deck, at the real time: refused before the lock ends, accepted after, items on the floor. */
+    private static void morph(TestCtx t) throws InterruptedException {
+        List<Bot> bots = begin(t, 3, 1);
+        Bot a = bots.get(0);
+        Runnable key = () -> a.send(new AlienNet.AskMsg(Services.round.roundId(), AlienNet.Ask.MORPH, 0, 0));
+        t.run(() -> { DevRound.give(a.player, 0, Services.items.stack("wrench")); key.run(); });
+        t.check(t.get(() -> !Services.alien.isTransformed(a.id()) && !bare(a.player)), "locked at the start");
+        t.run(() -> t.server.tickRateManager().requestGameToSprint(1300));
+        t.until(1400, "end of the lock", () -> Services.round.activeTicks() > 1205);
+        t.run(() -> t.server.tickRateManager().stopSprinting());
+        t.run(key);
+        t.check(t.get(() -> Services.alien.isTransformed(a.id()) && bare(a.player)), "accepted, and the wrench fell");
+        t.until(40, "creature", () -> Services.alien.isCreature(a.id()));
+        end(t);
+    }
+
     /** Whoever quits inside a duct leaves the items and the body in the room below. */
     private static void leaver(TestCtx t) throws InterruptedException {
         List<Bot> bots = begin(t, 4, 2);
@@ -201,6 +218,7 @@ public final class ReviewTests {
                 for (int tick = 0; tick < 1500 && t.get(() -> Services.round.roundId() == id && Services.round.phase() != RoundPhase.LOBBY); tick++) {
                     int now = tick;
                     t.run(() -> {
+                        if (Services.round.phase() == RoundPhase.LOBBY) return; // the server ticks on between two calls
                         for (int i = 0; i < bots.size(); i++) {
                             Bot b = bots.get(i);
                             if (b.player.hasDisconnected()) { if (r.nextInt(80) == 0) bots.set(i, Bot.join(t.server, "Mad" + i)); continue; }
@@ -216,7 +234,11 @@ public final class ReviewTests {
                 settle(t);
                 t.run(() -> {
                     for (Entity e : t.level().getAllEntities()) t.check(!(e instanceof PropEntity || e instanceof CorpseEntity || e instanceof TaskFixture) || e.isRemoved(), "left behind: " + e);
-                    for (ServerPlayer p : t.level().players()) { t.check(!Services.alien.isTransformed(p.getUUID()) && !Services.alien.isCaptured(p.getUUID()) && !Services.alien.isInVent(p.getUUID()) && !Services.body.isRagdolled(p.getUUID()), "stuck state " + p); }
+                    for (ServerPlayer p : t.level().players()) {
+                        UUID u = p.getUUID();
+                        String stuck = (Services.alien.isTransformed(u) ? "transformed " : "") + (Services.alien.isCaptured(u) ? "captured " : "") + (Services.alien.isInVent(u) ? "in a duct " : "") + (Services.body.isRagdolled(u) ? "limp " : "");
+                        t.check(stuck.isEmpty(), p.getScoreboardName() + " is still " + stuck);
+                    }
                 });
             }
         } finally { t.run(() -> t.server.tickRateManager().stopSprinting()); }
