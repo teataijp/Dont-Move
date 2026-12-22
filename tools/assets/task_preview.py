@@ -76,6 +76,7 @@ def camera(kind, size):
     w, h, d = kind
     flat = h < 16
     eye = np.array([w * .55, 46 if flat else 30, d / 2 + (44 if flat else 34 + max(w, h) * .35)]); at = np.array([0, 2 if flat else h * .5, 0])
+    if 'BACK' in os.environ: eye = eye * [1, 1, -1]
     f = at - eye; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); u = np.cross(r, f)
     fov = size * (.95 if not flat else 1.05)
     if w > 40: eye = eye * [1, 1, 1.0]; fov *= .85

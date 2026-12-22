@@ -132,7 +132,7 @@ public final class TaskManager implements TaskService {
     private boolean reaches(ServerPlayer p, Fix f, int part) {
         Vec3 eye = p.getEyePosition();
         if (f.kind.parts[part].distanceToSqr(Kind.toLocal(eye.subtract(f.pos), f.yaw)) > REACH * REACH) return false;
-        return sees(p, eye, f.centre(part), 0.7);
+        return sees(p, eye, f.centre(part), 0.35);
     }
 
     private boolean sees(ServerPlayer p, Vec3 eye, Vec3 to, double slack) {

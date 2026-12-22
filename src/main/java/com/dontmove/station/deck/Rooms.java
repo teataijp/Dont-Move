@@ -71,14 +71,17 @@ final class Rooms {
         }
         v.reserve2(19, -35, 23, -31);
         for (int x = 19; x <= 23; x++) for (int z = -35; z <= -31; z++) if (x == 19 || x == 23 || z == -35 || z == -31) v.floor(x, z, (x + z) % 2 == 0 ? "inlay_comms" : "floor2_comms");
-        v.d.tasks.add(v.mark("task/16/pad", 21, F + 1, -33, "north"));
+        v.d.tasks.add(v.mark("task/16/pad", 21, F + 1, -33, "south"));
         for (int x = 17; x <= 25; x++) for (int z = -39; z <= -37; z++) {
             boolean edge = x == 17 || x == 25;
             for (int y = 0; y < 7; y++) { if (edge && z == -37 && y > 4) continue; v.put(x, F + y, z, y == 0 ? "titanium" : edge ? (y < 5 ? "strip_comms" : "panel_comms") : y == 6 ? "panel_comms" : z == -39 && y >= 2 && y <= 5 && x > 18 && x < 24 ? "titanium" : x % 4 == 1 && z == -37 ? "strip_comms" : "panel_comms"); }
             if (z == -38 || !edge) v.up(x, F + 7, z, "wall_comms");
         }
         for (int x = 18; x <= 24; x++) v.put(x, F + 6, -40, "neon_comms[facing=north,half=bottom]");
-        v.task("16/monitor", 19, -42, "north"); v.task("16/reader", 23, -42, "north");
+        // The display is as wide as the panel and centred on it, with the reader on the same axis three blocks out.
+        v.reserve(19, -44, 23, -40);
+        v.d.tasks.add(v.mark("task/16/monitor", 21, F, -40.5, "north")); v.d.tasks.add(v.mark("task/16/reader", 21, F, -43.5, "north"));
+        for (int x = 20; x <= 22; x++) for (int z = -44; z <= -43; z++) v.floor(x, z, "floor2_comms");
         v.task("08/dials", 28, -42, "south"); v.task("08/receiver", 33, -38, "west"); v.task("08/screen", 31, -36, "west"); v.area(14, 26, -33);
         // dish on its plinth
         v.fill(15, F, -48, 19, F, -47, "titanium_panel"); v.row(15, -46, 18, -46, "titanium_stairs[facing=north]"); v.fill(16, F, -49, 20, F, -49, "titanium_panel"); v.machine(17, F + 4, -48, "dish"); v.put(17, F + 1, -48, "greeble");

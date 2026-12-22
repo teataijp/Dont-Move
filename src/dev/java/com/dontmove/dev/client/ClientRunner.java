@@ -302,7 +302,7 @@ public final class ClientRunner {
          .append("\nbodies=").append(ClientState.bodies.size()).append("\nscreen=").append(mc.screen == null ? "none" : mc.screen.getClass().getName())
          .append("\nentities=").append(mc.level.getEntityCount()).append("\nfps=").append(mc.getFps()).append("\nsections=").append(mc.levelRenderer.countRenderedSections())
          .append("\nheapMb=").append((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20).append("\nrenderer=").append(GL11.glGetString(GL11.GL_RENDERER))
-         .append("\ndeck=").append(deck()).append("\nglErrors=").append(glErrors);
+         .append("\ndeck=").append(deck()).append("\nglErrors=").append(glErrors).append("\naudio=").append(com.dontmove.audio.client.AudioClient.status());
         for (var t : ClientState.tasks) s.append("\ntask=").append(t.id()).append(',').append(t.room()).append(',').append(t.done()).append(',').append(t.x()).append(',').append(t.y()).append(',').append(t.z());
         return s.toString();
     }
