@@ -1,0 +1,45 @@
+# Progress and acceptance record
+
+Build under test: commit `1af122b`, NeoForge 21.1.268, Stalker 1.0.0 and Ragdollified 1.2.2 (hashes match `docs/design/Build-inputs.txt`), Zarith 0.4.0, GeckoLib 4.9.6, Simple Voice Chat 2.6.22.
+
+Evidence types: **server** = real dedicated server with simulated players through the real login path (154 fixtures pass, plus restart and ordinary-world runs). **client** = two real game clients on GitHub run 51071040598, software rendering, scripted, screenshots reviewed. **unit** = pure logic tests. Nobody has yet played this build with real people, microphones or GPUs.
+
+| ID | Status | Evidence and limits |
+|---|---|---|
+| T01 | Passed | server, client. Preset exists, ordinary world untouched (`ordinary/untouched`) |
+| T02 | Partly passed | server, client: Clapper transition, real Jolt ragdoll with recovery, custom shading. Voice occlusion only by model and by injecting real Opus packets on the server |
+| T03 | Passed | server, unit (10,000 draws) |
+| T04 | Passed | server |
+| T05 | Passed | server |
+| T06 | Passed | server, unit |
+| T07 | Passed | server with simulated players; transformation denied at 1,199 and allowed at 1,200 |
+| T08 | Passed | server, client. No sight line from the pad in 745,000 rays |
+| T09 | Passed | server, client |
+| T10 | Passed with a limit | server: 252 random throws, listed situations, delayed bursty packets. client: recovery error 0.000 blocks at 0, 80 and 180 ms for slides, and for a real alien throw. Every listed obstacle has not been repeated on real clients with latency |
+| T11 | Passed | server |
+| T12 | Passed | server, client |
+| T13 | Passed | server, unit |
+| T14 | Partly passed | unit, server. Never listened to by a person |
+| T15 | Partly passed | server: no delivery after death, no group bypass, no leak between audiences. Real playback not heard |
+| T16 | Passed | server, unit |
+| T17 | Passed | server, unit (4,000 seeds), client films all 16 |
+| T18 | Passed | server |
+| T19 | Passed | server flood fill of the deck, 13 vents, map |
+| T20 | Mostly passed | server, client: all seven activities. Pictures reviewed on the Performance preset; the other three only in the offline harness |
+| T21 | Passed | server, client |
+| T22 | Passed with simulated players | server: 6, 8 and 12 players, 20 rounds in a row, memory 231 MB after round 2 and after round 20 |
+| T23 | Not run on real hardware | Server tick about 3 ms median, 8 ms at the 95th percentile. No GPU frame rate has been measured |
+| T24 | Partly passed | Packaged and documented. A fresh install by a person is still to do |
+
+`docs/COMPLIANCE.md` lists sections 01 to 07 requirement by requirement.
+
+## Open risks, most useful first
+
+1. A real session with 6 or more people: voice levels, hunting by sound, balance and movement feel.
+2. Frame rate on real graphics cards. If it is low, use Pause, Visuals, Performance.
+3. Sodium, Iris and Essential were not available for testing. The visual effects switch themselves off when an Iris shader pack is active.
+4. Creature climbing: holding only forward stops under some overhangs; steer around them.
+
+## Reproduce
+
+`docs/TESTING.md`. Server: `tools/build.sh && tools/server.sh all 3000`. Client: write `tour/lobby,tour/tasks,tour/items,tour/fight <time>` into `.github/client-run` and push.
