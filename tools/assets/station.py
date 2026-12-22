@@ -678,7 +678,7 @@ def make_blocks():
     facing('bed_head', box(1, 0, 3, 15, 5, 16, 'alu') + box(0, 5, 0, 16, 9, 16, {'u': 'ivory', '*': 'ivory'}) + box(2, 9, 6, 14, 11, 14, 'cushion_medical') + box(0, 5, 15, 16, 16, 16, 'wall_medical') + box(2, 13, 14.8, 14, 14, 15, 'neon_medical', glow=True, col=False), light=5, shape=[[0, 0, 0, 16, 9, 16], [0, 9, 15, 16, 16, 16]], sound='wool')
     facing('bed_foot', box(1, 0, 0, 15, 5, 13, 'alu') + box(0, 5, 0, 16, 9, 16, 'ivory') + box(0, 9, 0, 16, 10, 16, {'*': 'cushion_medical'}), shape=[[0, 0, 0, 16, 10, 16]], sound='wool')
     facing('stove', box(0, 0, 0, 16, 16, 16, {'n': 'oven', 'u': 'stove_top', '*': 'ivory'}, ov={'u': 'stove_top_e', '*': None}, fit='u'), light=6, render='cutout_mipped', solid=True)
-    facing('fridge', box(0, 0, 0, 16, 16, 16, {'n': 'fridge', '*': 'alu'}), solid=True); facing('sink', box(0, 0, 0, 16, 16, 16, {'u': 'basin', '*': 'ivory'}) + box(7, 16, 12, 9, 16, 14, 'alu', only=''), solid=True)
+    facing('fridge', box(0, 0, 0, 16, 16, 16, {'n': 'fridge', '*': 'alu'}), solid=True); facing('sink', box(0, 0, 0, 16, 16, 16, {'u': 'basin', '*': 'ivory'}) + box(7, 16, 12, 9, 18, 14, 'alu', only='nsewu'), solid=True)
     for n in ('pink', 'lime'):
         facing('arcade_%s_low' % n, box(0, 0, 2, 16, 12, 16, 'arcade_' + n) + box(0, 12, 0, 16, 14, 16, {'u': 'keys', '*': 'titanium'}, ov={'u': 'keys_lounge_e', '*': None}), render='cutout_mipped', shape=[[0, 0, 1, 16, 14, 16]])
         facing('arcade_' + n, box(0, 0, 6, 16, 11, 16, 'arcade_' + n) + box(2, 0, 5.9, 14, 10, 6, 'arcade_%s_screen' % n, only='n', fit='n', glow=True, col=False) + box(0, 11, 3, 16, 16, 16, 'arcade_' + n) + box(1, 11.5, 2.9, 15, 15.5, 3, 'marquee_' + n, only='n', fit='n', glow=True, col=False), light=9)
