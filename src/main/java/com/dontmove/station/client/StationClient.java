@@ -2,6 +2,7 @@ package com.dontmove.station.client;
 
 import com.dontmove.api.Services;
 import com.dontmove.client.ClientState;
+import com.dontmove.client.render.Dynamics;
 import com.dontmove.core.RoundPhase;
 import com.dontmove.station.CraneLoad;
 import com.dontmove.station.Hazards;
@@ -15,6 +16,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -48,6 +50,10 @@ public final class StationClient {
         for (Hazard h : d.hazards) {
             if (!h.near(cam.x, cam.y, cam.z, 40)) continue; boolean on = h.active(clock), warn = h.warning(clock);
             if (on || warn) jets(mc, h, on, r);
+            if (on && h.near(cam.x, cam.y, cam.z, 18)) { // arcs flicker blue, flames amber
+                if (h.kind == Hazard.Kind.ARC && r.nextInt(3) > 0) Dynamics.light(new Vec3(h.cx(), h.cy(), h.cz()), 0x8FC8FF, 6, .35f + r.nextFloat() * .5f, .1f);
+                else if (h.kind == Hazard.Kind.INCINERATOR && clock % 2 == 0) Dynamics.light(new Vec3(h.cx(), h.cy(), h.cz()), 0xFF8A3A, 6, .45f + r.nextFloat() * .2f, .22f);
+            }
             if (on && live && !me.isSpectator() && Hazards.push(h.kind) && Hazards.hits(h, me.getBoundingBox(), clock)) me.push(h.dx * .55, me.onGround() ? Math.min(.05, h.dy * .3) : 0, h.dz * .55);
         }
     }

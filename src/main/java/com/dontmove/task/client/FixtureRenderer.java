@@ -64,7 +64,7 @@ public final class FixtureRenderer extends EntityRenderer<TaskFixture> {
         draw.p.last().pose().set(at.pose());
         draw.p.last().normal().set(at.normal());
         draw.ry(-f.yaw()).size(1 / 16.0);
-        try { Painter.paint(draw, v); } finally { while (!draw.p.clear()) draw.p.popPose(); draw.buffers = null; }
+        try { Painter.paint(draw, v); } finally { while (!draw.p.clear()) draw.p.popPose(); draw.buffers = null; v.entity = null; } // the weak map only works if views do not point back
         super.render(f, yaw, partial, pose, buffers, light);
     }
 

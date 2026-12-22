@@ -48,6 +48,6 @@ void main() {
     float l = lum(col), t = floor(uTime * 24.0);
     vec2 cell = floor(gl_FragCoord.xy / max(1.0, floor(uSize.y / 900.0)));
     float n = hash12(cell + vec2(t * 17.13, t * 41.7)) + hash12(cell + vec2(t * 7.77 + 91.0, t * 3.3)) - 1.0;
-    col += n * uAmt.x * mix(0.052, 0.010, smoothstep(0.02, 0.6, l));
+    col += n * uAmt.x * mix(0.034, 0.008, smoothstep(0.02, 0.6, l));
     o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }

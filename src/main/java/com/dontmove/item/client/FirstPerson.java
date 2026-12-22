@@ -15,8 +15,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -44,11 +47,13 @@ final class FirstPerson {
         if (d == null && !follow) return;
         e.setCanceled(true);
         if (ClientState.bodies.containsKey(p.getUUID()) || p.isInvisible()) return;
+        boolean lefty = p.getMainArm() == HumanoidArm.LEFT;
         PoseStack ps = e.getPoseStack(); MultiBufferSource buf = e.getMultiBufferSource(); int light = e.getPackedLight();
         if (follow) { // the empty hand finishes the throw
             float k = (t - s.thrown) / 7, o = 1 - k;
             Vector3f at = new Vector3f(.30f - .1f * o, -.40f + .28f * o - .4f * k, -.62f - .24f * o);
-            arm(p, ps, buf, light, at, new Vector3f(.30f, -.55f, .75f), .0f, false);
+            if (lefty) at.x = -at.x;
+            arm(p, ps, buf, light, at, new Vector3f(lefty ? -.30f : .30f, -.55f, .75f), .0f, lefty);
             return;
         }
 
@@ -100,6 +105,9 @@ final class FirstPerson {
         float back = retreat(mc, p, d, pt); // long objects tip up in front of a wall instead of poking into it
         if (back > 0) { pos.z += back * .34f; pos.y -= back * .06f; rot.x += back * (d.gun() || d.half[2] > 7 ? 42 : 14); }
 
+        // Left-handed: the same motion through a mirror. Wide objects carried by both sides already look the same.
+        boolean mirror = lefty && (d.left == null || Math.abs(d.left[0] - d.grip[0]) < 2);
+        if (mirror) { pos.x = -pos.x; rot.y = -rot.y; rot.z = -rot.z; }
         Quaternionf q = new Quaternionf().rotationXYZ(rot.x * DEG, rot.y * DEG, rot.z * DEG);
         ps.pushPose();
         ps.translate(pos.x, pos.y, pos.z); ps.mulPose(q);
@@ -116,11 +124,13 @@ final class FirstPerson {
         ps.popPose();
 
         Vector3f dir = new Vector3f(d.armDir);
-        arm(p, ps, buf, light, pos, dir, d.handIn, false);
+        if (mirror) dir.x = -dir.x;
+        arm(p, ps, buf, light, pos, dir, d.handIn, mirror);
         if (d.left != null) {
             Vector3f l = new Vector3f(d.left[0] - d.grip[0], d.left[1] - d.grip[1], d.left[2] - d.grip[2] + (gun == Gun.SHOTGUN ? PartRenderer.pump(s, t) * 3.2f : 0)).div(16);
             q.transform(l).add(pos);
-            arm(p, ps, buf, light, l, new Vector3f(LEFT_ARM), d.handIn, true);
+            Vector3f other = new Vector3f(LEFT_ARM); if (mirror) other.x = -other.x;
+            arm(p, ps, buf, light, l, other, d.handIn, !mirror);
         }
     }
 
@@ -157,9 +167,11 @@ final class FirstPerson {
         ps.mulPose(new Quaternionf().rotationTo(0, 1, 0, dir.x, dir.y, dir.z));
         ps.scale(.68f, .68f, .68f);
         ps.mulPose(Axis.XP.rotationDegrees(180));
-        ps.translate(left ? -6f / 16 : 6f / 16, -12f / 16, 0);
+        // Slim arms are three pixels wide and hang half a pixel lower.
+        boolean slim = p.getSkin().model() == PlayerSkin.Model.SLIM; float across = slim ? 5.5f / 16 : 6f / 16;
+        ps.translate(left ? -across : across, slim ? -12.5f / 16 : -12f / 16, 0);
         ModelPart arm = left ? m.leftArm : m.rightArm, sleeve = left ? m.leftSleeve : m.rightSleeve;
-        arm.resetPose(); sleeve.copyFrom(arm); arm.visible = sleeve.visible = true;
+        arm.resetPose(); sleeve.copyFrom(arm); arm.visible = true; sleeve.visible = p.isModelPartShown(left ? PlayerModelPart.LEFT_SLEEVE : PlayerModelPart.RIGHT_SLEEVE);
         var skin = p.getSkin().texture();
         arm.render(ps, buf.getBuffer(RenderType.entitySolid(skin)), light, OverlayTexture.NO_OVERLAY);
         sleeve.render(ps, buf.getBuffer(RenderType.entityTranslucent(skin)), light, OverlayTexture.NO_OVERLAY);

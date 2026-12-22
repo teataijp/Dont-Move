@@ -171,13 +171,10 @@ final class Hud {
     }
 
     private static void vignette(GuiGraphics g, int w, int h, float a) {
-        int c = Math.round(Mth.clamp(a, 0, 1) * 84) << 24 | 0x060A12, band = h / 4, side = w / 6, steps = 12;
+        int c = Math.round(Mth.clamp(a, 0, 1) * 84) << 24 | 0x060A12, band = h / 4, side = w / 6;
         g.fillGradient(0, 0, w, band, c, 0x00060A12);
         g.fillGradient(0, h - band, w, h, 0x00060A12, c);
-        for (int i = 0; i < steps; i++) {
-            float k = 1 - (i + 0.5f) / steps;
-            int cc = alpha(c, k * k), x0 = side * i / steps, x1 = side * (i + 1) / steps;
-            g.fill(x0, 0, x1, h, cc); g.fill(w - x1, 0, w - x0, h, cc);
-        }
+        Ui.sideGradient(g, 0, 0, side, h, alpha(c, 0.8f), 0x00060A12);
+        Ui.sideGradient(g, w - side, 0, w, h, 0x00060A12, alpha(c, 0.8f));
     }
 }

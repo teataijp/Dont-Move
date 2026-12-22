@@ -60,6 +60,13 @@ public final class Ui {
     /** Full-screen or partial dimming behind a panel. */
     public static void veil(GuiGraphics g, int x, int y, int w, int h, float amount) { int c = alpha(0xFF050812, amount); g.fill(x, y, x + w, y + h, c); }
 
+    /** Horizontal counterpart of fillGradient: smooth from the left colour to the right one, without visible steps. */
+    public static void sideGradient(GuiGraphics g, int x0, int y0, int x1, int y1, int left, int right) {
+        g.pose().pushPose(); g.pose().translate(x0, y1, 0); g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-90));
+        g.fillGradient(0, 0, y1 - y0, x1 - x0, left, right);
+        g.pose().popPose();
+    }
+
     // ---- text
 
     public static void text(GuiGraphics g, String s, int x, int y, int color) { g.drawString(font(), s, x, y, color, false); }

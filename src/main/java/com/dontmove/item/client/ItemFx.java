@@ -2,6 +2,7 @@ package com.dontmove.item.client;
 
 import com.dontmove.DontMove;
 import com.dontmove.api.Sfx;
+import com.dontmove.client.render.Dynamics;
 import com.dontmove.item.Gun;
 import com.dontmove.item.ItemNet;
 import com.dontmove.item.PropDef;
@@ -70,6 +71,7 @@ final class ItemFx {
         Vec3 look = p.getViewVector(pt), right = Vec3.directionFromRotation(0, p.getViewYRot(pt) + 90), up = right.cross(look);
         boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
         float aim = HandAnim.of(p.getId()).aim(pt);
+        if (p.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) right = right.reverse();
         return p.getEyePosition(pt).add(look.scale(own ? .95 : 1.15)).add(right.scale(own ? .22 * (1 - aim) : .28)).add(up.scale(own ? -.16 * (1 - aim) - .05 : -.18));
     }
 
@@ -79,7 +81,9 @@ final class ItemFx {
         float pt = HandAnim.partial(); Vec3 at = muzzlePoint(p, pt); RandomSource r = l.random;
         List<Pool> pools = new ArrayList<>();
         int color = g == Gun.TASER ? 0x6FD8FF : 0xFFC271; float reach = g == Gun.TASER ? 2.4f : 6;
-        for (Direction d : Direction.values()) {
+        Dynamics.light(at, color, g == Gun.SHOTGUN ? 11 : g == Gun.TASER ? 5 : 9, g == Gun.SHOTGUN ? 1.5f : g == Gun.TASER ? .7f : 1.1f, g == Gun.TASER ? .25f : .13f);
+        // Glow patches on nearby surfaces stand in where real light is not available.
+        if (!Dynamics.active()) for (Direction d : Direction.values()) {
             BlockHitResult h = l.clip(new ClipContext(at, at.add(Vec3.atLowerCornerOf(d.getNormal()).scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (h.getType() == HitResult.Type.MISS) continue;
             double dist = h.getLocation().distanceTo(at); float k = (float) (1 - dist / reach);
@@ -100,7 +104,7 @@ final class ItemFx {
         for (int i = 0; i < s.kinds().length; i++) {
             Vec3 to = new Vec3(s.ends()[i * 3], s.ends()[i * 3 + 1], s.ends()[i * 3 + 2]);
             if (from == null) from = to;
-            if (g == Gun.TASER) { TRACERS.add(new Tracer(from, to, now, 14, true)); TRACERS.add(new Tracer(from.add(0, -.05, 0), to.add(0, .22, 0), now, 14, true)); Sfx.play(l, to, "weapon.taser_arc", .7f, 1); for (int k = 0; k < 9; k++) add(l, ParticleTypes.ELECTRIC_SPARK, to, jitter(l.random, .25)); }
+            if (g == Gun.TASER) { TRACERS.add(new Tracer(from, to, now, 14, true)); TRACERS.add(new Tracer(from.add(0, -.05, 0), to.add(0, .22, 0), now, 14, true)); Sfx.play(l, to, "weapon.taser_arc", .7f, 1); if (i == 0) Dynamics.light(to.lerp(from, .05), 0x6FD8FF, 5, .9f, .5f); for (int k = 0; k < 9; k++) add(l, ParticleTypes.ELECTRIC_SPARK, to, jitter(l.random, .25)); }
             else if (i % 2 == 0) TRACERS.add(new Tracer(from, to, now, 1.6f, false));
             int k = s.kinds()[i];
             if (k < 6 && k >= 0) impact(l, to, Direction.from3DDataValue(k), g, i);
@@ -135,7 +139,7 @@ final class ItemFx {
                 if (e.source() >= 0) { Vec3 n = d.normalize(); BlockHitResult h = l.clip(new ClipContext(at, at.add(d).add(n.scale(.2)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())); if (h.getType() != HitResult.Type.MISS) mark(h.getLocation(), h.getDirection(), SAUCE, .28f + r.nextFloat() * .14f, r.nextInt(4), true); }
             }
             case PAGES -> { for (int i = 0; i < 7 && BITS.size() < 160; i++) BITS.add(new Bit(at.add(jitter(r, .1)), d.add(jitter(r, .14)).add(0, .05, 0), true, 0xFFFFFF, 160 + r.nextInt(60), r)); }
-            case ZAP -> { for (int i = 0; i < 12; i++) add(l, ParticleTypes.ELECTRIC_SPARK, at, jitter(r, .3)); TRACERS.add(new Tracer(at, at.add(jitter(r, .6)), HandAnim.now(0), 4, true)); TRACERS.add(new Tracer(at, at.add(jitter(r, .6)), HandAnim.now(0), 5, true)); }
+            case ZAP -> { Dynamics.light(at, 0x8FE4FF, 4, .6f, .2f); for (int i = 0; i < 12; i++) add(l, ParticleTypes.ELECTRIC_SPARK, at, jitter(r, .3)); TRACERS.add(new Tracer(at, at.add(jitter(r, .6)), HandAnim.now(0), 4, true)); TRACERS.add(new Tracer(at, at.add(jitter(r, .6)), HandAnim.now(0), 5, true)); }
             case CRUMBS -> { for (int i = 0; i < 12; i++) add(l, new ItemParticleOption(ParticleTypes.ITEM, icon), at.add(jitter(r, .08)), d.add(jitter(r, .06)).add(0, .05, 0)); }
             case RING -> { ringing = HandAnim.clock() + 22; }
             case WIPE -> MARKS.removeIf(m -> m.at.distanceToSqr(at) < (m.wipe ? 3.2 : 1));

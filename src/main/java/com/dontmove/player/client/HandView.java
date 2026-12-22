@@ -63,7 +63,8 @@ final class HandView {
         ps.translate(shoulder.x, shoulder.y, shoulder.z);
         ps.mulPose(new Quaternionf().rotationTo(hang, dir));
         ps.mulPose(Axis.ZP.rotationDegrees(180));
-        ps.translate(6f / 16 * side, -2f / 16, 0);
+        boolean slim = p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+        ps.translate((slim ? 5.5f : 6f) / 16 * side, (slim ? -2.5f : -2f) / 16, 0);
         var r = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(p);
         if (side > 0) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
         else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
