@@ -304,7 +304,7 @@ final class Hands {
         boolean crow = d.id.equals("crowbar"), knife = d.id.equals("knife");
         if (d.use.equals("battery")) { Net.tracking(p, new ItemNet.Effect(ItemNet.Fx.ZAP, p.getId(), d.index, t.end(), Vec3.ZERO)); Sfx.play(l, t.end(), "prop.battery_zap", .9f, 1); }
         if (t.player() != null) {
-            Sfx.play(l, t.end(), crow ? "weapon.crowbar_hit" : knife ? "weapon.knife_hit" : d.use.equals("slap") ? "prop.glove_slap" : d.hard < .2 ? "prop." + d.sound + "_hit" : d.mass > 4 ? "item.hit_body_heavy" : "item.hit_body", .9f, .96f + l.random.nextFloat() * .08f);
+            Sfx.play(l, t.end(), crow ? "weapon.crowbar_hit" : knife ? "weapon.knife_hit" : d.use.equals("slap") ? "prop.glove_slap" : d.hard < .2 ? "prop." + d.sound + "_hit" : HitShapes.creature(t.player()) ? "item.hit_creature" : d.mass > 4 ? "item.hit_body_heavy" : "item.hit_body", .9f, .96f + l.random.nextFloat() * .08f);
             Vec3 push = look.scale(Math.min(.5, .1 + d.mass * .05));
             Hit hit = d.melee <= 0 ? null : new Hit(d.melee, crow ? DamageKind.CROWBAR : knife ? DamageKind.KNIFE : DamageKind.PROP_MELEE, p.getUUID(), push, false);
             if (hit != null && !hurt(t.player(), hit)) return;
@@ -335,7 +335,7 @@ final class Hands {
     /** A shaken can opened in the hand: foam everywhere and a shove for anyone in front. */
     private static void open(ServerLevel l, ServerPlayer p, ItemStack s, PropDef d, Vec3 at, Vec3 look) {
         PropItem.state(s, -1);
-        use(p, d, "prop.soda_spray", 1);
+        use(p, d, "prop.soda_spray", 1); sound(p, "prop.soda_open", .9f);
         Net.tracking(p, new ItemNet.Effect(ItemNet.Fx.FOAM_JET, p.getId(), d.index, at, look.scale(.8)));
         Services.noise.world(l, at, NoiseKind.IMPACT, .7f);
         blow(l, p, at, look, 3.5, .28);

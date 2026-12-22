@@ -228,6 +228,8 @@ public final class ItemTests {
     }
 
     static void spawnRound(TestCtx t, Rig g) throws Exception {
+        g.join("Ada", Role.CITIZEN, 0, 0); // keeps the deck's entity sections visible, as any player on it does
+        t.until(400, "deck chunks active", () -> { for (int x = -60; x <= 60; x += 12) for (int z = -60; z <= 60; z += 12) if (!t.level().isPositionEntityTicking(new BlockPos(x, 64, z))) return false; return true; });
         t.run(() -> {
             for (long seed = 0; seed < 12; seed++) {
                 Services.items.clearAll(t.level()); Services.items.spawnRound(t.level(), seed);

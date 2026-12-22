@@ -25,7 +25,6 @@ item.pickup | hand grabbing an object, cloth and light tap | 0.2 | 4
 item.drop | small release of grip | 0.15 | 3
 item.throw | arm whoosh with cloth, medium | 0.35 | 4
 item.throw_heavy | strained slow heavy whoosh | 0.5 | 3
-item.swap | quick cloth rustle | 0.2 | 3
 item.swing_light | small fast swish | 0.25 | 4
 item.swing_heavy | deep heavy swish | 0.4 | 4
 item.hit_body | blunt thud on a padded suit, no gore | 0.3 | 5
@@ -63,7 +62,6 @@ prop.extinguisher | extinguisher jet loop segment, breathy hiss | 0.5 | 3
 prop.extinguisher_empty | extinguisher sputtering out | 0.4 | 2
 prop.battery_zap | short electric zap | 0.3 | 3
 prop.scan | health scanner sweep, two soft rising beeps | 0.5 | 1
-prop.scan_fail | health scanner low error beep | 0.25 | 1
 prop.monitor_beep | single clean medical beep | 0.15 | 2
 prop.pills | pill bottle shaken once | 0.3 | 4
 prop.glove_slap | rubber glove slap | 0.25 | 3

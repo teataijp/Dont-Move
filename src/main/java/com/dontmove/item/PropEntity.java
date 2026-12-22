@@ -69,6 +69,8 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
     private PropDef def;
     private @Nullable PropBody body;
     private boolean asleep, stale, taken;
+    /** Items cleared while their chunk was out of sight remove themselves as soon as they tick again. */
+    private final int born = epoch;
     private @Nullable UUID thrower; private int throwerId = -1;
     private int grace, soundAt = -100, noiseAt = -100, restTicks, burst;
     private Int2IntOpenHashMap touches;
@@ -103,7 +105,7 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
     public @Nullable PropDef def() { return def; }
     public boolean lodged() { return entityData.get(LODGED); }
     public boolean resting() { return asleep; }
-    public boolean solid() { return !isRemoved() && !taken && def != null; }
+    public boolean solid() { return !isRemoved() && !taken && def != null && (level().isClientSide || born == epoch); }
     public @Nullable UUID thrower() { return thrower; }
     public Vec3 motion() { return body == null ? Vec3.ZERO : new Vec3(body.vx, body.vy, body.vz); }
     public Quaterniond rotation() { return body == null ? new Quaterniond(rotN) : new Quaterniond(body.q); }
@@ -170,7 +172,7 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
 
     @Override public void tick() {
         if (level().isClientSide) { clientTick(); return; }
-        if (stale || def == null || body == null) { discard(); return; }
+        if (stale || born != epoch || def == null || body == null) { discard(); return; }
         ServerLevel l = (ServerLevel) level();
         if (grace > 0) grace--;
         if (!def.use.isEmpty() && special(l)) return;
@@ -337,7 +339,7 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
         if (point && head) hp *= 2;
         double momentum = def.mass * speed * Math.min(1, def.hard * 1.5);
         Vec3 push = rel.scale(Math.min(1, def.mass / 10));
-        Sfx.play(l, at, momentum > Curves.KNOCKDOWN ? "item.hit_body_heavy" : point ? "weapon.knife_hit" : "item.hit_body", (float) Math.min(1, .25 + momentum * .3), .95f + random.nextFloat() * .1f);
+        Sfx.play(l, at, HitShapes.creature(p) && !point ? "item.hit_creature" : momentum > Curves.KNOCKDOWN ? "item.hit_body_heavy" : point ? "weapon.knife_hit" : "item.hit_body", (float) Math.min(1, .25 + momentum * .3), .95f + random.nextFloat() * .1f);
         UUID by = thrower;
         Hands.strike(p, hp > 0 ? new Hit((float) hp, kind, by, push, point && head) : null, rel, momentum, by);
         if (isRemoved()) return;
