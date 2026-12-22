@@ -23,17 +23,22 @@ final class MapRenderer {
     private static boolean failed;
     private static CompletableFuture<MapMesh.Result> job;
     private static Gl.Vbo mesh;
+    private static com.dontmove.core.Layout shown;
     private static int faint;
     private static Gl.Target target;
     private static Gl.Program surface, copy;
 
     /** Extracts the deck off-thread; safe to call every tick. */
-    static void prepare() { if (job == null && !failed) job = CompletableFuture.supplyAsync(MapRenderer::extract, Util.backgroundExecutor()); }
+    static void prepare() {
+        var l = com.dontmove.core.Layout.now();
+        if (l != shown) { shown = l; job = null; if (mesh != null) mesh.delete(); mesh = null; } // another map
+        if (job == null && !failed) job = CompletableFuture.supplyAsync(() -> extract(l), Util.backgroundExecutor());
+    }
 
-    static MapMesh.Result extract() {
-        StationTemplate t = StationTemplate.get();
+    static MapMesh.Result extract(com.dontmove.core.Layout l) {
+        StationTemplate t = StationTemplate.get(l);
         Map<BlockState, Boolean> solid = new IdentityHashMap<>();
-        return MapMesh.build((x, y, z) -> {
+        return MapMesh.build(l, (x, y, z) -> {
             BlockState s = t.get(x, y, z);
             return !s.isAir() && solid.computeIfAbsent(s, k -> { try { return !k.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); } catch (RuntimeException e) { return true; } });
         });

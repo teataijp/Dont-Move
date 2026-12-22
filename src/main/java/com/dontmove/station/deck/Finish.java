@@ -50,7 +50,7 @@ final class Finish {
         d.props.removeIf(m -> { int y = (int) Math.floor(m.y() + .02); Spec s = d.get((int) Math.floor(m.x()), y, (int) Math.floor(m.z())); return s != null && m.y() - y < .05 && Defs.boxes(s).length > 0; });
         for (Deck.VentAt v : d.vents) for (int y = Deck.F; y < Deck.GRATE; y++) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
             Spec s = d.get(v.x() + i, y, v.z() + j);
-            if (s != null && Defs.boxes(s).length > 0) View.PROBLEMS.add("vent " + v.room() + " drop blocked by " + s + " at y " + y);
+            if (s != null && Defs.boxes(s).length > 0) d.problems.add("vent " + v.room() + " drop blocked by " + s + " at y " + y);
         }
     }
 }

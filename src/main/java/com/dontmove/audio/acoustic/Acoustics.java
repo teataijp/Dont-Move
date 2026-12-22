@@ -1,23 +1,25 @@
 package com.dontmove.audio.acoustic;
 
-import com.dontmove.core.Room;
+import com.dontmove.core.Layout;
+import com.dontmove.core.Plan;
 
 /**
- * The one acoustic model of the station, shared by voice, sound effects and hunting. Rooms are joined by 24 permanently
- * open arches: one between neighbouring departments and one from each department to the promenade. For a source and a
+ * The one acoustic model of the station, shared by voice, sound effects and hunting. Rooms and corridors are joined by the
+ * permanently open doorways of the {@link Layout}, on the main floor and on the walkways. For a source and a
  * listener it compares the straight line (attenuated by whatever it crosses) with the shortest way through open arches.
  * Ducts are not part of the graph. The shuttle and the station never connect. Immutable, so any thread may query it.
  */
 public final class Acoustics {
     public static final double MAX_RANGE = 200;
     private static final double EAR = 65.6;
+
     private static final float ROOM_FILL = 0.65f, FLOOR = 0.004f;
 
     private enum Zone { STATION, SHUTTLE, NONE }
 
     /** An open arch: centre, half width and horizontal tangent. */
-    private record Arch(Room a, Room b, double x, double z, double half, double tx, double tz) {
-        Point at(double t) { return new Point(x + tx * t, EAR, z + tz * t); }
+    private record Arch(Plan.Zone a, Plan.Zone b, double x, double y, double z, double half, double tx, double tz) {
+        Point at(double t) { return new Point(x + tx * t, y, z + tz * t); }
         /** Where the shortest line from p to q bends around this opening. */
         Point cross(Point p, Point q) {
             double nx = -tz, nz = tx;
@@ -29,65 +31,30 @@ public final class Acoustics {
     }
 
     private final Medium medium;
-    private final Arch[] arches = new Arch[24];
-    private final double[][] dist = new double[24][24];
-    private final int[][] next = new int[24][24];
-    private final int[][] ofRoom = new int[Room.values().length][];
+    private final Layout layout;
+    private final int N;
+    private final Arch[] arches;
+    private final double[][] dist;
+    private final int[][] next;
+    private final int[][] ofZone;
 
-    public Acoustics(Medium medium) {
-        this.medium = medium;
-        for (int i = 0; i < 12; i++) {
-            Room r = Room.values()[i + 1], n = Room.values()[(i + 1) % 12 + 1];
-            arches[i] = side(r, n);
-            arches[12 + i] = promenade(r);
-        }
-        for (Room r : Room.values()) {
-            int c = 0; int[] tmp = new int[24];
-            for (int i = 0; i < 24; i++) if (arches[i].a == r || arches[i].b == r) tmp[c++] = i;
-            ofRoom[r.ordinal()] = java.util.Arrays.copyOf(tmp, c);
-        }
-        for (int i = 0; i < 24; i++) for (int j = 0; j < 24; j++) {
+    public Acoustics(Medium medium, Layout layout) {
+        this.medium = medium; this.layout = layout; N = layout.links.size();
+        arches = new Arch[N]; dist = new double[N][N]; next = new int[N][N]; ofZone = new int[layout.zones.size() + 1][];
+        for (int i = 0; i < N; i++) { Layout.Link l = layout.links.get(i); arches[i] = new Arch(l.a(), l.b(), l.x(), EAR + l.y(), l.z(), Math.max(0.5, l.half() - 0.5), l.tx(), l.tz()); }
+        for (Plan.Zone q : layout.zones) ofZone[q.index] = java.util.stream.IntStream.range(0, N).filter(i -> arches[i].a == q || arches[i].b == q).toArray();
+        for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) {
             next[i][j] = j;
             boolean share = arches[i].a == arches[j].a || arches[i].a == arches[j].b || arches[i].b == arches[j].a || arches[i].b == arches[j].b;
             dist[i][j] = i == j ? 0 : share ? arches[i].at(0).distance(arches[j].at(0)) : 1e9;
         }
-        for (int k = 0; k < 24; k++) for (int i = 0; i < 24; i++) for (int j = 0; j < 24; j++)
+        for (int k = 0; k < N; k++) for (int i = 0; i < N; i++) for (int j = 0; j < N; j++)
             if (dist[i][k] + dist[k][j] < dist[i][j] - 1e-9) { dist[i][j] = dist[i][k] + dist[k][j]; next[i][j] = next[i][k]; }
     }
 
-    /** Finds the real opening on the radial wall between two neighbours; falls back to the design position. */
-    private Arch side(Room r, Room n) {
-        double from = Double.NaN, best = 0, c = 43;
-        for (double d = 31; d <= 54.01; d += 0.5) {
-            boolean open = d < 54 && open(r.x(d, 15), r.z(d, 15));
-            if (open && Double.isNaN(from)) from = d;
-            if (!open && !Double.isNaN(from)) { if (d - from > best) { best = d - from; c = (d + from - 0.5) / 2; } from = Double.NaN; }
-        }
-        if (best < 2 || best > 16) { best = 6; c = 43; }
-        double sx = r.x(1, 15), sz = r.z(1, 15);
-        return new Arch(r, n, sx * c, sz * c, Math.max(0.5, best / 2 - 0.5), sx, sz);
-    }
-
-    private Arch promenade(Room r) {
-        double from = Double.NaN, best = 0, c = 0;
-        for (double o = -14; o <= 14.01; o++) {
-            boolean open = o < 14 && open(r.x(29.6, o), r.z(29.6, o)) && open(r.x(30.4, o), r.z(30.4, o)) && open(r.x(31.2, o), r.z(31.2, o));
-            if (open && Double.isNaN(from)) from = o;
-            if (!open && !Double.isNaN(from)) { if (o - from > best) { best = o - from; c = (o + from - 1) / 2; } from = Double.NaN; }
-        }
-        double half = Math.toRadians(best) * 30 / 2;
-        if (half < 1 || best > 26) { half = 3; c = 0; }
-        return new Arch(r, Room.ATRIUM, r.x(30, c), r.z(30, c), Math.max(0.5, half - 0.5), Math.cos(Math.toRadians(r.bearing() + c)), Math.sin(Math.toRadians(r.bearing() + c)));
-    }
-
-    private boolean open(double x, double z) {
-        int bx = floor(x), bz = floor(z);
-        return medium.at(bx, 64, bz) == Medium.OPEN && medium.at(bx, 65, bz) == Medium.OPEN;
-    }
-
-    private static Zone zone(Point p) {
+    private Zone zone(Point p) {
         if (p.z() < -98 && p.y() > 80) return Zone.SHUTTLE;
-        return p.x() * p.x() + p.z() * p.z() < 58 * 58 && p.y() > 40 && p.y() < 110 ? Zone.STATION : Zone.NONE;
+        return layout.away(p.x(), p.z()) < 4 && p.y() > 40 && p.y() < 110 ? Zone.STATION : Zone.NONE;
     }
 
     public Route route(Point s, Point l) { return route(s, l, false, false); }
@@ -100,7 +67,7 @@ public final class Acoustics {
         Zone z = zone(s);
         double d = s.distance(l);
         if (z == Zone.NONE || z != zone(l) || d > MAX_RANGE) return null;
-        Room rs = z == Zone.STATION ? Room.at(s.x(), s.z()) : null, rl = z == Zone.STATION ? Room.at(l.x(), l.z()) : null;
+        Plan.Zone rs = z == Zone.STATION ? layout.nearest(s.x(), s.z()) : null, rl = z == Zone.STATION ? layout.nearest(l.x(), l.z()) : null;
         boolean duct = sDuct || lDuct;
         if (duct && rs != rl) return null;
         Route best = direct(s, l, d);
@@ -158,18 +125,18 @@ public final class Acoustics {
         out[0] = level; out[1] = treble;
     }
 
-    private Route around(Point s, Point l, Room rs, Room rl) {
+    private Route around(Point s, Point l, Plan.Zone rs, Plan.Zone rl) {
         double best = 1e8; int bi = -1, bj = -1;
-        for (int i : ofRoom[rs.ordinal()]) {
+        for (int i : ofZone[rs.index]) {
             double a = s.distance(arches[i].cross(s, l));
-            for (int j : ofRoom[rl.ordinal()]) {
+            for (int j : ofZone[rl.index]) {
                 double t = i == j ? a + arches[j].cross(s, l).distance(l) : a + dist[i][j] + arches[j].at(0).distance(l);
                 if (t < best) { best = t; bi = i; bj = j; }
             }
         }
         if (bi < 0) return null;
-        Arch[] via = new Arch[26]; int n = 0;
-        for (int i = bi; ; i = next[i][bj]) { via[n++] = arches[i]; if (i == bj || n > 24) break; }
+        Arch[] via = new Arch[N + 2]; int n = 0;
+        for (int i = bi; ; i = next[i][bj]) { via[n++] = arches[i]; if (i == bj || n > N) break; }
         Point[] p = new Point[n + 2];
         p[0] = s; p[n + 1] = l;
         for (int i = 0; i < n; i++) p[i + 1] = via[i].at(0);
@@ -191,10 +158,10 @@ public final class Acoustics {
 
     private static int floor(double v) { return (int) Math.floor(v); }
 
-    /** Measured openings, for diagnostics and layout tests: rooms, distance from the deck centre and half width. */
+    /** All openings, for diagnostics. */
     public java.util.List<String> describe() {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (Arch a : arches) out.add(String.format(java.util.Locale.ROOT, "%s-%s r=%.1f half=%.1f", a.a, a.b, Math.hypot(a.x, a.z), a.half));
+        for (Arch a : arches) out.add(String.format(java.util.Locale.ROOT, "%s-%s %.0f,%.0f half=%.1f", a.a.name, a.b.name, a.x, a.z, a.half));
         return out;
     }
 }

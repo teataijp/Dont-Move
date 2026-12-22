@@ -3,6 +3,8 @@ package com.dontmove.lobby;
 import com.dontmove.DontMove;
 import com.dontmove.api.Services;
 import com.dontmove.api.VoiceService;
+import com.dontmove.core.Layout;
+import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -28,8 +30,9 @@ import java.util.UUID;
 public final class Amenities {
     private Amenities() {}
 
-    /** Turning light model of Asterion's deck, with the room names. */
+    /** Turning light model of the chosen station, with the room names. */
     static final class Holo extends Machine {
+        private static Layout drawn;
         private static final List<float[]> SHAPE = new ArrayList<>();
         private static final List<Integer> TINT = new ArrayList<>();
         private static void quad(int rgb, int alpha, float... q) { SHAPE.add(q); TINT.add(alpha << 24 | rgb & 0xFFFFFF); }
@@ -41,39 +44,34 @@ public final class Amenities {
             }
             return q;
         }
-        static {
-            double s = 1.9 / 55; int cyan = 0x5FE8F0;
-            for (Room r : Room.values()) {
-                if (r.wedge < 0) continue;
-                double a = Math.toRadians(r.bearing()), h = Math.toRadians(14), top = .16 + r.ceiling * .022;
-                quad(r.color, 105, arc(31 * s, 54 * s, 0, 0, a - h, a + h, 3));
-                quad(r.color, 60, arc(54 * s, 54 * s, 0, top, a - h, a + h, 3));
-                quad(r.color, 45, arc(31 * s, 31 * s, 0, top * .8, a - h, a - h * .4, 1)); quad(r.color, 45, arc(31 * s, 31 * s, 0, top * .8, a + h * .4, a + h, 1));
-                quad(r.color, 170, arc(53 * s, 54.6 * s, top, top, a - h, a + h, 3));
-                for (double e = -h; e <= h; e += 2 * h) quad(r.color, 40, arc(31 * s, 40 * s, 0, 0, a + e - .012, a + e + .012, 1));
+        private static final double SCALE = 1.9 / 62;
+        private static void model(Layout map) {
+            drawn = map; SHAPE.clear(); TINT.clear();
+            double s = SCALE; int cyan = 0x5FE8F0;
+            for (Plan.Zone q : map.zones) {
+                boolean hall = q.index == 1; int c = q.corridor() || hall ? cyan : q.room.color; double top = .10 + q.ceiling * .020; double[] o = q.outline;
+                // floor in strips two blocks deep, walls and roof edge along the outline
+                for (double z = q.z0; z < q.z1; z += 2) { double from = Double.NaN; for (double x = q.x0; x <= q.x1; x++) { boolean in = x < q.x1 && map.zone(x + .5, z + 1) == q; if (in && Double.isNaN(from)) from = x; if (!in && !Double.isNaN(from)) { quad(c, q.corridor() ? 60 : 105, flat(from * s, z * s, x * s, Math.min(q.z1, z + 2) * s, 0)); from = Double.NaN; } } }
+                for (int i = 0, j = o.length - 2; i < o.length; j = i, i += 2) {
+                    quad(c, q.corridor() ? 25 : 55, wall(o[j] * s, o[j + 1] * s, o[i] * s, o[i + 1] * s, 0, top)); quad(c, 180, wall(o[j] * s, o[j + 1] * s, o[i] * s, o[i + 1] * s, top, top + .012));
+                }
             }
-            quad(cyan, 70, arc(0, 20 * s, 0, 0, 0, Math.PI * 2, 24)); quad(cyan, 190, arc(20 * s, 20.8 * s, .01, .01, 0, Math.PI * 2, 36));
-            quad(cyan, 120, arc(29.4 * s, 30.2 * s, .01, .01, 0, Math.PI * 2, 48));
-            for (int i = 1; i < 5; i++) { double y = .46 * Math.sin(i * Math.PI / 10), r = 20 * s * Math.cos(i * Math.PI / 10); quad(cyan, 120, arc(r, r - .014, y, y + .01, 0, Math.PI * 2, 24)); }
-            for (int i = 0; i < 12; i++) for (int j = 0; j < 5; j++) { double a = i * Math.PI / 6, p = j * Math.PI / 10, q = (j + 1) * Math.PI / 10; quad(cyan, 90, arcs(a, 20 * s * Math.cos(p), .46 * Math.sin(p), 20 * s * Math.cos(q), .46 * Math.sin(q))); }
             quad(0xFFE9B9, 130, arc(2.12, 2.17, .1, .1, 0, Math.PI * 2, 48)); quad(cyan, 60, arc(2.3, 2.32, .2, .2, 0, Math.PI * 2, 48));
         }
-        private static float[] arcs(double a, double r0, double y0, double r1, double y1) {
-            double w = .008; float[] q = new float[12]; int k = 0;
-            for (int c = 0; c < 4; c++) { double r = c < 2 ? r0 : r1, y = c < 2 ? y0 : y1, d = c == 1 || c == 2 ? w : -w; q[k++] = (float) (Math.sin(a) * r + Math.cos(a) * d); q[k++] = (float) y; q[k++] = (float) (-Math.cos(a) * r + Math.sin(a) * d); }
-            return q;
-        }
+        private static float[] flat(double x0, double z0, double x1, double z1, double y) { return new float[]{(float) x0, (float) y, (float) z0, (float) x0, (float) y, (float) z1, (float) x1, (float) y, (float) z1, (float) x1, (float) y, (float) z0}; }
+        private static float[] wall(double x0, double z0, double x1, double z1, double y0, double y1) { return new float[]{(float) x0, (float) y0, (float) z0, (float) x1, (float) y0, (float) z1, (float) x1, (float) y1, (float) z1, (float) x0, (float) y1, (float) z0}; }
         private int age;
         Holo(MachineEntity be) { super(be); }
         @Override public void clientTick() { age++; }
         @Override public void draw(Sink s, View v) {
+            if (drawn != Layout.now()) model(Layout.now());
             float t = age + v.pt(), turn = t * .004f, y = 3.0f + (float) Math.sin(t * .03) * .05f;
             Matrix4f m = new Matrix4f().translate(.5f, y, .5f).rotateX(.2f).rotateY(turn).scale(1.35f);
             for (int i = 0; i < SHAPE.size(); i++) s.glow(m, SHAPE.get(i), TINT.get(i));
             for (int i = 0; i < 8; i++) { float a = i * .785f, c = (float) Math.cos(a), n = (float) Math.sin(a); s.glow(new Matrix4f().translate(.5f, 0, .5f), new float[]{c * .5f - n * .01f, 1.02f, n * .5f + c * .01f, c * .5f + n * .01f, 1.02f, n * .5f - c * .01f, c * 2.1f + n * .02f, y - .1f, n * 2.1f - c * .02f, c * 2.1f - n * .02f, y - .1f, n * 2.1f + c * .02f}, 0x285FE8F0); }
             org.joml.Vector3f p = new org.joml.Vector3f();
             for (Room r : Room.values()) {
-                double a = Math.toRadians(r.bearing()), d = r.wedge < 0 ? 0 : 1.62; m.transformPosition((float) (Math.sin(a) * d), r.wedge < 0 ? .72f : .62f, (float) (-Math.cos(a) * d), p);
+                m.transformPosition((float) (r.cx() * SCALE), .26f + r.ceiling() * .020f, (float) (r.cz() * SCALE), p);
                 s.label(r.title.toUpperCase(java.util.Locale.ROOT), p.x, p.y, p.z, .0085f, 0xFF000000 | r.color);
             }
         }

@@ -63,7 +63,7 @@ final class SoundShaper {
         double d = ear.distanceTo(at);
         if (acoustics != null && d > 1.5) {
             Room above = ear.z < -98 ? null : Room.at(ear.x, ear.z);
-            boolean duct = above != null && ear.y > 64.5 + above.ceiling;   // inside the ventilation
+            boolean duct = above != null && ear.y > 64.5 + above.ceiling();   // inside the ventilation
             Route r = acoustics.route(at.add(0, 0.3, 0), ear, false, duct);
             if (r == null) { gain = 0.06f; treble = 0.04f; }
             else {

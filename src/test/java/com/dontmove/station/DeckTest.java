@@ -17,8 +17,10 @@ public final class DeckTest {
             try (URLClassLoader l = new URLClassLoader(u.toArray(new URL[0]), ClassLoader.getPlatformClassLoader())) { l.loadClass(DeckTest.class.getName()).getMethod("main", String[].class).invoke(null, (Object) a); }
             return;
         }
-        Deck d = Deck.get(); Lights l = new Lights(d); Audit t = new Audit(d, (x, y, z) -> Defs.boxes(d.get(x, y, z)), l::at).run();
+        for (var map : com.dontmove.core.Layout.ALL) {
+        System.out.println(map.title); Deck d = Deck.get(map); Lights l = new Lights(d); Audit t = new Audit(d, (x, y, z) -> Defs.boxes(d.get(x, y, z)), l::at).run();
         t.info.forEach(System.out::println); t.bad.forEach(s -> System.out.println("FAIL " + s));
-        if (!t.bad.isEmpty()) throw new AssertionError(t.bad.size() + " layout violations");
+        if (!t.bad.isEmpty()) throw new AssertionError(t.bad.size() + " layout violations in " + map.title);
+        }
     }
 }

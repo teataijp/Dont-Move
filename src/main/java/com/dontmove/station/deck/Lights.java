@@ -18,10 +18,10 @@ public final class Lights {
         run();
     }
     public int at(int x, int y, int z) { return Deck.inside(x, y, z) ? lvl[Deck.idx(x, y, z)] : 0; }
-    private void seed(int x, int y, int z, int l) { int i = Deck.idx(x, y, z); if (lvl[i] < l) { lvl[i] = (byte) l; q.add(new int[]{x, y, z}); } }
+    void seed(int x, int y, int z, int l) { int i = Deck.idx(x, y, z); if (lvl[i] < l) { lvl[i] = (byte) l; q.add(new int[]{x, y, z}); } }
     /** Slabs and stairs count as closed here, so the real engine is never darker than this. */
     private static boolean blocks(Spec s) { return s != null && (s.opaque() || s.def != null && (s.def.kind.equals("slab") || s.def.kind.equals("stairs"))); }
-    private void run() {
+    void run() {
         int[] p;
         while ((p = q.poll()) != null) {
             int l = at(p[0], p[1], p[2]) - 1; if (l <= 0) continue;

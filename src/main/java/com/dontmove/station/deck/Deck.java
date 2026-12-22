@@ -1,5 +1,6 @@
 package com.dontmove.station.deck;
 
+import com.dontmove.core.Layout;
 import com.dontmove.core.Room;
 
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The authored main deck as plain data: a block grid, fixed anchors, vents and hazards. Built once, no Minecraft types. */
+/** The authored main deck of one map as plain data: a block grid, fixed anchors, vents and hazards. Built once, no Minecraft types. */
 public final class Deck {
     public static final int MIN = -80, SIZE = 160, Y0 = 48, H = 64;
     /** Standing height in the tunnels under the main floor. */
@@ -23,10 +24,14 @@ public final class Deck {
     public record Mark(String name, Room room, double x, double y, double z, float yaw) {}
     public record VentAt(int index, Room room, int x, int y, int z) {}
 
-    private static volatile Deck instance;
-    public static Deck get() {
-        Deck d = instance;
-        if (d == null) synchronized (Deck.class) { d = instance; if (d == null) instance = d = new Deck(); }
+    private static final java.util.concurrent.atomic.AtomicReferenceArray<Deck> BUILT = new java.util.concurrent.atomic.AtomicReferenceArray<>(Layout.ALL.size());
+    /** The deck of the map in play. */
+    public static Deck get() { return get(Layout.now()); }
+    /** Null until somebody has built it. */
+    public static Deck built(Layout l) { return BUILT.get(l.index); }
+    public static Deck get(Layout l) {
+        Deck d = BUILT.get(l.index);
+        if (d == null) synchronized (Deck.class) { d = BUILT.get(l.index); if (d == null) BUILT.set(l.index, d = new Deck(l)); }
         return d;
     }
 
@@ -45,8 +50,26 @@ public final class Deck {
     public final List<VentAt> vents = new ArrayList<>();
     public final List<Hazard> hazards = new ArrayList<>();
 
-    private Deck() {
-        palette.add(null);
+    /** Authoring mistakes found while building. */
+    final List<String> problems = new ArrayList<>();
+    public final Layout layout;
+
+    private Deck(Layout l) {
+        layout = l; palette.add(null);
+        if (l == Layout.WHEEL) wheel(); else ship();
+        parsed.clear();
+    }
+    private void wheel() {
+        WheelShell.build(this);
+        WheelDucts.build(this);
+        WheelAtrium.build(this);
+        WheelRooms.build(this);
+        WheelSigns.build(this);
+        Finish.connect(this);
+        Finish.checkAnchors(this);
+        WheelLights.solve(this);
+    }
+    private void ship() {
         Frame.build(this);
         Ducts.build(this);
         Underdeck.build(this);
@@ -60,7 +83,6 @@ public final class Deck {
         Finish.connect(this);
         Finish.checkAnchors(this);
         Lights.solve(this);
-        parsed.clear();
     }
 
     static boolean inside(int x, int y, int z) { return x >= MIN && x < MIN + SIZE && z >= MIN && z < MIN + SIZE && y >= Y0 && y < Y0 + H; }

@@ -27,6 +27,7 @@ final class SkyRenderer {
     private static List<SpaceTraffic.Body> bodies;
     private static CompletableFuture<Impostor.Hull> hullJob;
     private static Gl.Vbo hull;
+    private static com.dontmove.core.Layout hullMap;
     private static List<Impostor.Range> ranges = List.of();
     private static final Matrix4f FAR = new Matrix4f(), M = new Matrix4f(), INV = new Matrix4f(), CLEAN = new Matrix4f(), HULL = new Matrix4f();
     private static final Matrix3f R = new Matrix3f();
@@ -136,8 +137,10 @@ final class SkyRenderer {
 
     /** Draws the coarse hull for template chunks the client does not have or does not render. */
     private static void farStation(ClientLevel level, double cx, double cy, double cz, int far) {
+        var map = com.dontmove.core.Layout.now();
+        if (map != hullMap) { hullMap = map; hullJob = null; if (hull != null) hull.delete(); hull = null; ranges = List.of(); }
         if (hull == null) {
-            if (hullJob == null) hullJob = CompletableFuture.supplyAsync(() -> Impostor.build(StationTemplate.get()), Util.backgroundExecutor());
+            if (hullJob == null) hullJob = CompletableFuture.supplyAsync(() -> Impostor.build(StationTemplate.get(map)), Util.backgroundExecutor());
             if (!hullJob.isDone()) return;
             try { Impostor.Hull h = hullJob.join(); hull = new Gl.Vbo(h.mesh()); ranges = h.ranges(); hullJob = CompletableFuture.completedFuture(null); }
             catch (Throwable t) { hullFailed = true; Gl.disabled("Distant station", t); return; }

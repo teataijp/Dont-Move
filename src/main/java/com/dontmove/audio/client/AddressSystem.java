@@ -39,13 +39,15 @@ final class AddressSystem {
         if (delay == 0) m.play(s); else m.playDelayed(s, delay);
     }
 
-    /** One speaker per department, four around the plaza, one in the shuttle. */
+    /** One speaker per department, four in the hall, a line of them in the corridors, one in the shuttle. */
     private static Vec3 speaker(Vec3 ear) {
         if (ear.z < -98) return new Vec3(0, 96, -125);
         Room r = Room.at(ear.x, ear.z);
-        if (r != null && r != Room.ATRIUM) return new Vec3(r.x(41, 0), 64 + Math.min(r.ceiling - 1, 8), r.z(41, 0));
-        double a = Math.toRadians(Math.floor(Math.toDegrees(Math.atan2(ear.x, -ear.z)) / 90) * 90 + 45);
-        return new Vec3(Math.sin(a) * 19, 71, -Math.cos(a) * 19);
+        if (r != null && r != Room.ATRIUM) return new Vec3(r.cx(), 64 + Math.min(r.ceiling() - 1, 8), r.cz());
+        if (com.dontmove.core.Layout.now() == com.dontmove.core.Layout.WHEEL) return new Vec3(ear.x < 0 ? -13.4 : 13.4, 71, ear.z < 0 ? -13.4 : 13.4);
+        var q = com.dontmove.core.Layout.now().nearest(ear.x, ear.z);
+        if (q != null && q.corridor()) return new Vec3(Math.max(q.x0 + 2, Math.min(q.x1 - 2, ear.x)), 71, Math.max(q.z0 + 2, Math.min(q.z1 - 2, ear.z)));
+        return new Vec3(ear.x < 0 ? -12 : 12, 71, ear.z < 4 ? -8 : 16);
     }
 
     static void tick() { if (text != null && ++age > length) text = null; }

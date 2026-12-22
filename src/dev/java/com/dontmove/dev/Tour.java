@@ -156,7 +156,7 @@ public final class Tour {
         });
     }
 
-    static Vec3 in(Room r, double radius, double deg, double y) { return new Vec3(r.x(radius, deg) + .5, y, r.z(radius, deg) + .5); }
+    static Vec3 in(Room r, double radius, double deg, double y) { return new Vec3(Wheel.x(r, radius, deg) + .5, y, Wheel.z(r, radius, deg) + .5); }
 
     void needRound(RoundPhase p) { if (t.get(() -> Services.round.phase()) != p) throw new DevMod.Skip("round is not " + p); }
 
@@ -214,7 +214,7 @@ public final class Tour {
         film(b, new Vec3(0, 72, 17), new Vec3(0, 66, -10), "room-00-atrium");
         { Vec3 mid = new Vec3(0, 68, 0); film(b, t.get(() -> inOpen(new Vec3(-17, 72, 5), mid)), mid, "room-00-atrium-b"); }
         if (all) for (Room r : Room.values()) if (r != Room.ATRIUM) {
-            String n = String.format("room-%02d-%s", r.wedge + 1, r.name().toLowerCase());
+            String n = String.format("room-%02d-%s", r.ordinal(), r.name().toLowerCase());
             Vec3 out = in(r, 48, 0, 65.5), back = in(r, 38, -4, 65);
             film(b, t.get(() -> inOpen(in(r, 33, 0, 67.5), out)), out, n + "-in");
             film(b, t.get(() -> inOpen(in(r, 51, 8, 68), back)), back, n + "-out");

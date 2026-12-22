@@ -12,7 +12,6 @@ final class View {
     static final int F = Deck.F;
     /** Feet height on walkways and galleries. */
     static final int UP = F + Plan.UPPER;
-    static final List<String> PROBLEMS = new ArrayList<>();
     final Deck d; final Room room; final String k; final SplittableRandom rnd;
     private final String area;
 
@@ -42,7 +41,7 @@ final class View {
     void fill(int x0, int y0, int z0, int x1, int y1, int z1, String s) {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) put(x, y, z, s);
     }
-    void bad(String s, int x, int y, int z, String why) { PROBLEMS.add(room + ": " + s + " at " + x + "," + y + "," + z + " " + why); }
+    void bad(String s, int x, int y, int z, String why) { d.problems.add(room + ": " + s + " at " + x + "," + y + "," + z + " " + why); }
     void floor(int x, int z, String s) { Spec b = get(x, F - 1, z); if (b != null && b.def != null && b.def.id.startsWith("floor")) set(x, F - 1, z, s); }
 
     interface Cell { String at(int x, int z); }

@@ -1,6 +1,8 @@
 package com.dontmove.client.ui;
 
 import com.dontmove.client.render.Mesh;
+import com.dontmove.core.Layout;
+import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 
 /**
@@ -13,17 +15,17 @@ public final class MapMesh {
     /** Vertices from faint on are drawn blended after everything else. */
     public record Result(Mesh mesh, int faint) {}
 
-    static final int R = 58, N = R * 2 + 1, FLOOR = 63, CAP = 5, HULL = 0x8FA3C4;
+    static final int R = 74, N = R * 2 + 1, FLOOR = 63, CAP = 5, HULL = 0x8FA3C4;
     private static final int FURNITURE = 1, WALL = 2, WALKWAY = 3, OUTLINE = 4;
 
-    public static Result build(Solid s) {
+    public static Result build(Layout l, Solid s) {
         // top[x][z]: 0 nothing, otherwise surface height above y=60 (floor 63 gives 4).
         int[] top = new int[N * N], room = new int[N * N];
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) {
             int wx = x - R, wz = z - R, i = x + z * N;
-            Room r = Room.at(wx + .5, wz + .5);
+            Room r = l.room(wx + .5, wz + .5);
             room[i] = r == null ? -1 : r.ordinal();
-            if (wx * wx + wz * wz > R * R) continue;
+            if (r == null) continue;
             int y = FLOOR;
             if (!s.at(wx, y, wz)) { while (y > FLOOR - 3 && !s.at(wx, y, wz)) y--; if (!s.at(wx, y, wz)) continue; }
             while (y < FLOOR + CAP && s.at(wx, y + 1, wz)) y++;
@@ -31,9 +33,9 @@ public final class MapMesh {
         }
         Mesh m = new Mesh();
         surfaces(m, top, room);
-        outlines(m);
+        outlines(m, l);
         int faint = m.vertices();
-        walkways(m, s);
+        walkways(m, l, s);
         return new Result(m, faint);
     }
 
@@ -68,30 +70,22 @@ public final class MapMesh {
     }
     private static boolean same(int[] top, int[] room, boolean[] done, int i, int h, int r) { return !done[i] && top[i] == h && room[i] == r; }
 
-    /** Room borders from the shared Room polar layout, just above the floor. */
-    private static void outlines(Mesh m) {
-        for (Room r : Room.values()) {
-            if (r == Room.ATRIUM) { arc(m, r, Room.PROMENADE_RADIUS - .7, 0, 360); continue; }
-            arc(m, r, Room.PROMENADE_RADIUS + .5, -14, 14); arc(m, r, Room.OUTER_RADIUS - .6, -14.3, 14.3);
-            for (int s = -1; s <= 1; s += 2) strip(m, r, Room.PROMENADE_RADIUS + .5, s * 14, Room.OUTER_RADIUS - .6, s * 14.3);
-        }
+    /** Borders of every footprint on the plan, just above the floor. */
+    private static void outlines(Mesh m, Layout l) {
+        for (Plan.Zone q : l.zones) { double[] o = q.outline; for (int i = 0, j = o.length - 2; i < o.length; j = i, i += 2) strip(m, q.room, o[j], o[j + 1], o[i], o[i + 1]); }
     }
-    private static void arc(Mesh m, Room r, double radius, double from, double to) {
-        int n = (int) Math.ceil((to - from) / 4);
-        for (int i = 0; i < n; i++) strip(m, r, radius, from + (to - from) * i / n, radius, from + (to - from) * (i + 1) / n);
-    }
-    private static void strip(Mesh m, Room r, double r0, double d0, double r1, double d1) {
-        float ax = (float) r.x(r0, d0), az = (float) r.z(r0, d0), bx = (float) r.x(r1, d1), bz = (float) r.z(r1, d1), y = 64.12f;
+    private static void strip(Mesh m, Room r, double x0, double z0, double x1, double z1) {
+        float ax = (float) x0, az = (float) z0, bx = (float) x1, bz = (float) z1, y = 64.12f;
         float dx = bx - ax, dz = bz - az, l = (float) Math.sqrt(dx * dx + dz * dz), nx = -dz / l * .22f, nz = dx / l * .22f;
         m.quad(ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz, ax - nx, y, az - nz, color(r.ordinal()), Mesh.normal(0, 1, 0, OUTLINE));
     }
 
     /** Slabs with headroom above and below and a roof over them, ignoring small bits. */
-    private static void walkways(Mesh m, Solid s) {
+    private static void walkways(Mesh m, Layout l, Solid s) {
         int[] level = new int[N * N], room = new int[N * N];
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) {
-            int wx = x - R, wz = z - R; Room r = Room.at(wx + .5, wz + .5);
-            if (r == null || wx * wx + wz * wz > 54 * 54) continue;
+            int wx = x - R, wz = z - R; Room r = l.room(wx + .5, wz + .5);
+            if (l.zone(wx + .5, wz + .5) == null) continue;
             room[x + z * N] = r.ordinal();
             for (int y = 67; y <= 75; y++) if (s.at(wx, y, wz) && !s.at(wx, y + 1, wz) && !s.at(wx, y + 2, wz) && !s.at(wx, y + 3, wz) && !s.at(wx, y - 2, wz) && !s.at(wx, y - 3, wz)) {
                 boolean roof = false;

@@ -256,7 +256,7 @@ public final class AudioTests {
         add("machines-heard", (t, s) -> {
             Bot b = s.bot("Ann", Role.CITIZEN, 0, 5); Map<Room, Set<String>> heard = new EnumMap<>(Room.class);
             for (Room r : List.of(Room.ENGINEERING, Room.REACTOR, Room.LIFE_SUPPORT, Room.WASTE, Room.CARGO, Room.CAFETERIA, Room.HYDROPONICS)) {
-                t.run(() -> { move(b, r.x(40, 0), 64, r.z(40, 0)); b.clearInbox(); }); t.ticks(210);
+                t.run(() -> { move(b, Wheel.x(r, 40, 0), 64, Wheel.z(r, 40, 0)); b.clearInbox(); }); t.ticks(210);
                 heard.put(r, t.get(() -> { Set<String> n = new TreeSet<>(); for (var p : b.received(ClientboundSoundPacket.class)) if (Math.hypot(p.getX() - b.player.getX(), p.getZ() - b.player.getZ()) < 26) n.add(p.getSound().value().getLocation().getPath()); return n; }));
             }
             t.log(heard.toString());
@@ -294,12 +294,12 @@ public final class AudioTests {
     private static List<String> survey(TestCtx t) {
         StationAcoustics ac = new StationAcoustics(t.level()); ac.tick(1); t.log(ac.describe());
         Map<Room, List<Vec3>> at = new EnumMap<>(Room.class); for (Room r : Room.values()) at.put(r, standing(t, r));
-        List<String> bad = new ArrayList<>(); Room[] v = Room.values(); if (!ac.describe().startsWith("measured")) bad.add("arches not measured");
+        List<String> bad = new ArrayList<>(); Room[] v = Room.values();
         for (int i = 0; i <= 12; i++) {
             Room r = v[i]; double[] own = kept(ac, at.get(r), at.get(r), 20), next = i == 0 ? null : kept(ac, at.get(r), at.get(v[i % 12 + 1]), 24), hub = i == 0 ? null : kept(ac, at.get(r), at.get(Room.ATRIUM), 24);
             double wall = 0;   // three blocks either side of the radial wall, away from its arch
             if (i > 0) for (double rad : new double[]{33.5, 36, 50, 53}) {
-                double k = Math.toDegrees(3 / rad); var w = ac.route(new Vec3(r.x(rad, 15 - k), 65.6, r.z(rad, 15 - k)), new Vec3(r.x(rad, 15 + k), 65.6, r.z(rad, 15 + k)), false, false);
+                double k = Math.toDegrees(3 / rad); var w = ac.route(new Vec3(Wheel.x(r, rad, 15 - k), 65.6, Wheel.z(r, rad, 15 - k)), new Vec3(Wheel.x(r, rad, 15 + k), 65.6, Wheel.z(r, rad, 15 + k)), false, false);
                 if (w != null) wall = Math.max(wall, 6 / w.effective());
             }
             t.log(String.format("%-14s range kept p10/p50: inside %.2f/%.2f", r, own[0], own[1]) + (i == 0 ? "" : String.format("  next room %.2f/%.2f  promenade %.2f/%.2f  best through wall %.2f", next[0], next[1], hub[0], hub[1], wall)));

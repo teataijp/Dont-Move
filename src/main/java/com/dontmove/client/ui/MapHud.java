@@ -29,6 +29,7 @@ public final class MapHud implements InputContext {
     private boolean open;
     private int idle;
     private final MapView view = new MapView();
+    private com.dontmove.core.Layout laidMap;
     private int laidW, laidH; private double laidScale;
     private long drawn; private float lookYaw, lookPitch;
     private final List<MapView.Label> labels = new ArrayList<>();
@@ -61,8 +62,8 @@ public final class MapHud implements InputContext {
     void draw(GuiGraphics g, int gw, int gh, double gs, float partial, LocalPlayer p, int windowH) {
         List<ClientState.TaskView> tasks = ClientState.tasks;
         List<ClientState.TaskView> pinned = new ArrayList<>(tasks); pinned.addAll(ClientState.taskMarks);
-        if (gw != laidW || gh != laidH || gs != laidScale) {
-            view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; labels.clear();
+        if (com.dontmove.core.Layout.now() != laidMap || gw != laidW || gh != laidH || gs != laidScale) {
+            view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; laidMap = com.dontmove.core.Layout.now(); labels.clear();
             for (Room r : Room.values()) labels.add(new MapView.Label(r, Ui.font().width(r.title)));
         }
         long now = System.nanoTime(); float dt = drawn == 0 ? 0 : Math.min(.1f, (now - drawn) / 1e9f);
@@ -187,11 +188,10 @@ public final class MapHud implements InputContext {
 
     /** Without the 3D model the room borders are still drawn from the same layout. */
     private void flat(GuiGraphics g) {
-        for (Room r : Room.values()) {
-            int c = Ui.legible(r.color); boolean hub = r == Room.ATRIUM;
-            for (float d = hub ? -180 : -14; d <= (hub ? 180 : 14); d += hub ? 4 : 2) for (int k = 0; k < (hub ? 1 : 2); k++) dot(g, r, hub ? 29.3 : k == 0 ? 30.6 : 54.4, d, c);
-            if (!hub) for (float q = 31; q < 54; q += 2) { dot(g, r, q, -14, c); dot(g, r, q, 14, c); }
+        for (com.dontmove.core.Plan.Zone q : com.dontmove.core.Layout.now().zones) {
+            int c = Ui.legible(q.room.color); double[] o = q.outline;
+            for (int i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { int n = Math.max(1, (int) (Math.hypot(o[i] - o[j], o[i + 1] - o[j + 1]) / 1.5)); for (int k = 0; k < n; k++) dot(g, o[j] + (o[i] - o[j]) * k / n, o[j + 1] + (o[i + 1] - o[j + 1]) * k / n, c); }
         }
     }
-    private void dot(GuiGraphics g, Room r, double radius, double deg, int c) { view.project((float) r.x(radius, deg), 64, (float) r.z(radius, deg), a); rect(g, a.x - .6f, a.y - .6f, a.x + .6f, a.y + .6f, c); }
+    private void dot(GuiGraphics g, double x, double z, int c) { view.project((float) x, 64, (float) z, a); rect(g, a.x - .6f, a.y - .6f, a.x + .6f, a.y + .6f, c); }
 }

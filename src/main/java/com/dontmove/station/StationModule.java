@@ -38,18 +38,18 @@ public final class StationModule {
 
     public static void init(IEventBus modBus) {
         GENERATORS.register(modBus); ENTITY_TYPES.register(modBus); StationBlocks.BLOCKS.register(modBus); StationBlocks.ENTITIES.register(modBus);
-        modBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").optional().playToClient(MachineClock.Epoch.TYPE, MachineClock.Epoch.CODEC, (p, c) -> MachineClock.clientEpoch = p.time()));
+        modBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").optional().playToClient(MachineClock.Epoch.TYPE, MachineClock.Epoch.CODEC, (p, c) -> { MachineClock.clientEpoch = p.time(); com.dontmove.core.Layout.use(com.dontmove.core.Layout.get(p.map())); }));
         StationTemplate.addPart(100, StationModule::deck);
         StationTemplate.addPart(299, StationModule::shuttlePad);
         Services.station = LAYOUT;
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> LAYOUT.started(e.getServer().overworld()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { LAYOUT.stopped(); Hazards.clear(); });
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> { if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && LAYOUT.isStation(p.level())) com.dontmove.api.Net.to(p, new MachineClock.Epoch(MachineClock.serverEpoch)); });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> { if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && LAYOUT.isStation(p.level())) com.dontmove.api.Net.to(p, MachineClock.Epoch.current()); });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (ServerTickEvent.Pre e) -> { ServerLevel l = e.getServer().overworld(); if (l != null && LAYOUT.isStation(l)) LAYOUT.tick(l); });
     }
 
     private static void deck(Canvas c) {
-        Deck d = Deck.get(); Map<Spec, BlockState> cache = new IdentityHashMap<>();
+        Deck d = Deck.get(((StationTemplate) c).layout); Map<Spec, BlockState> cache = new IdentityHashMap<>();
         for (int y = Deck.Y0; y < Deck.Y0 + Deck.H; y++) for (int z = Deck.MIN; z < Deck.MIN + Deck.SIZE; z++) for (int x = Deck.MIN; x < Deck.MIN + Deck.SIZE; x++) {
             Spec s = d.get(x, y, z); if (s != null) c.set(x, y, z, cache.computeIfAbsent(s, StationBlocks::state));
         }

@@ -41,7 +41,7 @@ final class Ambience {
         deck = keep(deck, "deck", null, aboard ? 0 : 0.35f);
         Room here = aboard ? null : Room.at(ear.x, ear.z);
         for (Room r : Room.values()) {
-            Vec3 at = r == Room.ATRIUM ? new Vec3(0, 70, 0) : new Vec3(r.x(43, 0), 67, r.z(43, 0));
+            Vec3 at = new Vec3(r.cx(), r == Room.ATRIUM ? 70 : 67, r.cz());
             double d = Math.hypot(ear.x - at.x, ear.z - at.z), reach = r == Room.ATRIUM ? 34 : 24;
             float v = here == null ? 0 : (float) Math.max(0, 1 - d / reach) * (r == here ? 1 : 0.3f);
             if (r == here) v = Math.max(v, 0.3f);

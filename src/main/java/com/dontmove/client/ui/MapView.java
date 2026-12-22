@@ -34,7 +34,7 @@ public final class MapView {
 
     private void fit() {
         float lo = 60, hi = 900;
-        for (int i = 0; i < 24; i++) { float d = (lo + hi) / 2; if (inside(d, -TIP) && inside(d, TIP)) hi = d; else lo = d; }
+        for (int i = 0; i < 24; i++) { float d = (lo + hi) / 2; if (inside(d, 0, -TIP) && inside(d, 0, TIP) && inside(d, -TURN, TIP) && inside(d, TURN, TIP)) hi = d; else lo = d; }
         distance = hi; aim(distance, turn, tip);
     }
 
@@ -56,12 +56,13 @@ public final class MapView {
                 .rotateY((float) Math.toRadians(turn)).translate(0, 64, 0).scale(1, TALL, 1).translate(0, -64, 0);
     }
 
-    private boolean inside(float d, float tip) {
-        aim(d, 0, tip);
+    private boolean inside(float d, float turn, float tip) {
+        aim(d, turn, tip);
         Vector3f v = new Vector3f();
-        for (int a = 0; a < 360; a += 10) {
-            project((float) Math.sin(Math.toRadians(a)) * 58, 64, (float) Math.cos(Math.toRadians(a)) * 58, v);
-            if (v.x < x + 4 || v.x > x + w - 4 || v.y < y + 10 || v.y > y + h - 4) return false;
+        for (com.dontmove.core.Plan.Zone q : com.dontmove.core.Layout.now().zones) for (int i = 0; i < q.outline.length; i += 2) {
+            double k = 1 + 2.5 / Math.max(1, Math.hypot(q.outline[i], q.outline[i + 1])); // outer wall
+            project((float) (q.outline[i] * k), 64, (float) (q.outline[i + 1] * k), v);
+            if (v.x < x + 4 || v.x > x + w - 4 || v.y < y + 8 || v.y > y + h - 12) return false;
         }
         return true;
     }
@@ -90,8 +91,7 @@ public final class MapView {
     public void place(List<Label> labels, List<float[]> fixed) {
         Vector3f v = new Vector3f(); float near = Float.MAX_VALUE, far = 0;
         for (Label l : labels) {
-            boolean hub = l.room == Room.ATRIUM;
-            project((float) l.room.x(hub ? 0 : 43, 0), 64, (float) l.room.z(hub ? 0 : 43, 0) , v);
+            project((float) l.room.cx(), 64, (float) l.room.cz(), v);
             l.anchorX = l.cx = v.x; l.anchorY = l.cy = v.y; l.depth = v.z; near = Math.min(near, v.z); far = Math.max(far, v.z);
         }
         for (Label l : labels) {

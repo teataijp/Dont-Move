@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Floor plan of Asterion: a long vessel, bow to the north, instead of the first deck's wheel. Pure data that every system
- * reads: the deck builder, the Tab map, acoustics, ambience and the lobby model. Units are blocks, north is -Z.
+ * Floor plan of Asterion II, the long vessel, and the shapes both maps are described with. The deck builder draws from it;
+ * everything else asks {@link Layout} for the map in play. Units are blocks, north is -Z.
  *
  * Zones are footprints in block edges (x0..x1 covers the cells x0 to x1-1). The two-block strips between them are walls,
  * openings are cut through those strips. Wider gaps between footprints are open space with windows on both sides.
@@ -48,9 +48,6 @@ public final class Plan {
 
     public static final List<Zone> ZONES = new ArrayList<>();
     public static final List<Door> DOORS = new ArrayList<>();
-    private static final byte[] CELL = new byte[W * D], NEAR = new byte[W * D];
-    private static final short[] EDGE = new short[W * D];
-    private static final double[] CX = new double[13], CZ = new double[13];
 
     private static void zone(String name, Room room, int ceiling, double cx, double cz, double... outline) { ZONES.add(new Zone(ZONES.size() + 1, name, room, ceiling, cx, cz, outline)); }
     private static void door(Room a, Room b, int x0, int z0, int x1, int z1, boolean alongX) { DOORS.add(new Door(a, b, x0, z0, x1, z1, alongX, false)); }
@@ -99,29 +96,21 @@ public final class Plan {
         upper(at, cf, -17, -2, -15, 2, false); upper(at, me, 15, -12, 17, -8, false);
         upper(at, ca, -17, 9, -15, 12, false); upper(at, en, 15, 9, 17, 12, false);
         upper(en, re, 30, 24, 33, 28, true); upper(at, li, 2, 26, 6, 30, true);
-
-        for (int z = 0; z < D; z++) for (int x = 0; x < W; x++) for (Zone q : ZONES) if (q.contains(x + MINX + .5, z + MINZ + .5)) { CELL[x + z * W] = (byte) q.index; break; }
-        // nearest zone and distance (in thirds of a block) from every cell; two sweeps of a 3-4 chamfer
-        for (int i = 0; i < W * D; i++) { NEAR[i] = CELL[i]; EDGE[i] = (short) (CELL[i] != 0 ? 0 : 9999); }
-        int[][] n = {{-1, 0, 3}, {0, -1, 3}, {-1, -1, 4}, {1, -1, 4}};
-        for (int pass = 0; pass < 2; pass++) for (int k = 0; k < W * D; k++) {
-            int i = pass == 0 ? k : W * D - 1 - k, x = i % W, z = i / W, s = pass == 0 ? 1 : -1;
-            for (int[] o : n) { int X = x + o[0] * s, Z = z + o[1] * s; if (X < 0 || Z < 0 || X >= W || Z >= D) continue; int e = EDGE[X + Z * W] + o[2]; if (e < EDGE[i]) { EDGE[i] = (short) e; NEAR[i] = NEAR[X + Z * W]; } }
-        }
-        for (Zone q : ZONES) if (!q.corridor()) { CX[q.room.ordinal()] = q.cx; CZ[q.room.ordinal()] = q.cz; }
     }
 
-    private static int i(double x, double z) { int a = (int) Math.floor(x) - MINX, b = (int) Math.floor(z) - MINZ; return a < 0 || b < 0 || a >= W || b >= D ? -1 : a + b * W; }
+    /** Footprint on the low (-1) or high (+1) side of an opening. */
+    public static Zone side(Door o, int s) { return o.alongX() ? zone(o.cx(), s < 0 ? o.z0() - .5 : o.z1() + .5) : zone(s < 0 ? o.x0() - .5 : o.x1() + .5, o.cz()); }
+
     /** Footprint covering a cell, or null for walls and space. */
-    public static Zone zone(double x, double z) { int i = i(x, z); return i < 0 || CELL[i] == 0 ? null : ZONES.get(CELL[i] - 1); }
+    public static Zone zone(double x, double z) { return Layout.SHIP.zone(x, z); }
     /** Closest footprint, whatever the distance. */
-    public static Zone nearest(double x, double z) { int i = i(x, z); return i < 0 ? null : ZONES.get(NEAR[i] - 1); }
+    public static Zone nearest(double x, double z) { return Layout.SHIP.nearest(x, z); }
     /** Blocks from a cell to the closest footprint; 0 inside one, large outside the plan. */
-    public static double away(double x, double z) { int i = i(x, z); return i < 0 ? 999 : EDGE[i] / 3.0; }
+    public static double away(double x, double z) { return Layout.SHIP.away(x, z); }
     /** Room at a position, walls included, or null in space. */
-    public static Room room(double x, double z) { return away(x, z) <= 3.4 ? nearest(x, z).room : null; }
-    public static double centreX(Room r) { return CX[r.ordinal()]; }
-    public static double centreZ(Room r) { return CZ[r.ordinal()]; }
+    public static Room room(double x, double z) { return Layout.SHIP.room(x, z); }
+    public static double centreX(Room r) { return of(r).cx; }
+    public static double centreZ(Room r) { return of(r).cz; }
     public static Zone of(Room r) { return ZONES.get(r.ordinal()); }
     public static Zone named(String n) { for (Zone z : ZONES) if (z.name.equals(n)) return z; throw new IllegalArgumentException(n); }
 }

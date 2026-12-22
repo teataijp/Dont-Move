@@ -94,11 +94,17 @@ public final class RoundEngine implements RoundService {
             DontMove.LOG.info("Restoring the station after an interrupted round");
             safe("item cleanup", () -> Services.items.clearAll(level));
             safe("task cleanup", () -> Services.tasks.clear(level));
-            safe("station restore", () -> Services.station.reset(level));
+            safe("station restore", () -> Services.station.use(level, Layout.get(store.settings.getInt(Setting.MAP))));
             store.dirty = false;
             save();
-        }
+        } else safe("station check", () -> Services.station.use(level, Layout.get(store.settings.getInt(Setting.MAP)))); // also brings a world made by an older version up to date
         safe("lobby opening", () -> Services.lobby.open(level));
+    }
+
+    /** Puts the station the settings ask for outside the window. */
+    private void map() {
+        Layout want = Layout.get(store.settings.getInt(Setting.MAP));
+        if (want != Layout.now()) safe("station change", () -> Services.station.use(level, want));
     }
 
     void closing() { stopping = true; }
@@ -252,6 +258,7 @@ public final class RoundEngine implements RoundService {
                 }
                 case 1 -> Services.station.reset(level);
                 case 2 -> {
+                    if (Services.station.rebuilding()) { step--; return; } // everyone boards a finished station
                     assignRoles();
                     Services.tasks.beginRound(level, random.nextLong(), frozen.getInt(Setting.OBJECTIVES));
                 }
@@ -564,11 +571,11 @@ public final class RoundEngine implements RoundService {
         if (!a.op().host || !id.equals(host)) { if (panels.contains(id)) sendPanel(p, false, "notice.dontmove.not_host"); return; }
         String notice = switch (a.op()) {
             case SET -> {
-                try { store.settings = store.settings.with(Setting.valueOf(a.arg()), a.value()); saveSoon = true; }
+                try { store.settings = store.settings.with(Setting.valueOf(a.arg()), a.value()); saveSoon = true; map(); }
                 catch (IllegalArgumentException e) { yield "notice.dontmove.unknown_setting"; }
                 yield "";
             }
-            case RESET -> { store.settings = RoundSettings.DEFAULT; saveSoon = true; yield "notice.dontmove.defaults"; }
+            case RESET -> { store.settings = RoundSettings.DEFAULT.with(Setting.MAP, store.settings.get(Setting.MAP)); saveSoon = true; yield "notice.dontmove.defaults"; }
             case PRESET_SAVE -> {
                 String n = RecordStore.presetName(a.arg());
                 if (n == null) yield "notice.dontmove.preset_name";
@@ -579,7 +586,7 @@ public final class RoundEngine implements RoundService {
             case PRESET_LOAD -> {
                 RoundSettings s = store.presets.get(a.arg());
                 if (s == null) yield "notice.dontmove.preset_missing";
-                store.settings = s; saveSoon = true;
+                store.settings = s; saveSoon = true; map();
                 yield "notice.dontmove.preset_loaded";
             }
             case PRESET_DELETE -> {

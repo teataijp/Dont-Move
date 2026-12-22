@@ -166,16 +166,16 @@ final class Items implements ItemService {
     /** Open floor inside a room, used only when the station offers no anchors. */
     private static Anchor somewhere(ServerLevel level, Room room, SplittableRandom r) {
         for (int t = 0; t < 40; t++) {
-            boolean hub = room == Room.ATRIUM;
-            double rad = hub ? 6 + r.nextDouble() * 22 : 33 + r.nextDouble() * 19, off = hub ? r.nextDouble() * 360 : r.nextDouble() * 20 - 10;
-            double x = room.x(rad, off), z = room.z(rad, off);
+            var q = com.dontmove.core.Layout.now().of(room);
+            double x = q.x0 + 1 + r.nextDouble() * (q.x1 - q.x0 - 2), z = q.z0 + 1 + r.nextDouble() * (q.z1 - q.z0 - 2);
+            if (com.dontmove.core.Layout.now().zone(x, z) != q) continue;
             level.getChunk(((int) Math.floor(x)) >> 4, ((int) Math.floor(z)) >> 4);
             for (int y = 64; y < 67; y++) {
                 AABB box = new AABB(x - .3, y + .01, z - .3, x + .3, y + 1, z + .3);
                 if (level.noBlockCollision(null, box) && !level.noBlockCollision(null, box.move(0, -.1, 0))) return new Anchor("fallback", room, new Vec3(x, y, z), r.nextInt(360));
             }
         }
-        return new Anchor("fallback", room, new Vec3(room.x(25, 0), 64, room.z(25, 0)), 0);
+        return new Anchor("fallback", room, new Vec3(room.cx(), 64, room.cz()), 0);
     }
 
     private static <T> List<T> shuffled(List<T> in, SplittableRandom r) { List<T> l = new ArrayList<>(in); Collections.shuffle(l, new Random(r.nextLong())); return l; }

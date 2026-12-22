@@ -23,7 +23,7 @@ final class Ducts {
         Set<Long> in = new HashSet<>();
         for (int[] r : RUN) for (int x = Math.min(r[0], r[2]) - 1; x <= Math.max(r[0], r[2]) + 1; x++) for (int z = Math.min(r[1], r[3]) - 1; z <= Math.max(r[1], r[3]) + 1; z++) in.add(Deck.key(x, 0, z));
         for (int i = 0; i < VENT.length; i++) {
-            int gx = VENT[i][0], gz = VENT[i][1]; Room room = Room.at(gx + .5, gz + .5);
+            int gx = VENT[i][0], gz = VENT[i][1]; Room room = Plan.room(gx + .5, gz + .5);
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) in.add(Deck.key(gx + a, 0, gz + b));
             d.vents.add(new Deck.VentAt(i, room, gx, Deck.GRATE, gz));
         }

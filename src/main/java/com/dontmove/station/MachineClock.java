@@ -16,11 +16,13 @@ public final class MachineClock {
 
     public static long now(Level l) { return l.getGameTime() - (l.isClientSide ? clientEpoch : serverEpoch); }
 
-    static void restart(ServerLevel l) { serverEpoch = l.getGameTime(); Net.level(l, new Epoch(serverEpoch)); }
+    static void restart(ServerLevel l) { serverEpoch = l.getGameTime(); Net.level(l, Epoch.current()); }
 
-    public record Epoch(long time) implements CustomPacketPayload {
+    /** Also names the map in play, so a client never evaluates one map's machines on the other. */
+    public record Epoch(long time, int map) implements CustomPacketPayload {
         public static final Type<Epoch> TYPE = new Type<>(DontMove.id("station/clock"));
-        public static final StreamCodec<ByteBuf, Epoch> CODEC = ByteBufCodecs.VAR_LONG.map(Epoch::new, Epoch::time);
+        public static final StreamCodec<ByteBuf, Epoch> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Epoch::time, ByteBufCodecs.VAR_INT, Epoch::map, Epoch::new);
+        static Epoch current() { return new Epoch(serverEpoch, com.dontmove.core.Layout.now().index); }
         @Override public Type<Epoch> type() { return TYPE; }
     }
 }

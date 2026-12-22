@@ -48,7 +48,7 @@ final class DevCommands {
             .then(literal("tp").then(argument("anchor", StringArgumentType.greedyString()).suggests((c, b) -> { anchors().forEach(a -> b.suggest(a.name())); for (Room r : Room.values()) b.suggest(r.name()); return b.buildFuture(); }).executes(c -> {
                 String n = StringArgumentType.getString(c, "anchor"); ServerPlayer p = c.getSource().getPlayerOrException();
                 for (var a : anchors()) if (a.name().equals(n)) { DevRound.tp(p, a.pos().x, a.pos().y, a.pos().z, a.yaw(), 0); return 1; }
-                for (Room r : Room.values()) if (r.name().equalsIgnoreCase(n)) { double q = r == Room.ATRIUM ? 9 : 36; DevRound.tp(p, r.x(q, 0), 64, r.z(q, 0), (float) r.bearing() + 180, 0); return 1; }
+                for (Room r : Room.values()) if (r.name().equalsIgnoreCase(n)) { double q = r == Room.ATRIUM ? 9 : 36; DevRound.tp(p, Wheel.x(r, q, 0), 64, Wheel.z(r, q, 0), (float) Wheel.bearing(r) + 180, 0); return 1; }
                 say(c.getSource(), "Unknown anchor " + n); return 0; })))
             .then(literal("give").then(argument("item", StringArgumentType.word()).executes(c -> {
                 ItemStack s = Services.items.stack(StringArgumentType.getString(c, "item")); ServerPlayer p = c.getSource().getPlayerOrException();

@@ -21,6 +21,6 @@ final class Signs {
         }
     }
     private static void hang(Deck d, int x, int y, int z, String id) {
-        Spec s = d.get(x, y, z); if (s == null || s.def == null || s.def.decal) d.set(x, y, z, id); else View.PROBLEMS.add("no space for " + id + " at " + x + "," + y + "," + z + " because of " + s);
+        Spec s = d.get(x, y, z); if (s == null || s.def == null || s.def.decal) d.set(x, y, z, id); else d.problems.add("no space for " + id + " at " + x + "," + y + "," + z + " because of " + s);
     }
 }

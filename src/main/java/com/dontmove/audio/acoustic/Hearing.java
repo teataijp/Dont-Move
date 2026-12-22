@@ -28,7 +28,7 @@ public final class Hearing {
     private static float mask(Point p) {
         Room r = Room.at(p.x(), p.z());
         if (r == null || r.masking <= 0 || p.y() > 85) return 0;
-        double d = Math.hypot(p.x() - r.x(43, 0), p.z() - r.z(43, 0));
+        double d = Math.hypot(p.x() - r.cx(), p.z() - r.cz());
         double k = Math.max(0, Math.min(1, (MACHINE_REACH - d) / (MACHINE_REACH - 5)));
         return (float) (r.masking * k);
     }

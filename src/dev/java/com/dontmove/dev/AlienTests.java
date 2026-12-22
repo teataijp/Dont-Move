@@ -118,7 +118,7 @@ public final class AlienTests {
     /** Walks a creature-sized body at the wall on a bearing, attaches and holds forward. Moves p; the caller puts it back. */
     static Climb climb(ServerPlayer p, Room room, double off) {
         Level level = p.level();
-        double x = Math.sin(Math.toRadians(room.bearing() + off)), z = -Math.cos(Math.toRadians(room.bearing() + off)), r0 = room == Room.ATRIUM ? 24 : 40;
+        double x = Math.sin(Math.toRadians(Wheel.bearing(room) + off)), z = -Math.cos(Math.toRadians(Wheel.bearing(room) + off)), r0 = room == Room.ATRIUM ? 24 : 40;
         Vec3 dir = new Vec3(x, 0, z);
         var hit = level.clip(new net.minecraft.world.level.ClipContext(new Vec3(x * r0, 65.6, z * r0), new Vec3(x * 58, 65.6, z * 58), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
         Vec3 w = hit.getLocation(), at = new Vec3(w.x - x * 2.2, 64, w.z - z * 2.2);

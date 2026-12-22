@@ -5,6 +5,7 @@ package com.dontmove.core;
  * from this list. Fixed rules (no reloads, permanent completion, role choice) are deliberately absent.
  */
 public enum Setting {
+    MAP("Map", "Station", "", 0, 1, 1, 0),
     DURATION("Round", "Round length", "min", 3, 30, 1, 10),
     ALIENS("Round", "Aliens (0 = one per six)", "", 0, 4, 1, 0),
     OBJECTIVES("Objectives", "Shared objectives", "", 1, 16, 1, 4),

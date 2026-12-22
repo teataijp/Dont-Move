@@ -20,6 +20,7 @@ public final class DeckDump {
                 .append(' ').append((float) vx).append(' ').append((float) vy).append(' ').append((float) vz).append(' ').append(c).append(' ').append(tex).append(' ').append(mode).append('\n');
     }
     public static void main(String[] a) throws Exception {
+        com.dontmove.core.Layout.use(com.dontmove.core.Layout.get(Integer.parseInt(System.getenv().getOrDefault("MAP", "1"))));
         if (a[0].equals("--audit")) { audit(); return; }
         long t0 = System.nanoTime(); Deck d = Deck.get();
         System.out.println("deck built in " + (System.nanoTime() - t0) / 1_000_000 + " ms");

@@ -30,6 +30,9 @@ public interface StationService {
     default List<Anchor> taskAnchors() { return List.of(); }
     default List<Vent> vents() { return List.of(); }
     default AABB shuttleBounds() { return new AABB(-22, 84, -150, 22, 112, -100); }
+    /** Puts up the given map. Only between rounds; {@link #rebuilding()} says when the blocks have caught up. */
+    default void use(ServerLevel level, com.dontmove.core.Layout map) {}
+    default boolean rebuilding() { return false; }
     /** Restores all changed blocks, machinery and hazards to the template. */
     default void reset(ServerLevel level) {}
 }

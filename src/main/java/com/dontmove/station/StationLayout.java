@@ -2,6 +2,7 @@ package com.dontmove.station;
 
 import com.dontmove.DontMove;
 import com.dontmove.api.StationService;
+import com.dontmove.core.Layout;
 import com.dontmove.core.Room;
 import com.dontmove.station.deck.Deck;
 import net.minecraft.core.BlockPos;
@@ -21,9 +22,9 @@ import java.util.List;
 
 /** The station service: fixed anchors, vents, the crane and the reset. */
 final class StationLayout implements StationService {
-    private static final long BUDGET = 6_000_000;
+    private static final long BUDGET = 6_000_000, MOVE_BUDGET = 25_000_000;
     private final ArrayDeque<Long> dirty = new ArrayDeque<>();
-    private List<Anchor> spawns, weapons, props, tasks, lobby; private List<Vent> vents;
+    private List<Anchor> spawns, weapons, props, tasks, lobby; private volatile List<Vent> vents; private boolean moving;
     private CraneLoad crane;
 
     private synchronized void load() {
@@ -49,13 +50,21 @@ final class StationLayout implements StationService {
 
     void started(ServerLevel l) {
         if (!isStation(l)) return;
-        for (long k : StationTemplate.get().chunkKeys()) l.setChunkForced(ChunkPos.getX(k), ChunkPos.getZ(k), true);
+        for (long k : StationTemplate.get().area()) l.setChunkForced(ChunkPos.getX(k), ChunkPos.getZ(k), true);
         MachineClock.restart(l);
     }
-    void stopped() { dirty.clear(); crane = null; }
+    void stopped() { dirty.clear(); crane = null; moving = false; vents = null; Layout.use(Layout.WHEEL); }
+
+    /** The station is taken down and put up again block by block outside the shuttle's windows, a few seconds of work spread over ticks. */
+    @Override public void use(ServerLevel l, Layout map) {
+        if (!isStation(l)) return;
+        synchronized (this) { Layout.use(map); vents = null; }
+        moving = true; reset(l);
+    }
+    @Override public boolean rebuilding() { return !dirty.isEmpty(); }
 
     void tick(ServerLevel l) {
-        if (!dirty.isEmpty()) restore(l, com.dontmove.api.Services.round.phase() == com.dontmove.core.RoundPhase.ACTIVE ? Long.MAX_VALUE : BUDGET);
+        if (!dirty.isEmpty()) restore(l, com.dontmove.api.Services.round.phase() == com.dontmove.core.RoundPhase.ACTIVE ? Long.MAX_VALUE : moving ? MOVE_BUDGET : BUDGET); else moving = false;
         if (l.getGameTime() % 20 == 0) crane(l);
         Hazards.tick(l);
         if (crane != null) for (var p : l.players()) if (p.getY() > 69.9 && p.getY() < 70.6 && Math.abs(p.getX() - crane.getX()) < 2 && Math.abs(p.getZ() - crane.getZ()) < 2)
@@ -71,7 +80,7 @@ final class StationLayout implements StationService {
     /** Queues every authored chunk for comparison and restarts the machines. Finishes within a few ticks, at the latest on the first active tick. */
     @Override public void reset(ServerLevel l) {
         if (!isStation(l)) return;
-        dirty.clear(); for (long k : StationTemplate.get().chunkKeys()) dirty.add(k);
+        dirty.clear(); dirty.addAll(StationTemplate.get().area());
         Hazards.clear(); MachineClock.restart(l);
         for (Entity e : l.getEntities(StationModule.CRANE.get(), e -> e != crane)) e.discard();
         restore(l, BUDGET);
@@ -81,13 +90,13 @@ final class StationLayout implements StationService {
         long end = System.nanoTime() + Math.min(budget, Long.MAX_VALUE / 4); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); BlockState air = Blocks.AIR.defaultBlockState();
         do {
             Long k = dirty.poll(); if (k == null) return;
-            BlockState[] want = StationTemplate.get().chunk(ChunkPos.getX(k), ChunkPos.getZ(k)); if (want == null) continue;
+            BlockState[] want = StationTemplate.get().chunk(ChunkPos.getX(k), ChunkPos.getZ(k)); 
             LevelChunk c = l.getChunk(ChunkPos.getX(k), ChunkPos.getZ(k)); int bx = c.getPos().getMinBlockX(), bz = c.getPos().getMinBlockZ();
             for (int s = 0; s < c.getSectionsCount(); s++) {
                 LevelChunkSection sec = c.getSection(s); int y0 = c.getSectionYFromSectionIndex(s) << 4; if (y0 < 0 || y0 + 16 > StationTemplate.HEIGHT) continue;
-                boolean empty = sec.hasOnlyAir();
+                boolean empty = sec.hasOnlyAir(); if (empty && want == null) continue;
                 for (int y = 0; y < 16; y++) for (int i = 0; i < 256; i++) {
-                    BlockState w = want[(y0 + y) << 8 | i]; if (w == null) w = air;
+                    BlockState w = want == null ? null : want[(y0 + y) << 8 | i]; if (w == null) w = air;
                     if (empty ? w.isAir() : sec.getBlockState(i & 15, y, i >> 4) == w) continue;
                     l.setBlock(p.set(bx + (i & 15), y0 + y, bz + (i >> 4)), w, 18);
                 }

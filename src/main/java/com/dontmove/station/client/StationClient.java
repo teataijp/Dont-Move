@@ -18,7 +18,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
 
 /** Client side of this module: machinery renderers, jets and the local player's push from fans and jets. */
 public final class StationClient {
-    private static volatile Deck deck;
+    private static com.dontmove.core.Layout asked;
     private StationClient() {}
 
     public static void init(IEventBus modBus) {
@@ -35,16 +34,18 @@ public final class StationClient {
             e.registerBlockEntityRenderer(StationBlocks.FIXTURE.get(), c -> new FixtureRenderer());
             e.registerEntityRenderer(StationModule.CRANE.get(), CraneRenderer::new);
         });
-        // the layout is built off-thread once, long before anything needs it
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> { if (deck == null) CompletableFuture.runAsync(() -> deck = Deck.get()); });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick(Minecraft.getInstance()));
     }
 
-    /** Null until the background build finishes. */
-    static Deck deck() { return deck; }
+    /** The deck of the map in play, built off-thread; null until that finishes. */
+    static Deck deck() {
+        var l = com.dontmove.core.Layout.now(); Deck d = Deck.built(l);
+        if (d == null && asked != l) { asked = l; CompletableFuture.runAsync(() -> Deck.get(l)); }
+        return d;
+    }
 
     private static void tick(Minecraft mc) {
-        LocalPlayer me = mc.player; Deck d = deck; if (me == null || mc.level == null || d == null || mc.isPaused() || !Services.station.isStation(mc.level)) return;
+        LocalPlayer me = mc.player; Deck d = deck(); if (me == null || mc.level == null || d == null || mc.isPaused() || !Services.station.isStation(mc.level)) return;
         long clock = MachineClock.now(mc.level); RandomSource r = mc.level.random; var cam = mc.gameRenderer.getMainCamera().getPosition();
         boolean live = ClientState.phase == RoundPhase.ACTIVE && ClientState.living() && !ClientState.bodies.containsKey(me.getUUID());
         for (Hazard h : d.hazards) {
