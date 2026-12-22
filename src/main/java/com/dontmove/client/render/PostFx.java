@@ -2,6 +2,7 @@ package com.dontmove.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11C;
@@ -24,6 +25,7 @@ public final class PostFx {
     private static int warmup;
     private static final ProjInfo PROJ = new ProjInfo();
     private static final Vector3f SUN = new Vector3f(), UP = new Vector3f();
+    private static int shadows, lights;
     private static final Vector3f SUN_DIR = new Vector3f(-0.4414738f, 0.4694716f, -0.7646551f), UP_DIR = new Vector3f(0, 1, 0);
 
     // depth of field request, eased
@@ -42,7 +44,7 @@ public final class PostFx {
     }
     static boolean focusRequested() { return focusFresh || System.nanoTime() < focusUntil; }
 
-    private static boolean active() {
+    static boolean active() {
         return !failed && VisualConfig.get().effects && Compat.onStation() && !Compat.shaderPack();
     }
 
@@ -56,6 +58,8 @@ public final class PostFx {
             if (warmup < 3) Gl.drain();
             Pool p = pool(main.width, main.height);
             PROJ.set(e.getProjectionMatrix(), e.getModelViewMatrix());
+            Vec3 cam = e.getCamera().getPosition();
+            shadows = Dynamics.shadows(PROJ, cam); lights = Dynamics.lights(PROJ, cam);
             p.linear.bind();
             p.program("depth.fsh").use().tex("uDepth", main.getDepthTextureId()).set("uProjZ", PROJ.p22, PROJ.p32);
             Gl.fullscreen();
@@ -85,6 +89,8 @@ public final class PostFx {
 
     /** Preset changed, or another try is wanted. */
     public static void reload() { failed = false; warmup = 0; captured = false; if (pool != null) release(); }
+    /** World left: give the video memory back. */
+    static void leave() { captured = false; Dynamics.clear(); if (pool != null) release(); }
     public static boolean unavailable() { return failed; }
 
     private static void run(Pool p, RenderTarget main) {
@@ -144,7 +150,11 @@ public final class PostFx {
             if (dof) { p.dof.bind(); common(p.program("dof.fsh", "TAPS " + q.dof), p, time).tex("uLin", lin).tex("uColor", color).tex("uRawDepth", raw).set("uFocus", focusDistance, focusSharp, focusAmount); Gl.fullscreen(); }
 
             p.graded.bind();
-            common(p.program("compose.fsh"), p, time).tex("uColor", color).tex("uLin", lin).tex("uAo", p.ao == null ? p.luma.tex : p.ao.tex).tex("uSsr", p.ssrA.tex).tex("uBloom", prev.tex)
+            Gl.Program compose = common(p.program("compose.fsh"), p, time);
+            compose.set("uUp", UP.x, UP.y, UP.z).set("uShadowN", shadows).set("uLightN", lights);
+            if (shadows > 0) compose.set("uShadow[0]", Dynamics.shadowData);
+            if (lights > 0) compose.set("uLight[0]", Dynamics.lightData);
+            compose.tex("uColor", color).tex("uLin", lin).tex("uAo", p.ao == null ? p.luma.tex : p.ao.tex).tex("uSsr", p.ssrA.tex).tex("uBloom", prev.tex)
                     .tex("uWide", up[up.length - 1].tex).tex("uShafts", p.shafts.tex).tex("uAdapt", adapt.tex).tex("uDof", p.dof.tex).tex("uRawDepth", raw)
                     .set("uBloomAmt", .6f * cfg.bloom).set("uBright", cfg.brightness).set("uFocus", focusDistance, focusSharp, focusAmount)
                     .set("uOn", ao ? 1f : 0f, 1f, shafts ? 1f : 0f, dof ? 1f : 0f);

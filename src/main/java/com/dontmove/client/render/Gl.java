@@ -167,6 +167,8 @@ public final class Gl {
         private static final float[] M16 = new float[16], M9 = new float[9];
         public Program set(String n, Matrix4f m) { int l = at(n); if (l >= 0) GL20C.glUniformMatrix4fv(l, false, m.get(M16)); return this; }
         public Program set(String n, Matrix3f m) { int l = at(n); if (l >= 0) GL20C.glUniformMatrix3fv(l, false, m.get(M9)); return this; }
+        /** Whole vec4 array. */
+        public Program set(String n, float[] vec4s) { int l = at(n); if (l >= 0) GL20C.glUniform4fv(l, vec4s); return this; }
         public void delete() { GL20C.glDeleteProgram(id); }
         @Override public String toString() { return name; }
     }

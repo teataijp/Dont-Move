@@ -61,6 +61,14 @@ final class Ambience {
         return b;
     }
 
+    /** Beds the sound engine is really playing, with their current level. */
+    static String playing() {
+        StringBuilder s = new StringBuilder(); var m = Minecraft.getInstance().getSoundManager();
+        for (Bed b : java.util.stream.Stream.concat(java.util.stream.Stream.of(deck, shuttle), java.util.Arrays.stream(ROOMS)).toList())
+            if (b != null && m.isActive(b)) s.append(s.isEmpty() ? "" : " ").append(b.getLocation().getPath()).append('=').append(Math.round(b.level() * 100));
+        return s.toString();
+    }
+
     static void reset() {
         for (int i = 0; i < ROOMS.length; i++) { if (ROOMS[i] != null) ROOMS[i].target = 0; ROOMS[i] = null; }
         if (deck != null) deck.target = 0;

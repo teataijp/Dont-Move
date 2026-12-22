@@ -80,7 +80,7 @@ final class Atrium {
         for (int b = 0; b < 360; b += 3) {
             double a = Math.toRadians(b); int x = (int) Math.round(Math.sin(a) * 23), z = (int) Math.round(-Math.cos(a) * 23);
             if (Math.abs(b - 180) < 22 || landing(x, z)) continue;
-            if (Math.abs((b + 15) % 30 - 15) > 6 && v.rnd.nextInt(5) < 2) { int n = 1 + v.rnd.nextInt(3); for (int i = 0; i < n; i++) if (v.free(x, Shell.BALCONY - i, z)) v.put(x, Shell.BALCONY - i, z, i == n - 1 ? "vine_low" : "vine"); }
+            if (Math.abs((b + 15) % 30 - 15) > 6 && v.rnd.nextInt(5) < 2) { int n = 1 + v.rnd.nextInt(3); if (Math.abs((b + 15) % 30 - 15) > 9 /* clear of the longest room name */) for (int i = 0; i < n; i++) if (v.free(x, Shell.BALCONY - i, z)) v.put(x, Shell.BALCONY - i, z, i == n - 1 ? "vine_low" : "vine"); }
         }
         // wall dressing above the balcony: each department's colours over its own arch
         for (int i = 0; i < 12; i++) for (int s : new int[]{-1, 1}) {

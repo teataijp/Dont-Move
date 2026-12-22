@@ -8,13 +8,12 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /** Draws ghosts for other ghosts: their own skin, translucent, self-lit and tinted blue, inside a faint halo. */
 final class GhostRender {
-    private static final ResourceLocation WHITE = DontMove.id("textures/misc/white.png");
+    private static final RenderType GLOW = RenderType.eyes(DontMove.id("textures/misc/white.png"));
     private static boolean nested;
     private GhostRender() {}
 
@@ -27,14 +26,12 @@ final class GhostRender {
         MultiBufferSource source = e.getMultiBufferSource();
         nested = true;
         try {
-            draw(e, p, pose, new Tint(source, body, 0.55f, 0.8f, 1f, 0.38f));
-            // Light added on top, so a ghost shines in front of bright floors as well as dark ones.
-            draw(e, p, pose, new Tint(source, RenderType.eyes(p.getSkin().texture()), 0.22f, 0.45f, 0.75f, 1));
+            draw(e, p, pose, new Tint(source, body, 0.45f, 0.75f, 1f, 0.50f));
             pose.pushPose();
             pose.translate(0, -0.03, 0);
             pose.scale(1.09f, 1.04f, 1.09f);
-            float k = 0.8f + 0.4f * pulse;
-            draw(e, p, pose, new Tint(source, RenderType.eyes(WHITE), 0.05f * k, 0.17f * k, 0.34f * k, 1));
+            // Additive, so dark skins still read as a pale blue light rather than a grey shape.
+            draw(e, p, pose, new Tint(source, GLOW, 0.05f + 0.03f * pulse, 0.17f + 0.07f * pulse, 0.32f + 0.10f * pulse, 1));
             pose.popPose();
         } finally { nested = false; }
     }

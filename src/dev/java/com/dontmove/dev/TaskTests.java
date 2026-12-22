@@ -271,7 +271,7 @@ public final class TaskTests {
         s.t.ticks(4);
     }
     static void read(Stage s, Bot b) {
-        s.t.run(() -> { Fix f = s.fix(16, Kind.CAL_READER); b.player.teleportTo(f.pos.x, f.pos.y, f.pos.z); Vec3 m = s.fix(16, Kind.CAL_MONITOR).at(0, 24, 5); b.look(m.x, m.y, m.z); });
+        s.t.run(() -> { Fix f = s.fix(16, Kind.CAL_READER); b.player.teleportTo(f.pos.x, f.pos.y, f.pos.z); Vec3 m = s.fix(16, Kind.CAL_MONITOR).at(0, 34, 6); b.look(m.x, m.y, m.z); });
     }
     static void key(Stage s, Bot b, int k) { s.t.run(() -> b.send(new TaskNet.PadKey(77, k))); }
     /** Enters the current sequence; at index wrongAt presses a wrong arrow instead and stops. */
@@ -318,6 +318,7 @@ public final class TaskTests {
         DevMod.add("task/validation", TaskTests::validation);
         DevMod.add("task/lifecycle", TaskTests::lifecycle);
         DevMod.add("task/roll-100-seeds", TaskTests::rolls);
+        DevMod.add("task/on-the-deck", TaskTests::deck);
         DevMod.add("task/cleaning-everywhere", TaskTests::cleaning);
     }
 
@@ -606,10 +607,16 @@ public final class TaskTests {
             t.run(() -> { s.round.people.get(a.id()).alive = true; s.round.phase = RoundPhase.RESULTS; a.send(new TaskNet.Use(77, id, 0)); }); t.ticks(3); t.check(dose.getAsInt() == 2, "round over");
             t.check(!s.act(a, d, 1), "click after round over");
             t.run(() -> s.round.phase = RoundPhase.ACTIVE);
-            // a wall in between
-            t.run(() -> { s.stand(a, d, 0); Vec3 e = a.player.getEyePosition().lerp(d.centre(0), 0.45); for (int y = -1; y <= 1; y++) t.level().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(e).above(y), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); a.send(new TaskNet.Use(77, id, 0)); }); t.ticks(3);
+            // a wall in between, on the block grid of whatever deck this is
+            Vec3 stand = d.pos.add(d.front().scale(2.9)), wall = d.pos.add(d.front().scale(1.5));
+            t.run(() -> {
+                a.player.teleportTo(stand.x, d.pos.y, stand.z); Vec3 c = d.centre(0); a.look(c.x, c.y, c.z);
+                for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) t.level().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(wall.add(Kind.toWorld(new Vec3(x, y, 0), d.yaw))), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                a.send(new TaskNet.Use(77, id, 0));
+            }); t.ticks(3);
             int v = dose.getAsInt();
-            t.run(() -> { Vec3 e = a.player.getEyePosition().lerp(d.centre(0), 0.45); for (int y = -1; y <= 1; y++) t.level().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(e).above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); });
+            t.run(() -> { for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) t.level().removeBlock(net.minecraft.core.BlockPos.containing(wall.add(Kind.toWorld(new Vec3(x, y, 0), d.yaw))), false); a.send(new TaskNet.Use(77, id, 0)); }); t.ticks(3);
+            t.check(dose.getAsInt() == 3 || v != 2, "the same spot works without the wall");
             t.check(v == 2, "through a wall");
         }
     }
@@ -653,6 +660,63 @@ public final class TaskTests {
                 for (int i = 0; i < all.size(); i++) for (int j = 0; j < i; j++) if (all.get(i).getBoundingBox().deflate(0.05).intersects(all.get(j).getBoundingBox().deflate(0.05)))
                     throw new AssertionError(all.get(i).kind() + " overlaps " + all.get(j).kind() + " at " + all.get(i).position());
             });
+        }
+    }
+
+    /** Every workstation of every job against the authored blocks, props and hazards. */
+    static void deck(TestCtx t) throws Exception {
+        Integer[] all = new Integer[16]; for (int i = 0; i < 16; i++) all[i] = i + 1;
+        try (Stage s = new Stage(t, 1, 7, 2, all)) {
+            Bot a = s.bots.get(0);
+            List<String> bad = t.get(() -> {
+                List<String> out = new ArrayList<>();
+                var level = t.level();
+                Set<String> authored = new HashSet<>(); for (var q : Services.station.taskAnchors()) authored.add(q.name());
+                if (authored.size() < 60) throw new DevMod.Skip("graybox deck");
+                List<Fix> fixes = new ArrayList<>(); for (Job j : s.m.jobs()) fixes.addAll(j.fixes);
+                for (Fix f : fixes) {
+                    String n = f.job.number + "/" + f.kind + f.index;
+                    var box = s.entity(f).getBoundingBox();
+                    if (!level.noBlockCollision(null, box.deflate(0.04))) for (var shape : level.getBlockCollisions(null, box.deflate(0.04))) { out.add(n + " " + f.pos + " cuts into " + shape.bounds() + " " + level.getBlockState(net.minecraft.core.BlockPos.containing(shape.bounds().getCenter()))); break; }
+                    // feet on something at all four corners and the middle
+                    for (double[] c : new double[][]{{0, 0}, {-.42, -.42}, {.42, -.42}, {-.42, .42}, {.42, .42}}) {
+                        Vec3 q = f.at(c[0] * f.kind.w, 0, c[1] * f.kind.d);
+                        if (level.noBlockCollision(null, new net.minecraft.world.phys.AABB(q.x - .02, q.y - .06, q.z - .02, q.x + .02, q.y - .01, q.z + .02))) { out.add(n + " floats at " + q); break; }
+                    }
+                    for (var list : List.of(Services.station.propAnchors(), Services.station.weaponAnchors())) for (var p : list) if (box.inflate(0.2).contains(p.pos().add(0, .15, 0))) out.add(n + " swallows prop spot " + p.name() + " " + p.pos());
+                    for (Fix g : fixes) if (g != f && f.kind != Kind.PATCH && g.kind != Kind.PATCH && box.deflate(.03).intersects(s.entity(g).getBoundingBox().deflate(.03))) out.add(n + " overlaps " + g.job.number + "/" + g.kind);
+                    // a person can stand in front, look at every control and use it from there
+                    double back = f.kind == Kind.CAL_PAD ? 0 : f.kind.solid ? f.kind.d / 32 + 0.75 : 1.3;
+                    Vec3 at = f.pos.add(f.front().scale(back));
+                    if (f.kind == Kind.CAL_READER) at = f.pos;
+                    a.player.teleportTo(at.x, at.y + (f.kind == Kind.CAL_PAD ? 3 / 16.0 : 0), at.z);
+                    var body = a.player.getBoundingBox().inflate(0.1, 0, 0.1).move(0, 0.01, 0);
+                    if (!level.noBlockCollision(null, body)) out.add(n + " has no standing room");
+                    for (Fix g : fixes) if (g != f && g.kind.solid && body.intersects(s.entity(g).getBoundingBox())) out.add(n + " user stands inside " + g.job.number + "/" + g.kind);
+                    for (int p = 0; p < f.kind.parts.length; p++) {
+                        Vec3 to = f.centre(p); a.look(to.x, to.y, to.z);
+                        int hit = s.entity(f).part(a.player, null);
+                        if (hit != p && f.kind != Kind.CAL_PAD) out.add(n + " part " + p + " hidden by " + hit);
+                        if (a.player.getEyePosition().distanceTo(to) > 3.6) out.add(n + " part " + p + " out of reach");
+                    }
+                    if (f.kind.read > 0 || f.kind == Kind.CAL_MONITOR) {
+                        Vec3 from = f.kind == Kind.CAL_MONITOR ? s.fix(16, Kind.CAL_READER).pos : f.pos.add(f.front().scale(2));
+                        a.player.teleportTo(from.x, from.y, from.z);
+                        if (!s.m.canView(a.player, f.job.screen(f), f.front())) out.add(n + " screen not visible from its reading spot");
+                    }
+                }
+                // 16: nobody on or near the pad can see the display
+                Fix pad = s.fix(16, Kind.CAL_PAD), mon = s.fix(16, Kind.CAL_MONITOR);
+                for (double x = -1.4; x <= 1.4; x += .35) for (double z = -1.4; z <= 1.4; z += .35) for (double y : new double[]{0, .19, 1.4}) for (double sx = -28; sx <= 28; sx += 7) for (double sy = 20; sy <= 48; sy += 7) {
+                    Vec3 eye = pad.pos.add(x, y + 1.62, z);
+                    if (level.clip(new net.minecraft.world.level.ClipContext(eye, mon.at(sx, sy, 4), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, a.player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) { out.add("pad sees the display from " + eye); x = z = sx = 99; break; }
+                }
+                Vec3 r = s.fix(12, Kind.PRESS_READER).pos;
+                t.log("12: reader to gauges " + (int) r.distanceTo(s.fix(12, Kind.PRESS_GAUGE, 0).pos) + " and " + (int) r.distanceTo(s.fix(12, Kind.PRESS_GAUGE, 1).pos) + " blocks; 02: valves " + (int) s.fix(2, Kind.VALVE, 0).pos.distanceTo(s.fix(2, Kind.VALVE, 2).pos) + " apart; 16: pad to reader " + (int) pad.pos.distanceTo(s.fix(16, Kind.CAL_READER).pos));
+                return out;
+            });
+            for (String b : bad) t.log(b);
+            t.check(bad.isEmpty(), bad.size() + " placement problems");
         }
     }
 

@@ -11,8 +11,8 @@ import static org.lwjgl.openal.EXTEfx.*;
  * sounds simply play dry. Never leaves an OpenAL error behind for the game to trip over.
  */
 final class Efx {
-    private static long context;
-    private static boolean broken;
+    private static volatile long context;
+    private static volatile boolean broken;
     private static int slot, effect, filter;
     private static float decay = -1;
 
@@ -35,6 +35,8 @@ final class Efx {
     }
 
     private static void fail(Throwable e) { broken = true; DontMove.LOG.info("Room acoustics for sound effects are unavailable: {}", e.toString()); }
+
+    static String state() { return context == 0 ? "unused" : broken ? "off" : "on"; }
 
     /** gain and treble shape the direct sound, send is how much reaches the room reverb. */
     static void apply(int source, float gain, float treble, float send, float decayTime) {
