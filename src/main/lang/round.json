@@ -10,6 +10,7 @@
   "reveal.dontmove.alien.goal": "Stop the work or stop the workers. Stay believable.",
   "reveal.dontmove.citizen.lock": "Nothing can transform for %s",
   "reveal.dontmove.alien.lock": "You can transform in %s",
+  "reveal.dontmove.docking": "Docking…",
   "round.dontmove.boarding": "BOARDING ASTERION",
   "round.dontmove.returning": "RETURNING TO THE SHUTTLE",
   "hint.dontmove.observe": "Observe as a ghost",

@@ -21,7 +21,7 @@ import java.util.Locale;
 /** Role reveal, results, loading fades, final-minute timer and observer hints. */
 final class RoundHud {
     private static final int CRIMSON = 0xFFFF2E4A;
-    private static final int REVEAL = 60, SHOW = 60, STATS = 80;
+    private static final int REVEAL_WAIT = 54, REVEAL_FADE = 6, SHOW = 60, STATS = 80;
     private static final Stat[] SHOWN = {Stat.TICKS_SURVIVED, Stat.OBJECTIVES, Stat.ELIMS_CITIZEN, Stat.ELIMS_ALIEN, Stat.DAMAGE_DEALT, Stat.DAMAGE_RECEIVED, Stat.SHOTS, Stat.HITS,
             Stat.THROWS, Stat.GRABS, Stat.RESCUES, Stat.ALIEN_TICKS, Stat.RAGDOLL_TICKS, Stat.SECONDARY_HITS, Stat.DISTANCE, Stat.SPEAKING_TICKS};
 
@@ -51,7 +51,8 @@ final class RoundHud {
         if (!ClientState.station || ClientState.phase != RoundPhase.ACTIVE) return;
         int w = g.guiWidth();
         int left = ClientState.remainingTicks;
-        if (left <= 1200) {
+        // The held map carries its own clock.
+        if (left <= 1200 && !com.dontmove.client.ui.MapHud.isOpen()) {
             float in = Mth.clamp((1200 - left) / 10f, 0, 1);
             String t = left <= 200 ? String.format(Locale.ROOT, "%.1f", left / 20f) : clock(left);
             int color = left <= 200 ? CRIMSON : left <= 600 ? Ui.AMBER : Ui.INK;
@@ -83,7 +84,7 @@ final class RoundHud {
         switch (ClientState.phase) {
             case PREPARING -> loading(g, w, h, Math.min(1, age / 6), age, "round.dontmove.boarding");
             case RESETTING -> loading(g, w, h, 1, age, "round.dontmove.returning");
-            case REVEAL -> reveal(g, w, h, REVEAL - RoundClientNet.phaseLeft + pt);
+            case REVEAL -> reveal(g, w, h, age, RoundClientNet.phaseLeft - pt);
             case RESULTS -> results(g, w, h, age);
             default -> {}
         }
@@ -102,10 +103,10 @@ final class RoundHud {
         g.fill(x + Math.max(0, at), h / 2 + 14, x + Math.min(bar, Math.max(0, at + seg)), h / 2 + 15, alpha(Ui.CYAN, a));
     }
 
-    /** Layout, timing and line count are the same for both roles; only the words and the colour differ. */
-    private static void reveal(GuiGraphics g, int w, int h, float t) {
+    /** Layout, timing and line count are the same for both roles; only the words and the colour differ. left counts down to the shared end. */
+    private static void reveal(GuiGraphics g, int w, int h, float t, float left) {
         Role role = ClientState.role;
-        float out = 1 - Mth.clamp((t - 54) / 6, 0, 1), in = Mth.clamp((t - 5) / 9, 0, 1), ease = 1 - (1 - in) * (1 - in) * (1 - in);
+        float out = Mth.clamp(left / REVEAL_FADE, 0, 1), in = Mth.clamp((t - 5) / 9, 0, 1), ease = 1 - (1 - in) * (1 - in) * (1 - in);
         g.fill(0, 0, w, h, alpha(0xFF04060B, out));
         if (role == null) return;
         boolean alien = role == Role.ALIEN;
@@ -123,6 +124,10 @@ final class RoundHud {
         float small = Math.max(1, Math.min(1.6f, h / 260f)), late = Mth.clamp((t - 16) / 8, 0, 1) * out;
         big(g, tr(key + ".goal"), w / 2f, half + h / 7f + 10, small, w - 24, alpha(Ui.INK | 0xFF000000, late));
         big(g, tr(key + ".lock", clock(ClientState.lockTicks)), w / 2f, half + h / 7f + 12 + 12 * small, small, w - 24, alpha(color, late));
+        if (t >= REVEAL_WAIT + 4 && left > REVEAL_FADE) { // somebody's deck is still being drawn
+            int done = Docking.percent();
+            big(g, tr("reveal.dontmove.docking") + (done < 0 || done >= 100 ? "" : " " + done + "%"), w / 2f, h - 18, 1, w - 24, alpha(0xFF9FB4C8, Mth.clamp((t - REVEAL_WAIT - 4) / 8, 0, 1)));
+        }
     }
 
     private static void results(GuiGraphics g, int w, int h, float t) {
@@ -162,7 +167,7 @@ final class RoundHud {
             boolean known = t >= Lineup.CHANGE, alien = known && l.role() == Role.ALIEN;
             int tone = alien ? CRIMSON : known ? Ui.CYAN : Ui.INK | 0xFF000000;
             g.fillGradient(Math.round(x - slot * 0.44f), feet - Math.round(size * 1.9f), Math.round(x + slot * 0.44f), feet + 1, alpha(tone, 0), alpha(tone, alien ? 0.38f : 0.13f));
-            Lineup.draw(g, i, x, feet + (1 - in) * 8, size, t);
+            Lineup.draw(g, i, x, feet + (1 - in) * 8, size, slot, t);
             g.pose().pushPose();
             g.pose().translate(0, 0, 150);
             big(g, l.profile().getName(), x, feet + 4, 1, Math.round(slot - 4), alpha(l.alive() ? Ui.INK | 0xFF000000 : 0xFF8A97A8, in));
@@ -186,7 +191,8 @@ final class RoundHud {
         for (int i = 0; i < stats.size(); i++) {
             float in = Mth.clamp((t - i * 1.5f) / 14, 0, 1), ease = 1 - (1 - in) * (1 - in);
             int x = x0 + (i % 2) * col + 6, yy = y + 5 + i / 2 * rowH;
-            String v = value(stats.get(i), total(r, own, stats.get(i)) * ease), name = label(stats.get(i));
+            double full = total(r, own, stats.get(i));
+            String v = value(stats.get(i), in < 1 ? Math.floor(full * ease) : full), name = label(stats.get(i));
             Ui.text(g, Ui.font().plainSubstrByWidth(name, col - 18 - Ui.font().width(v)), x, yy, Ui.DIM | 0xFF000000);
             Ui.text(g, v, x + col - 12 - Ui.font().width(v), yy, Ui.INK | 0xFF000000);
         }

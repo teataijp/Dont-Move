@@ -117,9 +117,9 @@ public final class RoundNet {
         @Override public Type<Leaderboard> type() { return TYPE; }
     }
 
-    /** The only client request type. Ops marked host are accepted from the current host in the lobby only. */
+    /** The only client request type. READY says the Atrium is drawn; it is the same for both roles and only shortens a wait. Ops marked host are accepted from the current host in the lobby only. */
     public enum Op {
-        OPEN(false), CLOSE(false), OBSERVE(false), SHUTTLE(false), EXIT_TRIAL(false),
+        OPEN(false), CLOSE(false), OBSERVE(false), SHUTTLE(false), EXIT_TRIAL(false), READY(false),
         SET(true), RESET(true), PRESET_SAVE(true), PRESET_LOAD(true), PRESET_DELETE(true), TRANSFER(true), START(true);
         public final boolean host;
         Op(boolean host) { this.host = host; }

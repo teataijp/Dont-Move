@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 
 /** The server-side round state machine. Everything runs on the server thread. */
 public final class RoundEngine implements RoundService {
-    public static final int REVEAL_TICKS = 60, RESULT_TICKS = 200, MAX_PLAYERS = 12;
+    public static final int REVEAL_TICKS = 60, REVEAL_CAP = 240, REVEAL_FADE = 6, RESULT_TICKS = 200, MAX_PLAYERS = 12;
     private static final int CLOCK_CORRECTION = 100;
 
     private final SecureRandom random = new SecureRandom();
@@ -42,6 +42,8 @@ public final class RoundEngine implements RoundService {
     private final LinkedHashMap<UUID, Participant> participants = new LinkedHashMap<>();
     private List<UUID> roster = List.of();
     private final Map<UUID, Vec3> seats = new HashMap<>();
+    /** Participants whose client has drawn its surroundings this round. */
+    private final Set<UUID> ready = new HashSet<>();
     private final List<CorpseEntity> corpses = new ArrayList<>();
     private @Nullable RoundNet.Results results;
 
@@ -115,7 +117,7 @@ public final class RoundEngine implements RoundService {
     }
 
     private void clearSession() {
-        phase = RoundPhase.LOBBY; participants.clear(); roster = List.of(); seats.clear(); corpses.clear(); Ghosts.SERVER.clear();
+        phase = RoundPhase.LOBBY; participants.clear(); roster = List.of(); seats.clear(); ready.clear(); corpses.clear(); Ghosts.SERVER.clear();
         connected.clear(); panels.clear(); profiles.clear(); host = null; results = null; activeTicks = phaseLeft = step = 0; trial = checkPending = saveSoon = false;
         frozen = RoundSettings.DEFAULT; store = new RecordStore(null);
     }
@@ -219,6 +221,8 @@ public final class RoundEngine implements RoundService {
                     ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
                     if (p != null && p.position().distanceToSqr(e.getValue()) > 0.36) p.connection.teleport(e.getValue().x, e.getValue().y, e.getValue().z, p.getYRot(), p.getXRot());
                 }
+                // Everyone is released together: once all clients can see the deck, or at the cap for those that never say so.
+                if (phaseLeft > REVEAL_FADE && REVEAL_CAP - phaseLeft >= REVEAL_TICKS - REVEAL_FADE && allReady()) { phaseLeft = REVEAL_FADE; sendStates(); }
                 if (--phaseLeft <= 0) { activeTicks = 0; seats.clear(); checkPending = true; setPhase(RoundPhase.ACTIVE, 0); }
             }
             case ACTIVE -> {
@@ -231,6 +235,11 @@ public final class RoundEngine implements RoundService {
             case RESULTS -> { if (--phaseLeft <= 0) { step = 0; setPhase(RoundPhase.RESETTING, 0); resetStep(); } }
             case RESETTING -> resetStep();
         }
+    }
+
+    private boolean allReady() {
+        for (Participant q : participants.values()) if (q.alive && q.connected && !ready.contains(q.uuid)) return false;
+        return true;
     }
 
     /** One piece of work per tick. Any failure returns everyone to a clean lobby and records nothing. */
@@ -284,7 +293,8 @@ public final class RoundEngine implements RoundService {
             Net.to(p, new RoundNet.OwnRole(roundId(), q.role));
         }
         sendFellows();
-        setPhase(RoundPhase.REVEAL, REVEAL_TICKS);
+        ready.clear();
+        setPhase(RoundPhase.REVEAL, REVEAL_CAP);
         Ghosts.refresh(level);
     }
 
@@ -545,6 +555,7 @@ public final class RoundEngine implements RoundService {
                 audiences();
                 return;
             }
+            case READY -> { if (phase == RoundPhase.REVEAL && participants.containsKey(id)) ready.add(id); return; }
             case EXIT_TRIAL -> { if (phase == RoundPhase.ACTIVE && trial && participants.containsKey(id)) finish(Victory.Cause.TRIAL_EXIT); return; }
             default -> {}
         }

@@ -62,18 +62,21 @@ public final class RoundTests {
     private static void withTasks(TaskService s, Body b) throws Exception { var old = Services.tasks; Services.tasks = s; try { b.run(); } finally { Services.tasks = old; } }
 
     /** Server ticks at which the last results began and the lobby came back, watched from inside the tick loop. */
-    private static int resultsAt, lobbyAt;
+    private static int resultsAt, lobbyAt, revealAt, activeAt;
+    /** Bots that do not report a drawn deck, like a client that hangs or was modified. */
+    private static final Set<UUID> silent = new HashSet<>();
     private static RoundPhase seen = RoundPhase.LOBBY;
 
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> {
             RoundPhase now = phase();
-            if (now != seen) { if (now == RoundPhase.RESULTS) resultsAt = e.getServer().getTickCount(); if (now == RoundPhase.LOBBY) lobbyAt = e.getServer().getTickCount(); seen = now; }
+            if (now != seen) { if (now == RoundPhase.RESULTS) resultsAt = e.getServer().getTickCount(); if (now == RoundPhase.REVEAL) revealAt = e.getServer().getTickCount(); if (now == RoundPhase.ACTIVE) activeAt = e.getServer().getTickCount(); if (now == RoundPhase.LOBBY) lobbyAt = e.getServer().getTickCount(); seen = now; }
             // Bots never confirm chunk batches, and the entity tracker only pairs entities in confirmed chunks.
             // Nor do they send the position packets that make a real client's tracking follow it.
             for (Bot b : DevMod.BOTS) {
                 b.player.connection.handleChunkBatchReceived(new ServerboundChunkBatchReceivedPacket(64));
                 b.player.serverLevel().getChunkSource().move(b.player);
+                if (now == RoundPhase.REVEAL && !silent.contains(b.id())) b.send(act(RoundNet.Op.READY, "", 0));
             }
         });
         DevMod.add("round/roster-sizes", t -> {
@@ -83,7 +86,8 @@ public final class RoundTests {
                 t.run(() -> { for (Bot b : all) b.clearInbox(); all.get(0).send(act(RoundNet.Op.OPEN, "", 0)); });
                 RoundNet.Panel p = t.get(() -> all.get(0).last(RoundNet.Panel.class));
                 List<String> keys = p.warnings().stream().map(RoundNet.Warning::key).toList();
-                t.check(p.open() && p.roster().size() == n, "panel roster " + n);
+                // A periodic refresh, which does not open anything, may already have followed the opening answer.
+                t.check(t.get(() -> all.get(0).received(RoundNet.Panel.class).stream().anyMatch(RoundNet.Panel::open)) && p.roster().size() == n, "panel roster " + n);
                 t.check(keys.contains("warning.dontmove.solo") == (n == 1) && keys.contains("warning.dontmove.three") == (n == 2) && keys.contains("warning.dontmove.low") == (n == 3), "warnings at " + n + ": " + keys);
                 begin(t);
                 t.check(aliens(t, all).size() == (n == 1 ? 0 : n == 12 ? 2 : 1), "aliens at " + n);
@@ -395,6 +399,37 @@ public final class RoundTests {
             t.check(t.get(() -> ci.stream().allMatch(b -> b.received(RoundNet.Fellows.class).isEmpty() && b.received(RoundNet.OwnRole.class).isEmpty() && b.received(RoundNet.State.class).isEmpty())), "a death is not announced");
             t.run(() -> kill(al.get(1), null));
             backToLobby(t);
+        });
+
+        DevMod.add("round/reveal-gate", t -> {
+            List<Bot> c = crew(t, 4);
+            // answerAt: tick of the reveal at which the slow client reports; -1 never, -2 it leaves instead.
+            record Case(String name, int answerAt, int min, int max) {}
+            for (Case k : List.of(new Case("everyone ready at once", 0, 60, 60), new Case("one slow client", 100, 104, 115), new Case("one client never answers", -1, 240, 240), new Case("the slow client leaves", -2, 85, 100))) {
+                Bot slow = c.get(3);
+                t.run(() -> { silent.clear(); if (k.answerAt != 0) silent.add(slow.id()); for (Bot b : c) b.clearInbox(); });
+                t.check(t.get(() -> Services.round.start(t.server, null)) == null, "start");
+                t.until(50, "reveal", () -> phase() == RoundPhase.REVEAL);
+                t.ticks(2); // revealAt is noted at the start of the next tick
+                if (k.answerAt == -1) t.run(() -> { slow.send(new RoundNet.Action(Services.round.roundId() - 1, RoundNet.Op.READY, "", 0)); });
+                if (k.answerAt > 0) { t.until(200, "slow answer", () -> t.server.getTickCount() - revealAt >= k.answerAt); t.check(t.get(() -> phase() == RoundPhase.REVEAL), "still waiting"); t.run(() -> silent.clear()); }
+                if (k.answerAt == -2) { t.until(200, "leaving", () -> t.server.getTickCount() - revealAt >= 84); t.run(slow::disconnect); }
+                t.until(300, "active", () -> phase() == RoundPhase.ACTIVE || phase() == RoundPhase.RESULTS);
+                t.ticks(1);
+                int took = t.get(() -> activeAt - revealAt);
+                t.check(took >= k.min && took <= k.max, k.name + ": reveal lasted " + took + " ticks");
+                t.run(() -> {
+                    List<RoundNet.State> first = null;
+                    for (Bot b : c) if (b != slow && !b.id().equals(Services.round.host())) {
+                        List<RoundNet.State> l = b.received(RoundNet.State.class);
+                        if (first == null) first = l; else if (!first.equals(l)) throw new AssertionError(k.name + ": the wait looks different to two players");
+                        if (l.stream().filter(s -> s.phase() == RoundPhase.REVEAL).count() != (k.answerAt == -1 ? 1 : 2)) throw new AssertionError(k.name + ": reveal states " + l);
+                    }
+                    silent.clear();
+                    for (Bot b : c) if (part(b) != null) kill(b, null);
+                });
+                backToLobby(t);
+            }
         });
 
         DevMod.add("round/preparation-failure", t -> {

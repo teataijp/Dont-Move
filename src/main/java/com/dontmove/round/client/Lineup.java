@@ -30,6 +30,8 @@ final class Lineup {
     static final int CHANGE = 18;
     /** Size of the creature relative to a person, so that it hides neither the title nor its neighbours. */
     private static final float CREATURE = .5f;
+    /** Pixels per block and slot pixel at which its spread arms, about four blocks, only just reach past the card. */
+    private static final float CREATURE_WIDTH = .305f;
 
     private static final class Actor extends RemotePlayer {
         final GameProfile original;
@@ -75,14 +77,14 @@ final class Lineup {
         }
     }
 
-    /** Feet at (x, y); size is GUI pixels per block. */
-    static void draw(GuiGraphics g, int index, float x, float y, float size, float time) {
+    /** Feet at (x, y); size is GUI pixels per block, slot the width of one card. */
+    static void draw(GuiGraphics g, int index, float x, float y, float size, float slot, float time) {
         if (index >= ACTORS.size()) return;
         Actor a = ACTORS.get(index);
         if (a.broken) return;
         if (a.alien && ClientState.isStalker(a.getUUID())) { // the creature is far larger than its card: shrink while changing
             float k = ClientState.morphProgress(a.getUUID());
-            size *= Mth.lerp(k < 0 ? 1 : Math.min(1, k * 2.5f), 1, CREATURE);
+            size = Mth.lerp(k < 0 ? 1 : Math.min(1, k * 2.5f), size, Math.min(size * CREATURE, slot * CREATURE_WIDTH));
         }
         float sway = Mth.sin(time * 0.07f + index * 1.7f) * 9;
         a.yBodyRot = a.yBodyRotO = 180 + sway;
