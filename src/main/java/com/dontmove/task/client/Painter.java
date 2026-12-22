@@ -84,6 +84,7 @@ public final class Painter {
     static void wall(Draw d, View v) { d.model("wall"); d.push().to(0, 20.2, 1.7); backdrop(d, v, 14.4, 10.4); }
 
     static void backdrop(Draw d, View v, double hw, double hh) {
+        d.screen(hw, hh);
         int c = 0xFF000000 | v.color;
         d.rect(-hw, -hh, hw, hh, 0, mix(0xFF071220, c, 0.07));
         d.frame(-hw, -hh, hw, hh, 0.02, 0.16, alpha(lit(v, c), 0.75));
@@ -96,7 +97,7 @@ public final class Painter {
         int c = 0xFF000000 | v.color;
         if (v.done()) { complete(d, 0, 0, 7); return; }
         d.icon(icon, 0, 1.4, 5.4, 0.1, alpha(c, 0.55 + 0.3 * v.wave(0.08)));
-        d.text(v.tr("task.dontmove.ui.closer"), 0, -4, 0.1, 1.5, alpha(WHITE, 0.6));
+        d.fit(v.tr("task.dontmove.ui.closer"), 0, -4, 0.1, 1.5, d.half * 2 - 2, alpha(WHITE, 0.6));
     }
     static void complete(Draw d, double x, double y, double size) {
         d.icon(SOFT, x, y, size * 1.9, 0.08, alpha(GREEN, 0.35));
@@ -135,7 +136,7 @@ public final class Painter {
         }
         int c = res == 1 ? GREEN : res == 2 ? RED : v.i("in") != 0 ? AMBER : 0xFF000000 | v.color;
         d.icon(res == 1 ? CHECK : res == 2 ? CROSS : CHEM, 0, 25.7, 2.8, 6.05, alpha(c, res == 0 && v.i("in") != 0 ? 0.4 + 0.6 * v.wave(0.5) : 1));
-        d.text(v.tr(res == 1 ? "task.dontmove.ui.exact" : res == 2 ? "task.dontmove.ui.wrong_mix" : v.i("in") != 0 ? "task.dontmove.ui.scanning" : "task.dontmove.ui.insert"), 0, 5.3, 8.5, 1.7, c);
+        d.fit(v.tr(res == 1 ? "task.dontmove.ui.exact" : res == 2 ? "task.dontmove.ui.wrong_mix" : v.i("in") != 0 ? "task.dontmove.ui.scanning" : "task.dontmove.ui.insert"), 0, 5.3, 8.5, 1.7, 16, c);
     }
     private static void formula(Draw d, View v) {
         int[] a = v.clue.getIntArray("v");
@@ -305,7 +306,8 @@ public final class Painter {
         }
         d.text(v.tr("task.dontmove.ui.bottom"), -8, 5.3, 0.1, 1.2, DIM); d.text(v.tr("task.dontmove.ui.top"), 8.6, 5.3, 0.1, 1.2, DIM);
         d.bar(-4, 5.3, 5, 5.3, 0.1, 0.2, DIM); d.icon(ARROW, 5.4, 5.3, 1.2, 0.1, DIM, 90, 1);
-        d.icon(FLAME, -5.4, -4.9, 1.4, 0.1, 0xFFFF7F45); d.text(v.tr("task.dontmove.ui.cooked"), 0.8, -4.9, 0.1, 1.2, DIM);
+        String cooked = v.tr("task.dontmove.ui.cooked"); double cw = Math.min(17, d.width(cooked, 1.2));
+        d.icon(FLAME, -cw / 2 - 0.4, -4.9, 1.5, 0.1, 0xFFFF7F45); d.fit(cooked, 1, -4.9, 0.1, 1.2, cw, DIM);
     }
 
     // ---- 05
@@ -314,14 +316,14 @@ public final class Painter {
         if (h > 0) d.icon(HAZARD_ICON[h & 3], x, y, s, z, HAZARD_COLOR[h & 3]); else d.bar(x - s * 0.3, y, x + s * 0.3, y, z, 0.3, DIM);
     }
     private static void manifest(Draw d, View v) {
-        d.text(v.tr("task.dontmove.ui.pad"), -9.6, 5.3, 0.1, 1.1, DIM); d.text(v.tr("task.dontmove.ui.serial"), -3.2, 5.3, 0.1, 1.1, DIM); d.text(v.tr("task.dontmove.ui.stripe"), 4.2, 5.3, 0.1, 1.1, DIM); d.text(v.tr("task.dontmove.ui.hazard"), 9.3, 5.3, 0.1, 1.1, DIM);
+        d.text(v.tr("task.dontmove.ui.pad"), -9.9, 5.35, 0.1, 0.85, DIM); d.text(v.tr("task.dontmove.ui.serial"), -4.3, 5.35, 0.1, 0.85, DIM); d.text(v.tr("task.dontmove.ui.stripe"), 3.4, 5.35, 0.1, 0.85, DIM); d.text(v.tr("task.dontmove.ui.hazard"), 8.8, 5.35, 0.1, 0.85, DIM);
         for (int i = 0; i < 3; i++) {
             double y = 2.6 - i * 3.6; int q = v.clue.getInt("v" + i);
             d.rect(-11.2, y - 1.6, 11.2, y + 1.6, 0.05, 0x28FFFFFF);
-            d.text(String.valueOf(i + 1), -9.6, y, 0.1, 2.4, WHITE);
-            d.text(v.clue.getString("s" + i), -3.2, y, 0.1, 2.1, 0xFFFFE08A);
-            d.rect(2, y - 1.3, 6.4, y + 1.3, 0.08, 0xFFCDB08A); d.icon(STRIPE + (q >> 2 & 3), 3.1, y, 2.2, 0.12, STRIPE_COLOR[q >> 2 & 3]); d.icon(STRIPE + (q >> 2 & 3), 5.3, y, 2.2, 0.12, STRIPE_COLOR[q >> 2 & 3]);
-            hazard(d, 9.3, y, 2.4, 0.1, q & 3);
+            d.text(String.valueOf(i + 1), -10, y, 0.1, 2.2, WHITE);
+            d.fit(v.clue.getString("s" + i), -4.3, y, 0.1, 1.9, 8, 0xFFFFE08A);
+            d.rect(1.2, y - 1.3, 5.6, y + 1.3, 0.08, 0xFFCDB08A); d.icon(STRIPE + (q >> 2 & 3), 2.3, y, 2.2, 0.12, STRIPE_COLOR[q >> 2 & 3]); d.icon(STRIPE + (q >> 2 & 3), 4.5, y, 2.2, 0.12, STRIPE_COLOR[q >> 2 & 3]);
+            hazard(d, 8.8, y, 2.4, 0.1, q & 3);
         }
     }
     private static void cargoPad(Draw d, View v) {
@@ -369,7 +371,7 @@ public final class Painter {
         d.push().to(0, 1.6, 0).rx(-90); d.bar(0, -3.6, 0, 3.6, 0, 0.4, alpha(CYAN, 0.7)); for (int k = -3; k <= 3; k++) d.icon(3, k * 1.1, 0, 0.6, 0.02, alpha(AMBER, 0.9)); d.pop();
         d.pop();
         boolean sep = v.i("sep") != 0;
-        d.text(v.tr(sep ? "task.dontmove.ui.separated" : spin == 2 ? "task.dontmove.ui.unbalanced" : "task.dontmove.ui.spin"), 0, 6, 13.85, 1.35, sep ? GREEN : spin == 2 ? RED : WHITE);
+        d.fit(v.tr(sep ? "task.dontmove.ui.separated" : spin == 2 ? "task.dontmove.ui.unbalanced" : "task.dontmove.ui.spin"), 0, 6, 13.85, 1.35, 10.6, sep ? GREEN : spin == 2 ? RED : WHITE);
         d.icon(sep ? CHECK : RING, 0, 8.6, 2.6, 13.85, sep ? GREEN : spin == 2 ? RED : AMBER);
     }
     private static void slide(Draw d, int code, double x, double y, double r, float t) {
@@ -394,7 +396,7 @@ public final class Painter {
             slide(d, spread(s, v.i("view") & 3), 2.7, 0.9, 3.6, v.time);
             for (int i = 0; i < 4; i++) { boolean on = i == (v.i("view") & 3); d.icon(on ? 2 : RING, -0.6 + i * 2.2, -5, on ? 1.7 : 1.2, 0.1, on ? WHITE : DIM); }
         } else if (v.i("sep") != 0) idle(d, v, CELL);
-        else { d.icon(RING, 0, 1.4, 4.6, 0.1, alpha(AMBER, 0.6)); d.icon(LOCK, 0, 1.4, 2, 0.12, AMBER); d.text(v.tr("task.dontmove.ui.spin_first"), 0, -3.6, 0.1, 1.2, DIM); }
+        else { d.icon(RING, 0, 1.4, 4.6, 0.1, alpha(AMBER, 0.6)); d.icon(LOCK, 0, 1.4, 2, 0.12, AMBER); d.fit(v.tr("task.dontmove.ui.spin_first"), 0, -3.6, 0.1, 1.2, d.half * 2 - 2, DIM); }
         d.pop();
     }
     private static void samples(Draw d, View v) {
@@ -403,7 +405,7 @@ public final class Painter {
         for (int i = 0; i < 6 && w.length == 6; i++) {
             double x = -12.5 + 5 * i;
             if ((v.i("out") >> i & 1) == 0) { d.push().to(x, 9.4, 0.6); d.item("sample", w[i] - 1); d.pop(); }
-            d.text(w[i] + " g", x, 5.8, 5.45, 1.8, WHITE);
+            d.fit(w[i] + " g", x, 5.8, 5.45, 1.8, 3.3, WHITE);
         }
     }
 
@@ -458,16 +460,16 @@ public final class Painter {
         String[] n = {"task.dontmove.ui.freq", "task.dontmove.ui.phase", "task.dontmove.ui.amp"};
         for (int i = 0; i < 3; i++) {
             double x = -11 + 11 * i;
-            d.text(v.tr(n[i]), x, 27.1, 2.9, 0.95, lock ? GREEN : WHITE);
+            d.fit(v.tr(n[i]), x, 27, 2.9, 0.95, 9.6, lock ? GREEN : WHITE);
             d.text(String.valueOf(spread(a, i) + 1), x, 17.6, 2.9, 1.5, lock ? GREEN : AMBER);
             int of = i == 2 ? 5 : 8;
-            for (int k = 0; k < of; k++) { double q = Math.toRadians(135 - k * 270.0 / (of - 1) + 90); d.icon(3, x + Math.cos(q) * 4.3, 22.4 + Math.sin(q) * 4.3, 0.7, 2.9, k == spread(a, i) ? WHITE : 0xFF51708C); }
-            d.push().to(x, 22.4, 2.8).size(0.9).rz(v.ease("d" + i, 135 - spread(a, i) * 270.0 / (of - 1), 0.35)); d.model("m_dial"); d.pop();
+            for (int k = 0; k < of; k++) { double q = Math.toRadians(135 - k * 270.0 / (of - 1) + 90); d.icon(3, x + Math.cos(q) * 3.6, 22.1 + Math.sin(q) * 3.6, 0.6, 2.9, k == spread(a, i) ? WHITE : 0xFF51708C); }
+            d.push().to(x, 22.1, 2.8).size(0.76).rz(v.ease("d" + i, 135 - spread(a, i) * 270.0 / (of - 1), 0.35)); d.model("m_dial"); d.pop();
             if (!lock) { d.icon(ARROW, x - 4.6, 18.2, 1.3, 2.95, DIM, -90, 1); d.icon(ARROW, x + 4.6, 18.2, 1.3, 2.95, DIM, 90, 1); }
         }
         for (int k = 0; k < 6; k++) {
             double x = -12.5 + 5 * k;
-            d.text(String.valueOf(k + 1), x - 1, 12.3, 4.05, 2.1, lock ? INK : 0xFF9AA5B0); key(d, k, x + 1, 12.3, 1.8, 4.05, lock ? mix(keyColor(k), INK, k == 5 ? 0.8 : 0.25) : 0xFFB9C2CB);
+            d.text(String.valueOf(k + 1), x - 1, 12.3, 4.05, 2.1, lock ? INK : 0xFF66727E); key(d, k, x + 1, 12.3, 1.8, 4.05, lock ? mix(keyColor(k), INK, k == 5 ? 0.8 : 0.25) : 0xFF8C98A4);
         }
         for (int k = 0; k < 4; k++) {
             double x = -4.8 + 3.2 * k; d.rect(x - 1.2, 28.75, x + 1.2, 29.85, 3.02, 0xFF16222F);
@@ -479,12 +481,12 @@ public final class Painter {
         kiosk(d, v, "receiver");
         if (v.clue != null && v.clue.contains("c")) {
             int[] c = v.clue.getIntArray("c");
-            d.text(v.tr("task.dontmove.ui.code"), 0, 5, 0.1, 1.3, GREEN);
+            d.fit(v.tr("task.dontmove.ui.code"), 0, 5.1, 0.1, 1.3, 21, GREEN);
             for (int i = 0; i < c.length; i++) { double x = -8.1 + 5.4 * i; d.rect(x - 2.4, -5.4, x + 2.4, 3.9, 0.05, 0x30FFFFFF); d.text(String.valueOf(c[i] + 1), x, 1.7, 0.1, 3.2, WHITE); key(d, c[i], x, -2.9, 3.4, 0.1, keyColor(c[i])); }
         } else if (v.done() || v.i("lock") != 0) idle(d, v, WAVE);
         else {
             for (int i = 0; i < 26; i++) { double x = -10.6 + i * 0.85, h = 0.3 + 2.4 * Math.abs(Math.sin(i * 12.9 + Math.floor(v.time / 3) * 4.1)); d.rect(x - 0.25, 1 - h, x + 0.25, 1 + h, 0.1, alpha(DIM, 0.55)); }
-            d.text(v.tr("task.dontmove.ui.no_signal"), 0, -4.2, 0.1, 1.5, AMBER);
+            d.fit(v.tr("task.dontmove.ui.no_signal"), 0, -4.2, 0.1, 1.5, d.half * 2 - 2, AMBER);
         }
         d.pop();
     }
@@ -505,11 +507,11 @@ public final class Painter {
         int[] now = v.a("d");
         if (v.clue != null && !lock) wave(d, v.clue.getIntArray("t"), 14, 0.1, 0.6, AMBER, true);
         wave(d, now, 14, 0.14, 0.42, lock ? GREEN : CYAN, false);
-        if (lock) { d.rect(-6.5, -10, 6.5, -7.6, 0.16, 0xF0103020); d.text(v.tr("task.dontmove.ui.locked"), 0, -8.8, 0.2, 1.6, GREEN); }
+        if (lock) { d.rect(-6.5, -10, 6.5, -7.6, 0.16, 0xF0103020); d.fit(v.tr("task.dontmove.ui.locked"), 0, -8.8, 0.2, 1.6, 12.2, GREEN); }
         else {
             d.bar(-13.4, 9.2, -11, 9.2, 0.16, 0.42, CYAN); d.text(v.tr("task.dontmove.ui.yours"), -7.6, 9.2, 0.16, 1.2, CYAN);
-            for (int k = 0; k < 3; k++) d.bar(1.4 + k, 9.2, 1.9 + k, 9.2, 0.16, 0.7, AMBER);
-            d.text(v.tr("task.dontmove.ui.wanted"), 8.6, 9.2, 0.16, 1.2, AMBER);
+            for (int k = 0; k < 3; k++) d.bar(-0.2 + k, 9.2, 0.3 + k, 9.2, 0.16, 0.7, AMBER);
+            d.fit(v.tr("task.dontmove.ui.wanted"), 8.4, 9.2, 0.16, 1.2, 10.4, AMBER);
         }
         d.pop();
     }
@@ -521,7 +523,7 @@ public final class Painter {
         int i = Math.floorMod(v.index, 3), jam = v.i("jam");
         d.rect(-7.6, 4.4, 7.6, 14.6, 8.45, mix(BIN_COLOR[i], INK, 0.72));
         d.icon(BIN_ICON[i], 0, 10.6, 6.4, 8.5, BIN_COLOR[i]);
-        d.text(v.tr("task.dontmove.ui.bin." + i), 0, 5.9, 8.5, 1.6, WHITE);
+        d.fit(v.tr("task.dontmove.ui.bin." + i), 0, 5.9, 8.5, 1.6, 13, WHITE);
         d.push().to(0, 20.4, 8.4).rx(-(jam == 2 ? 28 + 5 * Math.sin(v.time * 1.4) : 70 * Math.max(v.pulse("got", 12), 0))); d.model("m_flap"); d.pop();
         if (jam == 2) { d.icon(CROSS, 0, 26.2, 4, -3.4, alpha(RED, 0.4 + 0.6 * v.wave(0.5))); d.text(v.tr("task.dontmove.ui.jam"), 0, 18.4, 9.6, 1.7, RED); }
         else d.icon(jam == 1 ? LOCK : v.done() ? CHECK : ARROW, 0, 26.2, 3, -3.4, jam == 1 ? AMBER : v.done() ? GREEN : alpha(BIN_COLOR[i], 0.5 + 0.5 * v.wave(0.12)), jam == 0 && !v.done() ? 180 : 0, 1);
@@ -533,7 +535,7 @@ public final class Painter {
         int c = v.done() ? GREEN : jam ? RED : full ? GREEN : AMBER;
         if (jam || full) d.icon(v.done() ? CHECK : jam ? CROSS : GEAR, 0, 9.4, 3.2, 6.85, alpha(c, 0.5 + 0.5 * v.wave(0.4)), run ? v.time * 12 : 0, 1);
         else d.text(String.valueOf(v.i("left")), 0, 9.3, 6.85, 3.2, c);
-        d.text(v.tr(v.done() ? "task.dontmove.ui.done" : jam ? "task.dontmove.ui.pull" : full ? "task.dontmove.ui.dispose" : "task.dontmove.ui.to_sort"), 0, 6.2, 6.85, 1.2, c);
+        d.fit(v.tr(v.done() ? "task.dontmove.ui.done" : jam ? "task.dontmove.ui.pull" : full ? "task.dontmove.ui.dispose" : "task.dontmove.ui.to_sort"), 0, 6.2, 6.85, 1.2, 10, c);
         if (run && !v.done()) for (int s = -1; s <= 1; s += 2) d.box(s * 6.4 - 2.2, 25 + 2 * v.wave(1.2), -6.8, s * 6.4 + 2.2, 26 + 2 * v.wave(1.2), -4, 0xFFFFB03A, true);
     }
     private static void intake(Draw d, View v) {
@@ -612,16 +614,16 @@ public final class Painter {
             for (int i = 0; i < 2; i++) {
                 double x = -5.8 + 11.6 * i; boolean good = (ok >> i & 1) != 0, on = (occ >> i & 1) != 0; int c = good ? GREEN : AMBER;
                 d.rect(x - 5.4, -6.1, x + 5.4, 6.1, 0.04, 0x24FFFFFF);
-                d.text(v.tr("task.dontmove.ui.gauge") + " " + (i + 1), x - 0.8, 4.9, 0.1, 1.25, WHITE); d.icon(PERSON, x + 4.4, 4.9, 1.6, 0.1, on ? GREEN : DIM);
+                d.fit(v.tr("task.dontmove.ui.gauge") + " " + (i + 1), x - 1, 4.9, 0.1, 1.25, 8, WHITE); d.icon(PERSON, x + 4.4, 4.9, 1.6, 0.1, on ? GREEN : DIM);
                 d.text(String.valueOf(spread(t, i)), x - 0.4, 1.7, 0.1, 4, WHITE);
                 d.rect(x - 4.8, -2.4, x + 4.8, -1.2, 0.08, 0xFF26323E);
                 double n = x - 4.8 + spread(g, i) * 0.096, w = x - 4.8 + spread(t, i) * 0.096;
                 d.rect(x - 4.8, -2.4, n, -1.2, 0.1, c); d.rect(w - 0.2, -2.9, w + 0.2, -0.7, 0.14, WHITE);
-                d.text(v.tr("task.dontmove.ui.now") + " " + spread(g, i), x - 1, -4.4, 0.1, 1.5, c);
+                d.fit(v.tr("task.dontmove.ui.now") + " " + spread(g, i), x - 1.3, -4.4, 0.1, 1.5, 7, c);
                 d.icon(good ? CHECK : ARROW, x + 3.8, -4.4, 1.8, 0.1, c, good ? 0 : spread(g, i) < spread(t, i) ? 0 : 180, 1);
             }
         } else if (v.done()) complete(d, 0, 0, 7);
-        else { for (int i = 0; i < 3; i++) d.icon(PERSON, -4.6 + 4.6 * i, 1.6, 3.6, 0.1, alpha(i == 0 ? CYAN : DIM, 0.6 + 0.4 * v.wave(0.1))); d.text(v.tr("task.dontmove.ui.hand"), 0, -3.4, 0.1, 1.3, WHITE); }
+        else { for (int i = 0; i < 3; i++) d.icon(PERSON, -4.6 + 4.6 * i, 1.6, 3.6, 0.1, alpha(i == 0 ? CYAN : DIM, 0.6 + 0.4 * v.wave(0.1))); d.fit(v.tr("task.dontmove.ui.hand"), 0, -3.4, 0.1, 1.3, d.half * 2 - 2, WHITE); }
         d.pop();
         d.icon(HAND, 0, 11.4, 4.2, 4.9, v.i("occ") != 0 ? GREEN : alpha(CYAN, 0.45 + 0.5 * v.wave(0.12)));
         pips(d, 0, 8.7, 4.9, v.done() ? 6 : v.i("hold"), 6, 1.4, GREEN);
@@ -669,7 +671,7 @@ public final class Painter {
             d.bar(-2.6, y + 1, 0.2, y + 1, 0.12, 0.16, WHITE);
             d.icon(3, 1.6, y + 1, 2.4, 0.12, WHITE); d.text(String.valueOf(i + 1), 1.6, y + 1, 0.16, 1.6, 0xFF123A7A);
             String[] w = v.tr("item.dontmove.task_part." + q).split(" ", 2);
-            d.text(w[0], 8.6, y + 1.9, 0.12, 1.5, 0xFFFFE08A); if (w.length > 1) d.text(w[1], 8.6, y + 0.1, 0.12, 1.5, WHITE);
+            d.fit(w[0], 8.5, y + 1.9, 0.12, 1.4, 10.4, 0xFFFFE08A); if (w.length > 1) d.fit(w[1], 8.5, y + 0.1, 0.12, 1.4, 10.4, WHITE);
         }
         d.pop();
     }
@@ -705,7 +707,7 @@ public final class Painter {
     private static void temperature(Draw d, View v) {
         d.model("temperature");
         float t = v.ease("t", v.i("t") / 10.0, 0.3);
-        double b = 17.4, s = 0.42;
+        double b = 17, s = 0.4;
         d.box(-2.4, 16, -0.4, -0.6, 29.4, 0.6, 0xFFDCEBF2, false); d.box(-2.2, 16.2, 0, -0.8, b + (t - 10) * s, 0.75, 0xFFF0424E, true); d.icon(3, -1.5, 16.6, 3, 0.85, 0xFFF0424E);
         for (int i = 10; i <= 35; i += 5) { double y = b + (i - 10) * s; d.rect(0, y - 0.1, 1.2, y + 0.1, -0.3, WHITE); d.text(String.valueOf(i), 2.7, y, -0.3, 1.2, WHITE); }
         double y = b + (v.i("s") - 10) * s;
@@ -733,7 +735,7 @@ public final class Painter {
             d.text("x" + spread(fed, i), x, 29.9, 4.2, 1.7, spread(fed, i) > 0 ? WHITE : DIM);
             d.push().to(x, 23, 0); d.glass("hopper_glass"); d.pop();
         }
-        d.text(v.tr("task.dontmove.ui.skim"), 0, 2.2, 9.65, 1.5, total > 0 ? WHITE : 0xFFBFE0FF);
+        d.fit(v.tr("task.dontmove.ui.skim"), 0, 2.2, 9.65, 1.5, 26, total > 0 ? WHITE : 0xFFBFE0FF);
         if (v.done()) d.icon(CHECK, 0, 13, 7, 7, GREEN);
         d.box(-15, 5.8, -7, 15, 18.8, 7, 0x2A5FC8FF, true);
         d.glass("feeder_glass");
@@ -743,11 +745,11 @@ public final class Painter {
         int[] c = v.clue.getIntArray("v");
         if (c.length != 5) return;
         int sp = Math.floorMod(c[0], 3), f = Math.floorMod(c[3], 3), tint = new int[]{0xFF7FE8FF, 0xFFFFC04D, 0xFFFFA3D0}[sp];
-        d.icon(FISH + sp, -7.6, 2, 6.4, 0.1, tint); d.text(v.tr("task.dontmove.fish." + sp), 3.2, 4.6, 0.1, 1.5, tint);
-        d.text(c[1] + "\u00b0 - " + c[2] + "\u00b0", 3.2, 1.7, 0.1, 2.5, WHITE);
+        d.icon(FISH + sp, -7.6, 2, 6.4, 0.1, tint); d.fit(v.tr("task.dontmove.fish." + sp), 3.5, 4.7, 0.1, 1.4, 13.6, tint);
+        d.fit(c[1] + "\u00b0 - " + c[2] + "\u00b0", 3.5, 1.6, 0.1, 2.3, 13.6, WHITE);
         d.rect(-11.2, -5.9, 11.2, -1, 0.05, 0x28FFFFFF);
         for (int i = 0; i < c[4]; i++) d.icon(FEED + f, -8.6 + i * 3.4, -3.4, 3, 0.1, FEED_COLOR[f]);
-        d.text(c[4] + " x " + v.tr("task.dontmove.feed." + f), 5.6, -3.4, 0.1, 1.5, WHITE);
+        d.fit(c[4] + " x " + v.tr("task.dontmove.feed." + f), 5.6, -3.4, 0.1, 1.5, 10, WHITE);
     }
 
     // ---- 16
@@ -772,12 +774,13 @@ public final class Painter {
         d.model("cal_monitor");
         double hw = 17.6, hh = 8.6;
         d.push().to(0, 21.5, 2.1);
+        d.screen(hw, hh);
         d.rect(-hw, -hh, hw, hh, 0, 0xFF06131F);
         d.frame(-hw + 0.8, -hh + 0.8, hw - 0.8, hh - 0.8, 0.02, 0.2, alpha(CYAN, 0.55));
         for (int s = -1; s <= 1; s += 2) d.rect(s * 9 - 3, hh - 1.6, s * 9 + 3, hh - 1.2, 0.03, alpha(CYAN, 0.8));
         if (v.clue == null) {
             if (v.done()) complete(d, 0, 0, 10);
-            else { d.icon(FEET, 0, 1.6, 6, 0.1, alpha(CYAN, 0.45 + 0.4 * v.wave(0.1))); d.text(v.tr("task.dontmove.ui.reader"), 0, -4.4, 0.1, 1.7, alpha(WHITE, 0.75)); }
+            else { d.icon(FEET, 0, 1.6, 6, 0.1, alpha(CYAN, 0.45 + 0.4 * v.wave(0.1))); d.fit(v.tr("task.dontmove.ui.reader"), 0, -4.4, 0.1, 1.7, 32, alpha(WHITE, 0.75)); }
             d.pop().pop(); return;
         }
         int[] s = v.clue.getIntArray("s"); int now = v.done() ? s.length : v.clue.getInt("i"); boolean spoiled = v.clue.getInt("x") != 0;

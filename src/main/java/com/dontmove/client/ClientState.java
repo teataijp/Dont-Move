@@ -42,6 +42,8 @@ public final class ClientState {
     // task module
     public record TaskView(String id, String title, Room room, boolean done, float progress, double x, double y, double z) {}
     public static List<TaskView> tasks = List.of();
+    /** Further stations of listed jobs that stand in another room; same id, never counted as jobs of their own. */
+    public static List<TaskView> taskMarks = List.of();
 
     public static Form form(UUID id) { return forms.getOrDefault(id, Form.HUMAN); }
     public static boolean living() { return phase == RoundPhase.ACTIVE && alive && !ghost; }
@@ -49,6 +51,6 @@ public final class ClientState {
     public static void reset() {
         station = false; phase = RoundPhase.LOBBY; role = null; alive = true; ghost = false; trial = false; host = false;
         roundId = activeTicks = remainingTicks = lockTicks = listenTicks = 0; ammo = -1; health = maxHealth = 20; stamina = 1;
-        ghosts.clear(); fellowAliens.clear(); bodies.clear(); forms.clear(); captures.clear(); tasks = List.of();
+        ghosts.clear(); fellowAliens.clear(); bodies.clear(); forms.clear(); captures.clear(); tasks = taskMarks = List.of();
     }
 }

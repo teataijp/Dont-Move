@@ -53,11 +53,11 @@ final class AddressSystem {
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         if (text == null || age < CHIME / 2 || Minecraft.getInstance().options.hideGui) return;
-        List<FormattedCharSequence> lines = Ui.font().split(text, Math.min(280, g.guiWidth() - 40));
+        List<FormattedCharSequence> lines = Ui.font().split(text, Math.max(120, Math.min(190, g.guiWidth() / 3)));
         String title = Component.translatable("dontmove.pa.title").getString();
         int w = Ui.font().width(title);
         for (var l : lines) w = Math.max(w, Ui.font().width(l));
-        int x = (g.guiWidth() - w) / 2, y = 26;
+        int x = 14, y = 13; // the corner, so it never covers what someone is working on
         Ui.panel(g, x - 7, y - 5, w + 14, 16 + lines.size() * 10 + 4);
         Ui.text(g, title, x, y, Ui.CYAN);
         for (int i = 0; i < lines.size(); i++) g.drawString(Ui.font(), lines.get(i), x, y + 13 + i * 10, Ui.INK, false);

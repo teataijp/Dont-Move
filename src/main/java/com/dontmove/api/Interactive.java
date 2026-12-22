@@ -14,6 +14,8 @@ import javax.annotation.Nullable;
 public interface Interactive {
     /** Short verb phrase such as "Open valve", or null when nothing can be done now. Called on the client every frame. */
     @Nullable Component prompt(Player player, ItemStack held, HitResult hit);
+    /** Workstations with their own lettering ask for the prompt in the lower part of the screen, clear of what they show. */
+    default boolean promptBelow() { return false; }
     /** Returns true when the click did something. */
     boolean interact(ServerPlayer player, ItemStack held, HitResult hit);
 }

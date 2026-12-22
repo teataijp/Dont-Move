@@ -218,7 +218,11 @@ public final class TaskManager implements TaskService {
         for (Job j : jobs) {
             Vec3 v = j.marker();
             int q = j.done() ? 4 : Math.max(0, Math.min(3, (int) (j.progress() * 4)));
-            out.add(new TaskNet.View(j.number, j.room.ordinal(), j.done(), q, v.x, v.y, v.z));
+            out.add(new TaskNet.View(j.number, false, j.room.ordinal(), j.done(), q, v.x, v.y, v.z));
+            for (Fix f : j.marks()) {
+                Room r = Room.at(f.pos.x, f.pos.z);
+                if (r != null && r != j.room) out.add(new TaskNet.View(j.number, true, r.ordinal(), j.done(), 0, f.pos.x, f.pos.y, f.pos.z));
+            }
         }
         return out;
     }

@@ -65,6 +65,9 @@ public abstract class Job {
     /** Main position on the station map. */
     public Vec3 marker() { return fixes.get(0).pos; }
 
+    /** Further public marks for stations in other rooms than the main one. */
+    public List<Fix> marks() { return List.of(); }
+
     // ---- shared helpers
 
     protected void credit(ServerPlayer p) { contributors.add(p.getUUID()); }

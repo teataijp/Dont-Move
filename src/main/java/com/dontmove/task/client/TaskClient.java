@@ -53,10 +53,12 @@ public final class TaskClient {
         if (TaskClientState.noteTicks > 0) {
             String s = Component.translatable("task.dontmove.note." + TaskClientState.note).getString();
             int a = Math.min(255, TaskClientState.noteTicks * 25), w = Ui.font().width(s);
+            int y = Ui.lowPrompt(g.guiHeight()) - 18;
+            if (y < cy + 10) y += 36;
             if (a > 12) {
-                g.fill(cx - w / 2 - 14, cy + 34, cx + w / 2 + 5, cy + 47, Math.min(a, 150) << 24 | 0x0A1220);
-                icon(g, TaskClientState.noteGood ? Painter.CHECK : Painter.CROSS, cx - w / 2 - 12, cy + 36, 9, a << 24 | (TaskClientState.noteGood ? Ui.GREEN : Ui.RED) & 0xFFFFFF, 0);
-                Ui.text(g, s, cx - w / 2, cy + 37, a << 24 | Ui.INK & 0xFFFFFF);
+                g.fill(cx - w / 2 - 14, y, cx + w / 2 + 5, y + 13, Math.min(a, 150) << 24 | 0x0A1220);
+                icon(g, TaskClientState.noteGood ? Painter.CHECK : Painter.CROSS, cx - w / 2 - 12, y + 2, 9, a << 24 | (TaskClientState.noteGood ? Ui.GREEN : Ui.RED) & 0xFFFFFF, 0);
+                Ui.text(g, s, cx - w / 2, y + 3, a << 24 | Ui.INK & 0xFFFFFF);
             }
         }
         if (TaskClientState.pad) padHud(g, cx, g.guiHeight() - 74);

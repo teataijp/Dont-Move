@@ -59,12 +59,13 @@ public final class MapHud implements InputContext {
     /** Separated from {@link #render} so the offline preview can drive it. */
     void draw(GuiGraphics g, int gw, int gh, double gs, float partial, LocalPlayer p, int windowH) {
         List<ClientState.TaskView> tasks = ClientState.tasks;
-        int dots = 1; for (ClientState.TaskView t : tasks) dots = dots * 31 + (t.done() ? 0 : Double.hashCode(t.x() * 97 + t.z()));
+        List<ClientState.TaskView> pinned = new ArrayList<>(tasks); pinned.addAll(ClientState.taskMarks);
+        int dots = 1; for (ClientState.TaskView t : pinned) dots = dots * 31 + (t.done() ? 0 : Double.hashCode(t.x() * 97 + t.z()));
         if (gw != laidW || gh != laidH || gs != laidScale || dots != laidDots) {
             view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; laidDots = dots; labels.clear();
             for (Room r : Room.values()) labels.add(new MapView.Label(r, Ui.font().width(r.title)));
             List<float[]> pins = new ArrayList<>(); float s = pinScale();
-            for (ClientState.TaskView t : tasks) if (!t.done()) { view.project((float) t.x(), (float) t.y(), (float) t.z(), a); pins.add(new float[]{a.x, a.y - 7.5f * s, 11 * s, 17 * s}); }
+            for (ClientState.TaskView t : pinned) if (!t.done()) { view.project((float) t.x(), (float) t.y(), (float) t.z(), a); pins.add(new float[]{a.x, a.y - 7.5f * s, 11 * s, 17 * s}); }
             view.place(labels, pins); labels.sort(Comparator.comparingDouble(l -> -l.depth));
         }
         float time = (System.nanoTime() / 1_000_000 % 600_000) / 1000f;
@@ -77,7 +78,10 @@ public final class MapHud implements InputContext {
         if (p != null) { px = Mth.lerp(partial, p.xo, p.getX()); py = Mth.lerp(partial, p.yo, p.getY()); pz = Mth.lerp(partial, p.zo, p.getZ()); yaw = p.getViewYRot(partial); here = Room.at(px, pz); }
 
         for (MapView.Label l : labels) label(g, l, l.room == here);
-        for (int i = 0; i < tasks.size(); i++) if (!tasks.get(i).done()) taskDot(g, tasks.get(i), i + 1, time);
+        for (int i = 0; i < tasks.size(); i++) if (!tasks.get(i).done()) {
+            taskDot(g, tasks.get(i), i + 1, time);
+            for (ClientState.TaskView m : ClientState.taskMarks) if (m.id().equals(tasks.get(i).id())) taskDot(g, m, i + 1, time);
+        }
         if (here != null) self(g, px, Mth.clamp(py, 60, 84), pz, yaw, time);
 
         clock(g);
@@ -157,6 +161,8 @@ public final class MapHud implements InputContext {
             if (t.done()) rect(g, tx, ty + 4 * ts, tx + Ui.width(title, ts), ty + 4 * ts + .6f, 0xB08FB8A2);
             if (tall) {
                 String where = t.room() == null ? "" : t.room().title;
+                for (ClientState.TaskView m : ClientState.taskMarks) if (m.id().equals(t.id()) && m.room() != null) where += " + " + m.room().title;
+                where = Ui.fit(where, (int) (room / Ui.CAPTION));
                 Ui.scaled(g, where, tx, ty + 10, Ui.CAPTION, 0, t.done() || t.room() == null ? 0xFF7F93A8 : Ui.legible(t.room().color), false);
                 if (!t.done() && t.progress() > 0) { int bx = tx + Math.round(Ui.width(where, Ui.CAPTION)) + 5, bw = x + w - pad - bx; if (bw > 12) Ui.bar(g, bx, Math.round(ty) + 12, bw, 2, t.progress(), Ui.AMBER); }
             }

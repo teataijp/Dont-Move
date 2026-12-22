@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contact sheets of what the task painters draw, with a small software renderer. Needs out/task_preview.txt from TaskPreview.
+"""Contact sheets of what the task painters draw, with a small software renderer. Needs out/task_preview.txt from com.dontmove.task.TaskScreens (compiled by tools/unit.sh).
 Usage: task_preview.py OUTDIR [name-filter] [size]"""
 import json, math, os, sys
 import numpy as np

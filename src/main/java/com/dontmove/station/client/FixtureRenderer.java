@@ -28,7 +28,7 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
             Meshes.build(kind, f == Direction.NORTH ? 0 : f == Direction.EAST ? 1 : f == Direction.SOUTH ? 2 : 3, t, level(kind, t), out);
         } else if (s.hasProperty(StationBlocks.ROOM)) {
             int room = s.getValue(StationBlocks.ROOM), open = 0, done = 0;
-            for (ClientState.TaskView v : ClientState.tasks) if (v.room() != null && v.room().ordinal() == room) { if (v.done()) done++; else open++; }
+            for (var list : java.util.List.of(ClientState.tasks, ClientState.taskMarks)) for (ClientState.TaskView v : list) if (v.room() != null && v.room().ordinal() == room) { if (v.done()) done++; else open++; }
             Meshes.sign(room, s.getValue(StationBlocks.ROT), open, done, out);
         }
         else if (s.hasProperty(StationBlocks.ROT)) {

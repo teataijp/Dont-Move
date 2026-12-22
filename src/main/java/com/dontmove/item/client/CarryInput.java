@@ -1,5 +1,6 @@
 package com.dontmove.item.client;
 
+import com.dontmove.api.Sfx;
 import com.dontmove.client.ClientState;
 import com.dontmove.client.InputContext;
 import com.dontmove.core.Form;
@@ -13,9 +14,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Dropping and throwing job components. Everything else about them is an ordinary use of the hands. */
+/** Swinging, dropping and throwing job components. Everything else about them is an ordinary use of the hands. */
 final class CarryInput implements InputContext {
     private static final int THROW_TICKS = 5;
+    private float ready;
     private ItemStack held = ItemStack.EMPTY;
 
     private static LocalPlayer me() { return Minecraft.getInstance().player; }
@@ -27,6 +29,17 @@ final class CarryInput implements InputContext {
                 && ClientState.form(p.getUUID()) == Form.HUMAN && !ClientState.bodies.containsKey(p.getUUID()) && !ClientState.captures.containsKey(p.getUUID());
     }
     @Override public boolean press(Action a) {
+        if (a == Action.ATTACK) {
+            LocalPlayer p = me();
+            float t = HandAnim.now(0);
+            if (t < ready) return true;
+            PropDef d = PropItem.body(p.getMainHandItem());
+            ready = t + d.cooldown;
+            send(Req.DOWN);
+            p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            Sfx.play(p.level(), p.getEyePosition(), d.mass > 1.1 ? "item.swing_heavy" : "item.swing_light", .6f, 1);
+            return true;
+        }
         if (a != Action.THROW) return false;
         held = me().getMainHandItem();
         send(Req.CHARGE_ON);

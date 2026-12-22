@@ -25,17 +25,17 @@ public final class TaskNet {
         public static final Type<Views> TYPE = new Type<>(DontMove.id("task/views"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Views> CODEC = codec((v, b) -> {
             b.writeVarInt(v.list.size());
-            for (View w : v.list) { b.writeByte(w.job); b.writeByte(w.room); b.writeBoolean(w.done); b.writeByte(w.quarters); b.writeDouble(w.x); b.writeDouble(w.y); b.writeDouble(w.z); }
+            for (View w : v.list) { b.writeByte(w.job); b.writeBoolean(w.extra); b.writeByte(w.room); b.writeBoolean(w.done); b.writeByte(w.quarters); b.writeDouble(w.x); b.writeDouble(w.y); b.writeDouble(w.z); }
         }, b -> {
-            int n = Math.min(16, b.readVarInt());
+            int n = Math.min(32, b.readVarInt());
             List<View> l = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) l.add(new View(b.readByte(), b.readByte(), b.readBoolean(), b.readByte(), b.readDouble(), b.readDouble(), b.readDouble()));
+            for (int i = 0; i < n; i++) l.add(new View(b.readByte(), b.readBoolean(), b.readByte(), b.readBoolean(), b.readByte(), b.readDouble(), b.readDouble(), b.readDouble()));
             return new Views(l);
         });
         @Override public Type<Views> type() { return TYPE; }
     }
-    /** Progress is deliberately coarse. */
-    public record View(int job, int room, boolean done, int quarters, double x, double y, double z) {}
+    /** Progress is deliberately coarse. extra marks a further station of a job already listed. */
+    public record View(int job, boolean extra, int room, boolean done, int quarters, double x, double y, double z) {}
 
     /** Private display of one workstation, only for whoever may read it right now. An empty tag takes it away. */
     public record Clue(int entity, CompoundTag tag) implements CustomPacketPayload {

@@ -104,7 +104,7 @@ final class Hud {
             ring(g, cx, cy, r, unit, alpha(0xF05FE8F0, ringA));
         }
         g.pose().popPose();
-        if (t != null) Ui.prompt(g, Inputs.keyName.apply(Action.USE), t.prompt(), w / 2, h / 2 + 14);
+        if (t != null) Ui.prompt(g, Inputs.keyName.apply(Action.USE), t.prompt(), w / 2, t.what().promptBelow() ? Ui.lowPrompt(h) : h / 2 + 14);
     }
 
     /** Filled row by row; a ring this small costs a few dozen quads. */

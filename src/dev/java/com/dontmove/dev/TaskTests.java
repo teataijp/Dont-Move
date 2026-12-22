@@ -318,6 +318,8 @@ public final class TaskTests {
         DevMod.add("task/validation", TaskTests::validation);
         DevMod.add("task/lifecycle", TaskTests::lifecycle);
         DevMod.add("task/roll-100-seeds", TaskTests::rolls);
+        DevMod.add("task/loose-components", TaskTests::loose);
+        DevMod.add("task/marks", TaskTests::marks);
         DevMod.add("task/on-the-deck", TaskTests::deck);
         DevMod.add("task/cleaning-everywhere", TaskTests::cleaning);
     }
@@ -630,7 +632,7 @@ public final class TaskTests {
                 int want = t.get(() -> s.m.jobs().stream().mapToInt(j -> j.fixes.size()).sum());
                 int have = t.get(() -> { int c = 0; for (var e : t.level().getAllEntities()) if (e instanceof TaskFixture && !e.isRemoved()) c++; return c; });
                 t.check(want == have, "round " + k + ": " + have + " fixtures for " + want);
-                t.check(t.get(() -> s.bots.get(0).last(TaskNet.Views.class).list().size() == 1 + k % 16), "public list");
+                t.check(t.get(() -> s.bots.get(0).last(TaskNet.Views.class).list().stream().filter(q -> !q.extra()).count() == 1 + k % 16), "public list");
             }
             // A destroyed fixture is put back with its state.
             t.run(() -> s.m.begin(t.level(), 5, List.of(1), Room.WASTE)); t.ticks(2);
@@ -660,6 +662,69 @@ public final class TaskTests {
                 for (int i = 0; i < all.size(); i++) for (int j = 0; j < i; j++) if (all.get(i).getBoundingBox().deflate(0.05).intersects(all.get(j).getBoundingBox().deflate(0.05)))
                     throw new AssertionError(all.get(i).kind() + " overlaps " + all.get(j).kind() + " at " + all.get(i).position());
             });
+        }
+    }
+
+    /** Thrown refuse, handed over and far-flung cable ends, and the left click with a component in the hand. */
+    static void loose(TestCtx t) throws Exception {
+        try (Stage s = new Stage(t, 2, 13, 1, 9, 3)) {
+            Bot a = s.bots.get(0), b = s.bots.get(1);
+            int[] items = puzzle(s, 9, "items");
+            java.util.function.BiConsumer<Fix, ItemStack> toss = (f, st) -> t.run(() -> {
+                Vec3 from = f.pos.add(f.front().scale(2.2)).add(0, 1.5, 0), to = f.pos.add(0, 1.3, 0);
+                if (Services.items.spawn(t.level(), from, st, to.subtract(from).normalize().scale(0.45).add(0, 0.05, 0), a.player) == null) throw new AssertionError("refuse is not a loose item");
+            });
+            for (int i = 0; i < items.length; i++) {
+                s.must(a, s.fix(9, Kind.INTAKE), 0);
+                ItemStack junk = s.held(a); s.empty(a);
+                int right = TaskItems.variant(junk) / 3, n = i;
+                if (i == 0) {
+                    toss.accept(s.fix(9, Kind.BIN, (right + 1) % 3), junk);
+                    t.until(60, "wrong bin jams", () -> s.fix(9, Kind.LEVER).get("jam") == 1);
+                    s.must(a, s.fix(9, Kind.LEVER), 0);
+                    s.must(a, s.fix(9, Kind.INTAKE), 0);
+                    junk = s.held(a); s.empty(a); right = TaskItems.variant(junk) / 3;
+                }
+                toss.accept(s.fix(9, Kind.BIN, right), junk);
+                t.until(60, "thrown refuse " + i + " counts", () -> s.fix(9, Kind.LEVER).get("left") == items.length - n - 1);
+            }
+            s.must(b, s.fix(9, Kind.LEVER), 0); t.ticks(42); s.finished(9);
+            t.check(s.round.lastWho.contains(a.id()), "the thrower is credited");
+
+            Fix panel = s.fix(3, Kind.POWER_PANEL);
+            Puzzles.Power pw = puzzle(s, 3, "puzzle");
+            s.must(a, panel, 5);
+            ItemStack plug = s.held(a);
+            s.empty(a);
+            t.run(() -> { s.stand(b, panel, 5); b.player.getInventory().setItem(0, plug); b.player.getInventory().selected = 0; });
+            t.ticks(30);
+            t.check(TaskItems.is(s.held(b), TaskItems.PLUG) && panel.state.getIntArray("at")[0] == -2, "the cable follows whoever took it over");
+            s.must(b, panel, pw.target()[0]);
+            s.must(b, panel, 6);
+            ItemStack far = s.held(b); s.empty(b);
+            t.run(() -> Services.items.spawn(t.level(), new Vec3(0.5, 66, 0.5), far, Vec3.ZERO, b.player));
+            t.ticks(30);
+            t.check(panel.state.getIntArray("at")[1] == -1, "plug is home");
+            t.check(t.get(() -> { for (var e : t.level().getAllEntities()) if (!(e instanceof ServerPlayer) && !e.isRemoved() && e.getPickResult() != null && TaskItems.is(e.getPickResult(), TaskItems.PLUG)) return false; return true; }), "no dead plug anywhere");
+
+            t.run(() -> { a.player.getInventory().selected = 0; a.player.getInventory().setItem(0, TaskItems.of(TaskItems.CARTRIDGE, 0)); a.player.teleportTo(0.5, 64, 12.5); b.player.teleportTo(2.5, 64, 12.5); });
+            t.ticks(12);
+            t.run(() -> { b.clearInbox(); a.send(new com.dontmove.item.ItemNet.Action(77, com.dontmove.item.ItemNet.Req.DOWN, 0, 0, 0)); });
+            t.ticks(4);
+            t.check(t.get(() -> b.received(com.dontmove.item.ItemNet.Anim.class).stream().anyMatch(q -> q.act() == com.dontmove.item.ItemNet.Act.SWING)), "left click swings the component");
+            t.check(TaskItems.is(s.held(a), TaskItems.CARTRIDGE), "and keeps it");
+        }
+    }
+
+    /** Job 12 is listed once but marked in both of its rooms, and says nothing more. */
+    static void marks(TestCtx t) throws Exception {
+        try (Stage s = new Stage(t, 1, 3, 1, 1)) {
+            t.run(() -> { s.bots.get(0).clearInbox(); s.m.begin(t.level(), 3, List.of(12, 1), Room.WASTE); });
+            t.ticks(2);
+            List<TaskNet.View> v = t.get(() -> s.bots.get(0).last(TaskNet.Views.class).list());
+            t.check(v.stream().filter(q -> !q.extra()).count() == 2, "two jobs");
+            List<TaskNet.View> more = v.stream().filter(TaskNet.View::extra).toList();
+            t.check(more.size() == 1 && more.get(0).job() == 12 && more.get(0).room() == Room.ENGINEERING.ordinal() && more.get(0).quarters() == 0 && !more.get(0).done(), "one quiet mark in Engineering: " + more);
         }
     }
 

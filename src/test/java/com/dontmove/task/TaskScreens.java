@@ -1,6 +1,5 @@
-package com.dontmove.dev;
+package com.dontmove.task;
 
-import com.dontmove.task.Kind;
 import com.dontmove.task.client.*;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -12,14 +11,35 @@ import java.io.PrintWriter;
 import java.nio.file.*;
 import java.util.*;
 
-/** Runs the real workstation painters without a game and writes what they draw, for tools/assets/task_preview.py. */
-public final class TaskPreview {
+/**
+ * Runs the real workstation painters without a game. main writes what they draw for tools/assets/task_preview.py;
+ * ScreenFitTest measures the lettering with the vanilla font's widths.
+ */
+public final class TaskScreens {
     static PrintWriter out;
     static JsonObject lang;
 
+    /** Advance widths of the vanilla font; everything not listed is six. */
+    static int pixels(String s) {
+        int w = 0;
+        for (char c : s.toCharArray()) w += switch (c) { case '!', '\'', ',', '.', ':', ';', 'i', '|' -> 2; case '`', 'l' -> 3; case ' ', '"', '(', ')', '*', 'I', '[', ']', 't', '{', '}' -> 4; case '<', '>', 'f', 'k', '\u00b0' -> 5; case '@', '~' -> 7; default -> 6; };
+        return w;
+    }
+
     static final class Capture extends Draw {
+        @Override protected int pixels(String s) { return TaskScreens.pixels(s); }
+        /** Lettering and pictures as centre, half width, half height in their own plane. */
+        record Mark(String what, Matrix4f at, float x, float y, float hw, float hh) {}
+        final List<Mark> texts = new ArrayList<>(), icons = new ArrayList<>(), screens = new ArrayList<>();
+        @Override protected void screen(double hw, double hh) { super.screen(hw, hh); screens.add(new Mark("screen", new Matrix4f(p.last().pose()), 0, 0, (float) hw, (float) hh)); }
         private String m() { Matrix4f q = p.last().pose(); float[] f = new float[16]; q.get(f); StringBuilder b = new StringBuilder(); for (float x : f) b.append(' ').append(x); return b.toString(); }
         @Override protected void quad(float[] v, int argb, boolean glow) {
+            int cell = (int) Math.floor((v[3] + v[13]) * 4) + 8 * (int) Math.floor((v[4] + v[14]) * 4);
+            if (cell != 0 && cell != 29 && cell < 62 && argb >>> 24 > 60) {
+                float x = (v[0] + v[10]) / 2, y = (v[1] + v[11]) / 2;
+                Matrix4f at = new Matrix4f(p.last().pose()).translate(0, 0, v[2]);
+                icons.add(new Mark("icon " + cell, at, x, y, Math.max(Math.abs(v[0] - x), Math.abs(v[5] - x)) * .86f, Math.max(Math.abs(v[1] - y), Math.abs(v[6] - y)) * .86f));
+            }
             StringBuilder b = new StringBuilder("Q ").append(glow ? 1 : 0).append(' ').append(Integer.toUnsignedString(argb));
             for (int i = 0; i < 4; i++) { Vector3f a = p.last().pose().transformPosition(new Vector3f(v[i * 5], v[i * 5 + 1], v[i * 5 + 2])); b.append(' ').append(a.x).append(' ').append(a.y).append(' ').append(a.z).append(' ').append(v[i * 5 + 3]).append(' ').append(v[i * 5 + 4]); }
             out.println(b);
@@ -27,7 +47,7 @@ public final class TaskPreview {
         @Override public void model(String n) { out.println("M " + n + m()); }
         @Override public void glass(String n) { out.println("G " + n + m()); }
         @Override public void item(String id, int v) { out.println("I task_" + id + "_" + v + m()); }
-        @Override protected void line(String s, float size, int argb) { out.println("T " + size + " " + Integer.toUnsignedString(argb) + m() + " " + s); }
+        @Override protected void line(String s, float size, int argb) { if (argb >>> 24 >= 8) texts.add(new Mark(s, new Matrix4f(p.last().pose()), 0, 0, (TaskScreens.pixels(s) - 1) * size / 14, size / 2)); out.println("T " + size + " " + Integer.toUnsignedString(argb) + m() + " " + s); }
     }
 
     static CompoundTag tag(Object... kv) {
@@ -36,6 +56,8 @@ public final class TaskPreview {
         return t;
     }
     static int[] a(int... v) { return v; }
+
+    static java.util.function.BiConsumer<String, Capture> watch = (n, d) -> {};
 
     static void shot(String name, Kind k, int index, int color, CompoundTag s, CompoundTag clue) {
         View v = new View() {
@@ -49,15 +71,23 @@ public final class TaskPreview {
         for (int i = 0; i < 40; i++) { v.begin(100 + i); Painter.paint(d, v); }
         out = keep;
         v.begin(141);
+        Capture last = new Capture();
+        d = last;
         out.println("S " + name + " " + k.w + " " + k.h + " " + k.d + " " + color);
         for (var b : k.parts) out.println("P " + b.minX * 16 + " " + b.minY * 16 + " " + b.minZ * 16 + " " + b.maxX * 16 + " " + b.maxY * 16 + " " + b.maxZ * 16);
         Painter.paint(d, v);
         if (!d.p.clear()) throw new IllegalStateException(name + " leaves the pose stack unbalanced");
+        watch.accept(name, last);
     }
 
     public static void main(String[] args) throws Exception {
-        lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/task.json"))).getAsJsonObject();
         out = new PrintWriter(Files.newBufferedWriter(Path.of(args[0])));
+        all();
+        out.close();
+    }
+
+    static void all() throws Exception {
+        lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/task.json"))).getAsJsonObject();
         int LAB = 0xA855F7, REACT = 0xFF294C, ENG = 0xFF791F, CAF = 0xFFAA62, CARGO = 0xFFD21C, MED = 0x63FFD1, HYD = 0x35E878, COM = 0x176BFF, WASTE = 0xAEFF32, CMD = 0xFFD36B, LIFE = 0x00C9BC, LOU = 0x6754FF;
         shot("01 dispenser", Kind.DISPENSER, 0, LAB, tag("v", a(3, 2, 4, 1)), null);
         shot("01 analyzer ok", Kind.ANALYZER, 0, LAB, tag("in", 1, "res", 1), null);
@@ -114,6 +144,30 @@ public final class TaskPreview {
         shot("16 monitor", Kind.CAL_MONITOR, 0, COM, tag("live", 1), tag("s", a(1, 0, 2, 3, 3, 0, 1, 2), "i", 3));
         shot("16 monitor idle", Kind.CAL_MONITOR, 0, COM, tag(), null);
         shot("16 reader", Kind.CAL_READER, 0, COM, tag(), null);
-        out.close();
+        // Longest contents each display can get.
+        shot("long analyzer", Kind.ANALYZER, 0, LAB, tag(), null);
+        shot("long analyzer wrong", Kind.ANALYZER, 0, LAB, tag("in", 1, "res", 2), null);
+        shot("long analyzer scan", Kind.ANALYZER, 0, LAB, tag("in", 1), null);
+        shot("long dispenser", Kind.DISPENSER, 0, LAB, tag("v", a(5, 5, 5, 5)), null);
+        shot("long formula", Kind.CHEM_TERMINAL, 0, LAB, tag(), tag("v", a(5, 5, 4, 4)));
+        shot("long order", Kind.ORDER, 0, CAF, tag(), tag("v", a(0, 1, 2, 5, 3, 1, 0)));
+        shot("long order idle", Kind.ORDER, 0, CAF, tag(), null);
+        shot("long manifest", Kind.MANIFEST, 0, CARGO, tag(), tag("s0", "?-888", "v0", 1, "s1", "N-8?8", "v1", 6, "s2", "V-?88", "v2", 15));
+        for (int k = 0; k < 3; k++) shot("long centrifuge " + k, Kind.CENTRIFUGE, 0, MED, k == 0 ? tag("s", a(6, 6, 6, 6), "spin", 2) : k == 1 ? tag("s", a(6, 6, 6, 6), "sep", 1) : tag("s", a(0, 0, 0, 0)), null);
+        shot("long microscope locked", Kind.MICROSCOPE, 0, MED, tag(), null);
+        shot("long microscope idle", Kind.MICROSCOPE, 0, MED, tag("sep", 1), null);
+        shot("long dials", Kind.DIALS, 0, COM, tag("d", a(7, 7, 4), "c", new int[0]), null);
+        shot("long waves locked", Kind.WAVE_SCREEN, 0, COM, tag("d", a(3, 6, 2), "lock", 1), null);
+        shot("long bin metal", Kind.BIN, 1, WASTE, tag("jam", 1), null);
+        for (int k = 0; k < 3; k++) shot("long lever " + k, Kind.LEVER, 0, WASTE, k == 0 ? tag("jam", 1) : k == 1 ? tag("full", 1) : tag("done", 1), null);
+        shot("long charger", Kind.CHARGER, 0, LIFE, tag("m", 1, "q", 20, "hot", 1), null);
+        shot("long reader", Kind.PRESS_READER, 0, LIFE, tag("occ", 3), tag("t", a(80, 80), "g", a(100, 100), "occ", 0, "ok", 0));
+        shot("long gauge", Kind.PRESS_GAUGE, 1, LIFE, tag("g", 1000, "s", 100, "hold", 6), null);
+        for (int k = 0; k < 2; k++) shot("long blueprint " + k, Kind.BLUEPRINT, 0, ENG, tag(), tag("v", k == 0 ? a(0, 1, 2, 3) : a(4, 5, 6, 7)));
+        shot("long filter", Kind.FILTER, 0, LOU, tag("st", 1), null);
+        shot("long temperature", Kind.TEMPERATURE, 0, LOU, tag("t", 360, "s", 36), null);
+        for (int k = 0; k < 3; k++) shot("long card " + k, Kind.AQUA_CARD, 0, LOU, tag(), tag("v", a(k, 26, 30, k, 3)));
+        shot("long monitor", Kind.CAL_MONITOR, 0, COM, tag("live", 1), tag("s", a(1, 0, 2, 3, 3, 0, 1, 2, 1, 0, 2, 3, 3, 0, 1, 2), "i", 12));
+        shot("long monitor wrong", Kind.CAL_MONITOR, 0, COM, tag("live", 1), tag("s", a(1, 0, 2, 3), "i", 2, "x", 1));
     }
 }

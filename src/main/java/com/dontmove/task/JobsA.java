@@ -224,6 +224,8 @@ final class JobsA {
                 if (at[i] != -2) continue;
                 ServerPlayer h = player(holder[i]);
                 ItemStack s = h == null ? ItemStack.EMPTY : find(h, i);
+                // Handed over or picked up by somebody else: the cable simply follows its new holder.
+                if (s.isEmpty()) for (ServerPlayer q : level.players()) if (q != h && !find(q, i).isEmpty()) { h = q; holder[i] = q.getUUID(); s = find(q, i); show(); break; }
                 boolean far = h != null && h.position().distanceToSqr(panel.pos) > 4.5 * 4.5;
                 if (!s.isEmpty() && !far && TaskManager.able(h)) { lost[i] = 0; continue; }
                 if (!s.isEmpty() && far) { s.shrink(1); m.note(h, "cable_snapped", false); lost[i] = 20; }
@@ -237,7 +239,7 @@ final class JobsA {
         }
         /** A live end that was dropped or thrown goes home with its cable instead of lying about as a dead copy. */
         void reel(int plug) {
-            for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(panel.pos, panel.pos).inflate(16))) {
+            for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(panel.pos, panel.pos).inflate(120))) {
                 ItemStack s = e.getPickResult();
                 if (s != null && !(e instanceof ServerPlayer) && TaskItems.is(s, TaskItems.PLUG) && TaskItems.variant(s) == plug && TaskItems.data(s).getInt("n") == serial[plug]) e.discard();
             }
