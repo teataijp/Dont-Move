@@ -26,13 +26,13 @@ public final class TaskClientState {
 
     public static void receive(CustomPacketPayload p) {
         if (p instanceof TaskNet.Views v) {
-            List<ClientState.TaskView> l = new ArrayList<>();
+            List<ClientState.TaskView> l = new ArrayList<>(), more = new ArrayList<>();
             for (TaskNet.View w : v.list()) {
                 int job = Math.max(1, Math.min(Roll.COUNT, w.job()));
                 Room room = Room.values()[Math.floorMod(w.room(), Room.values().length)];
-                l.add(new ClientState.TaskView(String.format("task/%02d", job), Roll.TITLES[job], room, w.done(), w.quarters() / 4f, w.x(), w.y(), w.z()));
+                (w.extra() ? more : l).add(new ClientState.TaskView(String.format("task/%02d", job), Roll.TITLES[job], room, w.done(), w.quarters() / 4f, w.x(), w.y(), w.z()));
             }
-            ClientState.tasks = List.copyOf(l);
+            ClientState.tasks = List.copyOf(l); ClientState.taskMarks = List.copyOf(more);
         } else if (p instanceof TaskNet.Clue c) {
             if (c.tag().isEmpty()) { CompoundTag old = CLUES.remove(c.entity()); if (old != null) { FADING.put(c.entity(), old); FADE.put(c.entity(), 40); } }
             else CLUES.put(c.entity(), c.tag());

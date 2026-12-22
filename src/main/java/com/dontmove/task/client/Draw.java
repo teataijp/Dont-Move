@@ -23,6 +23,13 @@ public abstract class Draw {
     public abstract void item(String id, int variant);
     /** One line centred on the current origin, letters size units tall, facing +z. */
     protected abstract void line(String s, float size, int argb);
+    /** Width of a line in font pixels; capitals are seven high. */
+    protected abstract int pixels(String s);
+    /** Half width of the display being painted, set by whoever draws its backdrop. */
+    double half = 10;
+    /** Announces a display around the current origin; everything written on it must stay inside. */
+    protected void screen(double hw, double hh) { half = hw; }
+    public double width(String s, double size) { return pixels(s) * size / 7; }
 
     public Draw push() { p.pushPose(); return this; }
     public Draw pop() { p.popPose(); return this; }
@@ -87,6 +94,9 @@ public abstract class Draw {
         rect(x0, y0, x1, y0 + w, z, argb); rect(x0, y1 - w, x1, y1, z, argb); rect(x0, y0 + w, x0 + w, y1 - w, z, argb); rect(x1 - w, y0 + w, x1, y1 - w, z, argb);
     }
     public void text(String s, double x, double y, double z, double size, int argb) { push().to(x, y, z); line(s, (float) size, argb); pop(); }
+
+    /** Text that shrinks rather than leave its space. */
+    public void fit(String s, double x, double y, double z, double size, double max, int argb) { text(s, x, y, z, Math.min(size, max * 7 / Math.max(1, pixels(s))), argb); }
 
     private static final float[] SHADE = {0.62f, 0.82f, 0.72f, 0.72f, 1f, 0.5f};
     public void box(double x0, double y0, double z0, double x1, double y1, double z1, int argb, boolean glow) {

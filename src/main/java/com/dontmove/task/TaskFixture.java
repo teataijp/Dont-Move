@@ -90,6 +90,8 @@ public final class TaskFixture extends Entity implements Interactive {
         return part < 0 ? null : Prompts.of(this, part, held, player);
     }
 
+    @Override public boolean promptBelow() { return true; }
+
     @Override public boolean interact(ServerPlayer player, ItemStack held, HitResult hit) {
         return Services.tasks instanceof TaskManager m && m.use(player, this, part(player, hit));
     }

@@ -74,7 +74,7 @@ final class Hands {
         // the click's own view direction: movement packets of the same frame may arrive a moment later
         h.yaw = a.yaw(); h.pitch = Math.max(-90, Math.min(90, a.pitch()));
         ItemStack s = p.getInventory().getSelected(); PropDef d = PropItem.body(s);
-        if (d == null || PropItem.def(s) == null && a.req().ordinal() < ItemNet.Req.CHARGE_ON.ordinal()) return;
+        if (d == null || PropItem.def(s) == null && a.req() != ItemNet.Req.DOWN && a.req().ordinal() < ItemNet.Req.CHARGE_ON.ordinal()) return;
         sync(p, h, s);
         switch (a.req()) {
             case DOWN -> primary(p, h, s, d);
@@ -125,7 +125,11 @@ final class Hands {
         if (ammo != h.ammoSent) { h.ammoSent = ammo; Net.to(p, new ItemNet.Ammo(ammo)); }
         kick(l, p);
         for (int i = 0; i < 2; i++) { ItemStack o = inv.getItem(i); PropDef od = PropItem.def(o); if (od != null && od.use.equals("phone") && Phones.active(PropItem.serial(o))) { if (i == inv.selected) Phones.tick(l, PropItem.serial(o), hand(p, p.getYRot(), p.getXRot()), p); else Phones.stop(PropItem.serial(o)); } }
-        if (d == null) return;
+        if (d == null) { // job components swing like any harmless prop
+            PropDef c = PropItem.body(s);
+            if (h.swing >= 0 && now >= h.swing) { h.swing = -1; if (c != null && free(p)) land(l, p, c); }
+            return;
+        }
         if (!free(p)) { if (h.spraying) stopSpray(p, h, d); h.charge = h.eat = h.swing = h.scan = -1; h.aiming = false; return; }
         if (h.charge >= 0 && now - h.charge == Curves.CHARGE_MIN) anim(p, ItemNet.Act.CHARGE_ON, d);
         if (h.swing >= 0 && now >= h.swing) { h.swing = -1; land(l, p, d); }

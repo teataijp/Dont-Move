@@ -24,6 +24,7 @@ final class JobsB {
     /** 09: sort what the belt brings, then cycle disposal. The lever also clears a jam. */
     static final class WasteJob extends Job {
         final int[] items = Puzzles.waste(r, diff), away = new int[items.length], sorted = new int[items.length];
+        final UUID[] taker = new UUID[items.length];
         final Fix[] bin = new Fix[3];
         final Fix intake = add(Kind.INTAKE, "intake"), lever;
         int cycle, jam = -1;
@@ -49,7 +50,7 @@ final class JobsB {
                 if (n < 0) return refuse(p, count() == items.length ? "pull_lever" : "belt_empty");
                 CompoundTag t = new CompoundTag(); t.putInt("i", n);
                 if (!give(p, f, TaskItems.of(TaskItems.REFUSE, items[n], t))) return false;
-                away[n] = 240; show();
+                away[n] = 240; taker[n] = p.getUUID(); show();
                 return move(p, f, "belt", 1, PLACE);
             }
             if (f == lever) {
@@ -75,7 +76,28 @@ final class JobsB {
             boolean c = false;
             for (int i = 0; i < away.length; i++) if (away[i] > 0 && --away[i] == 0) c = true;
             if (c) show();
+            if (jam < 0 && count() < items.length) for (Fix b : bin) if (jam < 0) thrown(b);
             if (cycle > 0 && --cycle == 0) complete();
+        }
+        /** Refuse that hits the upper half of a bin goes in, right bin or wrong, exactly as if it had been handed over. */
+        private void thrown(Fix b) {
+            AABB box = b.kind.bounds(b.yaw).move(b.pos).inflate(0.15);
+            for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, box)) {
+                if (e instanceof ServerPlayer || e.isRemoved() || e.getY() < b.pos.y + 0.6) continue;
+                ItemStack s = e.getPickResult();
+                if (s == null || !TaskItems.is(s, TaskItems.REFUSE)) continue;
+                int i = TaskItems.data(s).getInt("i");
+                if (i < 0 || i >= items.length) continue;
+                e.discard();
+                if (sorted[i] != 0) continue;
+                if (TaskItems.variant(s) / 3 != b.index) { jam = b.index; away[i] = 0; show(); flash(b); return; }
+                sorted[i] = 1;
+                if (taker[i] != null) contributors.add(taker[i]);
+                b.state.putInt("good", (int) level.getGameTime());
+                b.put("got", b.get("got") + 1).put("n", b.get("n") + 1);
+                sound(b, "bin", 0.7f, 1);
+                show();
+            }
         }
         @Override public float progress() { return count() / (items.length + 1f); }
     }
@@ -229,6 +251,8 @@ final class JobsB {
         }
         /** Only the person in contact with the panel, never an operator. */
         @Override public boolean reads(ServerPlayer p, Fix f) { return p.getUUID().equals(eyes.who); }
+        /** The job spans two rooms, so both get a mark. */
+        @Override public List<Fix> marks() { return List.of(gauge); }
         /** The presence of people is visible anyway; closeness to a target is not revealed. */
         @Override public float progress() { return 0; }
     }

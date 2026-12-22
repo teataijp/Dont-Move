@@ -119,6 +119,9 @@ public final class Ui {
         return w;
     }
 
+    /** Line for prompts that must not cover a workstation: under the hands' reach, above the held-item label. */
+    public static int lowPrompt(int height) { return Math.max(height - 102, height / 2 + 14); }
+
     /** A key cap followed by a verb, e.g. [E] Enter vent. */
     public static void prompt(GuiGraphics g, String key, Component verb, int cx, int y) {
         String v = verb.getString();

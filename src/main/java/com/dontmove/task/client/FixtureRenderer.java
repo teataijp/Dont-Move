@@ -109,6 +109,7 @@ public final class FixtureRenderer extends EntityRenderer<TaskFixture> {
         @Override public void model(String n) { baked("task/" + n, !n.startsWith("m_"), Sheets.cutoutBlockSheet()); }
         @Override public void glass(String n) { baked("task/" + n, !n.startsWith("m_"), Sheets.translucentCullBlockSheet()); }
         @Override public void item(String id, int v) { baked("item/task_" + id + "_" + v, false, Sheets.cutoutBlockSheet()); }
+        @Override protected int pixels(String s) { return Minecraft.getInstance().font.width(s); }
         @Override protected void line(String s, float size, int argb) {
             if (!text || argb >>> 24 < 8) return;
             Font f = Minecraft.getInstance().font;
