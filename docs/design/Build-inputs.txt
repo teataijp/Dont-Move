@@ -1,0 +1,2 @@
+72afb4b0547a974514a7cf40b70ec2c47f4807810cc514e681d052634467e719  upload/ragdollified-neoforge-1.21.1-1.2.2(1).jar
+cf80079e2d5bcb7b8956b37a95c186043646bfe2bcfc633dbc54467c51971417  upload/stalker-neoforge-1.21.1-1.0.0.jar

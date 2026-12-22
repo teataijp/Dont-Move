@@ -1,0 +1,43 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.+'
+}
+
+version = mod_version
+group = 'com.dontmove'
+base { archivesName = 'dontmove-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'; content { includeGroup 'software.bernie.geckolib' } }
+    maven { url = 'https://maven.maxhenkel.de/repository/public'; content { includeGroup 'de.maxhenkel.voicechat' } }
+}
+
+sourceSets {
+    dev { compileClasspath += main.output + main.compileClasspath; runtimeClasspath += main.output }
+}
+
+dependencies {
+    compileOnly 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.6'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    // Creator-supplied jars, never committed or bundled: put them in libs/ (see README)
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+neoForge { version = project.neo_version }
+
+tasks.register('mergeLang') {
+    def out = layout.buildDirectory.dir('lang')
+    inputs.dir 'src/main/lang'; outputs.dir out
+    doLast {
+        def all = new TreeMap()
+        fileTree('src/main/lang').files.sort().each { all.putAll(new groovy.json.JsonSlurper().parse(it, 'UTF-8')) }
+        def f = new File(out.get().asFile, 'assets/dontmove/lang/en_us.json'); f.parentFile.mkdirs()
+        f.setText(groovy.json.JsonOutput.toJson(all), 'UTF-8')
+    }
+}
+processResources { from tasks.named('mergeLang') }
+tasks.register('devJar', Jar) { from sourceSets.dev.output; archiveClassifier = 'dev' }
+assemble.dependsOn devJar
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

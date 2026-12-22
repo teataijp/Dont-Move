@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="dontmove_dev"
+version="1.0.0"
+displayName="Don't Move - developer fixtures"
+description='''Isolated test harness. Never install this in a live game.'''
+
+[[dependencies.dontmove_dev]]
+modId="dontmove"
+type="required"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"

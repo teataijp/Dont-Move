@@ -1,0 +1,9 @@
+build/
+.gradle/
+run*/
+out/
+*.iml
+.idea/
+.superpowers/
+__pycache__/
+libs/
