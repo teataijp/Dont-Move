@@ -69,16 +69,16 @@ public final class Arcade extends Machine {
     @Override public void draw(Sink s, View v) {
         // the screen leans back a little inside its bezel
         org.joml.Matrix4f m = local().translate(0, 1.0f, -.2f).rotateX(.21f);
-        s.panel(face(m, 0, .62f, -.012f, .8f, Game.W), g -> {
+        s.panel(face(m, 0, .62f, -.012f, .73f, Game.W), g -> {
             g.rect(0, 0, Game.W, Game.H, 0xFF07101A);
             if (playing) { game.draw(g, v.pt()); if (variant != 1) g.right("" + game.score, 95, variant == 0 ? 50 : 2, .8f, Panel.INK); return; }
             boolean blink = clock / 10 % 2 == 0;
             g.centered(Game.TITLES[variant], 48, 5, 1.1f, ACCENT[variant]);
             if (user != null) { g.centered(record ? "NEW RECORD" : "GAME OVER", 48, 18, 1, record && blink ? Panel.BRASS : Panel.RED); g.centered("" + game.score, 48, 28, 1.6f, Panel.INK); if (blink) g.centered("UP TO RETRY", 48, 62, .75f, Panel.CYAN); }
-            else { scores.draw(g, 8, 18, 80, 8, .8f, true); if (blink) g.centered("RIGHT CLICK TO PLAY", 48, 62, .75f, Panel.CYAN); }
+            else { scores.draw(g, 8, 18, 80, 8, .8f, true); if (blink) g.centered("STEP UP AND PLAY", 48, 62, .75f, Panel.CYAN); }
             if (user != null && !scores.top.isEmpty()) g.centered("BEST " + scores.top.get(0).name() + " " + scores.highest(), 48, 48, .65f, Panel.DIM);
         });
-        s.panel(face(local(), 0, 1.93f, -.405f, .86f, 96), g -> { g.rect(0, 0, 96, 22, 0xFF120E1E); g.centered(Game.TITLES[variant], 48, 6, 1.35f, ACCENT[variant]); });
+        s.panel(face(local(), 0, 1.93f, -.405f, .86f, 96), g -> { g.rect(0, 0, 96, 22, 0xFF120E1E); g.centered(Game.TITLES[variant], 48, 6, Math.min(1.35f, 80 / g.width(Game.TITLES[variant])), ACCENT[variant]); });
     }
     private static final int[] ACCENT = {0xFFFF6FA8, 0xFF62F09A, 0xFFFFB25C};
 }

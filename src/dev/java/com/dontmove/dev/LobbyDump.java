@@ -15,6 +15,14 @@ import java.util.function.Consumer;
 
 /** Writes the live shuttle and everything its machines draw to JSON, for tools/preview. The drawing code is the client's own. */
 final class LobbyDump {
+    /** Client copies that already know an earlier state, so that what happened since shows up as news. */
+    static final Map<BlockPos, MachineEntity> PRIMED = new HashMap<>();
+    static MachineEntity copy(ServerLevel l, BlockPos p) {
+        MachineEntity c = PRIMED.computeIfAbsent(p, k -> { MachineEntity n = new MachineEntity(k, l.getBlockState(k)); n.setLevel(l); return n; });
+        c.accept(((net.minecraft.nbt.ByteArrayTag) ((MachineEntity) l.getBlockEntity(p)).getUpdateTag(l.registryAccess()).get("state")).getAsByteArray());
+        return c;
+    }
+
     static void write(ServerLevel l, Path out, List<LobbyBall> balls) throws Exception {
         Map<String, Object> o = new LinkedHashMap<>();
         int x0 = -26, y0 = 82, z0 = -153, nx = 53, ny = 34, nz = 57;
@@ -31,13 +39,12 @@ final class LobbyDump {
         o.put("origin", new int[]{x0, y0, z0}); o.put("size", new int[]{nx, ny, nz}); o.put("palette", palette); o.put("cells", cells);
         List<Map<String, Object>> draws = new ArrayList<>();
         for (Shuttle.Spot s : Shuttle.spots()) {
-            MachineEntity real = (MachineEntity) l.getBlockEntity(s.pos()), copy = new MachineEntity(s.pos(), l.getBlockState(s.pos()));
-            copy.setLevel(l); copy.accept(((net.minecraft.nbt.ByteArrayTag) real.getUpdateTag(l.registryAccess()).get("state")).getAsByteArray());
-            for (int i = 0; i < 12; i++) copy.machine().clientTick();
-            copy.machine().draw(new Rec(s.pos(), s.kind().id(), draws), new View(new UUID(0, 0), 0, 0, 0, .55f, 0));
+            MachineEntity real = (MachineEntity) l.getBlockEntity(s.pos()), copy = copy(l, s.pos());
+            for (int i = 0; i < (s.kind() == Machine.Kind.RANGE ? 2 : 12); i++) copy.machine().clientTick();
+            copy.machine().draw(new Rec(s.pos(), s.kind().id(), draws), new View(real.machine().user() == null ? new UUID(0, 0) : real.machine().user(), 0, s.kind() == Machine.Kind.POOL && real.machine().user() != null ? l.getPlayerByUUID(real.machine().user()).getYRot() : 0, .5f, .55f, 0));
         }
         for (LobbyBall b : balls) draws.add(Map.of("t", "model", "kind", "ball", "id", b.kind.id(), "m", new Matrix4f().translate((float) b.getX(), (float) b.getY() + b.radius, (float) b.getZ()).scale(b.radius * 2).translate(-.5f, -.5f, -.5f).get(new float[16])));
-        o.put("draws", draws);
+        o.put("draws", draws); PRIMED.clear();
         Files.writeString(out, new Gson().toJson(o));
     }
 

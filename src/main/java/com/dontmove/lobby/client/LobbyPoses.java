@@ -27,6 +27,7 @@ final class LobbyPoses implements Poses.Layer {
             }
             return;
         }
+        if (p.position().distanceToSqr(-15.5, 96, -128.5) < 16 && Controls.find(StrengthBag.class) instanceof StrengthBag bag && bag.winding(p.getUUID())) { arm(m.rightArm, .75f, .25f, .3f); arm(m.leftArm, -1.25f, .35f, 0); return; }
         if (Shuttle.STAGE.contains(p.position()) && Controls.booth() instanceof PhotoBooth b) arms(m, Figure.arms(b.pose(p.getUUID())));
     }
 

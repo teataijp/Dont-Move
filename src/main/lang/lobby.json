@@ -27,5 +27,5 @@
   "lobby.dontmove.hint_eat": "Enjoy",
   "lobby.dontmove.hint_empty": "Empty. Swap it at the rack",
   "lobby.dontmove.hint_pose": "Change pose: %s",
-  "lobby.dontmove.hint_bag": "Hold, then release on full power"
+  "lobby.dontmove.hint_bag": "Hold and release at full power to punch"
 }

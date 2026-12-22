@@ -71,7 +71,7 @@ public final class LobbyBall extends Entity implements Interactive {
     /** Throws a carried ball from the player's hands. charge 0 just sets it down. */
     static LobbyBall launch(ServerLevel level, ServerPlayer p, Lobby.Body body, LobbyItem.Kind k, float charge) {
         LobbyBall b = new LobbyBall(LobbyContent.type(k), level, k);
-        Vec3 look = p.getLookAngle(), flat = new Vec3(look.x, 0, look.z).normalize(), dir = b.heavy ? flat.add(0, Math.max(0, look.y) * .5, 0) : look;
+        Vec3 look = p.getLookAngle(), flat = new Vec3(look.x, 0, look.z).normalize(), dir = b.heavy ? flat.add(0, Math.max(0, look.y) * .5, 0) : lofted(p);
         Vec3 eye = p.getEyePosition(), hand = b.heavy ? p.position().add(0, .45, 0) : eye.subtract(0, .1, 0);
         // The hand position itself is swept from the body, so a ball can never start on the far side of a wall.
         AABB box = AABB.ofSize(hand, b.radius * 2, b.radius * 2, b.radius * 2);
@@ -86,6 +86,12 @@ public final class LobbyBall extends Entity implements Interactive {
         level.addFreshEntity(b);
         Sfx.play(level, b.position(), b.heavy ? "lobby.bowl_release" : "lobby.ball_throw", .7f, 1);
         return b;
+    }
+
+    /** Basketballs leave above the line of sight, so a shooter looks at the hoop and not at the ceiling. The lift fades toward straight up and straight down. */
+    private static Vec3 lofted(ServerPlayer p) {
+        float up = -p.getXRot(), lift = up >= 0 ? 34 * (1 - up / 90) : Math.max(0, 34 * (1 + up / 30));
+        return Vec3.directionFromRotation(-(up + lift), p.getYRot());
     }
 
     @Override public void tick() {

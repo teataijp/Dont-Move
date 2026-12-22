@@ -305,7 +305,7 @@ def models():
         for sx, sz, ang in ((1, 1, -45), (-1, -1, -45), (1, -1, 45), (-1, 1, 45)): m.box(8 + sx * k - o, y0, 3.2 + sz * k - .03, 8 + sx * k + o, y1, 3.2 + sz * k + .03, 'net', rot={'origin': [round(8 + sx * k, 3), y0, round(3.2 + sz * k, 3)], 'axis': 'y', 'angle': -ang})
     prop('hoop_net', m)
     m = M('walnut').box(0, 0, 0, 16, 16, 16, 'walnut_frame'); m.box(-16, 14.9, -.5, 32, 31.4, 0, 'black'); shaped('lane', m)
-    prop('lane_bar', M('steel').box(0, 0, 6, 32, 7, 10, 'ivory_rib', fit=False).box(0, 7, 7, 32, 9, 9, 'brass'))
+    prop('lane_bar', M('steel').box(0, 0, 6, 16, 7, 10, 'ivory_rib').box(0, 7, 7, 16, 9, 9, 'brass'))
     # pool: this model covers three blocks each way, the end pieces add one more at both ends
     shaped('pool', pool(M('felt'), -16, 32, None)); shaped('pool_end', pool(M('felt'), 9.6 - 0, 16, 'end'))
     prop('cue', M('cue').box(7.75, 7.75, 24, 8.25, 8.25, 32, 'white').box(7.6, 7.6, 8, 8.4, 8.4, 31.3, 'cue').box(7.45, 7.45, -4, 8.55, 8.55, 8, 'cue').box(7.3, 7.3, -16, 8.7, 8.7, -4, 'black').box(7.2, 7.2, -5, 8.8, 8.8, -4, 'brass'))
@@ -315,7 +315,7 @@ def models():
     for k in range(3):
         m = M('cabinet_%d' % k); s = 'cabinet_%d' % k
         m.box(.6, 0, 1, 2, 32, 16, s).box(14, 0, 1, 15.4, 32, 16, s).box(2, 0, 4, 14, 13, 15.6, 'black').box(2, 13, 11, 14, 32, 15.6, 'black').box(2, 28.6, 1.6, 14, 32, 11, 'black').box(2, 13, .4, 14, 14.8, 7, 'console').box(2, 14.8, 7, 14, 16, 8.6, 'black')
-        m.box(4.6, 14.8, 2.6, 6, 15.4, 4, 'black').box(5, 15.4, 3, 5.6, 17.6, 3.6, 'steel').box(4.6, 17.4, 2.6, 6, 18.6, 4, 'red')
+        m.box(4.5, 14.8, 2.4, 6.1, 15.1, 4, 'black').box(5.1, 15.1, 3, 5.5, 15.8, 3.4, 'steel').box(4.7, 15.7, 2.6, 5.9, 16.6, 3.8, 'red')
         for i, c in enumerate(('teal', 'orange', 'red')): m.box(8.4 + i * 1.8, 14.8, 2.4 + (i % 2) * 1.3, 9.6 + i * 1.8, 15.3, 3.6 + (i % 2) * 1.3, c)
         m.box(4, 5, 3.9, 12, 9, 4, 'brass').box(5, 6, 3.8, 7, 8, 3.9, 'black').box(9, 6, 3.8, 11, 8, 3.9, 'black'); model('arcade_%d' % k, m)
     model('arcade', M('black')); facing('arcade')
@@ -341,8 +341,8 @@ def models():
     prop('snack_fizz', M('snack_fizz').box(5, 0, 5, 11, 11, 11, 'snack_fizz', fit=True, ends='steel').box(5.5, 11, 5.5, 10.5, 12, 10.5, 'steel'))
     prop('snack_crisps', M('snack_crisps').box(3, 1, 6, 13, 12, 10, 'snack_crisps', fit=True).box(3, 0, 7.4, 13, 13, 8.6, 'snack_crisps', fit=True))
     prop('snack_mochi', M('snack_mochi').box(3, 0, 3, 13, 1, 13, 'walnut').box(4, 1, 4, 12, 6, 12, 'snack_mochi', fit=True).box(5, 6, 5, 11, 7, 11, 'white'))
-    hand = lambda s, t=(0, 2, 0), r=(0, 0, 0): {'thirdperson_righthand': {'rotation': list(r), 'translation': list(t), 'scale': [s] * 3}, 'firstperson_righthand': {'rotation': list(r), 'translation': [t[0], t[1] + 1, t[2]], 'scale': [s * 1.1] * 3}, 'gui': {'rotation': [25, 215, 0], 'scale': [.8] * 3}, 'ground': {'scale': [.4] * 3}, 'fixed': {'scale': [.6] * 3}}
-    for n, src, d in (('basketball', 'basketball', hand(.62, (-3.5, 3, -2))), ('bowling_ball', 'bowling_ball', hand(.72, (0, 4, 0))), ('practice_gun', 'practice_gun', hand(.85, (0, 3.2, 1.5), (0, 0, 0))), ('fizz', 'snack_fizz', hand(.45)), ('crisps', 'snack_crisps', hand(.5)), ('mochi', 'snack_mochi', hand(.5))):
+    hand = lambda s, t=(0, 2, 0), r=(0, 0, 0), fp=.5, ft=(0, 1.5, 0): {'thirdperson_righthand': {'rotation': list(r), 'translation': list(t), 'scale': [s] * 3}, 'firstperson_righthand': {'rotation': list(r), 'translation': list(ft), 'scale': [fp] * 3}, 'gui': {'rotation': [25, 215, 0], 'scale': [.8] * 3}, 'ground': {'scale': [.4] * 3}, 'fixed': {'scale': [.6] * 3}}
+    for n, src, d in (('basketball', 'basketball', hand(.62, (-3.5, 3, -2), fp=.34, ft=(0, .6, 0))), ('bowling_ball', 'bowling_ball', hand(.72, (0, 4, 0), fp=.38, ft=(0, .4, 0))), ('practice_gun', 'practice_gun', hand(.85, (0, 3.2, 1.5), fp=.66, ft=(0, 2.6, 0))), ('fizz', 'snack_fizz', hand(.45, fp=.34, ft=(0, 1, 0))), ('crisps', 'snack_crisps', hand(.5, fp=.36, ft=(0, 1, 0))), ('mochi', 'snack_mochi', hand(.5, fp=.36, ft=(0, 1, 0)))):
         dump('models/item/lobby_%s.json' % n, {'parent': 'dontmove:lobby/' + src, 'display': d})
     # variant machines pick their skin by renderer-independent block states
     for n, c in (('arcade', 3), ('vending', 3)):
