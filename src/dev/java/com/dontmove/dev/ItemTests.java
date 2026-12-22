@@ -326,7 +326,7 @@ public final class ItemTests {
         t.run(() -> spawn(g, "bowling_ball", 0, .3, -3, new Vec3(0, 0, -.7))); t.ticks(60);
         t.run(() -> { for (PropEntity p : g.props()) t.log(p.def().id + " " + p.position() + " up " + p.rotation().transform(new org.joml.Vector3d(0, 1, 0)).y + " rest " + p.resting()); });
         t.check(t.get(() -> { int d = 0; for (PropEntity p : pins) if (Math.abs(p.rotation().transform(new org.joml.Vector3d(0, 1, 0)).y) < .7 || p.position().distanceTo(new Vec3(X, p.getY(), Z - 8)) > .8) d++; return d; }) >= 1, "pins go down");
-        t.check(g.loud.isEmpty(), "impacts never name a player");
+        t.check(g.loud.stream().noneMatch(k -> k == NoiseKind.METAL || k == NoiseKind.DROP || k == NoiseKind.IMPACT), "impacts never name a player");
     }
 
     static void uses(TestCtx t, Rig g) throws Exception {

@@ -296,7 +296,7 @@ public final class PlayerTests {
             t.run(() -> { a.player.setSprinting(false); a.player.setShiftKeyDown(true); a.player.setPose(net.minecraft.world.entity.Pose.CROUCHING); a.walk = new Vec3(0.1, 0, 0); n.kinds.clear(); });
             t.ticks(30);
             t.run(() -> { t.check(!n.kinds.isEmpty() && n.kinds.stream().allMatch(k -> k == NoiseKind.CROUCH), "crouch noise " + n.kinds); a.player.setShiftKeyDown(false); a.walk = Vec3.ZERO; });
-            t.ticks(10); place(t, a, 0.5, 65.3, 0.5); t.run(n.kinds::clear); t.ticks(15);
+            t.ticks(10); place(t, a, -20.5, 65.3, 0.5); t.run(n.kinds::clear); t.ticks(15);
             t.check(t.get(() -> n.kinds.equals(List.of(NoiseKind.LAND))), "one landing: " + n.kinds);
             // Carried without input, ragdolled, dead: silent.
             t.run(() -> { a.send(new Payloads.Intent((byte) 0)); a.walk = new Vec3(0.2, 0, 0); n.kinds.clear(); }); t.ticks(20);

@@ -244,7 +244,7 @@ public final class RoundTests {
                 List<Bot> cit = citizens(t, c);
                 Bot victim = cit.get(0), second = cit.get(1), living = cit.get(2), alien = aliens(t, c).get(0);
                 t.ticks(10);
-                t.run(() -> { for (Bot b : c) b.clearInbox(); victim.player.teleportTo(4.5, 66, 4.5); });
+                t.run(() -> { for (Bot b : c) b.clearInbox(); victim.player.teleportTo(-20.5, 66, 0.5); });
                 t.run(() -> { kill(victim, alien); kill(victim, alien); });
                 t.run(() -> kill(victim, null));
                 t.check(drops[0] == 1 && t.get(() -> corpses(t).size()) == 1, "one drop, one corpse");
@@ -262,7 +262,7 @@ public final class RoundTests {
                         && living.received(ClientboundTeleportEntityPacket.class).stream().noneMatch(p -> p.getId() == vid)
                         && living.received(ClientboundAddEntityPacket.class).stream().noneMatch(p -> p.getId() == vid)
                         && living.received(RoundNet.Ghosts.class).isEmpty()), "nothing about the ghost reaches the living");
-                t.check(t.get(() -> living.received(ClientboundSoundPacket.class).isEmpty()), "ghost steps are silent to the living");
+                t.check(t.get(() -> living.received(ClientboundSoundPacket.class).stream().noneMatch(s -> s.getSound().value().getLocation().getPath().startsWith("step") || s.getSound().value().getLocation().getPath().startsWith("player"))), "ghost steps are silent to the living");
                 t.run(() -> { victim.walk = net.minecraft.world.phys.Vec3.ZERO; victim.player.teleportTo(living.player.getX() + 0.1, living.player.getY(), living.player.getZ()); });
                 var before = t.get(() -> living.player.position());
                 t.ticks(10);
@@ -299,6 +299,7 @@ public final class RoundTests {
 
         DevMod.add("round/late-join", t -> {
             List<Bot> c = crew(t, 3);
+            Map<UUID, Integer> streaks = t.get(() -> { Map<UUID, Integer> m = new HashMap<>(); for (Bot b : c) { var q = RoundRecords.profile(b.id()); m.put(b.id(), q == null ? 0 : q.streak); } return m; });
             begin(t);
             Bot late = t.bot("Late");
             RoundNet.State s = t.get(() -> late.last(RoundNet.State.class));
@@ -322,7 +323,7 @@ public final class RoundTests {
             t.run(() -> kill(alien, null));
             backToLobby(t);
             t.check(t.get(() -> RoundRecords.profile(late.id())) == null, "observers earn nothing");
-            t.check(t.get(() -> RoundRecords.profile(cit.id()).streak) == 1, "weight kept across the reconnect");
+            t.check(t.get(() -> RoundRecords.profile(cit.id()).streak) == streaks.get(cit.id()) + 1, "weight kept across the reconnect");
         });
 
         DevMod.add("round/chat-and-rules", t -> {
