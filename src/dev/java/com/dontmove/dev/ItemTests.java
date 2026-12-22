@@ -159,7 +159,11 @@ public final class ItemTests {
         t.ticks(3);
         t.run(() -> t.check(b.received(ItemNet.Shot.class).size() == 1, "shot is public"));
         t.run(() -> { g.act(a, ItemNet.Req.DROP); t.check(!g.props().isEmpty(), "dropped"); }); t.ticks(3);
-        t.run(() -> { for (var p : b.received(ClientboundSetEntityDataPacket.class)) for (var v : p.packedItems()) t.check(!(v.value() instanceof ItemStack s) || true, "unreachable"); });
+        t.run(() -> { int n = 0; // the loose gun's own entity data, as encoded for an observer
+            for (var p : b.received(ClientboundSetEntityDataPacket.class)) for (var v : p.packedItems()) if (v.value() instanceof ItemStack s && PropItem.def(s) != null) {
+                var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), t.level().registryAccess()); ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, s); n++;
+                t.check(PropItem.secret(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf)).equals(Secret.HIDDEN), "loose gun hides its rounds"); }
+            t.check(n > 0, "observer received the loose gun"); });
     }
 
     static void guns(TestCtx t, Rig g) throws Exception {
@@ -373,7 +377,7 @@ public final class ItemTests {
         // disconnect with both slots full, twice cleaned up
         t.run(() -> { Services.items.clearAll(t.level()); b.player.getInventory().setItem(0, Services.items.stack("knife")); b.player.getInventory().setItem(1, Services.items.stack("mug")); b.disconnect(); Services.items.dropAll(b.player); });
         t.check(t.get(() -> g.copies("knife") == 1 && g.copies("mug") == 1), "disconnect drops both items once");
-        t.run(() -> { a.player.getInventory().clearContent(); a.player.getInventory().setItem(0, Services.items.stack("duck".equals("") ? "" : "rubber_duck")); a.player.getInventory().setItem(1, Services.items.stack("plate"));
+        t.run(() -> { a.player.getInventory().clearContent(); a.player.getInventory().setItem(0, Services.items.stack("rubber_duck")); a.player.getInventory().setItem(1, Services.items.stack("plate"));
             g.round.onDeath(a.player, null); g.round.onDeath(a.player, null); Services.items.dropAll(a.player); g.act(a, ItemNet.Req.DROP); t.check(g.copies("rubber_duck") == 1 && g.copies("plate") == 1, "death drops once"); t.check(a.player.getInventory().isEmpty(), "ghost holds nothing"); });
         Bot again = t.bot("Ben"); t.run(() -> t.check(again.player.getInventory().isEmpty(), "rejoining restores nothing"));
     }

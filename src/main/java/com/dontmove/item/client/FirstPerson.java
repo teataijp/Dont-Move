@@ -40,7 +40,7 @@ final class FirstPerson {
         HandAnim.State s = HandAnim.of(p.getId());
         float pt = e.getPartialTick(), t = HandAnim.now(pt);
         if (e.getHand() == InteractionHand.OFF_HAND) { if (d != null) e.setCanceled(true); return; }
-        boolean follow = d == null && s.thrownDef != null && t - s.thrown < 7;
+        boolean follow = s.thrownDef != null && t - s.thrown < 7 && (d == null || d == s.thrownDef && s.equip < s.thrown); // the server may take a moment to empty the slot
         if (d == null && !follow) return;
         e.setCanceled(true);
         if (ClientState.bodies.containsKey(p.getUUID()) || p.isInvisible()) return;
