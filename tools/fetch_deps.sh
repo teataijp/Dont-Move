@@ -6,6 +6,9 @@
 # one (still checked against the lock), otherwise replaced by a signature-only stub: enough to compile and boot, no behaviour.
 set -euo pipefail; cd "$(dirname "$0")/.."; mkdir -p libs
 UA="dontmove-build/1.0"
+# Official CurseForge CDN files, always checked against tools/deps.lock.
+URL_RAGDOLLIFIED="${URL_RAGDOLLIFIED:-https://edge.forgecdn.net/files/9437/499/ragdollified-neoforge-1.21.1-1.2.2.jar}"
+URL_ZARITH="${URL_ZARITH:-https://edge.forgecdn.net/files/10047/901/zarith-neoforge-1.21.1-0.4.0.jar}"
 while read -r name sha256 sha512 src; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   if [ -f "libs/$name" ] && echo "$sha256  libs/$name" | sha256sum -c --quiet 2>/dev/null; then echo "cached  $name"; continue; fi
