@@ -1,6 +1,7 @@
 package com.dontmove.round.client;
 
 import com.dontmove.DontMove;
+import com.dontmove.alien.client.AlienViews;
 import com.dontmove.core.Role;
 import com.dontmove.round.RoundNet;
 import com.mojang.authlib.GameProfile;
@@ -52,12 +53,13 @@ final class Lineup {
         for (RoundNet.Line l : r.lines()) {
             Actor a = new Actor(mc.level, l);
             a.setPos(mc.player.position());
+            if (a.alien) AlienViews.standIn(a.getUUID(), true);
             ACTORS.add(a);
         }
     }
 
     static void clear() {
-        for (Actor a : ACTORS) if (a.alien) ClientState.setStalker(a.getUUID(), false, false);
+        for (Actor a : ACTORS) if (a.alien) { ClientState.setStalker(a.getUUID(), false, false); AlienViews.standIn(a.getUUID(), false); }
         ACTORS.clear();
         changed = false;
     }

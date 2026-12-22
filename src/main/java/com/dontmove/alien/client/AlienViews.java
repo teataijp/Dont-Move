@@ -48,6 +48,11 @@ public final class AlienViews {
         return v.form == Form.MORPHING ? k : 1 - k;
     }
     public static boolean onStation() { return station; }
+    /** Players that exist only in a menu (results line-up). Stalker keeps their form and draws them itself. */
+    private static final Set<UUID> STAND_INS = new HashSet<>();
+    public static void standIn(UUID id, boolean on) { if (on) STAND_INS.add(id); else STAND_INS.remove(id); }
+    /** True when the station, not Stalker, decides the form of this player. */
+    public static boolean rules(UUID id) { return station && !STAND_INS.contains(id); }
 
     static AlienBody.Mode mode(UUID id) {
         AlienView v = VIEWS.get(id);
