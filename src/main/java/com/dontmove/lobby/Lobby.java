@@ -204,6 +204,6 @@ public final class Lobby implements LobbyService {
             Sfx.play(level, p.getEyePosition(), k == LobbyItem.Kind.FIZZ ? "lobby.sip" : "lobby.munch", .8f, 1);
             p.getInventory().setItem(slot, ItemStack.EMPTY);
         }
-        p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+        if (k != LobbyItem.Kind.PRACTICE_GUN) p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
     }
 }
