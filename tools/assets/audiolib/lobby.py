@@ -1,0 +1,66 @@
+"""Shuttle activities and the address system."""
+from dsp import *
+from human import R, add, obj, rattle, cloth, seq, tone, HIT, clack, squelch
+from machines import P, ping, chord, clunk, servo, shimmer
+A = lambda names, fn, **o: [add('lobby.' + k, fn, **dict(dict(db=-24, range=20), **o)) for k in names.split()]
+A('bounce ball_bounce', HIT['ball'][0], db=-20, dur=.4, var=4, sub='A ball bounces')
+A('rim', lambda r, d: strike(r, 'iron', 330, d, 1, ring=1.3) + P(strike(r, 'rubber', 120, .2), d) * .6, db=-19, dur=.6, var=3, sub='A ball hits the rim')
+A('net swish', lambda r, d: bp(white(r, N(d)), 1500, 7500, 1) * hump(N(d), .3, 1) * (.5 + .5 * wander(r, N(d), 60)), db=-25, dur=.4, var=3, sub='Swish')
+A('backboard', lambda r, d: strike(r, 'laminate', 260, d, 1, ring=2) + P(thud(r, 90, .2), d) * .6, db=-20, dur=.4, var=3)
+A('score', lambda r, d: seq(d, [(0, 880, .1, .8), (.11, 1175, .1, .9), (.22, 1568, d - .24, 1)], a=.003, rel=.12), db=-22, dur=.6, var=1, sub='Score!')
+A('bowl_release bowl_roll', lambda r, d: lp(white(r, N(d)), 340) * (.4 + .6 * wander(r, N(d), 18)) * adsr(N(d), .05, d * .3) + P(thud(r, 70, .2), d) * .8, db=-21, dur=1.0, var=3, sub='A bowling ball rolls')
+A('bowl_thud', HIT['bowling'][0], db=-18, dur=.5, var=3, sub='A bowling ball lands')
+def pins(r, d, n=16): return scatter(r, lambda: strike(r, 'wood', r.uniform(520, 980), .16, 1, ring=1.5), d, n, 2.0, .3) + P(strike(r, 'wood', 420, .2, 1), d) * 1.2
+A('pin pin_hit', lambda r, d: strike(r, 'wood', r.uniform(560, 900), d, 1, ring=1.6), db=-23, dur=.3, var=5, sub='A pin falls')
+A('pins strike', pins, db=-15, range=30, dur=1.0, var=3, sub='Pins crash')
+A('pins_reset', lambda r, d: servo(r, d, 90, 120, .4) * .5 + P(pins(r, .4, 8), d, d * .6) * .4 + P(clunk(r, 200, .25), d, d * .9 - .1), db=-23, dur=1.6, var=1, sub='Pins reset')
+A('pool_click pool_hit cue_hit', HIT['pool'][0], db=-22, dur=.3, var=5, sub='Pool balls click')
+A('cue', lambda r, d: P(strike(r, 'wood', 1300, .08, 1), d) + P(strike(r, 'stone', 2300, .06), d, .004) * .6, db=-22, dur=.2, var=4, sub='A cue strikes')
+A('pocket pool_pocket', lambda r, d: lp(thud(r, 120, d, 1.3, .1, 1), 1200) + P(HIT['pool'][0](r, .3), d, .08) * .4, db=-23, dur=.6, var=3, sub='A ball drops')
+A('cushion', lambda r, d: strike(r, 'rubber', 260, d, .8), db=-28, dur=.2, var=3)
+A('dart dart_hit', lambda r, d: P(strike(r, 'wood', 560, .12, 1), d) + P(strike(r, 'steel', 2700, .1, ring=.1), d) * .3, db=-24, dur=.25, var=4, sub='A dart lands')
+A('dart_throw', lambda r, d: whoosh(r, d, 900, 5000, .4), db=-31, dur=.2, var=3)
+A('button', lambda r, d: P(clack(r, 1100), d) * .7 + P(tone(700, .1), d, .03) * .5, db=-25, dur=.18, var=2)
+A('sit', lambda r, d: cloth(r, d, 2400, 2) + P(lp(thud(r, 110, .2), 800), d, .05) * .6, db=-28, dur=.4, var=2)
+A('return', lambda r, d: whoosh(r, d, 300, 1600, .5) * .6 + P(tone(660, .12, .01, .08), d, d * .55) * .4, db=-26, dur=.5, var=2)
+A('stow', lambda r, d: cloth(r, d, 2600, 1) * .5 + P(clunk(r, 320, .2, .4), d, d * .4), db=-26, dur=.4, var=2)
+add('pa.chime', lambda r, d: bp(chord(d, (784, 659.3, 523.3), .34, .8), 280, 5200, 1), db=-21, range=44, dur=1.7, var=1, sub='Station chime')
+
+# exact requests of the lobby module
+def square(f, d, a=.002, rel=.03, duty=.5): n = N(d); return lp(((T(n) * f % 1) < duty) * 2. - 1, 7000) * adsr(n, a, rel)
+def blips(d, notes, duty=.5):
+    y = buf(d)
+    for at, f, l in notes: put(y, square(f, l, duty=duty), at)
+    return y
+def roll(r, d, hi=380): n = N(d); return lp(white(r, n), hi) * (.4 + .6 * wander(r, n, 16)) * 1.4 + lp(scatter(r, lambda: strike(r, 'wood', r.uniform(120, 260), .06, .5), d, int(22 * d)), 900) * .3
+A('ball_throw', lambda r, d: whoosh(r, d, 300, 1900, .45) + cloth(r, d, 2800) * .4, db=-29, dur=.3, var=3)
+A('lane_beep', lambda r, d: tone(1047, d, .005, .1, .1), db=-25, dur=.25, var=1)
+A('strike', lambda r, d: chord(d, (659.3, 830.6, 987.8), .16, .9) + P(blips(.5, [(i * .16, f, .12) for i, f in enumerate((659.3, 830.6, 987.8))], .25), d) * .12, db=-20, dur=1.3, var=1, sub='Strike!')
+A('pinset', lambda r, d: servo(r, d, 85, 105, .35) * .4 + P(pins(r, .45, 9), d, d * .55) * .45 + P(clunk(r, 190, .3), d, .05) * .7 + P(clunk(r, 230, .2), d, d - .22) * .8, db=-22, dur=1.4, var=1, sub='Pins are set')
+A('bowl_return', lambda r, d: roll(r, d) * np.minimum(1, (1 - np.linspace(0, 1, N(d))) * 3 + .05) + P(strike(r, 'stone', 420, .2, 1), d, d * .82) * .9, db=-22, dur=1.5, var=1, sub='A ball returns')
+A('cue_up', lambda r, d: bp(white(r, N(d)), 1200, 6000, 1) * wander(r, N(d), 22) ** 2 * hump(N(d), .5, 1), db=-31, dur=.5, var=2)
+A('cue_hit', lambda r, d: P(lp(strike(r, 'wood', 900, .08, 1), 3500), d) + P(strike(r, 'stone', 2400, .06), d, .004) * .5, db=-22, dur=.15, var=3, sub='A cue strikes')
+A('pool_click', lambda r, d: P(strike(r, 'stone', 2600, .1, 1, ring=1.3), d), db=-22, dur=.12, var=4, sub='Pool balls click')
+A('pool_rail', lambda r, d: P(strike(r, 'rubber', 250, .14, .9), d), db=-27, dur=.15, var=3)
+A('pool_pocket', lambda r, d: P(lp(thud(r, 130, .2, 1.3, .1, 1), 1300), d) + P(strike(r, 'stone', 2100, .1), d, .09) * .4 + P(roll(r, d - .15, 600) * np.linspace(1, 0, N(d - .15)), d, .15) * .4, db=-23, dur=.8, var=3, sub='A ball drops')
+A('pool_rack', lambda r, d: P(scatter(r, lambda: strike(r, 'stone', r.uniform(2100, 2900), .1, .8, ring=1.2), d * .7, 24, .9), d) + P(strike(r, 'wood', 420, .2, .8), d, d * .8) * .8, db=-21, dur=1.2, var=1, sub='Balls are racked')
+def zap(r, d): n = N(d); f = 260 + 2300 * np.exp(-T(n) * 16); return sine(f, n) * decay(n, d * .9) + square(420, d) * decay(n, d * .4) * .12 + bp(white(r, n), 2500, 8000, 1) * decay(n, .05) * .3
+A('gun_fire', zap, db=-20, range=26, dur=.25, var=3, sub='A toy laser zaps')
+A('gun_empty', lambda r, d: P(strike(r, 'plastic', 620, .08, .8), d), db=-28, dur=.12, var=2)
+A('gun_rack', lambda r, d: P(clack(r, 520), d) + P(clack(r, 700, .7), d, .06) + sine(np.geomspace(140, 280, N(d)), N(d)) * hump(N(d), .6, 1) * .25, db=-24, dur=.6, var=1)
+A('target_hit', lambda r, d: strike(r, 'steel', r.uniform(1150, 1350), d, 1, ring=.7) + P(tone(1760, .1, .003, .06, .03), d, .1) * .25, db=-20, range=26, dur=.45, var=3, sub='A target rings')
+A('arcade_start', lambda r, d: blips(d, [(0, 988, .07), (.07, 1319, .22), (.36, 659, .08), (.45, 784, .08), (.54, 1047, d - .56)], .25), db=-24, dur=.9, var=1, sub='An arcade cabinet starts')
+A('arcade_over', lambda r, d: blips(d, [(i * d / 5, 523 * 2 ** (-i * 3 / 12), d / 5.4) for i in range(5)], .5), db=-24, dur=1.0, var=1, sub='Game over')
+A('arcade_hit', lambda r, d: square(880, d, rel=.02, duty=.25) * decay(N(d), d), db=-27, dur=.12, var=2)
+A('arcade_miss', lambda r, d: square(110, d), db=-26, dur=.25, var=1); A('arcade_move', lambda r, d: square(660, d, duty=.25), db=-31, dur=.06, var=1)
+for i, f in enumerate((659.26, 554.37, 440.0, 329.63)): A(f'arcade_tone{i}', lambda r, d, f=f: square(f, d, .004, .05), db=-25, dur=.35, var=1, sub='An arcade tone')
+A('photo_beep', lambda r, d: tone(1480, d, .003, .04, .05), db=-26, dur=.15, var=1)
+A('photo_shutter', lambda r, d: P(clack(r, 640), d) * 1.1 + P(clack(r, 900), d, .08) * .8 + P(lp(white(r, N(.05)), 6000) * decay(N(.05), .03), d) * .8 + P(sine(np.geomspace(3200, 6800, N(d - .15)), N(d - .15)) * hump(N(d - .15), .5, 1), d, .15) * .05, db=-21, dur=.8, var=1, sub='A camera flashes')
+A('bag_hit', lambda r, d: thud(r, 82, d, 1.7, .17, 1.3) + lp(strike(r, 'card', 170, d, 1), 2200) * .5 + P(rattle('steel', 1700, 3400, 12, .06, .25)(r, d * .7), d, .06), db=-19, dur=.5, var=4, sub='A bag takes a hit')
+A('bag_ready', lambda r, d: seq(d, [(0, 740, .1, .8), (.14, 1109, d - .15, 1)], a=.003, rel=.06), db=-26, dur=.3, var=1)
+A('vend', lambda r, d: P(servo(r, d * .6, 75, 82, .4) * .5, d) + P(rattle('steel', 900, 1700, 6, .05, .3)(r, d * .5), d) + P(obj('card', 150, .25, 1.2, .5, 90, .1, 2)(r, .4), d, d * .64) * 1.3, db=-22, dur=1.2, var=2, sub='A machine vends')
+A('deny', lambda r, d: seq(d, [(0, 415, .12, 1), (.15, 330, d - .16, 1)], a=.006, rel=.06, h=.2), db=-26, dur=.3, var=1)
+A('sip', lambda r, d: P(R['prop.soda_open']['fn'](r, .3), d) * .8 + P(unit(R['prop.drink']['fn'](r, d - .3)), d, .3) * .4, db=-26, dur=.9, var=2, sub='A can opens')
+A('munch', lambda r, d: sum(P(scatter(r, lambda: strike(r, 'card', r.uniform(900, 2600), .02, 1) + bp(white(r, N(.02)), 1500, 8000, 1) * decay(N(.02), .014), .12, 16), d, i * d / 3) for i in range(3)), db=-26, dur=.6, var=3, sub='Someone munches')
+A('terminal', lambda r, d: ping(1175, d, .8) + P(ping(1760, d * .6, .7), d, .09) * .5, db=-25, dur=.4, var=1)
+A('return', lambda r, d: (chord(d, (392, 587, 784), .08, .9) * .7 + shimmer(r, d)) * hump(N(d), .4, .7) + bp(white(r, N(d)), 1200, 5000, 1) * hump(N(d), .4, 1.3) * .2, db=-23, dur=.8, var=1, sub='A soft shimmer')
