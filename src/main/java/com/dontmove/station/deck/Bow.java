@@ -106,7 +106,7 @@ final class Bow {
         for (int z = -32; z <= -30; z++) { v.put(14, z, "rack_command[facing=west]"); v.put(14, F + 1, z, z == -31 ? "screen_command" : "rack_command[facing=west]"); v.put(14, F + 2, z, "titanium_panel"); }
         v.put(12, -29, "locker[facing=north]"); v.put(13, -29, "locker[facing=north]"); v.put(12, F + 1, -29, "locker[facing=north]"); v.put(13, F + 1, -29, "locker[facing=north]"); v.put(14, -29, "titanium_panel"); v.shelf(11, F, -29, "north", true); v.shelf(11, F + 1, -29, "north", false); v.drawers(10, -29, "north", true); v.pot(4, -29, "flower_amber"); framed(v, 5, -29, 9, -29, F + 2, 3, "north");
         // crew bench and coffee corner on the starboard side between door and sensor deck
-        v.sofa(14, -41, 14, -38, "west"); v.put(12, -40, "table_low"); v.prop(12, F + .5, -40); v.put(12, F, -39, "table_low"); v.put(12, F + 1, -39, "lantern");
+        v.sofa(14, -41, 14, -38, "west"); framed(v, 14, -42, 14, -38, F + 3, 3, "west"); v.put(12, -40, "table_low"); v.prop(12, F + .5, -40); v.put(12, F, -39, "table_low"); v.put(12, F + 1, -39, "lantern");
         // port side: plotting desks and charts on the hull
         v.counter(-15, -42, -15, -40, "east", 2); v.put(-13, -41, "chair[facing=west]"); v.shelf(-14, F, -43, "south", true); v.pot(-15, -43, "leaves_green"); v.drawers(-13, -45, "east", false);
         framed(v, -15, -42, -15, -39, F + 2, 3, "east"); v.divider(-12, -43, -9, -43); 
@@ -200,6 +200,9 @@ final class Bow {
         v.counter(19, -41, 19, -38, "east", 1); v.put(19, F + 1, -40, "monitor_comms[facing=east]"); v.put(20, -40, "chair[facing=west]"); v.put(19, -42, "drawers[facing=east]"); v.weapon(19, F + 1, -42);
         v.pot(20, -44, "leaves_green"); v.pot(22, -46, "leaves_magenta"); v.put(21, -45, "rack_comms[facing=east]"); v.put(21, F + 1, -45, "rack_comms[facing=east]"); v.shelf(24, F, -48, "east", false); v.put(26, -50, "crate"); v.prop(26, F + 1, -50);
         v.shelf(19, F, -31, "north", true); v.shelf(19, F + 1, -31, "north", false); v.pot(20, -31, "leaves_magenta"); v.sofa(21, -31, 22, -31, "north");
+        v.pot(24, -36, "leaves_violet"); v.put(24, -35, "titanium_panel"); v.put(24, F + 1, -35, "screen_comms"); v.put(24, F + 2, -35, "titanium_slab");
+        // despatch desk between the reading bay and the mast hall
+        for (int x = 35; x <= 36; x++) { v.put(x, -42, "rack_comms[facing=north]"); v.put(x, F + 1, -42, "rack_comms[facing=north]"); v.put(x, F + 2, -42, x == 35 ? "lantern" : "planter_titanium"); v.put(x, -41, "counter_comms[facing=south]"); } v.put(36, F + 3, -42, "leaves_magenta"); v.put(35, F + 1, -41, "monitor_comms[facing=south]"); v.weapon(36, F + 1, -41); v.put(35, -40, "stool_dark");
         // listening bench under the duct, facing the pad
         v.sofa(31, -31, 34, -31, "north"); v.put(33, -33, "table_low"); v.prop(33, F + .5, -33); v.drawers(30, -31, "north", false); v.divider(33, -37, 33, -35);
         // call booths: a line home, two at a time
@@ -260,10 +263,10 @@ final class Bow {
         v.reserve(-35, -41, -33, -39);
         // listening bar: bottles on its lit back, books towards the hall
         for (int z = -37; z <= -34; z++) {
-            v.put(-26, z, z == -34 ? "titanium_panel" : "counter_lounge[facing=east]"); v.put(-28, z, "panel_lounge"); for (int y = 1; y < 3; y++) v.put(-28, F + y, z, z == -37 || z == -34 ? "strip_lounge" : (y + z) % 3 == 0 && y == 2 ? "screen_lounge" : "bottle_shelf[facing=east]"); v.put(-28, F + 3, z, "wood_dark");
-            v.put(-27, F + 3, z, "wood_slab[type=top]"); v.put(-26, F + 3, z, "wood_slab[type=top]"); if (z > -37 && z < -34) v.put(-25, z, "stool_dark");
+            v.put(-25, z, z == -34 ? "titanium_panel" : "counter_lounge[facing=east]"); v.put(-28, z, "panel_lounge"); for (int y = 1; y < 3; y++) v.put(-28, F + y, z, z == -37 || z == -34 ? "strip_lounge" : (y + z) % 3 == 0 && y == 2 ? "screen_lounge" : "bottle_shelf[facing=east]"); v.put(-28, F + 3, z, "wood_dark");
+            v.put(-27, F + 3, z, "wood_slab[type=top]"); v.put(-26, F + 3, z, "wood_slab[type=top]"); v.put(-25, F + 3, z, "wood_slab[type=top]"); if (z > -37 && z < -34) v.put(-24, z, "stool_dark");
         }
-        v.prop(-26, F + 1, -37); v.prop(-26, F + 1, -35); v.weapon(-26, F + 1, -36); v.put(-26, F + 1, -34, "lantern"); for (int z = -37; z <= -34; z += 3) for (int y = F + 4; y < F + 9; y++) if (v.free(-27, y, z)) v.set(-27, y, z, "rod");
+        v.prop(-25, F + 1, -37); v.prop(-25, F + 1, -35); v.weapon(-25, F + 1, -36); v.put(-25, F + 1, -34, "lantern"); for (int z = -37; z <= -34; z += 3) for (int y = F + 4; y < F + 9; y++) if (v.free(-26, y, z)) v.set(-26, y, z, "rod");
         for (int z = -36; z <= -35; z++) for (int y = 0; y < 3; y++) v.put(-29, F + y, z, y < 2 ? "bookcase[facing=west]" : "planter_wood"); v.put(-29, F + 3, -36, "leaves_violet"); v.put(-29, F + 3, -35, "leaves_deep");
         // library
         for (int x = -43; x <= -41; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -31, x == -42 && y == 1 ? "monitor_lounge[facing=north]" : "bookcase[facing=north]"); v.prop(-41, F + 3, -31);
