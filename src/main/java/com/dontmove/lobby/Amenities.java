@@ -224,7 +224,7 @@ public final class Amenities {
         }
         @Override public void clientTick() { age++; }
         @Override public void draw(Sink s, View v) {
-            s.panel(face(local().translate(0, 1.0f, -.22f).rotateX(.6f), 0, .46f, -.02f, .56f, 70), g -> {
+            s.panel(face(local().translate(0, 1.0f, -.219f).rotateX(.3927f), 0, .468f, -.112f, .56f, 70), g -> {
                 g.frame(70, 56, "RECORDS", Panel.CYAN);
                 for (int i = 0; i < 5; i++) { float w = 20 + (i * 17 + 7) % 32; g.rect(6, 19 + i * 7, w, 4, i == age / 12 % 5 ? Panel.BRASS : 0xFF2C4760); g.rect(62 - (i * 5) % 12, 19 + i * 7, 4 + i * 5 % 12 - 2, 4, 0xFF2C4760); }
             });
