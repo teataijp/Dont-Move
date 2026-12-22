@@ -269,7 +269,7 @@ public final class AlienServer implements AlienService {
 
     private void listen(Creature c, ServerPlayer p) {
         int now = now();
-        if (!c.idle() || c.hold != null || c.surface == null && !p.onGround() || now < c.ready[Creature.LISTEN]) { timers(c, true); return; }
+        if (!c.idle() || c.hold != null || c.surface == null && !p.onGround() && p.level().noCollision(p, p.getBoundingBox().move(0, -0.1, 0)) || now < c.ready[Creature.LISTEN]) { timers(c, true); return; }
         c.listen = LISTEN_TICKS;
         c.ready[Creature.LISTEN] = now + LISTEN_TICKS + cooldown(cfg().ticks(Setting.LISTEN_COOLDOWN));
         Services.noise.setListening(c.id, LISTEN_TICKS);

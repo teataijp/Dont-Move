@@ -64,7 +64,7 @@ final class AlienHud {
         String atk = Inputs.keyName.apply(Action.ATTACK), tail = Inputs.keyName.apply(Action.TAIL);
         Object[][] tiles = {{atk + " …", "lunge", 0}, {Inputs.keyName.apply(Action.USE), "grab", 1}, {tail, "stab", 2}, {tail + " …", "sweep", 3},
                 {Inputs.keyName.apply(Action.LISTEN), "listen", 4}, {Inputs.keyName.apply(Action.MORPH), "revert", 5}};
-        int tw = 46, x = w / 2 - (tw + 4) * tiles.length / 2 + 2, y = h - 34;
+        int tw = 46, x = w / 2 - (tw + 4) * tiles.length / 2 + 2, y = h - 64;
         boolean busy = v.transition() || v.vent;
         for (Object[] t : tiles) {
             int i = (int) t[2], left = AlienViews.timers[i];
@@ -94,7 +94,7 @@ final class AlienHud {
         if (left > 0) readyFor = 0; else if (readyFor == 0) { readyFor = 1; readyTick = p.tickCount; }
         boolean recent = p.tickCount - readyTick < 80 && p.tickCount >= readyTick;
         if (left > 200 && AlienViews.denied == 0 || left == 0 && !recent) return;
-        tile(g, w - 58, h - 34, 50, Inputs.keyName.apply(Action.MORPH), "morph", left, AlienViews.timerSpan[5], left == 0, false);
+        tile(g, 10, h - 34, 50, Inputs.keyName.apply(Action.MORPH), "morph", left, AlienViews.timerSpan[5], left == 0, false);
     }
 
     /** Cool, darker edges that brighten for a moment with every sound. The centre of the picture is never touched. */

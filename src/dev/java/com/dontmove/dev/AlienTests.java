@@ -109,6 +109,12 @@ public final class AlienTests {
 
     static int last(Bot b, Act a) { int n = 0; for (ActMsg m : b.received(ActMsg.class)) if (m.act() == a.ordinal()) n++; return n; }
 
+    private static software.bernie.geckolib.cache.object.GeoBone bone(software.bernie.geckolib.cache.object.GeoBone parent, String n, float x, float y, float z) {
+        var b = new software.bernie.geckolib.cache.object.GeoBone(parent, n, false, 0.0, false, false);
+        b.updatePivot(x, y, z); b.updateScale(1, 1, 1);
+        return b;
+    }
+
     public static void register() {
         // Only with a jar whose client mixins were moved to the common list: proves every injection point against the real classes.
         if (Boolean.getBoolean("dontmove.clientmixins")) DevMod.add("alien/client-mixins", t -> {
@@ -121,13 +127,23 @@ public final class AlienTests {
                 try {
                     int merged = 0;
                     for (var m : k.getDeclaredMethods()) if (m.getName().contains("dontmove$")) merged++;
-                    if (merged == 0) bad.add(c);
+                    if (merged == 0 && !c.equals("BoneMath")) bad.add(c);
                     Class.forName(k.getName(), true, k.getClassLoader());
                     t.log(c + " applied, " + merged + " merged, verified");
                 } catch (VerifyError e) { t.log(c + " " + e); bad.add(c); }
                 catch (Throwable e) { t.log(c + " applied; not initialised here: " + e.getMessage()); }
             }
             Class.forName("com.stalker.network.ClientState");
+            // the carrying arm, with the model's real joints, under a bent and turned chest
+            var chest = bone(null, "chest", 0, 37.5f, 1.8f);
+            chest.updateRotation(0.5f, 0.3f, -0.2f);
+            var upper = bone(chest, "upper", 12.2f, 41.6f, 1.6f); var elbow = bone(upper, "elbow", 12.8f, 29.6f, 1.8f); var fore = bone(elbow, "fore", 12.8f, 29.6f, 1.8f);
+            var wrist = bone(fore, "wrist", 12.6f, 17.6f, 1.6f); var hand = bone(wrist, "hand", 12.6f, 16.6f, 1.6f);
+            for (double[] to : new double[][]{{4, 24, -20}, {-4, 30, -18}, {10, 40, -16}}) {
+                com.dontmove.alien.client.ArmReach.solve(upper, elbow, fore, wrist, hand, to);
+                double[] palm = com.dontmove.alien.client.ArmReach.at(com.dontmove.alien.mixin.BoneMathAccess.boneMatrix(hand), 12.6, 16.6 - com.dontmove.alien.client.ArmReach.PALM, 1.6);
+                for (int i = 0; i < 3; i++) t.near(palm[i], to[i], 0.05, "palm reaches the captive, axis " + i);
+            }
             t.check(bad.isEmpty(), "failed " + bad);
         });
         add("t07-initial-lock", (t, r) -> {
@@ -345,6 +361,51 @@ public final class AlienTests {
             t.check(t.get(() -> Services.alien.isInVent(a.id())), "back inside");
             t.run(() -> Services.alien.forceRevert(a.player));
             t.check(t.get(() -> a.player.position()).distanceTo(new Vec3(22.5, 64, 11.5)) < 0.01 && !t.get(() -> Services.alien.isInVent(a.id())), "released beneath the opening");
+            // dying in a duct
+            t.ticks(3);
+            r.ask(a, Ask.VENT);
+            t.ticks(24);
+            t.check(t.get(() -> Services.alien.isInVent(a.id())) && t.get(() -> a.player.getY()) > 72, "human form back in the duct");
+            t.run(() -> Services.health.hurt(a.player, Hit.of(99, DamageKind.HEAT, null)));
+            t.check(t.get(() -> a.player.position()).distanceTo(new Vec3(22.5, 64, 11.5)) < 0.01, "the body is found beneath the opening");
+            t.ticks(2);
+            t.check(!t.get(() -> Services.alien.isInVent(a.id())) && t.get(() -> a.player.getForcedPose()) == null, "nothing left behind");
+        });
+
+        // The authored deck, once the station module is present: every grate must work both ways for both bodies, joined by real ducts.
+        add("real-vents", (t, r) -> {
+            t.run(() -> r.vents.addAll(r.s0.vents()));
+            if (r.vents.size() != 13) { t.log("graybox deck without vents, nothing to check"); return; }
+            Bot a = r.join("Alma", Role.ALIEN, 0.5, 64, 0.5);
+            t.ticks(2);
+            List<String> bad = new ArrayList<>();
+            for (boolean beast : new boolean[]{false, true}) {
+                if (beast) { r.clock(20000, false); t.run(() -> r.place(a, 0.5, 64, 0.5)); t.ticks(3); r.beast(a); }
+                for (StationService.Vent v : r.vents) {
+                    String n = (beast ? "creature " : "human ") + v.room();
+                    t.run(() -> r.place(a, v.exit().x, v.exit().y, v.exit().z));
+                    t.ticks(8);
+                    r.ask(a, Ask.VENT);
+                    t.ticks(24);
+                    if (!t.get(() -> Services.alien.isInVent(a.id())) || t.get(() -> a.player.getY()) < v.grate().getY() + 0.9) { bad.add(n + " cannot enter, at " + a.player.position()); continue; }
+                    if (!t.get(() -> t.level().noCollision(a.player, a.player.getBoundingBox().deflate(1e-3)))) bad.add(n + " stuck in the duct");
+                    Vec3 in = t.get(() -> a.player.position());
+                    double far = 0;
+                    for (Vec3 d : new Vec3[]{new Vec3(.25, 0, 0), new Vec3(-.25, 0, 0), new Vec3(0, 0, .25), new Vec3(0, 0, -.25)}) {
+                        t.run(() -> { r.place(a, in.x, in.y, in.z); a.walk = d; });
+                        t.ticks(14);
+                        far = Math.max(far, t.get(() -> a.player.position().distanceTo(in)));
+                        t.run(() -> a.walk = Vec3.ZERO);
+                    }
+                    if (far < 2.5) bad.add(n + " duct leads nowhere: " + far);
+                    t.run(() -> r.place(a, in.x, in.y, in.z));
+                    t.ticks(8);
+                    r.ask(a, Ask.VENT);
+                    t.ticks(beast ? 60 : 56);
+                    if (t.get(() -> Services.alien.isInVent(a.id())) || t.get(() -> a.player.position()).distanceTo(v.exit()) > 1.2) bad.add(n + " did not come out, at " + a.player.position());
+                }
+            }
+            t.check(bad.isEmpty(), String.join("; ", bad));
         });
 
         add("t13-struggle", (t, r) -> {
