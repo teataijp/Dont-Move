@@ -85,7 +85,7 @@ public final class AnimDirector {
         else if (seen.getOrDefault(id, -1) != v.actSerial) {
             seen.put(id, v.actSerial);
             c.forceAnimationReset();
-            c.setAnimationSpeed(v.act == Act.CLAW_LEFT || v.act == Act.CLAW_RIGHT ? Attack.CLAW.clipSpeed : 1);
+            c.setAnimationSpeed(v.act == Act.CLAW_LEFT || v.act == Act.CLAW_RIGHT ? Attack.CLAW.clipSpeed : v.act == Act.GRAB ? Attack.GRAB.clipSpeed : 1);
             c.setAnimation(a);
             return PlayState.CONTINUE;
         }
