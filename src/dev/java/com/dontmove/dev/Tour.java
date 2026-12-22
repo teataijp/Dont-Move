@@ -38,6 +38,7 @@ public final class Tour {
     private RealClient a, b;
     private final List<Bot> bots = new ArrayList<>();
     private int ok, skipped;
+    private boolean arrived;
 
     private Tour(TestCtx t) { this.t = t; }
 
@@ -64,6 +65,7 @@ public final class Tour {
         t.log("both clients joined, renderer " + a.state("renderer"));
         try {
             step("shuttle", this::shuttle);
+            step("arrival", () -> { DevRound.need(Services.round, "round"); t.check(arrived, "joining players start inside the shuttle"); });
             if (full) step("shuttle-activities", this::activities);
             step("host-panel", this::hostPanel);
             step("round-alien", () -> round(Set.of(a.player.getUUID()), "alien"));
@@ -88,8 +90,8 @@ public final class Tour {
             step("performance", this::performance);
             step("gl-errors", () -> { for (RealClient c : new RealClient[]{a, b}) { String g = c.state("glErrors"); t.log(c.player.getScoreboardName() + " glErrors=" + g + " heapMb=" + c.state("heapMb")); t.check(g.equals("{}"), "OpenGL errors: " + g); } });
         } finally {
-            for (RealClient c : new RealClient[]{a, b}) try { c.op("quit"); } catch (Throwable ignored) { }
-            Thread.sleep(3000);
+            for (RealClient c : new RealClient[]{a, b}) c.quit();
+            Thread.sleep(2000);
         }
         t.log("TOUR ok=" + ok + " skipped=" + skipped + " failed=" + failed);
         t.check(failed.isEmpty(), "tour steps failed: " + failed);
@@ -142,7 +144,9 @@ public final class Tour {
     private void shuttle() throws Exception {
         AABB s = t.get(() -> Services.station.shuttleBounds());
         Vec3 c = new Vec3(0, 91.5, -125);
-        t.log("bounds " + s);
+        boolean placed = t.get(() -> s.contains(a.player.position()) && s.contains(b.player.position()));
+        arrived = placed;
+        if (!placed) { t.log("players did not arrive in the shuttle, placing them"); t.run(() -> { int i = 0; for (RealClient rc : new RealClient[]{a, b}) { var x = Services.station.lobbyAnchors().get(3 * i++); DevRound.tp(rc.player, x.pos().x, x.pos().y, x.pos().z, x.yaw(), 0); } }); t.ticks(20); a.op("settle", 12000); }
         shot(a, "shuttle-first-person");
         a.op("view", "back"); a.op("settle", 8000); shot(a, "shuttle-third-person"); a.op("view", "first");
         film(b, c.add(14, 6, 18), c.add(-4, 0, -4), "shuttle-overview-a");

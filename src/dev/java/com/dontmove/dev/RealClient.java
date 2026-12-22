@@ -37,6 +37,9 @@ public final class RealClient {
         }
     }
 
+    /** Closes the client. No answer comes back, the connection goes away. */
+    public void quit() { PacketDistributor.sendToPlayer(player, new DevNet.Op(0, "quit", "")); }
+
     /** One "key=value" entry of the client's state dump, or an empty string. */
     public String state(String key) {
         for (String l : op("state").split("\n")) if (l.startsWith(key + "=")) return l.substring(key.length() + 1);

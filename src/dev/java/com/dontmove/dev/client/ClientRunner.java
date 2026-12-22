@@ -90,7 +90,7 @@ public final class ClientRunner {
         for (Pending p : List.copyOf(jobs)) {
             try {
                 String r = p.job.poll();
-                if (r != null) { jobs.remove(p); answer(p.op.id(), true, r); }
+                if (r != null) { jobs.remove(p); if (p.op.id() != 0) answer(p.op.id(), true, r); }
             } catch (Throwable t) { jobs.remove(p); DontMove.LOG.error("[DMCLIENT] {}", p.op, t); answer(p.op.id(), false, t.toString()); }
         }
     }
@@ -164,6 +164,7 @@ public final class ClientRunner {
             }
             case "shot" -> {
                 label = a[0];
+                mc.getToasts().clear();
                 long at = frameNo + 2; // two complete frames after the request
                 return () -> frameNo < at ? null : shoot(a[0]);
             }
@@ -174,7 +175,7 @@ public final class ClientRunner {
             }
             case "close" -> { mc.setScreen(null); return done("ok"); }
             case "state" -> { return done(state()); }
-            case "quit" -> { answer(0, true, "bye"); mc.stop(); return done("bye"); }
+            case "quit" -> { mc.stop(); return done("bye"); }
             default -> throw new IllegalArgumentException("unknown operation " + name);
         }
     }

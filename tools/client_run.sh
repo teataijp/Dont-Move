@@ -47,7 +47,7 @@ client Actor 91; client Camera 92; cd "$ROOT"
 
 while kill -0 $SRV 2>/dev/null; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi
-  if ! kill -0 $PID_Actor 2>/dev/null && ! kill -0 $PID_Camera 2>/dev/null; then sleep 25; break; fi
+  if ! kill -0 $PID_Actor 2>/dev/null && ! kill -0 $PID_Camera 2>/dev/null; then for i in $(seq 30); do kill -0 $SRV 2>/dev/null || break; sleep 1; done; break; fi
   if ! grep -q 'STEP ' "$OUT/server.log" && grep -hE 'Client disconnected with reason|Mod loading has failed|Preparing crash report' "$OUT"/client-*.log; then echo "CLIENT FAILED TO JOIN"; sleep 5; TIMED_OUT=1; break; fi
   sleep 2
 done
