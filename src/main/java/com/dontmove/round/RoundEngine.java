@@ -383,6 +383,15 @@ public final class RoundEngine implements RoundService {
         }
         setPhase(RoundPhase.RESULTS, RESULT_TICKS);
         Ghosts.refresh(level);
+        safe("shuttle board", () -> board(cause, all));
+    }
+
+    /** The physical previous-round board aboard the shuttle. */
+    private void board(Victory.Cause cause, List<Participant> all) {
+        String how = switch (cause) { case FINAL_OBJECTIVE -> "Every job finished"; case ALIENS_ELIMINATED -> "Every alien eliminated"; case CITIZENS_ELIMINATED -> "Every citizen eliminated"; case TIMEOUT -> "The clock ran out"; default -> "Systems trial"; };
+        List<net.minecraft.network.chat.Component> out = new ArrayList<>();
+        for (Participant p : all) out.add(net.minecraft.network.chat.Component.literal(p.name + (p.isAlien() ? " (alien)" : "") + "\t" + (p.alive ? "survived" : "lost")));
+        com.dontmove.lobby.LobbyModule.showResults(level, net.minecraft.network.chat.Component.literal(how), out);
     }
 
     // ---- death
@@ -403,12 +412,14 @@ public final class RoundEngine implements RoundService {
         q.stats.put(Stat.TICKS_SURVIVED, (double) activeTicks);
         Participant killer = hit.attacker() == null || hit.attacker().equals(id) ? null : participants.get(hit.attacker());
         if (killer != null) killer.add(killer.isAlien() ? Stat.ELIMS_ALIEN : Stat.ELIMS_CITIZEN, 1);
+        if (killer != null && q.victim != null && !q.victim.equals(killer.uuid)) killer.add(Stat.RESCUES, 1);
         Vec3 pelvis = Services.body.isRagdolled(id) ? Services.body.pelvis(id) : null;
-        Vec3 at = pelvis != null ? pelvis : p.position();
 
         safe("item drop", () -> Services.items.dropAll(p));
         safe("capture release", () -> Services.alien.release(id));
         if (q.form != Form.HUMAN) safe("form release", () -> Services.alien.forceRevert(p));
+        // Read after the release: it brings someone who died in a duct or on a ceiling down to the floor.
+        Vec3 at = pelvis != null ? pelvis : p.position();
         safe("ragdoll removal", () -> Services.body.clear(id));
         safe("task release", () -> Services.tasks.releaseAll(id));
         safe("noise flush", () -> Services.noise.flush(id));

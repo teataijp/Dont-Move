@@ -38,7 +38,7 @@ public final class Hands implements InputContext {
 
     @Override public boolean active() {
         LocalPlayer p = Minecraft.getInstance().player;
-        return p != null && PlayerClient.onStation() && !ClientState.ghost && Locomotor.normal(p) && (ClientState.phase == RoundPhase.LOBBY || ClientState.living());
+        return p != null && PlayerClient.onStation() && !ClientState.ghost && Locomotor.normal(p) && (ClientState.phase == RoundPhase.LOBBY || ClientState.living() || ClientState.role == null && com.dontmove.api.Services.station.shuttleBounds().contains(p.position()));
     }
 
     /** Another mode that owns the body, such as the pad or a panel, is in front. */

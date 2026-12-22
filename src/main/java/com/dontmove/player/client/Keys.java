@@ -36,6 +36,13 @@ public final class Keys {
 
     static void register(RegisterKeyMappingsEvent e) { OWN.values().forEach(e::register); }
 
+    static void yieldVoiceKeys(int key, int scan) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean ours = false;
+        for (var e : OWN.entrySet()) ours |= e.getValue().matches(key, scan) && !(e.getKey() == Action.MORPH && com.dontmove.client.ClientState.phase == com.dontmove.core.RoundPhase.LOBBY);
+        if (ours) for (KeyMapping k : mc.options.keyMappings) if (k.getName().startsWith("key.voice_chat") || k.getName().startsWith("key.voicechat") || k.getCategory().contains("voicechat")) while (k.consumeClick()) { }
+    }
+
     public static boolean isOurs(KeyMapping k) { return k.getKeyConflictContext() == STATION; }
 
     static KeyMapping of(Action a) {

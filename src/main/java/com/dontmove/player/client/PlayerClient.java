@@ -30,6 +30,9 @@ public final class PlayerClient {
 
         IEventBus bus = NeoForge.EVENT_BUS;
         Controls.listen(bus);
+        // Voice chat's defaults share V, G and others with ours. Ours win on the station, except V in the lobby, where morphing
+        // does nothing and the voice setup screen is exactly what people need.
+        bus.addListener((InputEvent.Key e) -> { if (onStation() && Minecraft.getInstance().screen == null) Keys.yieldVoiceKeys(e.getKey(), e.getScanCode()); });
         bus.addListener(Hud::hideVanilla);
         bus.addListener(EventPriority.HIGH, HandView::render);
         bus.addListener((LivingEvent.LivingJumpEvent e) -> { if (e.getEntity() instanceof LocalPlayer p && onStation()) Locomotor.jumped(p); });

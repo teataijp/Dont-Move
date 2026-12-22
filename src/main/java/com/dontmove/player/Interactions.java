@@ -26,7 +26,9 @@ public final class Interactions {
         if (p.isRemoved() || p.isSpectator() || !Services.station.isStation(p.level())) return false;
         UUID id = p.getUUID();
         RoundPhase phase = Services.round.phase();
-        if (phase == RoundPhase.ACTIVE ? !Services.round.isLiving(p) : phase != RoundPhase.LOBBY) return false;
+        // Late arrivals may keep playing with the shuttle's machines while a round runs without them.
+        boolean waiting = Services.round.participant(id) == null && Services.station.shuttleBounds().contains(p.position());
+        if (!waiting && (phase == RoundPhase.ACTIVE ? !Services.round.isLiving(p) : phase != RoundPhase.LOBBY)) return false;
         if (Services.round.isGhost(id) || Services.body.isRagdolled(id)) return false;
         AlienService a = Services.alien;
         if (a.isTransformed(id) || a.isCaptured(id) || a.isInVent(id)) return false;

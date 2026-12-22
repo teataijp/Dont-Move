@@ -251,14 +251,22 @@ final class Hands {
             Vec3 push = flat.scale(g == Gun.SHOTGUN ? .2 + .5 * n : .25);
             boolean alive = hurt(v, new Hit((float) r[0], g == Gun.SHOTGUN ? DamageKind.SHOTGUN : DamageKind.PISTOL, p.getUUID(), push, r[1] * 2 >= r[2]));
             if (!alive) continue;
-            if (HitShapes.creature(v)) Services.alien.stagger(v, g == Gun.SHOTGUN ? 1.5f : .6f);
+            if (HitShapes.creature(v)) rescue(p.getUUID(), v, () -> Services.alien.stagger(v, g == Gun.SHOTGUN ? 1.5f : .6f));
             else if (g == Gun.SHOTGUN) Services.body.ragdoll(v, RagdollCause.IMPACT, push.add(0, .16, 0), 0, p.getUUID());
         }
         return g.cadence;
     }
 
+    /** Credits whoever made a creature let go of somebody else. */
+    private static void rescue(@Nullable UUID by, ServerPlayer creature, Runnable blow) {
+        Participant q = Services.round.participant(creature.getUUID());
+        UUID held = q == null ? null : q.victim;
+        blow.run();
+        if (by != null && held != null && q.victim == null && !by.equals(held) && !by.equals(creature.getUUID())) Services.round.stat(by, Stat.RESCUES, 1);
+    }
+
     private static void taser(ServerPlayer v, Vec3 dir, UUID by) {
-        Services.alien.release(v.getUUID());
+        rescue(by, v, () -> Services.alien.release(v.getUUID()));
         if (Services.alien.isTransformed(v.getUUID())) Services.alien.forceRevert(v);
         Vec3 push = dir.scale(.12);
         if (!Services.body.ragdoll(v, RagdollCause.TASER, push, 60, by)) SHOCKS.put(v.getUUID(), new Shock(v, push, by, now + 60));
@@ -283,7 +291,7 @@ final class Hands {
     static void strike(ServerPlayer v, @Nullable Hit hit, Vec3 dir, double momentum, @Nullable UUID by) {
         if (hit != null && !hurt(v, hit)) return;
         if (by != null && !by.equals(v.getUUID()) && hit != null) Services.round.stat(by, Stat.HITS, 1);
-        if (HitShapes.creature(v)) { double sev = Curves.creatureSeverity(momentum); if (sev > .35) Services.alien.stagger(v, (float) sev); }
+        if (HitShapes.creature(v)) { double sev = Curves.creatureSeverity(momentum); if (sev > .35) rescue(by, v, () -> Services.alien.stagger(v, (float) sev)); }
         else if (momentum >= Curves.KNOCKDOWN) {
             Vec3 d = dir.normalize().scale(Math.min(.75, momentum * .07));
             Services.items.ejectVisible(v, d.scale(.5).add(0, .15, 0));
@@ -308,7 +316,7 @@ final class Hands {
             Vec3 push = look.scale(Math.min(.5, .1 + d.mass * .05));
             Hit hit = d.melee <= 0 ? null : new Hit(d.melee, crow ? DamageKind.CROWBAR : knife ? DamageKind.KNIFE : DamageKind.PROP_MELEE, p.getUUID(), push, false);
             if (hit != null && !hurt(t.player(), hit)) return;
-            if (HitShapes.creature(t.player())) { float sev = crow || d.mass >= 5 ? 1 : (float) Math.min(.8, d.mass * .25); if (sev > .35f) Services.alien.stagger(t.player(), sev); }
+            if (HitShapes.creature(t.player())) { float sev = crow || d.mass >= 5 ? 1 : (float) Math.min(.8, d.mass * .25); if (sev > .35f) { ServerPlayer c = t.player(); rescue(p.getUUID(), c, () -> Services.alien.stagger(c, sev)); } }
             else if (d.mass >= 6) Services.items.ejectVisible(t.player(), look.scale(.2).add(0, .15, 0));
         } else if (t.prop() != null) {
             t.prop().strike(t.end(), look.scale(Math.min(2.4, .25 + d.mass * .7)).add(0, .06, 0), d.mass > .9);
