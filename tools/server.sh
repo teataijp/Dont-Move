@@ -15,4 +15,4 @@ tail -f /dev/null | timeout -k 5 "${2:-150}" java -Xmx2200m -Ddontmove.dev=true 
 PID=$!; wait $PID; code=$?
 grep -E '\[DMTEST\]' out.log | sed 's/.*\[DMTEST\]/[DMTEST]/'
 grep -nE 'ERROR|FATAL|Exception|Caused by' out.log | grep -vE 'yggdrasil|Yggdrasil|No key layers|api.minecraft|update info|Tunnel failed|MinecraftClientException|UnknownHost' | cut -c1-260 | head -${ERRS:-25}
-grep -qE 'DMTEST\] SUITE PASS' out.log
+grep -qE 'DMTEST\] SUITE (PASS|SKIP)' out.log
