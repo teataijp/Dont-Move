@@ -4,7 +4,7 @@
   "package": "com.dontmove.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": [],
+  "client": ["CameraMixin", "GameRendererMixin", "VoiceGroupMixin", "VoiceIconMixin"],
   "injectors": {
     "defaultRequire": 1
   }
