@@ -49,6 +49,9 @@ the client half that presses keys, moves the camera and takes screenshots is `cl
     gh run watch -R teataijp/Dont-Move $(gh run list -R teataijp/Dont-Move -w client -L 1 --json databaseId --jq '.[0].databaseId')
     tools/fetch_ci.sh                                    # out-ci/SUMMARY.txt, out-ci/Actor/*.jpg, out-ci/Camera/*.jpg, logs
 
+Server fixtures run there too, without clients: write `server:scenario $(date +%s)` or `server:restart $(date +%s)` (does both boots) into
+`.github/client-run` instead.
+
 Once the workflow is on `main`: `gh workflow run client -R teataijp/Dont-Move --ref <branch> -f tour=tour/all`.
 Each run replaces branch `ci-output`. `PERF` lines are software rendering on two virtual CPUs: compare them between runs, never quote them as player frame rates.
 

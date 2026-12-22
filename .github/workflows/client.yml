@@ -6,7 +6,7 @@ on:
     paths: ['.github/client-run']
   workflow_dispatch:
     inputs:
-      tour: { description: 'tour/quick or tour/all', default: 'tour/all' }
+      tour: { description: 'tour/quick, tour/all or server:<fixture prefixes>', default: 'tour/all' }
 concurrency: { group: 'client-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: write }
 jobs:

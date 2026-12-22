@@ -2,6 +2,7 @@
 # Real dedicated server plus two real clients (software OpenGL under Xvfb), driven by the Tour fixture.
 # Needs: ./gradlew assemble devJar launchScripts, a filled libs/, xvfb, Mesa llvmpipe, ImageMagick.
 # Usage: tools/client_run.sh [tour/all|tour/quick] [max-minutes]      Output: out-ci/
+#        tools/client_run.sh server:<fixture prefixes> [max-minutes]   bots only, no clients; "server:restart" does both boots
 set -uo pipefail; cd "$(dirname "$0")/.."; ROOT=$PWD
 TOUR=${1:-tour/quick}; MAX=$((${2:-18} * 60)); W=${WIDTH:-1280}; H=${HEIGHT:-720}
 R=$ROOT/build/clientrun; OUT=$ROOT/out-ci; rm -rf "$R" "$OUT"; mkdir -p "$OUT"
@@ -11,9 +12,19 @@ prepare() { mkdir -p "$1/mods" "$1/config"; cp "$ROOT"/libs/*.jar "$ROOT"/build/
 
 voice() { mkdir -p "$1/config/voicechat"; printf 'onboarding_finished=true\nmuted=true\n' > "$1/config/voicechat/voicechat-client.properties"; }
 
+SERVER_ONLY=; case "$TOUR" in server:*) SERVER_ONLY=1; TOUR=${TOUR#server:};; esac
 prepare "$R/server"
 cd "$R/server"; echo eula=true > eula.txt; mkdir -p config/voicechat; echo "port=24454" > config/voicechat/voicechat-server.properties
 printf 'online-mode=false\nuse-native-transport=false\nlevel-type=dontmove\\:asterion\nserver-port=25565\nmax-tick-time=-1\nview-distance=10\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
+if [ -n "$SERVER_ONLY" ]; then
+  FILTERS=("$TOUR"); [ "$TOUR" = restart ] && FILTERS=(restart/a restart/b); BAD=
+  for f in "${FILTERS[@]}"; do
+    L="$OUT/server-${f//[^a-z0-9]/_}.log"
+    tail -f /dev/null | GAME_JVM="-Xmx3g -Ddontmove.dev=true -Ddontmove.test=$f" timeout -k 10 "$MAX" "$ROOT/build/launch/server.sh" --nogui > "$L" 2>&1 & SRV=$!
+    wait $SRV; grep -h '\[DMTEST\]' "$L" | sed 's/.*\[DMTEST\]/[DMTEST]/' | tee -a "$OUT/SUMMARY.txt"; grep -q 'DMTEST\] SUITE PASS' "$L" || BAD=1
+  done
+  cp -r crash-reports "$OUT/" 2>/dev/null; pkill -P $$ tail 2>/dev/null; trap - EXIT; [ -z "$BAD" ]; exit
+fi
 tail -f /dev/null | GAME_JVM="-Xmx1300m -Ddontmove.dev=true -Ddontmove.test=$TOUR" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
 SRV=$!; PIDS+=($SRV); T0=$SECONDS
 until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
