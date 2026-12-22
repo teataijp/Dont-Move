@@ -7,7 +7,7 @@ TOUR=${1:-tour/quick}; MAX=$((${2:-18} * 60)); W=${WIDTH:-1280}; H=${HEIGHT:-720
 R=$ROOT/build/clientrun; OUT=$ROOT/out-ci; rm -rf "$R" "$OUT"; mkdir -p "$OUT"
 PIDS=(); cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; sleep 2; for p in "${PIDS[@]}"; do kill -9 "$p" 2>/dev/null; done; }; trap cleanup EXIT
 
-prepare() { mkdir -p "$1/mods" "$1/config"; cp libs/*.jar build/libs/dontmove-neoforge-*.jar "$1/mods/"; printf 'earlyWindowControl = false\n' > "$1/config/fml.toml"; }
+prepare() { mkdir -p "$1/mods" "$1/config"; cp "$ROOT"/libs/*.jar "$ROOT"/build/libs/dontmove-neoforge-*.jar "$1/mods/" || exit 1; printf 'earlyWindowControl = false\n' > "$1/config/fml.toml"; }
 
 prepare "$R/server"
 cd "$R/server"; echo eula=true > eula.txt; mkdir -p config/voicechat; echo "port=24454" > config/voicechat/voicechat-server.properties
@@ -48,6 +48,7 @@ client Actor 91; client Camera 92; cd "$ROOT"
 while kill -0 $SRV 2>/dev/null; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi
   if ! kill -0 $PID_Actor 2>/dev/null && ! kill -0 $PID_Camera 2>/dev/null; then sleep 25; break; fi
+  if ! grep -q 'STEP ' "$OUT/server.log" && grep -hE 'Client disconnected with reason|Mod loading has failed|Preparing crash report' "$OUT"/client-*.log; then echo "CLIENT FAILED TO JOIN"; sleep 5; TIMED_OUT=1; break; fi
   sleep 2
 done
 free -m | tee "$OUT/memory.txt"
