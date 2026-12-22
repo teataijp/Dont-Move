@@ -140,7 +140,7 @@ final class Hands {
         if (sp < .09 || p.isCrouching() || !HitShapes.target(p) || Services.body.isRagdolled(p.getUUID())) return;
         AABB feet = p.getBoundingBox(); feet = new AABB(feet.minX, feet.minY, feet.minZ, feet.maxX, feet.minY + .6, feet.maxZ).inflate(.06, 0, .06);
         for (PropEntity e : l.getEntitiesOfClass(PropEntity.class, feet, PropEntity::solid)) {
-            PropDef d = e.def(); if (d.mass > 7 && !d.round() || e.lodged() || e.motion().horizontalDistance() > sp) continue;
+            PropDef d = e.def(); if (d.mass > 7 && !d.round() || d.use.equals("peel") || e.lodged() || e.motion().horizontalDistance() > sp) continue;
             if ((e.getX() - p.getX()) * v.x + (e.getZ() - p.getZ()) * v.z < 0) continue;
             double k = Math.min(1, 2.5 / d.mass) * (d.round() ? 1.15 : .75);
             e.strike(e.position().add(0, d.round() ? .05 : -.02, 0), new Vec3(v.x * k, d.round() ? 0 : .02, v.z * k).scale(d.mass), false);

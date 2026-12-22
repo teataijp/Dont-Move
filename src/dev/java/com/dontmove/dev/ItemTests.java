@@ -329,7 +329,7 @@ public final class ItemTests {
         g.give(a, "banana"); t.ticks(8); t.run(() -> g.act(a, ItemNet.Req.DOWN)); t.ticks(30);
         t.check(g.health.fed > .3, "food restores stamina"); t.check(t.get(() -> PropItem.def(a.player.getInventory().getSelected()).id.equals("banana_peel")), "leaves a peel");
         t.run(() -> { a.look(X, Y, Z - 6); g.act(a, ItemNet.Req.DROP); g.heal(); a.player.teleportTo(X + 4, Y, Z + 4); }); t.ticks(50);
-        Vec3 peel = t.get(() -> g.props().get(0).position()); t.run(() -> { b.player.teleportTo(peel.x, Y, peel.z - 1.5); b.walk = new Vec3(0, 0, .2); }); t.ticks(14); t.run(() -> b.walk = Vec3.ZERO);
+        Vec3 peel = t.get(() -> g.props().get(0).position()); t.run(() -> { b.player.teleportTo(peel.x, Y, peel.z - 1.5); b.walk = new Vec3(0, 0, .2); }); t.ticks(20); t.run(() -> b.walk = Vec3.ZERO);
         t.run(() -> t.log("peel " + g.props().get(0).position() + " rest " + g.props().get(0).resting() + " walker " + b.player.position() + b.player.onGround()));
         t.check(g.body.falls.size() == 1 && g.body.falls.get(0).cause() == RagdollCause.KNOCKDOWN, "slipped once " + g.body.falls);
         t.run(() -> { Services.items.clearAll(t.level()); g.heal(); a.player.teleportTo(X, Y, Z); b.player.teleportTo(X, Y, Z - 3.0); });

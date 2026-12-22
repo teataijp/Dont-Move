@@ -229,7 +229,8 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
         if (!Double.isFinite(body.x + body.y + body.z + body.vx + body.vy + body.vz + body.q.x)) { body = new PropBody(def); body.x = ox; body.y = oy; body.z = oz; done = true; }
         setPos(body.x, body.y, body.z);
         if (body.y < 40 || body.y > 200) rescue(l);
-        if (lodgedIn == null && body.speed() > .06) collideProps(l);
+        if (lodgedIn == null && body.speed() > .06) collideProps(l, ox, oy, oz);
+        if (isRemoved()) return;
         if (done) {
             asleep = true; restTicks = 0; thrower = null; throwerId = -1; touches = null;
             AABB b = getBoundingBox(); support = null;
@@ -419,19 +420,28 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
         discard();
     }
 
-    private void collideProps(ServerLevel l) {
-        AABB b = getBoundingBox();
-        for (PropEntity o : l.getEntitiesOfClass(PropEntity.class, b.inflate(.02), e -> e != this && e.solid() && e.lodgedIn == null)) {
-            double nx = o.getX() - body.x, ny = o.getY() - body.y, nz = o.getZ() - body.z, d = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    /** Swept against other loose objects, so a fast ball cannot step over a pin. */
+    private void collideProps(ServerLevel l, double ox, double oy, double oz) {
+        Vec3 from = new Vec3(ox, oy, oz), to = new Vec3(body.x, body.y, body.z);
+        double ex = body.extent(0), ey = body.extent(1), ez = body.extent(2);
+        AABB area = new AABB(from, to).inflate(ex + .02, ey + .02, ez + .02);
+        for (PropEntity o : l.getEntitiesOfClass(PropEntity.class, area, e -> e != this && e.solid() && e.lodgedIn == null)) {
+            PropBody q = o.body; if (q == null) continue;
+            double k = entry(o.getBoundingBox().inflate(ex * .92, ey * .92, ez * .92), from, to);
+            if (k > 1) continue;
+            Vec3 p = from.lerp(to, k), c = o.position();
+            double nx = c.x - p.x, ny = c.y - p.y, nz = c.z - p.z;
+            if (def.round() && Math.abs(ny) < ey + o.body.extent(1) - .05) ny *= .25; // side contact pushes sideways whatever the heights
+            double d = Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (d < 1e-4) continue;
             nx /= d; ny /= d; nz /= d;
             if (Math.abs(ny) > .85 && !def.sphere()) continue; // piles rest on the furniture, not on each other
-            PropBody q = o.body; if (q == null) continue;
             double vn = (body.vx - (o.asleep ? 0 : q.vx)) * nx + (body.vy - (o.asleep ? 0 : q.vy)) * ny + (body.vz - (o.asleep ? 0 : q.vz)) * nz;
             if (vn < .05) continue;
-            double e = Math.min(.9, def.sound.equals("pool") && o.def.sound.equals("pool") ? .92 : Math.max(def.restitution, o.def.restitution) * .8), j = (1 + e) * vn / (1 / def.mass + 1 / o.def.mass);
-            Vec3 at = new Vec3((getX() + o.getX()) / 2, (getY() + o.getY()) / 2, (getZ() + o.getZ()) / 2);
+            double e = def.sound.equals("pool") && o.def.sound.equals("pool") ? .92 : Math.min(.9, Math.max(def.restitution, o.def.restitution) * .8), j = (1 + e) * vn / (1 / def.mass + 1 / o.def.mass);
+            Vec3 at = new Vec3((p.x + c.x) / 2, (p.y + c.y) / 2, (p.z + c.z) / 2);
             body.vx -= nx * j / def.mass; body.vy -= ny * j / def.mass; body.vz -= nz * j / def.mass;
+            if (def.mass < o.def.mass * 1.5) { body.x = p.x; body.y = p.y; body.z = p.z; setPos(p); }
             o.strike(at, new Vec3(nx * j, ny * j, nz * j), false);
             if (o.isRemoved()) continue;
             o.crash(l, vn, at, null); crash(l, vn, at, null);
@@ -445,8 +455,8 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
     private boolean special(ServerLevel l) {
         switch (def.use) {
             case "peel" -> {
-                if (asleep && tickCount % 2 == 0 && tickCount > soundAt + 25) for (ServerPlayer p : l.players()) {
-                    if (p.distanceToSqr(this) > 4 || !HitShapes.target(p) || p.isCrouching() || !p.onGround() || Services.body.isRagdolled(p.getUUID())) continue;
+                if (tickCount % 2 == 0 && tickCount > soundAt + 25 && body.speed() < .08) for (ServerPlayer p : l.players()) {
+                    if (p.distanceToSqr(this) > 4 || !HitShapes.target(p) || p.isCrouching() || p.getY() > getY() + .2 || Services.body.isRagdolled(p.getUUID())) continue;
                     Vec3 v = HitShapes.velocity(p); double s = v.horizontalDistance();
                     if (s < .12 || !p.getBoundingBox().inflate(0, .1, 0).intersects(getBoundingBox())) continue;
                     soundAt = tickCount;

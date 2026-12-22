@@ -95,8 +95,10 @@ final class Items implements ItemService {
         arms.add("knife"); arms.add("crowbar");
         List<Anchor> spots = shuffled(Services.station.weaponAnchors(), r);
         for (int i = 0; i < arms.size(); i++) {
-            Anchor a = i < spots.size() ? spots.get(i) : somewhere(level, Room.values()[r.nextInt(Room.values().length)], r);
-            place(level, a, stack(arms.get(i), r), r);
+            PropDef d = Props.get(arms.get(i)); Anchor a = null;
+            for (int k = 0; k < spots.size() && a == null; k++) if (fits(level, spots.get(k), d)) a = spots.remove(k);
+            if (a == null) a = spots.isEmpty() ? somewhere(level, Room.values()[r.nextInt(Room.values().length)], r) : spots.remove(0);
+            place(level, a, stack(d.id, r), r);
         }
         props(level, shuffled(Services.station.propAnchors(), r), r);
     }
@@ -113,28 +115,42 @@ final class Items implements ItemService {
         // every object of the roster appears at least once when there is room, preferably at home
         for (PropDef d : shuffled(defs, r)) {
             int at = -1;
-            for (int i = 0; i < spots.size() && at < 0; i++) if (spots.get(i) != null && d.weightIn(spots.get(i).room()) > 0) at = i;
+            for (int i = 0; i < spots.size() && at < 0; i++) if (spots.get(i) != null && d.weightIn(spots.get(i).room()) > 0 && fits(level, spots.get(i), d)) at = i;
             if (at >= 0) { place(level, spots.get(at), stack(d.id, r), r); spots.set(at, null); }
         }
         for (Anchor a : spots) {
             if (a == null) continue;
             int sum = 0; for (PropDef d : defs) sum += d.weightIn(a.room());
-            PropDef pick = defs.get(r.nextInt(defs.size()));
-            if (sum > 0) { int v = r.nextInt(sum); for (PropDef d : defs) if ((v -= d.weightIn(a.room())) < 0) { pick = d; break; } }
+            PropDef pick = null;
+            for (int t = 0; t < 8 && (pick == null || !fits(level, a, pick)); t++) {
+                pick = defs.get(r.nextInt(defs.size()));
+                if (sum > 0) { int v = r.nextInt(sum); for (PropDef d : defs) if ((v -= d.weightIn(a.room())) < 0) { pick = d; break; } }
+            }
             place(level, a, stack(pick.id, r), r);
         }
+    }
+
+    /** Tall tools and long guns lie down; everything else stands the way it was modelled. */
+    private static Quaterniond pose(PropDef d, float yaw) {
+        Quaterniond q = Hands.facing(yaw, 0);
+        boolean lie = !d.upright && !d.sphere() && (d.gun() || d.half[1] > 1.6 * Math.max(d.half[0], d.half[2]) && d.h(1) > .3);
+        return lie ? q.mul(new Quaterniond().rotationXYZ(0, 0, Math.PI / 2)) : q;
+    }
+
+    private static double extent(PropDef d, Quaterniond q, int axis) { return PropBody.extent(q, new double[]{d.h(0), d.h(1), d.h(2)}, axis, d.cylAxis(), d.sphere()); }
+
+    /** Room for the object on this shelf or table, ignoring small overhangs. */
+    private static boolean fits(ServerLevel level, Anchor a, PropDef d) {
+        Quaterniond q = pose(d, a.yaw()); Vec3 p = a.pos(); double x = extent(d, q, 0) * .7, y = extent(d, q, 1) * 2, z = extent(d, q, 2) * .7;
+        level.getChunkAt(BlockPos.containing(p));
+        return level.noBlockCollision(null, new AABB(p.x - x, p.y + .02, p.z - z, p.x + x, p.y + y, p.z + z));
     }
 
     private static void place(ServerLevel level, Anchor a, ItemStack s, SplittableRandom r) {
         PropDef d = PropItem.def(s);
         if (d == null) return;
-        float yaw = a.yaw() + (float) (r.nextDouble() * 70 - 35);
-        Quaterniond q = Hands.facing(yaw, 0);
-        // tall tools and long guns lie down; everything else stands the way it was modelled
-        boolean lie = !d.upright && !d.sphere() && (d.gun() || d.half[1] > 1.6 * Math.max(d.half[0], d.half[2]) && d.h(1) > .3);
-        if (lie) q.mul(new Quaterniond().rotationXYZ(0, 0, Math.PI / 2));
-        double[] h = {d.h(0), d.h(1), d.h(2)};
-        Vec3 at = a.pos().add(0, PropBody.extent(q, h, 1, d.cylAxis(), d.sphere()) + .002, 0);
+        Quaterniond q = pose(d, a.yaw() + (float) (r.nextDouble() * 70 - 35));
+        Vec3 at = a.pos().add(0, extent(d, q, 1) + .002, 0);
         level.getChunkAt(BlockPos.containing(at));
         PropEntity e = PropEntity.create(level, at, s, q, Vec3.ZERO, Vec3.ZERO, null);
         if (e != null && !d.round()) e.sleepNow(); // unsupported ones wake at their first support check

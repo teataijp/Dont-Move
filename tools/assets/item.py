@@ -50,7 +50,7 @@ def display(m, d):
         return {'rotation': r4(rot), 'translation': r4(t), 'scale': [round(s, 4)] * 3}
     a, extra, fp, frot = STYLES[d['style']]
     rot = (90 - a + extra[0], extra[1], extra[2]); R = euler(*rot); g = np.array(d['grip'], float)
-    tp = np.array([0, -2, 1.7]) - R @ (g - 8)
+    tp = np.array([0, -2, 1.7 if d['style'] in SHAFT or d['style'].startswith('carry') or d['style'] == 'jug' else -1.3]) - R @ (g - 8)
     R1 = euler(*frot); f = np.array(fp) * 16 - np.array([.56, -.52, -.72]) * 16 - R1 @ (g - 8)
     third = {'rotation': r4(rot), 'translation': r4(tp), 'scale': [1, 1, 1]}
     first = {'rotation': r4(frot), 'translation': r4(np.clip(f, -80, 80)), 'scale': [1, 1, 1]}
