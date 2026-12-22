@@ -44,7 +44,7 @@ void main() {
     if (uOn.z > 0.5) c += vec3(1.0, 0.93, 0.82) * textureLod(uShafts, uv, 0.0).r * mix(0.35, 1.0, world);
     c += textureLod(uBloom, uv, 0.0).rgb * uBloomAmt;
     float avg = clamp(texelFetch(uAdapt, ivec2(0), 0).r, 0.02, 0.7);
-    c *= clamp(pow(0.20 / avg, 0.18), 0.88, 1.14) * 0.94 * uBright;
+    c *= clamp(pow(0.20 / avg, 0.18), 0.88, 1.05) * 0.84 * uBright;
     c = toSrgb(grade(c));
     o = vec4(c, lum(c));
 }

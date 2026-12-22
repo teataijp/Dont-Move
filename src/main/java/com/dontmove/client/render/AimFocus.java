@@ -24,7 +24,7 @@ final class AimFocus {
 
     static void frame(LocalPlayer p) {
         if (held <= 3 || PostFx.focusRequested()) return;
-        if (firearm(p.getMainHandItem())) PostFx.focus(distance, .45f, .55f); else PostFx.focus(1.1f, .9f, .85f);
+        if (firearm(p.getMainHandItem())) PostFx.focus(distance, .45f, .55f); else PostFx.focus(1.1f, .25f, .85f);
     }
 
     private static boolean firearm(ItemStack s) {

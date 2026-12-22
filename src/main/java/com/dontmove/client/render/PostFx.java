@@ -29,17 +29,18 @@ public final class PostFx {
     // depth of field request, eased
     private static float focusDistance = 8, focusSharp = .3f, focusWanted, focusAmount;
     private static long focusUntil, lastFrame;
+    private static boolean focusFresh; // asked for since the last processed frame, so slow frames never drop it
 
     /**
      * Requests depth of field for the next moment; call every frame while inspecting, aiming or reading close machinery.
-     * sharp is the relative range around distance that stays in focus, strength 0..1.
+     * sharp is the relative range around distance that stays in focus (0.1 shallow to 0.6 deep), strength 0..1.
      */
     public static void focus(float distance, float sharp, float strength) {
         float d = Math.max(.3f, distance);
         focusDistance = focusAmount < .05f ? d : focusDistance + (d - focusDistance) * .18f;
-        focusSharp = sharp; focusWanted = Math.max(0, Math.min(1, strength)); focusUntil = System.nanoTime() + 120_000_000L;
+        focusSharp = sharp; focusWanted = Math.max(0, Math.min(1, strength)); focusUntil = System.nanoTime() + 120_000_000L; focusFresh = true;
     }
-    static boolean focusRequested() { return System.nanoTime() < focusUntil; }
+    static boolean focusRequested() { return focusFresh || System.nanoTime() < focusUntil; }
 
     private static boolean active() {
         return !failed && VisualConfig.get().effects && Compat.onStation() && !Compat.shaderPack();
@@ -93,6 +94,7 @@ public final class PostFx {
         float dt = lastFrame == 0 ? 1 : Math.min(.25f, (now - lastFrame) / 1e9f);
         lastFrame = now;
         focusAmount += ((focusRequested() && cfg.depthOfField ? focusWanted : 0) - focusAmount) * (1 - (float) Math.exp(-dt * 11));
+        focusFresh = false;
         float time = (now / 1_000_000L % 3_600_000L) / 1000f;
         int color = main.getColorTextureId(), raw = main.getDepthTextureId(), lin = p.linear.tex, w = p.w, h = p.h;
 
@@ -139,7 +141,7 @@ public final class PostFx {
             p.fresh = false;
 
             boolean dof = focusAmount > .02f;
-            if (dof) { p.dof.bind(); common(p.program("dof.fsh", "TAPS " + q.dof), p, time).tex("uLin", lin).tex("uColor", color).set("uFocus", focusDistance, focusSharp, focusAmount); Gl.fullscreen(); }
+            if (dof) { p.dof.bind(); common(p.program("dof.fsh", "TAPS " + q.dof), p, time).tex("uLin", lin).tex("uColor", color).tex("uRawDepth", raw).set("uFocus", focusDistance, focusSharp, focusAmount); Gl.fullscreen(); }
 
             p.graded.bind();
             common(p.program("compose.fsh"), p, time).tex("uColor", color).tex("uLin", lin).tex("uAo", p.ao == null ? p.luma.tex : p.ao.tex).tex("uSsr", p.ssrA.tex).tex("uBloom", prev.tex)

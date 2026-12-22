@@ -11,6 +11,8 @@ import org.joml.Vector3f;
 
 /** dontmove:orbit. No clouds, weather or fog, a custom sky and a flicker-free interior light curve. */
 public final class OrbitEffects extends DimensionSpecialEffects {
+    private boolean adapted;
+
     public OrbitEffects() { super(Float.NaN, false, SkyType.NONE, false, false); }
 
     @Override public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) { return color; }
@@ -18,6 +20,7 @@ public final class OrbitEffects extends DimensionSpecialEffects {
     @Override public float[] getSunriseColor(float time, float partial) { return null; }
 
     @Override public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f modelView, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
+        if (!adapted) { adapted = true; VisualConfig.get().adaptTo(com.mojang.blaze3d.platform.GlUtil.getRenderer()); }
         SkyRenderer.render(level, partial, modelView, camera, projection);
         return true;
     }

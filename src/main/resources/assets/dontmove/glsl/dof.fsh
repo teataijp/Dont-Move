@@ -1,6 +1,7 @@
 #version 150
 #include "common.glsl"
 #include "coc.glsl"
+#include "hand.glsl"
 uniform sampler2D uLin, uColor;
 in vec2 uv; out vec4 o;
 #ifndef TAPS
@@ -15,7 +16,8 @@ void main() {
         float r = sqrt((float(i) + 0.5) / float(TAPS)), th = a + float(i) * 2.39996323;
         vec2 q = uv + vec2(cos(th), sin(th)) * asp * r * c * 0.011;
         float qd = textureLod(uLin, q, 0.0).r;
-        float k = qd < d - 0.5 ? coc(qd) : 1.0; // sharp foreground must not smear outwards
+        float k = qd < d - 0.5 ? coc(qd) : 1.0; // sharp foreground must not smear outwards, nor the hand
+        k *= 1.0 - handAt(q, qd);
         vec3 s = textureLod(uColor, q, 0.0).rgb;
         sum += toLin(s) * (1.0 + 2.0 * glowKey(s)) * k; w += k;
     }

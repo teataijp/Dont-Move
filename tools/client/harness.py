@@ -88,7 +88,7 @@ def post(main, P, V, preset='high', focus=None, time=3.0, hand=True, scale=None)
         for i in range(2): x = T(W // 4, H // 4, 1); run(prog('up.fsh'), x, {'uTex': shT.t, 'uBase': soft.t}, uPx=((i * 3 + 2) / (W // 4), (i * 3 + 2) / (H // 4)), uMix=1.0); shT = x
     l0 = T(1, 1, 1); run(prog('luma.fsh'), l0, {'uSoft': soft.t}, **com); ad = T(1, 1, 1); run(prog('adapt.fsh'), ad, {'uNow': l0.t, 'uPrev': l0.t}, uRate=1.0)
     d = T(W // 2, H // 2); F = focus or (1, 1, 0)
-    if focus: run(prog('dof.fsh', ['TAPS %d' % max(dof, 10)]), d, {'uLin': lin.t, 'uColor': main.t}, uFocus=F, **com)
+    if focus: run(prog('dof.fsh', ['TAPS %d' % max(dof, 10)]), d, {'uLin': lin.t, 'uColor': main.t, 'uRawDepth': main.d}, uFocus=F, **com)
     c = T(W, H, dt='f1'); run(prog('compose.fsh'), c, {'uColor': main.t, 'uLin': lin.t, 'uAo': aoT.t, 'uSsr': ssrT.t, 'uBloom': prev.t, 'uWide': ups[0].t, 'uShafts': shT.t, 'uAdapt': ad.t, 'uDof': d.t, 'uRawDepth': main.d},
         uBloomAmt=.6, uBright=1.0, uOn=(float(ao > 0), 1.0, float(bool(on)), float(bool(focus))), uFocus=F, **com)
     f = T(W, H, dt='f1')

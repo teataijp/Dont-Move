@@ -28,8 +28,8 @@ void main() {
     if (k < 0.012) return;
     vec3 r = reflect(v, n);
     // Fallback probe: the softened frame where a room-sized mirror ray would land.
-    vec3 far = p + r * 9.0;
-    vec2 fq = far.z < -0.2 ? project(far) : vec2(uv0.x, 1.0 - uv0.y);
+    vec3 land = p + r * 9.0;
+    vec2 fq = land.z < -0.2 ? project(land) : vec2(uv0.x, 1.0 - uv0.y);
     fq = clamp(fq, vec2(0.04), vec2(0.96));
     vec3 col = toLin(textureLod(uSoft, fq, 0.0).rgb) * 0.75;
     float dist = 9.0;

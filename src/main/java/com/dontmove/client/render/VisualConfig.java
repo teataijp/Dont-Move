@@ -25,6 +25,8 @@ public final class VisualConfig {
     }
 
     public Preset preset = Preset.BALANCED;
+    /** False until the player picks a preset; until then software renderers start on PERFORMANCE. */
+    public boolean presetChosen;
     public boolean effects = true, aberration = true, flare = true, depthOfField = true;
     public float shake = 1, grain = 1, bloom = 1, brightness = 1;
     public boolean guideSeen;
@@ -38,11 +40,21 @@ public final class VisualConfig {
             catch (Exception e) { DontMove.LOG.warn("Visual settings unreadable, using defaults: {}", e.toString()); }
             if (instance == null) instance = new VisualConfig();
             instance.sanitize();
+            // Automated runs: -Ddontmove.visuals=off|performance|balanced|high|cinematic
+            String forced = System.getProperty("dontmove.visuals", "").toUpperCase(java.util.Locale.ROOT);
+            if (forced.equals("OFF")) instance.effects = false;
+            for (Preset p : Preset.values()) if (p.name().equals(forced)) { instance.preset = p; instance.presetChosen = true; }
         }
         return instance;
     }
 
     private static Path path() { return FMLPaths.CONFIGDIR.get().resolve("dontmove-visuals.json"); }
+
+    /** Called with the driver's name once a GL context is certain. */
+    void adaptTo(String renderer) {
+        String r = renderer == null ? "" : renderer.toLowerCase(java.util.Locale.ROOT);
+        if (!presetChosen && (r.contains("llvmpipe") || r.contains("softpipe") || r.contains("swiftshader") || r.contains("gdi generic") || r.contains("basic render"))) preset = Preset.PERFORMANCE;
+    }
 
     void sanitize() {
         if (preset == null) preset = Preset.BALANCED;

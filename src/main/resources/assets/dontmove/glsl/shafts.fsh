@@ -8,9 +8,9 @@ in vec2 uv; out vec4 o;
 #endif
 void main() {
     vec2 dir = uSun.xy - uv;
-    float asp = uTan.x / uTan.y, near = length(dir * vec2(asp, 1.0));
+    float asp = uTan.x / uTan.y, gap = length(dir * vec2(asp, 1.0));
     float j = ign(floor(gl_FragCoord.xy)), s = 0.0, w = 0.0;
-    vec2 span = dir * min(1.0, 0.85 / max(near, 1e-3));
+    vec2 span = dir * min(1.0, 0.85 / max(gap, 1e-3));
     for (int i = 0; i < STEPS; i++) {
         float f = (float(i) + j) / float(STEPS), k = 1.0 - f * 0.55;
         vec2 q = uv + span * f;

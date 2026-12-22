@@ -27,7 +27,7 @@ public final class VisualScreen extends Screen {
             VisualConfig.Preset p = all[i];
             boolean narrow = q < 84;
             addRenderableWidget(new UiButton(x + (narrow ? i % 2 * (half + gap) : i * (q + gap)), y + (narrow ? i / 2 * step : 0), narrow ? half : q, bh,
-                    Component.translatable("dontmove.visuals.preset." + p.name().toLowerCase(java.util.Locale.ROOT)), () -> cfg.preset == p, () -> { cfg.preset = p; PostFx.reload(); cfg.save(); }));
+                    Component.translatable("dontmove.visuals.preset." + p.name().toLowerCase(java.util.Locale.ROOT)), () -> cfg.preset == p, () -> { cfg.preset = p; cfg.presetChosen = true; PostFx.reload(); cfg.save(); }));
         }
         y += q < 84 ? step * 2 : step;
         noteY = y; y += 22;

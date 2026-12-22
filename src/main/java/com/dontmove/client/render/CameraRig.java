@@ -14,7 +14,7 @@ public final class CameraRig {
      * The impulse arguments are consumed (added on top of what is still decaying). body false keeps only shake and recoil.
      */
     public void step(float dt, float addShake, float addKickP, float addKickY, float addRoll, float landing, float side, float forwardAccel, boolean body, float intensity) {
-        dt = Math.max(0, Math.min(dt, .1f));
+        dt = Math.max(0, Math.min(num(dt), .1f)); addShake = num(addShake); landing = num(landing);
         time += dt;
         shake = Math.max(shake, Math.min(2, addShake)) * (float) Math.exp(-dt * 4.2);
         if (shake < .002f) shake = 0;
@@ -47,5 +47,6 @@ public final class CameraRig {
         return h(i, seed) + (h(i + 1, seed) - h(i, seed)) * f;
     }
     private static float h(int i, int s) { int n = i * 374761393 + s * 668265263; n = (n ^ n >>> 13) * 1274126177; return ((n ^ n >>> 16) & 0xFFFF) / 32767.5f - 1; }
+    private static float num(float v) { return Float.isFinite(v) ? v : 0; }
     private static float clamp(float v, float m) { return v != v ? 0 : Math.max(-m, Math.min(m, v)); }
 }
