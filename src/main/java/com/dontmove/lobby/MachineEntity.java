@@ -30,7 +30,7 @@ public final class MachineEntity extends BlockEntity {
         if (!machine.dirty) return;
         machine.dirty = false;
         LobbyNet.State packet = null;
-        for (ServerPlayer p : l.players()) if (p.blockPosition().distSqr(worldPosition) < 96 * 96) {
+        for (ServerPlayer p : l.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(worldPosition), false)) {
             if (packet == null) packet = new LobbyNet.State(worldPosition, bytes());
             Net.to(p, packet);
         }
