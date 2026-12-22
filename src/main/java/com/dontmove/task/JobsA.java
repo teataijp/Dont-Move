@@ -347,6 +347,7 @@ final class JobsA {
     static final class CargoJob extends Job {
         final Puzzles.Cargo puzzle = Puzzles.cargo(r);
         final int[] out = new int[6], on = {-1, -1, -1};
+        final net.minecraft.world.phys.Vec3[] still = new net.minecraft.world.phys.Vec3[3];
         final Fix[] pad = new Fix[3];
         final Fix shelf, manifest;
 
@@ -377,14 +378,41 @@ final class JobsA {
             int i = TaskItems.data(held).getInt("i");
             if (i != puzzle.pads()[f.index]) return bad(p, f, "wrong_parcel");
             take(p, held);
-            on[f.index] = i;
-            f.put("p", shelf.get("v" + i)).put("s", puzzle.parcels()[i].serial());
-            show();
-            good(p, f, "crate_lock", PLACE);
-            if (on[0] >= 0 && on[1] >= 0 && on[2] >= 0) complete();
+            credit(p);
+            m.work(p, PLACE);
+            lock(f, i);
             return true;
         }
-        @Override public void tick() { boolean c = false; for (int i = 0; i < 6; i++) if (out[i] > 0 && --out[i] == 0) c = true; if (c) show(); }
+        @Override public void tick() {
+            boolean c = false;
+            for (int i = 0; i < 6; i++) if (out[i] > 0 && --out[i] == 0) c = true;
+            if (c) show();
+            if (level.getGameTime() % 10 == 0) for (Fix f : pad) if (on[f.index] < 0) resting(f);
+        }
+        /** The right crate counts however it got there: also one that was dropped or thrown and has come to rest on its pad. */
+        private void resting(Fix f) {
+            net.minecraft.world.phys.Vec3 was = still[f.index], now = null;
+            for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, f.entity == null ? f.kind.bounds(f.yaw).move(f.pos) : f.entity.getBoundingBox())) {
+                ItemStack s = e.getPickResult();
+                if (s == null || e.isRemoved() || !TaskItems.is(s, TaskItems.PARCEL) || TaskItems.data(s).getInt("i") != puzzle.pads()[f.index]) continue;
+                now = e.position();
+                if (was == null || was.distanceToSqr(now) > 1e-4) continue;
+                e.discard();
+                still[f.index] = null;
+                lock(f, puzzle.pads()[f.index]);
+                return;
+            }
+            still[f.index] = now;
+        }
+        private void lock(Fix f, int i) {
+            on[f.index] = i;
+            f.put("p", shelf.get("v" + i)).put("s", puzzle.parcels()[i].serial());
+            f.state.putInt("good", (int) level.getGameTime());
+            f.put("n", f.get("n") + 1);
+            sound(f, "crate_lock", 0.7f, 1);
+            show();
+            if (on[0] >= 0 && on[1] >= 0 && on[2] >= 0) complete();
+        }
         @Override public CompoundTag clue(Fix f) {
             if (f != manifest) return null;
             CompoundTag t = new CompoundTag();

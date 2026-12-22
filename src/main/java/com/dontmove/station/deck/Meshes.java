@@ -220,12 +220,21 @@ public final class Meshes {
         for (int s = -1; s <= 1; s += 2) out.quad(rx * (s * (w / 2 - k / 2) - k / 2) + nx * .02, h / 2, rz * (s * (w / 2 - k / 2) - k / 2) + nz * .02, rx * k, 0, rz * k, 0, -h, 0, edge, null, GLOW);
     }
     private static int light(int rgb, double k) { int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255; return 0xFF000000 | (int) (r + (255 - r) * k) << 16 | (int) (g + (255 - g) * k) << 8 | (int) (b + (255 - b) * k); }
-    public static void sign(int room, int rot, Sink out) {
+    /** open: unfinished tasks in that room, done: finished ones. Rooms without a task show their name only. */
+    public static void sign(int room, int rot, int open, int done, Sink out) {
         Room r = Room.values()[Math.floorMod(room, Room.values().length)]; String s = r.title.toUpperCase(java.util.Locale.ROOT); double px = Math.min(.095, 6.0 / (s.length() * 6));
         plate(s.length() * 6 * px + .5, .96, rot * 15, light(r.color, 0), out); text(s, px, rot * 15, .03, light(r.color, .45), out);
+        if (open + done > 0) tag(open > 0 ? "TASK OPEN" : "TASK DONE", .05, -.76, rot, open > 0 ? 0xFFFF4B62 : 0xFF52F08A, out);
     }
-    public static void clock(int seconds, int rot, Sink out) {
+    /** A small plate hanging dy below a sign or clock. */
+    private static void tag(String s, double px, double dy, int rot, int color, Sink out) {
+        Sink low = (x, y, z, ax, ay, az, bx, by, bz, c, tex, mode) -> out.quad(x, y + dy, z, ax, ay, az, bx, by, bz, c, tex, mode);
+        plate(s.length() * 6 * px + .3, .5, rot * 15, color, low); text(s, px, rot * 15, .03, color, low);
+    }
+    /** Time left, and how many of the shared tasks are finished when there are any. */
+    public static void clock(int seconds, int rot, int done, int total, Sink out) {
         seconds = Math.max(0, seconds); String s = seconds < 0 ? "0:00" : seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
         plate(2.5, 1, rot * 15, 0xFF4FE3F5, out); text(s, .1, rot * 15, .03, seconds <= 60 && seconds > 0 ? 0xFFFFB45A : 0xFFDDF8FF, out);
+        if (total > 0) tag("TASKS " + done + " OF " + total, .05, -.78, rot, done == total ? 0xFF52F08A : 0xFFDDF8FF, out);
     }
 }
