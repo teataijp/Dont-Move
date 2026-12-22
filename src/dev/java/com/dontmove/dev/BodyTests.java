@@ -156,7 +156,7 @@ public final class BodyTests {
             Vec3 start = w.at(a);
             t.check(w.limp(a, RagdollCause.VOLUNTARY, new Vec3(0.5, 0.35, 0.1), 0, null), "collapsed");
             t.ticks(4);
-            t.check(w.pelvis(a).distanceTo(w.at(a).add(0, 0.3, 0)) < 1e-6, "hidden player travels with the pelvis");
+            t.check(t.get(() -> Services.body.pelvis(a.id()).distanceTo(a.player.position().add(0, 0.3, 0))) < 1e-6, "hidden player travels with the pelvis");
             t.check(t.get(() -> a.player.getBoundingBox().getYsize()) < 0.61, "low hitbox while limp");
             // a client that still believes it stands at the launch point may look around, nothing more
             var stale = new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot(X + start.x, Y, Z, 77, 10, true);
