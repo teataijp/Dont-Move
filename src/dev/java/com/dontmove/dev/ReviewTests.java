@@ -201,6 +201,7 @@ public final class ReviewTests {
                 for (int tick = 0; tick < 1500 && t.get(() -> Services.round.roundId() == id && Services.round.phase() != RoundPhase.LOBBY); tick++) {
                     int now = tick;
                     t.run(() -> {
+                        if (Services.round.phase() == RoundPhase.LOBBY) return; // the server ticks on between two calls
                         for (int i = 0; i < bots.size(); i++) {
                             Bot b = bots.get(i);
                             if (b.player.hasDisconnected()) { if (r.nextInt(80) == 0) bots.set(i, Bot.join(t.server, "Mad" + i)); continue; }
@@ -216,7 +217,11 @@ public final class ReviewTests {
                 settle(t);
                 t.run(() -> {
                     for (Entity e : t.level().getAllEntities()) t.check(!(e instanceof PropEntity || e instanceof CorpseEntity || e instanceof TaskFixture) || e.isRemoved(), "left behind: " + e);
-                    for (ServerPlayer p : t.level().players()) { t.check(!Services.alien.isTransformed(p.getUUID()) && !Services.alien.isCaptured(p.getUUID()) && !Services.alien.isInVent(p.getUUID()) && !Services.body.isRagdolled(p.getUUID()), "stuck state " + p); }
+                    for (ServerPlayer p : t.level().players()) {
+                        UUID u = p.getUUID();
+                        String stuck = (Services.alien.isTransformed(u) ? "transformed " : "") + (Services.alien.isCaptured(u) ? "captured " : "") + (Services.alien.isInVent(u) ? "in a duct " : "") + (Services.body.isRagdolled(u) ? "limp " : "");
+                        t.check(stuck.isEmpty(), p.getScoreboardName() + " is still " + stuck);
+                    }
                 });
             }
         } finally { t.run(() -> t.server.tickRateManager().stopSprinting()); }
