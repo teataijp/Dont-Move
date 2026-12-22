@@ -12,7 +12,24 @@
     "StalkerNetworkMixin",
     "StalkerNoiseMixin"
   ],
-  "client": [],
+  "client": [
+    "BoneFrameMixin",
+    "BoneMathAccess",
+    "BoneVisibilityMixin",
+    "ClapperAnimatableMixin",
+    "ClapperModelMixin",
+    "ClientEntityMixin",
+    "ClientLivingMixin",
+    "ClientTravelMixin",
+    "RopeMixin",
+    "StalkerCameraMixin",
+    "StalkerClientEventsMixin",
+    "StalkerClientStateMixin",
+    "StalkerMorphMixin",
+    "StalkerVisionMixin",
+    "TailPhysicsMixin",
+    "TongueAccess"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

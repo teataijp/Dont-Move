@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -165,7 +166,7 @@ public final class AlienServer implements AlienService {
         if (t < MorphRules.TRANSITION) return;
         if (c.form == Form.MORPHING) {
             Vec3 at = settle(p, c.inVent ? AlienBody.Mode.VENT : AlienBody.Mode.STAND);
-            if (at != null && at.distanceToSqr(p.position()) > 0.01) p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot());
+            if (at != null && at.distanceToSqr(p.position()) > 0.01) sync(p, at);
             form(c, Form.CREATURE);
             part.minStayUntil = now + cfg().ticks(Setting.MIN_CREATURE);
         } else {
@@ -467,7 +468,7 @@ public final class AlienServer implements AlienService {
         if (v.hasDisconnected() || !Services.round.isLiving(v)) return;
         Vec3 at = v.position();
         if (!v.level().noCollision(v, Vents.box(at, 0.598, 1.798))) at = h.by.p.position();
-        v.connection.teleport(at.x, at.y, at.z, v.getYRot(), v.getXRot());
+        sync(v, at);
         if (thrown != null && !Services.body.ragdoll(v, RagdollCause.THROWN, thrown, 0, h.by.id)) { v.setDeltaMovement(thrown); v.hurtMarked = true; }
     }
 
@@ -510,7 +511,7 @@ public final class AlienServer implements AlienService {
         if (part != null && part.locomotion == Locomotion.SURFACE) part.locomotion = Locomotion.NORMAL;
         p.refreshDimensions();
         motion(c, true, s.feet());
-        p.connection.teleport(s.feet().x, s.feet().y, s.feet().z, p.getYRot(), p.getXRot());
+        sync(p, s.feet());
         Vector3d n = s.basis.up;
         p.setDeltaMovement(forced ? Vec3.ZERO : new Vec3(n.x * 0.22, n.y * 0.12, n.z * 0.22));
         p.hurtMarked = true;
@@ -537,7 +538,7 @@ public final class AlienServer implements AlienService {
             p.refreshDimensions();
             p.resetFallDistance();
             motion(c, false, s.feet());
-            if (m.claim().distanceTo(s.feet()) > 0.5) p.connection.teleport(s.feet().x, s.feet().y, s.feet().z, p.getYRot(), p.getXRot());
+            if (m.claim().distanceTo(s.feet()) > 0.5) sync(p, s.feet());
             return;
         }
         double drift = m.claim().distanceTo(s.feet());
@@ -649,7 +650,7 @@ public final class AlienServer implements AlienService {
         pose(c, p);
         p.refreshDimensions();
         motion(c, true);
-        p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot());
+        sync(p, at);
         if (path.kind() == VentPath.Kind.DROP) { act(c, Act.LAND); sfx(p, "land", 1); c.recover = c.hold == null ? 6 : 0; }
         timers(c, false);
     }
@@ -682,7 +683,7 @@ public final class AlienServer implements AlienService {
         c.tailVent = -1;
         act(c, Act.CANCEL);
         leaveDuct(c, p);
-        if (v != null && !p.hasDisconnected()) p.connection.teleport(v.exit().x, v.exit().y, v.exit().z, p.getYRot(), p.getXRot());
+        if (v != null && !p.hasDisconnected()) sync(p, v.exit());
         else if (v != null) p.setPos(v.exit());
     }
 
@@ -723,6 +724,9 @@ public final class AlienServer implements AlienService {
                 : MorphRules.revertAt(part.minStayUntil, part.attackLockUntil, part.damageLockUntil)) - now);
         Net.to(c.p, new TimersMsg(left, denied));
     }
+
+    /** Moves the client as well, without touching where it looks. */
+    private static void sync(ServerPlayer p, Vec3 at) { p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot(), EnumSet.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT)); }
 
     private static void act(Creature c, Act a) { Net.level(c.p.serverLevel(), new ActMsg(c.id, (byte) a.ordinal())); }
     private static void sfx(ServerPlayer p, String name, float volume) { Sfx.play(p.level(), p.position().add(0, 1, 0), "alien." + name, volume, 0.94f + p.getRandom().nextFloat() * 0.12f); }

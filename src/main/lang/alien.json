@@ -1,3 +1,18 @@
 {
- "dontmove.alien.no_command": "The station decides who changes. This command is disabled here."
+ "dontmove.alien.no_command": "The station decides who changes. This command is disabled here.",
+ "dontmove.alien.lunge": "Lunge",
+ "dontmove.alien.grab": "Grab",
+ "dontmove.alien.stab": "Stab",
+ "dontmove.alien.sweep": "Sweep",
+ "dontmove.alien.listen": "Listen",
+ "dontmove.alien.revert": "Revert",
+ "dontmove.alien.morph": "Transform",
+ "dontmove.alien.listening": "Listening",
+ "dontmove.alien.struggle": "Alternate to break free",
+ "dontmove.alien.throw": "Throw",
+ "dontmove.alien.drop_grab": "Grab as you fall",
+ "dontmove.alien.vent_drop": "Drop out",
+ "dontmove.alien.vent_climb": "Climb out",
+ "dontmove.alien.vent_enter": "Leap into vent",
+ "dontmove.alien.attach": "Climb"
 }

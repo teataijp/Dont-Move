@@ -66,6 +66,12 @@ public final class SurfaceBasis {
     /** Full camera rotation for a pitch relative to this surface. */
     public Quaternionf view(double pitchDegrees) { return rotation().rotateX((float) Math.toRadians(-pitchDegrees)); }
 
+    /** Minecraft camera yaw, pitch and roll in degrees for a rotation whose -Z looks forward. */
+    public static float[] cameraAngles(Quaternionf q) {
+        org.joml.Vector3f e = q.getEulerAnglesYXZ(new org.joml.Vector3f());
+        return new float[]{180 - (float) Math.toDegrees(e.y), -(float) Math.toDegrees(e.x), -(float) Math.toDegrees(e.z)};
+    }
+
     public static double yaw(Vector3d look) { return Math.toDegrees(Math.atan2(-look.x, look.z)); }
     public static double pitch(Vector3d look) { return -Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, look.y)))); }
 }

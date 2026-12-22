@@ -22,6 +22,15 @@ public final class SurfaceBasisTest {
             }
             near(b.fwd, start, "round trip yaw " + yaw);
         }
+        // the yaw, pitch and roll handed to the game rebuild the same view on every surface, inverted ones included
+        for (double[] n : new double[][]{{0, 1, 0}, {0, -1, 0}, {1, 0, 0}, {0, 0, -1}}) for (int yaw = 5; yaw < 360; yaw += 40) for (int pitch = -80; pitch <= 80; pitch += 40) {
+            SurfaceBasis c = SurfaceBasis.floor(yaw); c.cross(new Vector3d(n[0], n[1], n[2]));
+            Quaternionf want = c.view(pitch);
+            float[] a = SurfaceBasis.cameraAngles(want);
+            float d = (float) Math.PI / 180;
+            Quaternionf got = new Quaternionf().rotationYXZ((float) Math.PI - a[0] * d, -a[1] * d, -a[2] * d); // exactly what Camera.setRotation does
+            if (Math.abs(Math.abs(got.dot(want)) - 1) > 1e-4) throw new AssertionError("camera angles " + yaw + " " + pitch);
+        }
         // walking into a wall turns the heading up the wall; over its top edge it turns onto the roof
         SurfaceBasis b = SurfaceBasis.floor(180);
         b.cross(new Vector3d(0, 0, 1)); near(b.fwd, new Vector3d(0, 1, 0), "up the wall");
