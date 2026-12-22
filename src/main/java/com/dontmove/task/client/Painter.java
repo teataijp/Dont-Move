@@ -634,7 +634,7 @@ public final class Painter {
         d.rect(-2.4, 19.6, 2.4, 22.2, 2.6, 0xFF050B14); d.text(String.valueOf(Math.round(g)), 0, 20.9, 2.7, 2, WHITE);
         d.push().to(0, 10, 3.2).rz(-v.ease("s", v.i("s") * 7, 0.3)); d.model("m_wheel"); d.pop();
         d.text(v.tr("task.dontmove.ui.gauge") + " " + (v.index + 1), 2, 4.2, 5.65, 1.6, 0xFF14202E); person(d, v, -7, 4.3, 5.65, 2.2);
-        pips(d, 0, 6.6, 1.05, v.done() ? 6 : v.i("hold"), 6, 1.4, GREEN);
+        pips(d, 0, 18.7, 2.7, v.done() ? 6 : v.i("hold"), 6, 1.1, GREEN);
         if (v.i("occ") != 0) d.icon(PERSON, -7, 4.3, 2.2, 5.7, 0xFF0E8F4A);
     }
 
