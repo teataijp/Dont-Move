@@ -3,8 +3,8 @@
   "minVersion": "0.8",
   "package": "com.dontmove.player.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
-  "client": [],
+  "mixins": ["InventoryMixin", "LivingEntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"],
+  "client": ["GuiMixin", "KeyMappingMixin", "LocalPlayerMixin", "MinecraftMixin", "MouseHandlerMixin", "PlayerModelMixin", "PlayerTravelMixin"],
   "injectors": {
     "defaultRequire": 1
   }

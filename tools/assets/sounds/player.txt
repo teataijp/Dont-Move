@@ -1,0 +1,19 @@
+step.tile | single rubber-soled footstep on polished ceramic or resin floor, crisp and close | 0.25 | 5
+step.metal | single footstep on solid aluminium plate, short low ring | 0.3 | 5
+step.grate | single footstep on open metal grating, rattly and bright | 0.3 | 5
+step.glass | single careful footstep on thick laminated glass, hard glassy tick with a dull body | 0.25 | 4
+step.wood | single footstep on wood veneer flooring, warm hollow knock | 0.25 | 4
+step.carpet | single muffled footstep on dense carpet | 0.22 | 4
+step.soft | single footstep in soil or foliage, soft crunch | 0.28 | 4
+player.land_tile | two-footed landing on ceramic floor, solid slap and cloth settle | 0.4 | 3
+player.land_metal | two-footed landing on metal plate, boomy thud with short ring | 0.5 | 3
+player.land_grate | two-footed landing on metal grating, clattering rattle | 0.5 | 3
+player.land_glass | two-footed landing on laminated glass, heavy dull knock with a glassy edge | 0.45 | 3
+player.land_wood | two-footed landing on wood flooring, hollow thump | 0.4 | 3
+player.land_carpet | two-footed landing on carpet, soft low thump | 0.35 | 3
+player.land_soft | two-footed landing in soil or foliage, crunchy thump | 0.4 | 3
+player.breath_heavy | one tired breath cycle through the mouth, out then in, human, no voice | 1.5 | 4
+player.hurt | short surprised human grunt of pain, gender neutral, not gory | 0.4 | 5
+player.bump | two clothed bodies colliding, soft thud with fabric | 0.3 | 3
+player.swap | quick fabric rustle and grip as one hand item is exchanged for another | 0.25 | 3
+player.inspect | light handling rustle of turning an object over in the hands | 0.35 | 3
