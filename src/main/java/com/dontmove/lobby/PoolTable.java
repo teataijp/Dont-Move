@@ -120,7 +120,7 @@ public final class PoolTable extends Machine {
             }
         }
         s.panel(face(wall(-18, 100.4, -138.5, Direction.EAST), 0, 0, -.03f, 4, 128), g -> {
-            g.frame(128, 62, "CORNER POCKET", Panel.GREEN); g.right(user == null ? "" : "AT THE TABLE", 124, 3, .75f, Panel.DIM);
+            g.frame(128, 62, "CORNER POCKET", Panel.GREEN);
             for (int i = 1; i < 16; i++) { int c = sim.down[i] ? 0xFF1C3044 : COLORS[i]; float x = 5 + ((i - 1) % 5) * 11, y = 19 + (i - 1) / 5 * 11; g.rect(x + 1, y, 7, 9, c); g.rect(x, y + 1, 9, 7, c); if (i > 8 && !sim.down[i]) { g.rect(x + 1, y, 7, 2, Panel.INK); g.rect(x + 1, y + 7, 7, 2, Panel.INK); } }
             if (!call.isEmpty()) g.text(call, 5, 53, .8f, call.equals("SCRATCH") ? Panel.RED : Panel.BRASS);
             scores.draw(g, 66, 19, 56, 8, .8f, true);

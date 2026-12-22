@@ -21,7 +21,7 @@ public final class Hoop extends Machine {
     void score(LobbyBall b) {
         String name = b.thrower() != null && b.level().getPlayerByUUID(b.thrower()) instanceof Player p ? p.getScoreboardName() : "Someone";
         total++; streak = name.equals(last) ? streak + 1 : 1; last = name; swish = 24; quiet = 0;
-        distance = (int) Math.round(Math.hypot(b.thrownFrom().x - Shuttle.RIM.x, b.thrownFrom().z - Shuttle.RIM.z));
+        distance = b.thrower() == null ? 0 : (int) Math.round(Math.hypot(b.thrownFrom().x - Shuttle.RIM.x, b.thrownFrom().z - Shuttle.RIM.z));
         scores.put(name, tally.merge(name, 1, Integer::sum), "");
         sound("lobby.net", 1, 1); sound("lobby.score", .7f, 1 + Math.min(5, streak - 1) * .08f);
         changed();
@@ -40,7 +40,7 @@ public final class Hoop extends Machine {
         s.panel(face(wall(5, 94.6, -141, Direction.SOUTH), 0, 0, -.03f, 4, 128), g -> {
             g.frame(128, 74, "HOOPS", Panel.BRASS); g.right(streak > 1 ? "STREAK x" + streak : "", 124, 3, 1, Panel.GREEN);
             g.text(String.format("%02d", total), 8, 22, 4, Panel.CYAN);
-            g.text(total == 0 ? "SHOOT!" : swish > 0 && swish % 6 < 3 ? "SCORE!" : distance + " BLOCKS", 8, 60, 1, Panel.DIM);
+            g.fit(total == 0 ? "SHOOT!" : swish > 0 && swish % 6 < 3 ? "SCORE!" : distance > 0 ? "FROM " + distance + " BLOCKS" : "", 6, 60, 1, 52, Panel.DIM);
             scores.draw(g, 64, 20, 58, 10, 1, true);
         });
     }

@@ -150,7 +150,7 @@ public final class Shuttle {
             if (!touches(x, y, z, p -> Math.abs(p[0] - fx) + Math.abs(p[1] - fy) + Math.abs(p[2] - fz) < 2 && touches(p[0], p[1], p[2], q -> inside(q[0], q[1], q[2])))) continue;
             if (Math.abs(x) == 20 && c.get(x - Integer.signum(x), y, z).is(GLASS.get()) || z == -148 && c.get(x, y, z + 1).is(GLASS.get())
                     || z >= -108 && y > FLOOR + 1 && y < TOP - 1 && z > -104 - inset(x)) continue;
-            c.set(x, y, z, y == 90 ? HULL_STRIPE.get() : y == 89 && Math.floorMod(x + z, 4) != 0 ? HULL_LIGHT.get() : y <= 88 ? HULL_DARK.get() : z % 9 == 0 && y == 96 && Math.abs(x) == 20 ? HULL_LIGHT.get() : HULL.get());
+            c.set(x, y, z, y == 90 ? HULL_STRIPE.get() : y == 89 && Math.floorMod(x + z, 4) != 0 ? HULL_LIGHT.get() : y <= 88 ? HULL_DARK.get() : z % 9 == 0 && y == 96 && Math.abs(x) == 20 ? HULL_LIGHT.get() : Math.abs(x) == 20 && y > 91 && y < 95 && z < -118 ? (y == 93 ? HULL_LIGHT : HULL_DARK).get() : HULL.get());
         }
         // keel, with landing lights
         for (int x = -13; x <= 13; x++) for (int z = -146; z <= -108; z++) {
@@ -163,7 +163,7 @@ public final class Shuttle {
         for (int x = -16; x <= 16; x++) for (int k = 0; k < 3; k++) {
             int z = -101 - inset(x) + k, a = Math.abs(x);
             if (z > -100 || a > 16 - k * 2) continue;
-            c.set(x, 103, z, k == 2 || a == 16 - k * 2 ? HULL_STRIPE.get() : HULL.get()); if (k < 2) c.set(x, 104, z - 1, HULL.get());
+            c.set(x, 103, z, k == 2 ? HULL_STRIPE.get() : HULL.get()); if (k < 2) c.set(x, 104, z - 1, HULL.get());
             c.set(x, 88, z, k == 2 ? HULL_STRIPE.get() : HULL.get()); if (k < 2) c.set(x, 87, z, k == 1 ? HULL_LIGHT.get() : HULL_DARK.get()); if (k < 1) c.set(x, 86, z, HULL_DARK.get());
         }
         for (int s = -1; s <= 1; s += 2) for (int z = -145; z <= -110; z++) if (Math.floorMod(z, 4) != 0) c.set(s * 17, 104, z, HULL_LIGHT.get());
@@ -209,7 +209,7 @@ public final class Shuttle {
         }
         for (int x = -7; x <= 7; x++) for (int z = -114; z <= -106; z++) c.set(x, FLOOR, z, Math.abs(x) == 7 || z == -114 || z == -106 ? CARPET_TRIM.get() : CARPET.get());
         for (int x = -10; x <= 10; x++) for (int z = -141; z <= -132; z++)
-            c.set(x, FLOOR, z, Math.abs(x) == 10 || z == -132 ? STONE_INLAY.get() : Math.abs(x) <= 2 && z <= -136 ? COURT_KEY.get() : COURT.get());
+            c.set(x, FLOOR, z, Math.abs(x) == 10 || z == -132 ? (Math.abs(x) == 10 && z % 3 == 0 || z == -132 && Math.abs(x) % 5 == 0 ? STONE_GLOW : STONE_INLAY).get() : Math.abs(x) <= 2 && z <= -136 ? COURT_KEY.get() : COURT.get());
         // lane, gutters and pit
         for (int z = -141; z <= -122; z++) for (int x = -17; x <= -13; x++)
             c.set(x, FLOOR, z, z == -122 ? LANE_FOUL.get().defaultBlockState() : x == -17 || x == -13 ? face(GUTTER.get(), NORTH) : (z == -128 && x == -15 || z == -127 && x != -15 ? LANE_ARROW.get() : LANE.get()).defaultBlockState());
@@ -251,6 +251,8 @@ public final class Shuttle {
                 for (int x = 7; x <= 11; x += 4) { c.fill(x * s, 90, z, x * s, y, z, (k == 3 ? IVORY_LIGHT : IVORY).get().defaultBlockState()); c.set(x * s, y, z, IVORY.get()); c.set(x * s, y + 1, z, face(BANISTER.get(), NORTH)); }
             }
         }
+        // light bars over the court
+        for (int s = -1; s <= 1; s += 2) for (int z = -140; z <= -133; z++) { c.set(5 * s, 99, z, LIGHT.get()); c.set(5 * s, 100, z, IVORY_RIB.get()); if (z % 4 == 0) c.set(5 * s, 101, z, IVORY.get()); }
         // chandelier
         for (int x = -7; x <= 7; x++) for (int z = -132; z <= -118; z++) {
             double r = Math.hypot(x, z + 125);
@@ -323,10 +325,11 @@ public final class Shuttle {
     private static void tree(Canvas c, int x, int y, int z, boolean bloom) {
         c.set(x, y, z, face(PLANTER_TALL.get(), NORTH));
         c.set(x, y + 1, z, PART.get().defaultBlockState().setValue(Part.SHAPE, 7));
+        c.set(x, y + 2, z, FOLIAGE.get());
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < 3; dy++) {
             double r = Math.sqrt(dx * dx + dz * dz + (dy - .8) * (dy - .8) * 1.6);
-            if (r > 2.05 || !inside(x + dx, y + 2 + dy, z + dz)) continue;
-            c.set(x + dx, y + 2 + dy, z + dz, (bloom && (dx * 3 + dz * 5 + dy * 7 & 3) == 0 ? BLOSSOM : FOLIAGE).get());
+            if (r > 2.05 || !inside(x + dx, y + 3 + dy, z + dz)) continue;
+            c.set(x + dx, y + 3 + dy, z + dz, (bloom && (dx * 3 + dz * 5 + dy * 7 & 3) == 0 ? BLOSSOM : FOLIAGE).get());
         }
     }
 

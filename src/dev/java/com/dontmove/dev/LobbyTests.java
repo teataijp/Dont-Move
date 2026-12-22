@@ -114,12 +114,12 @@ public final class LobbyTests {
             b = shot(t, BASKET, rim.add(1.1, 1, .2), Vec3.ZERO); t.ticks(30); t.check(h.total() == 2, "beside the hoop scores nothing"); t.run(b::discard);
             // A player can really make a basket: scan sensible aims from the free throw line with full payload flow.
             int made = 0, tries = 0;
-            for (int charge = 6; charge <= 13; charge++) for (int pitch = -62; pitch <= -46; pitch += 4) {
+            for (int charge = 8; charge <= 11; charge++) for (int pitch = -62; pitch <= -46; pitch += 4) {
                 put(t, a, .5, 90, -135.2);
                 t.run(() -> { a.player.getInventory().selected = 0; a.player.getInventory().setItem(0, LobbyItem.stack(BASKET)); a.player.setYRot(180); });
                 int p = pitch; t.run(() -> a.player.setXRot(p));
                 int before = h.total(); gear(t, a, false, charge); t.ticks(5);
-                t.check(held(t, a) == null, "ball left the hand"); if (tries < 2) for (int k = 0; k < 40; k++) { t.ticks(1); t.run(() -> Lobby.balls(t.level(), BASKET).stream().filter(x -> !x.resting()).forEach(x -> t.log(p + " " + x.centre()))); } t.ticks(45);
+                t.check(held(t, a) == null, "ball left the hand"); t.ticks(45);
                 if (h.total() > before) { made++; t.log("basket with charge " + charge + "/20 at pitch " + pitch); }
                 tries++; t.run(() -> Lobby.balls(t.level(), BASKET).stream().filter(x -> !x.resting()).forEach(LobbyBall::discard));
             }

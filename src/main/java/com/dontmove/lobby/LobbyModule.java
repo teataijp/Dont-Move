@@ -21,7 +21,7 @@ public final class LobbyModule {
 
     public static void init(IEventBus modBus) {
         LobbyContent.init(modBus);
-        StationTemplate.addPart(300, Shuttle::draw);
+        StationTemplate.addPart(310, Shuttle::draw);
         Services.lobby = new Lobby();
         modBus.addListener(LobbyNet::register);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre e) -> { ServerLevel l = e.getServer().overworld(); if (Services.station.isStation(l)) Lobby.tick(l); });

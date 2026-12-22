@@ -83,7 +83,7 @@ public final class StrengthBag extends Machine {
         float x = axO + (ax - axO) * v.pt(), z = azO + (az - azO) * v.pt();
         s.model("bag", world(HANG.x, HANG.y, HANG.z).rotateZ(x).rotateX(-z).translate(-.5f, -2, -.5f), false);
         shown = since > 900 ? sim.peak : Math.min(sim.peak, sim.peak * Math.min(1, (since + v.pt()) / 14f));
-        s.panel(face(wall(-18, 100.6, -128.5, Direction.EAST), 0, 0, -.03f, 3.4f, 109), g -> {
+        s.panel(face(wall(-18, 101.4, -128.5, Direction.EAST), 0, 0, -.03f, 3.4f, 109), g -> {
             g.frame(109, 74, "IMPACT", Panel.RED); g.right(ready ? "READY" : "HOLD ON", 105, 3, 1, ready ? Panel.GREEN : Panel.DIM);
             g.text(String.format("%03d", (int) shown), 6, 19, 3.2f, shown > 850 ? Panel.BRASS : Panel.INK);
             for (int i = 0; i < 10; i++) g.rect(6 + i * 10, 47, 8, 4, shown >= (i + 1) * 95 ? i < 5 ? Panel.GREEN : i < 8 ? Panel.BRASS : Panel.RED : 0xFF22384E);

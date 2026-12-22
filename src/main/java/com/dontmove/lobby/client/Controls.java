@@ -30,7 +30,11 @@ final class Controls {
         LocalPlayer p = me();
         return p != null && !p.isSpectator() && !ClientState.ghost && !ClientState.living() && Services.station.isStation(p.level()) && Shuttle.INTERIOR.contains(p.position()) && !ClientState.bodies.containsKey(p.getUUID());
     }
-    static float charge() { return held < 0 ? 0 : Math.min(1, (held + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / full); }
+    static float charge() {
+        if (held < 0) return 0;
+        float t = held + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return t > full && atBag() ? Math.max(.55f, 1 - (t - full) / 30) : Math.min(1, t / full); // a punch held too long loses its power
+    }
 
     /** The machine this player is seated at, if the server still agrees. */
     static Machine machine() {

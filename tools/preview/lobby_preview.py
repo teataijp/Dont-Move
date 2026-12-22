@@ -101,7 +101,7 @@ def build(d):
             u, v, w = y + a, z + b, x + c
             if 0 <= u < S[1] and 0 <= v < S[2] and 0 <= w < S[0] and L[u, v, w] < l and not solid[cells[u, v, w]]: L[u, v, w] = l; q.append((u, v, w))
     for r in d['draws']:
-        if r['t'] == 'model': inst(model('dontmove:lobby/' + r['id']), mat(r['m']), r.get('bright'))
+        if r['t'] == 'model': inst(model('dontmove:lobby/' + r['id']), mat(r['m']), bool(r.get('bright')))
         elif r['t'] == 'panel': panel(r['ops'], mat(r['m']))
         elif r['t'] == 'glow':
             m = mat(r['m']); q4 = np.array(r['q']).reshape(-1, 4, 3); c = argb(r['c'])
@@ -127,7 +127,7 @@ VIEWS = {
     'top_ground': (900, 1000, .5, 0, -125, 0, 0, 0, 26, 94.95), 'top_gallery': (900, 1000, .5, 0, -125, 0, 0, 0, 26, 100.9),
     'lounge': (1280, 720, .5, 92.2, -117.5, 0, -4, 85), 'hall': (1280, 720, .5, 92.6, -106.5, 180, -3, 85), 'court': (1280, 720, .5, 91.7, -127.5, 180, 0, 80), 'bowling': (1280, 720, -14.5, 91.7, -118.4, 180, 6, 80),
     'range': (1280, 720, 15.5, 91.7, -119.0, 180, 2, 80), 'pool': (1280, 720, -12.6, 98.4, -133.6, 140, 28, 80), 'arcade': (1280, 720, 13.2, 97.8, -135.2, -128, 4, 80), 'booth': (1280, 720, 12.6, 97.8, -126.2, -90, 0, 100),
-    'bag': (1280, 720, -12.6, 97.7, -127.4, 97, 2, 75), 'mirror': (1280, 720, -10.6, 91.7, -110.8, 118, 5, 85), 'services': (1280, 720, 8.6, 92.0, -106.2, -122, 3, 85), 'gallery': (1280, 720, -9, 98, -144.5, -28, 8, 90),
+    'bag': (1280, 720, -12.6, 97.7, -127.4, 97, 2, 75), 'mirror': (1280, 720, -10.6, 91.7, -110.8, 118, 5, 85), 'services': (1280, 720, 11.6, 91.9, -105.4, -140, 3, 90), 'gallery': (1280, 720, -9, 98, -144.5, -28, 8, 90),
     'overlook': (1280, 720, 12.5, 98.2, -122.5, 62, 14, 90), 'exterior_front': (1280, 720, 32, 104, -76, 146, 14, 60), 'exterior_back': (1280, 720, -36, 108, -172, -40, 14, 60), 'exterior_low': (1280, 720, 26, 82, -84, 142, -16, 60),
 }
 def montage(out, names, path):
@@ -163,10 +163,10 @@ def screens(d, path):
     texs.clear(); quads.clear(); names = []
     for r in d['draws']:
         if r['t'] == 'panel': panel(r['ops'], np.eye(4)); names.append(r['kind'])
-    x = y = h = 0; im = Image.new('RGB', (1500, 1500), (40, 44, 56))
+    x = y = h = 0; im = Image.new('RGB', (1500, 3000), (40, 44, 56))
     for t in texs:
-        t = t.resize((int(t.width * .75), int(t.height * .75)));
+        t = t.resize((int(t.width * .5), int(t.height * .5)));
         if x + t.width > 1500: x = 0; y += h + 8; h = 0
         im.paste(t, (x, y), t); x += t.width + 8; h = max(h, t.height)
-    im.crop((0, 0, 1500, min(1500, y + h))).save(path, optimize=True); print('screens')
+    im.crop((0, 0, 1500, min(3000, y + h))).save(path, optimize=True); print('screens')
 main()
