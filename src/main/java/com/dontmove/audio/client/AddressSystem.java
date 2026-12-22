@@ -27,7 +27,7 @@ final class AddressSystem {
     static void announce(int line, Vec3 ear) {
         String key = "dontmove.pa." + line;
         text = Component.translatable(key);
-        age = 0; length = CHIME + 50 + text.getString().length() * 6 / 5;
+        age = 0; length = CHIME + 64 + text.getString().length() * 6 / 5;
         Vec3 at = speaker(ear);
         play("pa.chime", at, 0.7f, 0);
         play("pa.line_" + line, at, 0.9f, CHIME);

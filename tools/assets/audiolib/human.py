@@ -138,9 +138,9 @@ def gun(r, d, low, crack, tail, weight):
     for _ in range(7): put(y, lp(blast[:N(.05)], r.uniform(900, 3200)), r.uniform(.02, .16), r.uniform(.05, .2))   # slap from walls
     return y + far * .85 * weight
 def clack(r, f=900, g=1.): y = strike(r, 'steel', f, .12, 1, ring=.12) + np.pad(strike(r, 'plastic', f * .35, .08), (0, N(.12)))[:N(.12)] * .7; return y * g
-@rec('weapon.shotgun_fire', -6, 96, 1.6, 3, 'A shotgun fires', peak=.86)
+@rec('weapon.shotgun_fire', -6, 96, 1.6, 3, 'A shotgun fires', peak=.78)
 def _(r, d): return gun(r, d, 42, 6500, 2.3, 1.35)
-@rec('weapon.pistol_fire', -8, 88, 1.2, 3, 'A pistol fires', peak=.86)
+@rec('weapon.pistol_fire', -8, 88, 1.2, 3, 'A pistol fires', peak=.78)
 def _(r, d): return gun(r, d, 66, 10500, 1.7, .85)
 @rec('weapon.shotgun_pump', -20, 24, .55, 3, 'A shotgun is pumped')
 def _(r, d): y = buf(d); put(y, clack(r, 760), .01); put(y, whoosh(r, .12, 700, 2600), .03, .3); put(y, clack(r, 980), d * .52, 1.1); put(y, clack(r, 1500), d * .52 + .035, .5); put(y, strike(r, 'steel', 2400, .1, ring=.2), d * .3, .2); return y

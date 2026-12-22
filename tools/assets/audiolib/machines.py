@@ -159,3 +159,27 @@ def _(r, d): n = N(d); y = air(r, n, 120, 1800) * .7 + drone(r, n, 100, 1.3, 10)
 def _(r, d): n = N(d); y = air(r, n, 200, 3800) * .45; return events(r, y, d, 22, lambda: bubble(r, r.uniform(700, 2600), r.uniform(.02, .05)), .05, .35)
 @bed('lounge', -32, 10)
 def _(r, d): n = N(d); y = air(r, n, 60, 900) * .8 + drone(r, n, 70, 1.6, 6) * .2; return events(r, y, d, 9, lambda: bubble(r, r.uniform(250, 800), r.uniform(.04, .09)), .05, .25)   # the aquarium
+
+# exact cues of the station module. Continuous machines are retriggered every three seconds, so these overlap by 0.4 s and
+# are built from the loops; the rest last one operating burst.
+def seg(loopname, hits=None):
+    def fn(r, d):
+        y = L[loopname](r, d + .5)[:N(d)] * adsr(N(d), .4, .42)
+        return y
+    return fn
+def S(name, fn, **o): add('station.' + name, fn, **o)
+S('fan', seg('machine.fan'), db=-21, range=24, dur=3.42, var=3, sub='A fan roars')
+S('turbine', seg('machine.turbine'), min=3.42, db=-20, range=30, dur=3.42, var=3, sub='A turbine whines')
+S('vanes', lambda r, d: seg('machine.crane')(r, d) + seg('machine.fan')(r, d) * (.35 + .25 * sine(1.2, N(d))), min=3.42, db=-23, range=22, dur=3.42, var=3, sub='Heavy vanes turn')
+S('sizzle', lambda r, d: seg('machine.stove')(r, d) + crackle(r, d, 60) * adsr(N(d), .3, .4) * .8, db=-29, range=10, dur=3.42, var=3, sub='A hot surface sizzles')
+S('steam', lambda r, d: steam(r, d, .02, d * .35), db=-16, range=28, dur=2.2, var=3, sub='Steam blasts')
+S('water_jet', lambda r, d: hiss(r, d, 500, 6500, .04, d * .3, .3) + liquid(r, d) * .5 + lp(white(r, N(d)), 220) * adsr(N(d), .05, d * .3) * .6, db=-18, range=26, dur=2.2, var=3, sub='Water jets')
+S('arc', lambda r, d: arc(r, d) * adsr(N(d), .003, .2) + P(white(r, N(.05)) * decay(N(.05), .03), d) * 2, db=-16, range=28, dur=1.4, var=3, sub='Electricity arcs')
+def press(r, d):
+    y = buf(d); put(y, drive(clunk(r, 72, .9, 1.4, 1.6), 1.6), 0, 1.5); put(y, scatter(r, lambda: strike(r, 'sheet', r.uniform(150, 900), .22, 1), .5, 22, 1.8), .01, .6); put(y, lp(white(r, N(.5)), 420) * decay(N(.5), .4), 0, 1.4)
+    put(y, unit(servo(r, d * .62, 62, 48, .6)), d * .34, .28); put(y, unit(steam(r, d * .3)), d * .3, .2); return y
+S('crusher', press, db=-11, range=40, dur=2.4, var=3, sub='The crusher slams')
+S('incinerator', lambda r, d: L['machine.incinerator'](r, d + .5)[:N(d)] * adsr(N(d), .12, d * .3) + P(thud(r, 46, .5, 2.4, .35), d) * .8, db=-14, range=34, dur=3.0, var=2, sub='The incinerator ignites')
+S('klaxon', lambda r, d: seq(d, [(i * d / 2, f, d * .22, 1) for i in range(2) for f in (392, 494)], a=.02, rel=.06, h=.45), db=-19, range=30, dur=1.2, var=1, sub='A warning klaxon')
+S('valve_hiss', lambda r, d: hiss(r, d, 2500, 9000, .01, d * .6, .2) + P(clack(r, 780), d) * .6, db=-24, range=20, dur=.8, var=3, sub='A valve hisses')
+S('crane_move', lambda r, d: seg('machine.crane')(r, d) + P(clunk(r, 120, .5, .9), d) * .8 + P(clunk(r, 140, .4, .8), d, d - .42) * .6, db=-19, range=34, dur=3.0, var=2, sub='A crane moves')

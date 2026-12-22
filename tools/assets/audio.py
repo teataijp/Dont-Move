@@ -39,13 +39,13 @@ def guess(name, text):
 
 def requests(dirs):
     q = {}
-    for d in dirs:
-        for f in sorted(glob.glob(os.path.join(d, '*.txt'))):
-            for l in open(f, encoding='utf8'):
-                p = [x.strip() for x in l.split('|')]
-                if len(p) < 2 or l.lstrip().startswith('#') or not re.fullmatch(r'[a-z0-9_.]+', p[0]): continue
-                num = lambda i, t: t(re.findall(r'[\d.]+', p[i])[0]) if len(p) > i and re.search(r'\d', p[i]) else None
-                q[p[0]] = (p[1], num(2, float), num(3, int), os.path.basename(f))
+    files = {os.path.realpath(f) for d in dirs for f in glob.glob(os.path.join(d, '*.txt'))}
+    for f in sorted(files, key=lambda f: (not f.endswith('/audio.txt'), f)):   # our own guesses first, so the owners' files override them
+        for l in open(f, encoding='utf8'):
+            p = [x.strip() for x in l.split('|')]
+            if len(p) < 2 or l.lstrip().startswith('#') or not re.fullmatch(r'[a-z0-9_.]+', p[0]): continue
+            num = lambda i, t: t(re.findall(r'[\d.]+', p[i])[0]) if len(p) > i and re.search(r'\d', p[i]) else None
+            q[p[0]] = (p[1], num(2, float), num(3, int), os.path.basename(f))
     return q
 
 def catalogue(q):
@@ -55,7 +55,7 @@ def catalogue(q):
     for n, (text, dur, var, src) in q.items():
         known = n in R; o = dict(R[n] if known else guess(n, text)); c[n] = o
         if o.get('loop'): o['dur'] = max(dur or 0, 3.0)   # short loops sound like loops
-        elif dur: o['dur'] = dur
+        elif dur: o['dur'] = max(dur, o.get('min', 0))   # retriggered machines must overlap
         if var and not o.get('loop'): o['var'] = max(var, 1)
         if not known: o['composed'] = True; o['sub'] = text[:1].upper() + text[1:38].split(',')[0] if o.get('sub') else None
     return c
