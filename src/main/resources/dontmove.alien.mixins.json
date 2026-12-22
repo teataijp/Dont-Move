@@ -3,7 +3,15 @@
   "minVersion": "0.8",
   "package": "com.dontmove.alien.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "LivingPushMixin",
+    "MovePacketMixin",
+    "PlayerBodyMixin",
+    "StalkerCommandMixin",
+    "StalkerModMixin",
+    "StalkerNetworkMixin",
+    "StalkerNoiseMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
