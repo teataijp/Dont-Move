@@ -3147,11 +3147,11 @@
   "sounds": [
    {
     "name": "dontmove:station/sizzle",
-    "attenuation_distance": 10
+    "attenuation_distance": 16
    },
    {
     "name": "dontmove:station/sizzle_1",
-    "attenuation_distance": 10
+    "attenuation_distance": 16
    }
   ],
   "subtitle": "subtitles.dontmove.station.sizzle"
