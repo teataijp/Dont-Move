@@ -13,7 +13,7 @@ import java.util.List;
 
 /** Geometry around ceiling grates, shared by the prompt on the client and the validation on the server. */
 public final class Vents {
-    private static final double SIDE = 1.3;
+    private static final double SIDE = 1.6;
     private Vents() {}
 
     public static @Nullable Vent byIndex(int i) {
@@ -45,7 +45,7 @@ public final class Vents {
     static @Nullable Vec3 duct(Player p, Vent v) {
         for (int dy = 1; dy <= 2; dy++) {
             Vec3 at = v.grate().getBottomCenter().add(0, dy, 0);
-            AABB box = box(at, .9, .9);
+            AABB box = box(at, 1.2, 1.3);
             if (p.level().noCollision(p, box.deflate(1e-3))) return at.add(Entity.collideBoundingBox(p, new Vec3(0, -1, 0), box, p.level(), List.of()));
         }
         return null;
@@ -67,6 +67,14 @@ public final class Vents {
         Vent best = null;
         for (Vent v : Services.station.vents()) if (best == null || side(p, v) < side(p, best)) best = v;
         return best;
+    }
+
+    /** Swings the louvres of a grate that has them. */
+    static void louvres(net.minecraft.world.level.Level level, @Nullable Vent v, boolean open) {
+        if (v == null) return;
+        var s = level.getBlockState(v.grate());
+        var o = net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+        if (s.hasProperty(o) && s.getValue(o) != open) level.setBlock(v.grate(), s.setValue(o, open), 3);
     }
 
     static AABB box(Vec3 feet, double w, double h) { return new AABB(feet.x - w / 2, feet.y, feet.z - w / 2, feet.x + w / 2, feet.y + h, feet.z + w / 2); }

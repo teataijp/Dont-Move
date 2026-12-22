@@ -110,6 +110,20 @@ public final class AlienTests {
     static int last(Bot b, Act a) { int n = 0; for (ActMsg m : b.received(ActMsg.class)) if (m.act() == a.ordinal()) n++; return n; }
 
     public static void register() {
+        // Only with a jar whose client mixins were moved to the common list: proves every injection point against the real classes.
+        if (Boolean.getBoolean("dontmove.clientmixins")) DevMod.add("alien/client-mixins", t -> {
+            List<String> bad = new ArrayList<>();
+            for (String c : new String[]{"BoneMath", "BoneMath$Frame", "BoneVisibility", "ClapperAnimatable", "ClapperModel", "Rope", "StalkerCamera", "StalkerVision", "TailPhysics", "TongueRenderer", "ClientEvents", "Morph"}) {
+                Class<?> k = Class.forName("com.stalker.client." + c, false, AlienTests.class.getClassLoader());
+                int merged = 0;
+                for (var m : k.getDeclaredMethods()) if (m.getName().contains("dontmove$") || m.getName().contains("$dontmove")) merged++;
+                try { Class.forName(k.getName(), true, k.getClassLoader()); t.log(c + " merged " + merged + ", verified"); }
+                catch (Throwable e) { t.log(c + " merged " + merged + ", init: " + e); if (e instanceof VerifyError) bad.add(c); }
+                if (merged == 0 && !c.equals("BoneMath") && !c.equals("TongueRenderer")) bad.add(c);
+            }
+            Class.forName("com.stalker.network.ClientState");
+            t.check(bad.isEmpty(), "failed " + bad);
+        });
         add("t07-initial-lock", (t, r) -> {
             Bot a = r.join("Alma", Role.ALIEN, 0.5, 64, 0.5), c = r.join("Cid", Role.CITIZEN, 4.5, 64, 0.5);
             t.ticks(3);
@@ -254,10 +268,10 @@ public final class AlienTests {
         });
 
         add("t12-vents", (t, r) -> {
-            // ceiling at 72 with two grates, a 1x1 duct between them on top
-            r.box(8, 72, 8, 24, 74, 14, Blocks.STONE);
-            r.box(10, 73, 11, 22, 73, 11, Blocks.AIR);
-            t.run(() -> { r.set(10, 72, 11, Blocks.IRON_BLOCK); r.set(22, 72, 11, Blocks.IRON_BLOCK);
+            // ceiling at 72 with two grates, a duct three wide and two high between them, like the real deck
+            r.box(8, 72, 8, 24, 75, 14, Blocks.STONE);
+            r.box(9, 73, 10, 23, 74, 12, Blocks.AIR);
+            t.run(() -> { r.set(10, 72, 11, Blocks.IRON_BLOCK); for (int x = 21; x <= 23; x++) for (int z = 10; z <= 12; z++) r.set(x, 72, z, Blocks.IRON_TRAPDOOR);
                 r.vents.add(new StationService.Vent(0, Room.CARGO, new BlockPos(10, 72, 11), new Vec3(10.5, 64, 11.5)));
                 r.vents.add(new StationService.Vent(1, Room.WASTE, new BlockPos(22, 72, 11), new Vec3(22.5, 64, 11.5))); });
             Bot a = r.join("Alma", Role.ALIEN, 10.7, 64, 11.4), c = r.join("Cid", Role.CITIZEN, 10.5, 64, 11.5), z = r.join("Zoe", Role.ALIEN, 10.2, 64, 11.5);
@@ -273,7 +287,7 @@ public final class AlienTests {
             t.run(() -> a.walk = new Vec3(0.12, 0, 0));
             t.until(200, "crawl to the second grate", () -> a.player.getX() > 22.2);
             t.run(() -> a.walk = Vec3.ZERO);
-            t.check(t.get(() -> t.level().noCollision(a.player, a.player.getBoundingBox().deflate(1e-3))) && t.get(() -> a.player.getY()) >= 72.99, "real duct movement");
+            t.check(t.get(() -> t.level().noCollision(a.player, a.player.getBoundingBox().deflate(1e-3))) && t.get(() -> a.player.getY()) >= 72.1, "real duct movement");
             r.ask(a, Ask.VENT);
             t.until(80, "human climbs out", () -> !Services.alien.isInVent(a.id()));
             t.near(t.get(() -> a.player.getY()), 64, 0.05, "standing below");
@@ -282,19 +296,22 @@ public final class AlienTests {
             t.run(() -> r.place(a, 22.5, 64, 11.5));
             r.ask(a, Ask.VENT);
             t.ticks(22);
-            t.check(t.get(() -> Services.alien.isInVent(a.id()) && a.player.getBbHeight() < 1), "creature squeezed into the duct");
+            t.check(t.get(() -> Services.alien.isInVent(a.id()) && a.player.getBbHeight() < 1.4), "creature squeezed into the duct");
             t.run(() -> { r.place(c, 22.6, 64, 11.5); r.place(z, 2, 64, 2); });
             t.ticks(2);
-            r.ask(a, Ask.VENT);
             double y0 = t.get(() -> a.player.getY());
-            t.ticks(17);
+            int[] held = {0};
+            t.run(() -> { r.probe = () -> { if (a.player.getY() > y0 - 0.01) held[0]++; }; a.send(new AskMsg(r.id, Ask.VENT, 0, 0)); });
+            t.ticks(12);
             t.near(t.get(() -> a.player.getY()), y0, 0.01, "body waits while the tail hangs out");
-            int[] n = {17};
-            while (t.get(() -> a.player.getY()) > 72.9 && n[0] < 40) { t.ticks(1); n[0]++; }
-            t.check(n[0] >= 19 && n[0] <= 22, "body released after " + n[0]);
+            t.check(t.get(() -> t.level().getBlockState(new BlockPos(22, 72, 11)).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)), "louvres open for the tail");
+            t.until(30, "body released", () -> a.player.getY() < 72);
+            t.check(held[0] == 19, "tail visible for exactly 20 ticks before the body moves: " + (held[0] + 1));
+            r.probe = () -> {};
             r.ask(a, Ask.GRAB);
             t.until(30, "caught in passing", () -> Services.alien.isCaptured(c.id()));
             t.until(30, "lands", () -> !Services.alien.isInVent(a.id()) && Math.abs(a.player.getY() - 64) < 0.05);
+            t.check(!t.get(() -> t.level().getBlockState(new BlockPos(22, 72, 11)).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)), "louvres shut again");
             t.check(t.get(() -> Services.alien.isCaptured(c.id())), "still held after landing");
             r.ask(a, Ask.VENT);
             t.check(!t.get(() -> Services.alien.isInVent(a.id())), "no vent transport while carrying");

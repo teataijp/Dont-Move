@@ -269,7 +269,7 @@ public final class AlienServer implements AlienService {
 
     private void listen(Creature c, ServerPlayer p) {
         int now = now();
-        if (!c.idle() || c.hold != null || now < c.ready[Creature.LISTEN]) { timers(c, true); return; }
+        if (!c.idle() || c.hold != null || c.surface == null && !p.onGround() || now < c.ready[Creature.LISTEN]) { timers(c, true); return; }
         c.listen = LISTEN_TICKS;
         c.ready[Creature.LISTEN] = now + LISTEN_TICKS + cooldown(cfg().ticks(Setting.LISTEN_COOLDOWN));
         Services.noise.setListening(c.id, LISTEN_TICKS);
@@ -589,6 +589,7 @@ public final class AlienServer implements AlienService {
             if (dropTo(p, v) == null) { timers(c, true); return; }
             c.tail = TAIL_TICKS;
             c.tailVent = v.index();
+            Vents.louvres(p.level(), v, true);
             act(c, Act.TAIL_OUT);
             Sfx.play(p.level(), v.grate().getBottomCenter().add(0, -.2, 0), "alien.tail_drop", 1, 1);
         } else {
@@ -613,6 +614,7 @@ public final class AlienServer implements AlienService {
     private void travel(Creature c, ServerPlayer p, VentPath path) {
         c.path = path;
         c.pathTick = 0;
+        Vents.louvres(p.level(), Vents.byIndex(path.vent()), true);
         p.refreshDimensions();
         Net.level(p.serverLevel(), new PathMsg(c.id, path));
     }
@@ -623,7 +625,7 @@ public final class AlienServer implements AlienService {
         Vent v = Vents.byIndex(c.tailVent);
         c.tailVent = -1;
         Vec3 to = v == null ? null : dropTo(p, v);
-        if (to == null) { act(c, Act.CANCEL); motion(c, true); return; }
+        if (to == null) { Vents.louvres(p.level(), v, false); act(c, Act.CANCEL); motion(c, true); return; }
         Vec3 from = new Vec3(to.x, Math.max(to.y, v.grate().getY() - 2.92), to.z);
         travel(c, p, new VentPath(VentPath.Kind.DROP, v.index(), from, to, Math.max(6, (int) Math.ceil(Math.sqrt((from.y - to.y) / 0.045)))));
         sfx(p, "vent_exit", 1);
@@ -644,6 +646,7 @@ public final class AlienServer implements AlienService {
         }
         if (c.pathTick < path.ticks()) return;
         c.path = null;
+        Vents.louvres(p.level(), Vents.byIndex(path.vent()), false);
         c.inVent = path.kind() == VentPath.Kind.ENTER;
         Participant part = part(c.id);
         if (part != null && part.locomotion != Locomotion.CARRYING) part.locomotion = c.inVent ? Locomotion.VENT : Locomotion.NORMAL;
@@ -675,9 +678,15 @@ public final class AlienServer implements AlienService {
         motion(c, false);
     }
 
+    private static void shut(Creature c, ServerPlayer p) {
+        if (c.path != null) Vents.louvres(p.level(), Vents.byIndex(c.path.vent()), false);
+        if (c.tail > 0) Vents.louvres(p.level(), Vents.byIndex(c.tailVent), false);
+    }
+
     /** Puts an involuntary human beneath the nearest opening. */
     private void evacuate(Creature c, ServerPlayer p) {
         Vent v = c.path != null ? Vents.byIndex(c.path.vent()) : Vents.nearest(p);
+        shut(c, p);
         c.path = null;
         c.tail = 0;
         c.tailVent = -1;
@@ -697,7 +706,7 @@ public final class AlienServer implements AlienService {
 
     private void speed(Creature c, ServerPlayer p) {
         double v = c.listen > 0 || c.path != null || c.tail > 0 ? -1 : c.transition() ? -0.92 : c.stagger > 0 || c.recover > 0 ? -0.75
-                : c.attack != null && c.form == Form.CREATURE ? c.attack.slow * 1.1 - 1 : c.hold != null ? -0.3 : c.form == Form.CREATURE ? 0.1 : 0;
+                : c.attack != null && c.form == Form.CREATURE ? c.attack.slow * 1.3 - 1 : c.hold != null ? -0.1 : c.form == Form.CREATURE ? 0.3 : 0;
         if (v == c.speedMod) return;
         c.speedMod = v;
         boolean beast = c.form.creaturePool();
@@ -742,7 +751,7 @@ public final class AlienServer implements AlienService {
         // someone who already died has been handed to the round module; only the state is cleared, never their position
         boolean here = Services.round.phase() != RoundPhase.ACTIVE || Services.round.isLiving(p);
         if (c.surface != null) { if (here) detach(c, p, true); else { c.surface = null; motion(c, false); } }
-        if (c.inVent || c.path != null || c.tail > 0) { if (here) evacuate(c, p); else { c.path = null; c.tail = 0; act(c, Act.CANCEL); leaveDuct(c, p); } }
+        if (c.inVent || c.path != null || c.tail > 0) { if (here) evacuate(c, p); else { shut(c, p); c.path = null; c.tail = 0; act(c, Act.CANCEL); leaveDuct(c, p); } }
         if (c.form != Form.HUMAN) form(c, Form.HUMAN);
         creatures.remove(c.id, c);
         pose(c, p);

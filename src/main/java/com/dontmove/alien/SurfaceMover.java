@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  */
 public final class SurfaceMover {
     public enum Result { OK, LANDED, LOST }
-    public static final double HALF = 0.6, WALK = 0.215, RUN = 0.33;
+    public static final double HALF = 0.6, WALK = 0.25, RUN = 0.36;
     private static final double STICK = 0.3, PROBE = HALF + 0.35;
     private static final int TURN_COOLDOWN = 5;
 

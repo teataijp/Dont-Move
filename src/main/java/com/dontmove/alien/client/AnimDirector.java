@@ -50,9 +50,9 @@ public final class AnimDirector {
         if (v.listening) return play(s, LISTEN, 1);
         double speed = v.speed * 20;
         // each branch has one fixed rate: GeckoLib scales total elapsed time, so a varying rate would stutter
-        if (v.low) return speed > 0.4 ? play(s, CRAWL, v.surface != null && speed > 5.4 ? 3.6 : 2.6) : play(s, LOWER, v.surface != null ? 2 : 1.2);
+        if (v.low) return speed > 0.4 ? play(s, CRAWL, v.surface != null && speed > 6 ? 3.8 : 2.8) : play(s, LOWER, v.surface != null ? 2 : 1.2);
         if (!p.onGround() && !(p.level().getBlockState(p.blockPosition().below()).isSolid() && v.speed < 0.05)) return play(s, p.fallDistance > 4 ? DROP : JUMP, 1);
-        if (speed > 0.4) return speed > 5.6 ? play(s, CRAWL_RUN, 1.3) : play(s, RUN, 0.8);
+        if (speed > 0.4) return speed > 6.3 ? play(s, CRAWL_RUN, 1.3) : play(s, RUN, 1);
         return v.lowChanged < 14 ? play(s, RISE, 1.2) : play(s, IDLE, 1);
     }
 

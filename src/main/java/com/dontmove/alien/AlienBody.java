@@ -14,7 +14,7 @@ public final class AlienBody {
         NONE(null, null),
         STAND(EntityDimensions.scalable(1.2f, 2.9f).withEyeHeight(2.5f), EntityDimensions.scalable(1.2f, 1.25f).withEyeHeight(0.95f)),
         SURFACE(EntityDimensions.scalable(1.2f, 1.2f).withEyeHeight(0.6f), null),
-        VENT(EntityDimensions.scalable(0.9f, 0.9f).withEyeHeight(0.6f), null);
+        VENT(EntityDimensions.scalable(1.2f, 1.3f).withEyeHeight(0.8f), null);
         public final EntityDimensions tall, low;
         Mode(EntityDimensions tall, EntityDimensions low) { this.tall = tall; this.low = low == null ? tall : low; }
     }

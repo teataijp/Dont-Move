@@ -77,7 +77,7 @@ public final class AlienView {
         Vector3f shift = new Vector3f(0, 0.6f, 0).fma(-0.6f, up);
         if (spin) b.rotateY((float) Math.toRadians(-sweepAngle(partial)));
         Quaternionf plain = SurfaceBasis.floor(bodyYaw(p, partial)).rotation();
-        float scale = vent && path == null ? 0.55f : 1;
+        float scale = vent && path == null ? 0.8f : 1;
         if (transition()) scale *= Rig.growth(this, partial);
         return new Pose(b.mul(plain.conjugate()), scale, shift);
     }

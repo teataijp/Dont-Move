@@ -202,6 +202,7 @@ public final class AlienViews {
 
     /** Victims hang from the carrier's hands on every client, so nobody sees network jitter between the two. */
     private static void carry(Minecraft mc) {
+        for (AlienView v : VIEWS.values()) if (v.holding != null && !v.id.equals(ClientState.captures.get(v.holding))) { CARRIED.remove(v.holding); v.holding = null; }
         for (var e : ClientState.captures.entrySet()) {
             Player victim = mc.level.getPlayerByUUID(e.getKey()), alien = mc.level.getPlayerByUUID(e.getValue());
             if (victim == null || alien == null) continue;
