@@ -106,7 +106,8 @@ public final class ClapperRender {
             r.render(p, p.getYRot(), partial, ps, buffers, light);
         } finally { ps.popPose(); drawing = noArms = false; pass = Pass.FULL; frame = null; }
         // rope points are already in world space
-        if (what == Pass.FULL && !v.transition()) TongueAccess.render(p, partial, ps, buffers, light);
+        // until the head is out of the ceiling the tongue would hang straight through it
+        if (what == Pass.FULL && !v.transition() && (v.passage() == null || v.passage().progress(v.passed(partial)) > .92)) TongueAccess.render(p, partial, ps, buffers, light);
     }
 
     /** First person: the creature's own claws, or its tail while striking with it. */

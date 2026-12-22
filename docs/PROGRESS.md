@@ -1,5 +1,13 @@
 # Progress and acceptance record
 
+## 1.1.0
+
+Turning 3D map, sky independent of view bobbing, ball racks aligned, 70 % knockdown for light objects thrown at a head (heavy ones always knock down), settings on C and drop/throw on Q (new binding ids, so saved options do not keep the old keys), vent passage reworked in `alien/VentPath` (both sides compute the same bend over the rim), grates drawn only from below.
+Tests: all server fixtures pass; client tours lobby, items, fight and vents pass. `docs/design/Asterion-layout-proposal.png` is a PROPOSAL and waits for the owner's approval; it would replace the 13 vents, the open arches and the open atrium of the specification. Sources in `tools/layout`.
+
+## 1.0.0
+
+
 Build under test: commit `1af122b`, NeoForge 21.1.268, Stalker 1.0.0 and Ragdollified 1.2.2 (hashes match `docs/design/Build-inputs.txt`), Zarith 0.4.0, GeckoLib 4.9.6, Simple Voice Chat 2.6.22.
 
 Evidence types: **server** = real dedicated server with simulated players through the real login path (154 fixtures pass, plus restart and ordinary-world runs). **client** = two real game clients on GitHub run 51071040598, software rendering, scripted, screenshots reviewed. **unit** = pure logic tests. Nobody has yet played this build with real people, microphones or GPUs.
