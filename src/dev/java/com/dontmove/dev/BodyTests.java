@@ -449,6 +449,51 @@ public final class BodyTests {
             t.run(() -> w.captured.add(a.id())); t.ticks(2); t.check(!w.down(a), "capture takes the player out of the body");
         });
 
+        for (int ms : new int[]{80, 180}) add("latency-" + ms, 24, 7, (t, w) -> {
+            int half = Math.round(ms / 100f) + 1; // ticks one way, rounded up
+            Bot a = w.bot("Ada", 0, 0, 0);
+            t.run(() -> a.physics = false);
+            Lagged c = new Lagged(t, w, a, half, 5);
+            // sprint, go limp in full stride, and keep believing in the old position until told otherwise
+            for (int round = 0; round < 6; round++) {
+                w.put(a, -18, 0, round * 2 - 5); c.sync(new Vec3(-18, 0, round * 2 - 5));
+                c.walk = new Vec3(0.35, 0, 0);
+                for (int i = 0; i < 25 + round; i++) c.tick();
+                Vec3 pressed = c.pos;
+                t.run(a::clearInbox);
+                c.later(() -> a.send(new BodyNet.Collapse(w.round, new Vec3(0.35, 0, 0))));
+                for (int i = 0; i < 40 && !w.down(a); i++) c.tick();
+                c.walk = Vec3.ZERO;
+                t.check(w.down(a), "went limp");
+                BodyNet.Start s = t.get(() -> a.last(BodyNet.Start.class));
+                t.near(s.vel().x, 0.35, 0.02, "full sprint carried over, round " + round);
+                for (int i = 0; i < 3 * half + 6; i++) c.tick(); // old walking packets keep coming
+                Vec3 rest = w.settle(a);
+                t.check(rest.x > pressed.x + 1.2, "slid on from " + pressed.x + " to " + rest.x);
+                int serial = w.serial(a);
+                c.later(() -> { Vec3 p = Services.body.pelvis(a.id()); a.send(new BodyNet.Recover(w.round, serial)); w.check(a, p); });
+                for (int i = 0; i < 20 && w.down(a); i++) c.tick();
+                Vec3 f = w.at(a);
+                t.near(f.subtract(rest).horizontalDistance(), 0, 1e-6, "stands where it lay");
+                for (int i = 0; i < 2 * half + 8; i++) { c.tick(); if (!c.synced) t.near(w.at(a).distanceTo(f), 0, 1e-6, "no snapback before the client has caught up"); }
+                t.check(c.synced && c.pos.distanceTo(f) < 1e-6, "client agrees: " + c.pos + " " + f);
+                c.walk = new Vec3(0.2, 0, 0);
+                for (int i = 0; i < 20 + half; i++) c.tick();
+                t.check(w.at(a).x > f.x + 2, "walks on from there");
+            }
+            // thrown while its own packets are stuck in a lump, Space pressed in flight
+            c.walk = new Vec3(-0.2, 0, 0);
+            for (int i = 0; i < 12; i++) c.tick();
+            Vec3 from = w.at(a);
+            w.limp(a, RagdollCause.THROWN, new Vec3(0, 0.35, 0.8), 0, null);
+            int serial = w.serial(a);
+            c.later(() -> a.send(new BodyNet.Recover(w.round, serial)));
+            Vec3 last = null;
+            for (int i = 0; i < 200 && w.down(a); i++) { Vec3 p = w.pelvis(a); if (p != null) last = p; c.tick(); }
+            Vec3 f = w.at(a);
+            t.check(!w.down(a) && f.z > from.z + 3 && f.subtract(last).horizontalDistance() < 0.25, "lands and stands at " + f + ", last seen " + last);
+        });
+
         DevMod.add("body/ragdollified-quiet", t -> {
             t.check(t.get(() -> !com.raiiiden.ragdollified.config.RagdollifiedConfig.ENABLE_PLAYER_RAGDOLLS.get() && !com.raiiiden.ragdollified.config.RagdollifiedConfig.ENABLE_MOB_RAGDOLLS.get()), "its own death and mob ragdolls are off");
             Bot a = t.bot("Ada"); t.ticks(5);
@@ -500,6 +545,49 @@ public final class BodyTests {
         });
 
         add("random", 14, 7, BodyTests::random);
+    }
+
+    /** A walking client behind a slow, bursty connection: both directions are late, and its packets arrive in lumps, always in order. */
+    static final class Lagged {
+        final TestCtx t; final World w; final Bot bot; final int half, lump;
+        final ArrayDeque<Runnable> out = new ArrayDeque<>(); final ArrayDeque<Integer> due = new ArrayDeque<>();
+        Vec3 pos = Vec3.ZERO, walk = Vec3.ZERO; boolean synced = true; int now, teleport = -1, heard;
+
+        Lagged(TestCtx t, World w, Bot bot, int half, int lump) { this.t = t; this.w = w; this.bot = bot; this.half = half; this.lump = lump; }
+
+        void later(Runnable r) { out.add(r); due.add(now + half); }
+
+        /** Starts from an agreed position, as after joining. */
+        void sync(Vec3 at) {
+            out.clear(); due.clear(); pos = at; synced = true;
+            t.run(() -> { var p = bot.last(net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket.class); teleport = p.getId();
+                bot.player.connection.handleAcceptTeleportPacket(new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(teleport)); });
+        }
+
+        void tick() throws InterruptedException {
+            now++;
+            boolean free = true;
+            var p = t.get(() -> bot.last(net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket.class));
+            if (p != null && p.getId() != teleport) {
+                synced = false; // sent, but still on its way to the client
+                if (heard == 0) heard = now + half;
+                if (now >= heard) {
+                    heard = 0; teleport = p.getId(); synced = true; free = false;
+                    pos = new Vec3(p.getX() - X, p.getY() - Y, p.getZ() - Z);
+                    int id = teleport;
+                    later(() -> bot.player.connection.handleAcceptTeleportPacket(new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(id)));
+                }
+            }
+            if (free) pos = pos.add(walk);
+            Vec3 at = pos.add(X, Y, Z);
+            later(() -> bot.player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, true)));
+            if (now % lump == 0) {
+                List<Runnable> batch = new ArrayList<>();
+                while (!due.isEmpty() && due.peek() <= now) { due.poll(); batch.add(out.poll()); }
+                t.run(() -> batch.forEach(Runnable::run));
+            }
+            t.ticks(1);
+        }
     }
 
     /** Two sealed rooms full of clutter, split by glass panes, bars and a wall. */

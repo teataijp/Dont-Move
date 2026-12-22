@@ -18,7 +18,7 @@ final class Limp {
     Vec3 pos, prev, vel;
     float yaw;
     boolean grounded, asleep, physics, hidden, queued;
-    int lock, age, acked = -1, asked = -100;
+    int lock, age, acked = -1, asked = -100, calm;
     private int lastSequence, dry;
     private final ArrayDeque<BodyNet.Frame> frames = new ArrayDeque<>();
     /** Built-in tumble, used only without the articulated body. Degrees away from upright. */
@@ -52,6 +52,7 @@ final class Limp {
         } else if (!asleep && dry++ < COAST && age > 2) {
             pos = pos.add(grounded ? vel.multiply(1, 0, 1) : vel);
         }
+        calm = grounded && pos.distanceToSqr(prev) < 0.06 * 0.06 ? calm + 1 : 0;
         if (!grounded) tilt += Math.max(6, vel.length() * 40);
         else { float flat = Math.round((tilt - 90) / 180f) * 180 + 90; tilt += (flat - tilt) * 0.35f; }
     }
