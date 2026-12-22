@@ -1,0 +1,4 @@
+ |Now|Proposed
+Floor visible from a typical spot|18%|3%
+Longest clear view, typical spot|80 blocks|24 blocks
+Vent grates|13|21

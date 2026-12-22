@@ -1,0 +1,6 @@
+1|The atrium no longer sees the rooms. Four bent spokes lead out of it, so nobody can watch every exit from the middle.
+2|The ring is one curved corridor with bulkheads, not an open promenade. You lose sight of someone after a few steps.
+3|Every outer room has a screen inside its door and a wall down the middle: walking past does not show who is at the job.
+4|Outer rooms come in pairs joined by a dark service closet with its own vent. It is the quiet way in, or out.
+5|Four dead ends off the ring: a place to be caught, or to wait.
+6|Vent routes cut across the corridors and are shorter than walking on most trips.

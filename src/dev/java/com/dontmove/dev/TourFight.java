@@ -180,14 +180,14 @@ final class TourFight {
     }
 
     /** Up through a grate, along the duct, and out again. */
-    private void vent(String form) throws Exception {
+    void vent(String form) throws Exception {
         StationService.Vent v = t.get(() -> Services.station.vents().get(0));
         Vec3 g = Vec3.atCenterOf(v.grate()), way = new Vec3(g.x, 0, g.z).normalize();
         o.place(a.player, v.exit(), g); t.ticks(14);
-        Vec3 look = v.exit().add(0, 2.4, 0), eye = t.get(() -> o.viewpoint(look, 5));
+        Vec3 look = v.exit().add(0, 6.2, 0), side = t.get(() -> o.viewpoint(v.exit().add(0, 2.4, 0), 6)), eye = new Vec3(side.x, 67.4, side.z);
         b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 8000);
         o.shot(a, "vent-" + form + "-prompt");
-        o.pace(8); var film = b.go("burst", "vent-" + form + "-enter", "3,6,8,10,12,14,16,18,22");
+        o.pace(4); var film = b.go("burst", "vent-" + form + "-enter", "3,5,7,9,11,13,15,17,19,21,23,26");
         a.op("key", "key.keyboard.e", "hold", 2); film.done(); o.pace(20);
         t.until(80, "inside the vent", () -> Services.alien.isInVent(a.player.getUUID())); t.ticks(12);
         double yaw = Math.toDegrees(Math.atan2(-way.x, way.z));
@@ -200,7 +200,7 @@ final class TourFight {
         t.run(() -> DevRound.tp(a.player, g.x, me.y, g.z, (float) yaw + 180, 60)); t.ticks(8);
         o.shot(a, "vent-" + form + "-exit-prompt"); a.op("look", yaw + 180, 86); t.ticks(4); o.shot(a, "vent-" + form + "-through-the-grate"); a.op("look", yaw + 180, 30); t.ticks(3);
         b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 8000);
-        o.pace(8); film = b.go("burst", "vent-" + form + "-exit", form.equals("human") ? "2,4,6,8,10,12,14,16,19,23,27" : "4,10,18,22,25,28,31,34,37,40,43,47,52");
+        o.pace(4); film = b.go("burst", "vent-" + form + "-exit", form.equals("human") ? "2,4,6,8,10,12,14,16,18,20,22,24,26,28,31" : "4,8,12,16,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,51,54");
         a.op("key", "key.keyboard.e", "hold", 2); film.done(); o.pace(20);
         t.until(100, "out of the vent", () -> !Services.alien.isInVent(a.player.getUUID()));
         t.ticks(14);
