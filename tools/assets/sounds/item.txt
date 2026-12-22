@@ -1,0 +1,91 @@
+prop.ball_hit | basketball bounce, hollow with a tight ring | 0.5 | 4
+prop.bowling_hit | bowling ball heavy thud and short roll | 0.5 | 4
+prop.box_hit | cardboard parcel thump | 0.5 | 4
+prop.can_hit | thin aluminium can clatter | 0.5 | 4
+prop.ceramic_hit | mug set down hard, dull ceramic knock | 0.5 | 4
+prop.cutlery_hit | fork or spoon tinkling on tile | 0.5 | 4
+prop.food_hit | soft food splat, quiet | 0.2 | 4
+prop.furniture_hit | office chair crash with castors rattling | 0.5 | 4
+prop.glass_hit | small glass vessel tapping without breaking | 0.5 | 4
+prop.metal_heavy_hit | heavy steel tool striking a hard floor, short ring | 0.5 | 4
+prop.metal_light_hit | small steel object clinking | 0.5 | 4
+prop.pan_hit | cast frying pan clang with a long ring | 0.5 | 4
+prop.paper_hit | paper bundle flap | 0.2 | 4
+prop.pills_hit | pill bottle rattle and tap | 0.5 | 4
+prop.plastic_hit | light plastic casing knock | 0.5 | 4
+prop.plastic_heavy_hit | filled plastic jug or phone thud | 0.5 | 4
+prop.pool_hit | billiard ball sharp click | 0.5 | 4
+prop.rubber_hit | rubber object slapping the floor | 0.5 | 4
+prop.soft_hit | soft fabric thump, very quiet | 0.2 | 4
+prop.squeak_hit | rubber duck landing with a half squeak | 0.5 | 4
+prop.tank_hit | heavy pressurised metal tank booming thud | 0.5 | 4
+prop.toolbox_hit | steel toolbox crash with loose tools rattling | 0.5 | 4
+prop.wood_hit | solid wood knock | 0.5 | 4
+item.pickup | hand grabbing an object, cloth and light tap | 0.2 | 4
+item.drop | small release of grip | 0.15 | 3
+item.throw | arm whoosh with cloth, medium | 0.35 | 4
+item.throw_heavy | strained slow heavy whoosh | 0.5 | 3
+item.swap | quick cloth rustle | 0.2 | 3
+item.swing_light | small fast swish | 0.25 | 4
+item.swing_heavy | deep heavy swish | 0.4 | 4
+item.hit_body | blunt thud on a padded suit, no gore | 0.3 | 5
+item.hit_body_heavy | very heavy blunt body impact, no gore | 0.45 | 4
+item.hit_creature | impact on leathery chitin | 0.4 | 4
+item.shatter_ceramic | mug or plate shattering, shards scattering | 0.7 | 4
+item.shatter_glass | small glass vessel shattering | 0.7 | 4
+weapon.shotgun_fire | pump shotgun blast, huge low punch, original | 1.6 | 3
+weapon.shotgun_pump | pump back and forward, two crisp mechanical clacks | 0.55 | 3
+weapon.pistol_fire | very loud large calibre pistol crack | 1.2 | 3
+weapon.taser_fire | compressed nitrogen pop then electric crackle | 0.8 | 3
+weapon.taser_arc | electrical arcing buzz | 1.0 | 3
+weapon.empty_click | dry hammer click of an empty gun | 0.12 | 3
+weapon.aim | light sling and grip rustle raising sights | 0.2 | 2
+weapon.shell | brass shell bouncing on tile | 0.5 | 4
+weapon.ricochet | bullet ricochet zing | 0.5 | 4
+weapon.impact_metal | bullet striking metal panel | 0.3 | 4
+weapon.impact_soft | bullet striking soft material | 0.25 | 3
+weapon.knife_swing | sharp thin blade swish | 0.22 | 4
+weapon.knife_hit | knife hit through fabric, no gore | 0.3 | 3
+weapon.knife_embed | thrown knife sticking into wood with a short twang | 0.5 | 3
+weapon.knife_pull | knife pulled out of wood | 0.3 | 2
+weapon.crowbar_hit | crowbar blunt hit on a body, no gore | 0.4 | 3
+weapon.crowbar_clang | crowbar ringing off metal | 0.8 | 4
+prop.eat | two bites of soft food | 0.5 | 4
+prop.swallow | finishing food, small satisfied breath | 0.4 | 2
+prop.drink | drinking from a can | 0.7 | 2
+prop.soda_shake | liquid sloshing in a can | 0.25 | 4
+prop.soda_open | can tab crack and fizz | 0.6 | 2
+prop.soda_spray | pressurised soda jet hissing | 1.5 | 2
+prop.squirt | squeeze bottle squelch | 0.35 | 4
+prop.peel | banana being peeled | 0.4 | 2
+prop.slip | comic slip on a banana peel, rubbery slide | 0.5 | 2
+prop.extinguisher | extinguisher jet loop segment, breathy hiss | 0.5 | 3
+prop.extinguisher_empty | extinguisher sputtering out | 0.4 | 2
+prop.battery_zap | short electric zap | 0.3 | 3
+prop.scan | health scanner sweep, two soft rising beeps | 0.5 | 1
+prop.scan_fail | health scanner low error beep | 0.25 | 1
+prop.monitor_beep | single clean medical beep | 0.15 | 2
+prop.pills | pill bottle shaken once | 0.3 | 4
+prop.glove_slap | rubber glove slap | 0.25 | 3
+prop.jar_tap | fingernail tapping on a glass jar | 0.25 | 3
+prop.jar_creature | tiny startled squelchy chirp behind glass | 0.4 | 3
+prop.stapler | stapler clack | 0.2 | 3
+prop.click | pen or mouse click | 0.08 | 4
+prop.typing | two or three keyboard keys | 0.25 | 5
+prop.papers | sheets fluttering through the air | 0.8 | 3
+prop.briefcase | briefcase latches snapping | 0.35 | 2
+prop.phone_dial | desk phone key tones, three short beeps | 0.5 | 2
+prop.phone_ring | old desk phone bell ring, one burst | 1.0 | 1
+prop.phone_pick | handset lifted off the cradle | 0.2 | 2
+prop.calc_key | calculator key press | 0.07 | 3
+prop.duck | rubber duck squeak | 0.3 | 4
+prop.dribble | basketball single dribble | 0.35 | 3
+prop.bulb_horn | clown bulb horn honk | 0.45 | 3
+prop.air_horn | piercing air horn blast | 1.1 | 2
+prop.chicken | rubber chicken scream | 0.8 | 4
+prop.foam_fire | toy foam dart launcher spring pop | 0.25 | 3
+prop.foam_load | foam dart pushed into a drum | 0.2 | 2
+prop.cone_toot | hooting through a traffic cone like a megaphone, no words | 0.5 | 2
+prop.mop | wet mop swipe | 0.45 | 3
+prop.plush | plush toy squeeze | 0.3 | 2
+prop.syringe | empty syringe plunger puff of air | 0.25 | 2
