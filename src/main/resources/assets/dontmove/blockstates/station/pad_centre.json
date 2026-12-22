@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/station/pad_centre"},"facing=east":{"model":"dontmove:block/station/pad_centre","y":90},"facing=south":{"model":"dontmove:block/station/pad_centre","y":180},"facing=west":{"model":"dontmove:block/station/pad_centre","y":270}}}

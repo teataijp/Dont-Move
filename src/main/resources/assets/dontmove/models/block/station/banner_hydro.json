@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"t0":"dontmove:block/station/banner_hydro","particle":"dontmove:block/station/banner_hydro"},"elements":[{"from":[0,0,14.6],"to":[16,16,15],"faces":{"north":{"texture":"#t0","uv":[0,0,16,16]},"south":{"texture":"#t0","uv":[0,0,16,16]}}}],"render_type":"minecraft:cutout"}

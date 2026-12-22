@@ -2,59 +2,62 @@ package com.dontmove.station;
 
 import com.dontmove.DontMove;
 import com.dontmove.api.Services;
-import com.dontmove.api.StationService;
-import com.dontmove.core.Room;
+import com.dontmove.station.deck.Deck;
+import com.dontmove.station.deck.Spec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
-/** Station blocks, template, chunk generator, hazards and vents. GRAYBOX: the station specialist replaces the parts below. */
+/** Station blocks, template, chunk generator, machinery, hazards and vents. */
 public final class StationModule {
     private static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS = DeferredRegister.create(Registries.CHUNK_GENERATOR, DontMove.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, DontMove.MODID);
     static { GENERATORS.register("station", () -> StationChunkGenerator.CODEC); }
+    public static final Supplier<EntityType<CraneLoad>> CRANE = ENTITY_TYPES.register("station_crane",
+            () -> EntityType.Builder.<CraneLoad>of(CraneLoad::new, MobCategory.MISC).sized(3, 2).noSave().noSummon().fireImmune().clientTrackingRange(10).updateInterval(20).build("station_crane"));
+    private static final StationLayout LAYOUT = new StationLayout();
 
     private StationModule() {}
 
     public static void init(IEventBus modBus) {
-        GENERATORS.register(modBus);
-        StationTemplate.addPart(0, StationModule::graybox);
-        Services.station = new Graybox();
+        GENERATORS.register(modBus); ENTITY_TYPES.register(modBus); StationBlocks.BLOCKS.register(modBus); StationBlocks.ENTITIES.register(modBus);
+        modBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").optional().playToClient(MachineClock.Epoch.TYPE, MachineClock.Epoch.CODEC, (p, c) -> MachineClock.clientEpoch = p.time()));
+        StationTemplate.addPart(100, StationModule::deck);
+        StationTemplate.addPart(299, StationModule::shuttlePad);
+        Services.station = LAYOUT;
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> LAYOUT.started(e.getServer().overworld()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { LAYOUT.stopped(); Hazards.clear(); });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> { if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && LAYOUT.isStation(p.level())) com.dontmove.api.Net.to(p, new MachineClock.Epoch(MachineClock.serverEpoch)); });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (ServerTickEvent.Pre e) -> { ServerLevel l = e.getServer().overworld(); if (l != null && LAYOUT.isStation(l)) LAYOUT.tick(l); });
     }
 
-    private static void graybox(Canvas c) {
-        var floor = Blocks.WHITE_CONCRETE.defaultBlockState(); var wall = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(); var lamp = Blocks.SEA_LANTERN.defaultBlockState();
-        for (int x = -56; x <= 56; x++) for (int z = -56; z <= 56; z++) {
-            double r = Math.hypot(x, z);
-            if (r > 56) continue;
-            c.set(x, StationTemplate.FLOOR, z, floor);
-            c.set(x, StationTemplate.FLOOR + 12, z, x % 6 == 0 && z % 6 == 0 ? lamp : wall);
-            if (r > 55) c.fill(x, 64, z, x, 74, z, wall);
+    private static void deck(Canvas c) {
+        Deck d = Deck.get(); Map<Spec, BlockState> cache = new IdentityHashMap<>();
+        for (int y = Deck.Y0; y < Deck.Y0 + Deck.H; y++) for (int z = Deck.MIN; z < Deck.MIN + Deck.SIZE; z++) for (int x = Deck.MIN; x < Deck.MIN + Deck.SIZE; x++) {
+            Spec s = d.get(x, y, z); if (s != null) c.set(x, y, z, cache.computeIfAbsent(s, StationBlocks::state));
         }
-        int z0 = StationTemplate.SHUTTLE_Z, f = StationTemplate.SHUTTLE_FLOOR;
-        c.shell(-19, f, z0 - 22, 19, f + 12, z0 + 22, wall);
-        for (int x = -16; x <= 16; x += 8) for (int z = z0 - 18; z <= z0 + 18; z += 8) c.set(x, f, z, lamp);
     }
 
-    private static final class Graybox implements StationService {
-        private final List<Anchor> spawn = ring("spawn", 9, 0, 64), lobby = ring("lobby", 5, StationTemplate.SHUTTLE_Z, StationTemplate.SHUTTLE_FLOOR + 1);
-        private static List<Anchor> ring(String n, double r, int cz, int y) {
-            List<Anchor> out = new ArrayList<>();
-            for (int i = 0; i < 12; i++) { double a = Math.PI * i / 6; out.add(new Anchor(n + i, Room.ATRIUM, new Vec3(Math.sin(a) * r + .5, y, cz - Math.cos(a) * r + .5), i * 30 + 180)); }
-            return List.copyOf(out);
-        }
-        @Override public boolean isStation(Level level) {
-            if (level instanceof net.minecraft.server.level.ServerLevel s) return s.getChunkSource().getGenerator() instanceof StationChunkGenerator;
-            return level != null && level.dimensionTypeRegistration().is(DontMove.id("orbit"));
-        }
-        @Override public List<Anchor> spawnAnchors() { return spawn; }
-        @Override public List<Anchor> lobbyAnchors() { return lobby; }
+    /** Bare floor under the shuttle so the preset stays playable without the lobby module's hull, which draws over it. */
+    private static void shuttlePad(Canvas c) {
+        BlockState floor = StationBlocks.block("ivory").defaultBlockState(), lamp = StationBlocks.block("lamp_warm").defaultBlockState();
+        for (int x = -19; x <= 19; x++) for (int z = StationTemplate.SHUTTLE_Z - 22; z <= StationTemplate.SHUTTLE_Z + 22; z++) c.set(x, StationTemplate.SHUTTLE_FLOOR, z, x % 6 == 0 && z % 6 == 0 ? lamp : floor);
     }
 }

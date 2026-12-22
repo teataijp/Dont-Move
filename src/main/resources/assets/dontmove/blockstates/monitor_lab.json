@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/station/monitor_lab"},"facing=east":{"model":"dontmove:block/station/monitor_lab","y":90},"facing=south":{"model":"dontmove:block/station/monitor_lab","y":180},"facing=west":{"model":"dontmove:block/station/monitor_lab","y":270}}}

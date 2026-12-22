@@ -1,0 +1,4730 @@
+{
+"ivory": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"ivory_tile": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"ivory_panel": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"titanium": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"titanium_tile": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"titanium_panel": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"alu": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"alu_panel": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"hull": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"hull_dark": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"greeble": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"rubber": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"hazard": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"duct": {
+"kind": "cube",
+"light": 0,
+"sound": "copper",
+"solid": true
+},
+"duct_in": {
+"kind": "cube",
+"light": 0,
+"sound": "copper",
+"solid": true
+},
+"ivory_rib": {
+"kind": "axis",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"titanium_rib": {
+"kind": "axis",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wood": {
+"kind": "cube",
+"light": 0,
+"sound": "wood",
+"solid": true
+},
+"wood_dark": {
+"kind": "cube",
+"light": 0,
+"sound": "wood",
+"solid": true
+},
+"moss": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": true
+},
+"soil": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": true
+},
+"bark": {
+"kind": "axis",
+"light": 0,
+"sound": "wood",
+"solid": true
+},
+"lamp_warm": {
+"kind": "cube",
+"light": 15,
+"sound": "glass",
+"solid": true
+},
+"lamp_cool": {
+"kind": "cube",
+"light": 15,
+"sound": "glass",
+"solid": true
+},
+"ivory_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"ivory_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"titanium_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"titanium_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"alu_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"alu_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"wood_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "wood"
+},
+"wood_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "wood"
+},
+"hull_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"hull_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"glass_clear": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_frost": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_lab": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_medical": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_life": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_waste": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_reactor": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_lounge": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_hydro": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"glass_cafeteria": {
+"kind": "cube",
+"light": 0,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"water_block": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": false,
+"glass": true
+},
+"leaves_green": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": false,
+"leaves": true
+},
+"leaves_deep": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": false,
+"leaves": true
+},
+"leaves_magenta": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": false,
+"leaves": true
+},
+"leaves_violet": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": false,
+"leaves": true
+},
+"leaves_amber": {
+"kind": "cube",
+"light": 0,
+"sound": "grass",
+"solid": false,
+"leaves": true
+},
+"dance_floor": {
+"kind": "cube",
+"light": 8,
+"sound": "glass",
+"solid": true
+},
+"coolant": {
+"kind": "cube",
+"light": 5,
+"sound": "slime",
+"solid": true,
+"friction": 0.985
+},
+"hotplate": {
+"kind": "cube",
+"light": 9,
+"sound": "metal",
+"solid": true
+},
+"reactor_core": {
+"kind": "cube",
+"light": 15,
+"sound": "glass",
+"solid": true
+},
+"wall_atrium": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_atrium_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_atrium_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_atrium": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_atrium": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_atrium": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_atrium": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_atrium": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_atrium": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_atrium": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_atrium": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_atrium": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_atrium_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_atrium": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_atrium_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_atrium_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_atrium": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_atrium": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_atrium": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_atrium": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_command": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_command_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_command_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_command": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_command": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_command": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_command": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_command": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_command": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_command": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_command": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_command": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_command_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_command": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_command_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_command_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_command": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_command": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_command": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_command": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_comms": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_comms_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_comms_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_comms": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_comms": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_comms": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_comms": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_comms": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_comms": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_comms": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_comms": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_comms": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_comms_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_comms": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_comms_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_comms_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_comms": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_comms": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_comms": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_comms": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_lab": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_lab_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_lab_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_lab": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_lab": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_lab": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_lab": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_lab": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_lab": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_lab": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_lab": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_lab": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_lab_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_lab": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_lab_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_lab_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_lab": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_lab": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_lab": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_lab": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_medical": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_medical_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_medical_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_medical": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_medical": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_medical": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_medical": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_medical": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_medical": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_medical": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_medical": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_medical": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_medical_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_medical": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_medical_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_medical_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_medical": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_medical": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_medical": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_medical": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_engineering": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_engineering_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_engineering_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_engineering": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_engineering": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_engineering": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_engineering": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_engineering": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_engineering": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_engineering": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_engineering": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_engineering": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_engineering_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_engineering": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_engineering_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_engineering_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_engineering": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_engineering": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_engineering": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_engineering": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_reactor": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_reactor_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_reactor_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_reactor": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_reactor": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_reactor": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_reactor": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_reactor": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_reactor": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_reactor": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_reactor": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_reactor": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_reactor_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_reactor": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_reactor_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_reactor_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_reactor": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_reactor": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_reactor": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_reactor": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_life": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_life_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_life_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_life": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_life": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_life": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_life": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_life": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_life": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_life": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_life": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_life": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_life_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_life": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_life_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_life_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_life": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_life": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_life": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_life": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_waste": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_waste_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_waste_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_waste": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_waste": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_waste": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_waste": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_waste": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_waste": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_waste": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_waste": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_waste": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_waste_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_waste": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_waste_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_waste_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_waste": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_waste": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_waste": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_waste": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_cargo": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_cargo_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_cargo_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_cargo": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_cargo": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_cargo": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_cargo": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_cargo": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_cargo": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_cargo": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_cargo": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_cargo": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_cargo_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_cargo": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_cargo_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_cargo_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_cargo": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_cargo": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_cargo": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_cargo": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_cafeteria": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_cafeteria_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_cafeteria_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_cafeteria": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_cafeteria": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_cafeteria": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_cafeteria": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_cafeteria": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_cafeteria": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_cafeteria": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_cafeteria": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_cafeteria": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_cafeteria_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_cafeteria": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_cafeteria_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_cafeteria_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_cafeteria": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_cafeteria": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_cafeteria": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_cafeteria": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_hydro": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_hydro_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_hydro_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_hydro": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_hydro": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_hydro": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_hydro": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_hydro": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_hydro": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_hydro": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_hydro": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_hydro": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_hydro_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_hydro": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_hydro_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_hydro_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_hydro": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_hydro": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_hydro": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_hydro": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"wall_lounge": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"wall_lounge_slab": {
+"kind": "slab",
+"light": 0,
+"sound": "metal"
+},
+"wall_lounge_stairs": {
+"kind": "stairs",
+"light": 0,
+"sound": "metal"
+},
+"panel_lounge": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"floor_lounge": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"floor2_lounge": {
+"kind": "cube",
+"light": 0,
+"sound": "stone",
+"solid": true
+},
+"inlay_lounge": {
+"kind": "cube",
+"light": 9,
+"sound": "glass",
+"solid": true
+},
+"strip_lounge": {
+"kind": "axis",
+"light": 13,
+"sound": "glass",
+"solid": true
+},
+"screen_lounge": {
+"kind": "cube",
+"light": 7,
+"sound": "glass",
+"solid": true
+},
+"neon_lounge": {
+"kind": "neon",
+"light": 8,
+"sound": "glass",
+"shape": []
+},
+"rug_lounge": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+1,
+16
+]
+],
+"solid": false
+},
+"banner_lounge": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"banner_lounge_low": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [],
+"solid": false
+},
+"sofa_lounge": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+9,
+16
+],
+[
+0,
+9,
+11,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"sofa_lounge_corner": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+5,
+16
+],
+[
+0,
+5,
+0,
+11,
+9,
+11
+],
+[
+0,
+5,
+11,
+16,
+16,
+16
+],
+[
+11,
+5,
+0,
+16,
+16,
+11
+]
+],
+"solid": false
+},
+"sofa_lounge_arm": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"counter_lounge": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"console_lounge": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+11,
+16
+],
+[
+1,
+11,
+11,
+15,
+16,
+13
+]
+],
+"solid": false
+},
+"monitor_lounge": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+1,
+13,
+16,
+15,
+16
+]
+],
+"solid": false
+},
+"rack_lounge": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"rail_glass": {
+"kind": "pane",
+"light": 0,
+"sound": "glass",
+"solid": false
+},
+"rail_metal": {
+"kind": "pane",
+"light": 0,
+"sound": "glass",
+"solid": false
+},
+"partition": {
+"kind": "pane",
+"light": 0,
+"sound": "glass",
+"solid": false
+},
+"shelfglass": {
+"kind": "pane",
+"light": 0,
+"sound": "glass",
+"solid": false
+},
+"pipe_alu": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"cable": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 2
+},
+"pipe_engineering": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"pipe_life": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"pipe_reactor": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"pipe_waste": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"pipe_hydro": {
+"kind": "pipe",
+"light": 0,
+"sound": "copper",
+"solid": false,
+"radius": 4
+},
+"fern": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"crop": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"vine": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"vine_low": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"flower_magenta": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"flower_violet": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"flower_amber": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"flower_white": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [],
+"solid": false,
+"plant": true
+},
+"planter_ivory": {
+"kind": "static",
+"light": 5,
+"sound": "stone",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false,
+"full": true
+},
+"planter_titanium": {
+"kind": "static",
+"light": 5,
+"sound": "stone",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false,
+"full": true
+},
+"planter_wood": {
+"kind": "static",
+"light": 0,
+"sound": "stone",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false,
+"full": true
+},
+"plant_pot": {
+"kind": "static",
+"light": 0,
+"sound": "grass",
+"shape": [
+[
+4,
+0,
+4,
+12,
+9,
+12
+]
+],
+"solid": false
+},
+"table_ivory": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+14,
+0,
+16,
+16,
+16
+],
+[
+6,
+0,
+6,
+10,
+14,
+10
+]
+],
+"solid": false
+},
+"table_wood": {
+"kind": "static",
+"light": 0,
+"sound": "wood",
+"shape": [
+[
+0,
+14,
+0,
+16,
+16,
+16
+],
+[
+6,
+0,
+6,
+10,
+14,
+10
+]
+],
+"solid": false
+},
+"table_low": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+8,
+16
+]
+],
+"solid": false
+},
+"stool": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+3,
+0,
+3,
+13,
+10,
+13
+]
+],
+"solid": false
+},
+"stool_dark": {
+"kind": "static",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+3,
+0,
+3,
+13,
+10,
+13
+]
+],
+"solid": false
+},
+"chair": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+3,
+0,
+2,
+13,
+9,
+14
+],
+[
+3,
+9,
+12,
+13,
+16,
+14
+]
+],
+"solid": false
+},
+"bench": {
+"kind": "facing",
+"light": 4,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+3,
+16,
+9,
+15
+]
+],
+"solid": false
+},
+"throne": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+1,
+0,
+1,
+15,
+9,
+14
+],
+[
+1,
+9,
+11,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"throne_top": {
+"kind": "facing",
+"light": 5,
+"sound": "metal",
+"shape": [
+[
+1,
+0,
+11,
+15,
+10,
+15
+],
+[
+3,
+0,
+10.5,
+13,
+8,
+11
+],
+[
+1,
+10,
+11,
+15,
+11,
+15
+]
+],
+"solid": false
+},
+"booth": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+1,
+16,
+8,
+16
+],
+[
+0,
+8,
+10,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"locker": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"locker_low": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"drawers": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"shelf": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+13,
+16,
+16,
+16
+],
+[
+0,
+0,
+2,
+1,
+16,
+13
+],
+[
+15,
+0,
+2,
+16,
+16,
+13
+],
+[
+1,
+0,
+2,
+15,
+1.5,
+13
+],
+[
+1,
+8,
+2,
+15,
+9,
+13
+]
+],
+"solid": false
+},
+"shelf_dark": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+13,
+16,
+16,
+16
+],
+[
+0,
+0,
+2,
+1,
+16,
+13
+],
+[
+15,
+0,
+2,
+16,
+16,
+13
+],
+[
+1,
+0,
+2,
+15,
+1.5,
+13
+],
+[
+1,
+8,
+2,
+15,
+9,
+13
+]
+],
+"solid": false
+},
+"bookcase": {
+"kind": "facing",
+"light": 0,
+"sound": "wood",
+"shape": [
+[
+0,
+0,
+4,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"bottle_shelf": {
+"kind": "facing",
+"light": 0,
+"sound": "glass",
+"shape": [
+[
+0,
+0,
+6,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"bed_head": {
+"kind": "facing",
+"light": 5,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+9,
+16
+],
+[
+0,
+9,
+15,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"bed_foot": {
+"kind": "facing",
+"light": 0,
+"sound": "wool",
+"shape": [
+[
+0,
+0,
+0,
+16,
+10,
+16
+]
+],
+"solid": false
+},
+"stove": {
+"kind": "facing",
+"light": 6,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"fridge": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"sink": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+],
+[
+7,
+16,
+12,
+9,
+16,
+14
+]
+],
+"solid": true
+},
+"arcade_pink_low": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+14,
+16
+]
+],
+"solid": false
+},
+"arcade_pink": {
+"kind": "facing",
+"light": 9,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+6,
+16,
+11,
+16
+],
+[
+0,
+11,
+3,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"arcade_lime_low": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+1,
+16,
+14,
+16
+]
+],
+"solid": false
+},
+"arcade_lime": {
+"kind": "facing",
+"light": 9,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+6,
+16,
+11,
+16
+],
+[
+0,
+11,
+3,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"crate": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"barrel": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+2,
+0,
+2,
+14,
+16,
+14
+]
+],
+"solid": false
+},
+"lantern": {
+"kind": "static",
+"light": 13,
+"sound": "wood",
+"shape": [
+[
+3,
+0,
+3,
+13,
+11,
+13
+]
+],
+"solid": false
+},
+"chandelier": {
+"kind": "static",
+"light": 15,
+"sound": "wood",
+"shape": [
+[
+0,
+6,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"rod": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+7,
+0,
+7,
+9,
+16,
+9
+]
+],
+"solid": false
+},
+"lightline": {
+"kind": "static",
+"light": 8,
+"sound": "metal",
+"shape": [],
+"solid": false
+},
+"sconce": {
+"kind": "facing",
+"light": 13,
+"sound": "wood",
+"shape": [],
+"solid": false
+},
+"tank_lab": {
+"kind": "static",
+"light": 10,
+"sound": "glass",
+"shape": [
+[
+1,
+0,
+1,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"tank_medical": {
+"kind": "static",
+"light": 10,
+"sound": "glass",
+"shape": [
+[
+1,
+0,
+1,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"tank_life": {
+"kind": "static",
+"light": 10,
+"sound": "glass",
+"shape": [
+[
+1,
+0,
+1,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"tank_waste": {
+"kind": "static",
+"light": 10,
+"sound": "glass",
+"shape": [
+[
+1,
+0,
+1,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"tank_reactor": {
+"kind": "static",
+"light": 10,
+"sound": "glass",
+"shape": [
+[
+1,
+0,
+1,
+15,
+16,
+15
+]
+],
+"solid": false
+},
+"tank_cap": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"tank_top": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"container_yellow_t": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_yellow_door_t": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_yellow_b": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_yellow_door_b": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_white_t": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_white_door_t": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_white_b": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_white_door_b": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_teal_t": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_teal_door_t": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_teal_b": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_teal_door_b": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_rust_t": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_rust_door_t": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"container_rust_b": {
+"kind": "cube",
+"light": 0,
+"sound": "metal",
+"solid": true
+},
+"container_rust_door_b": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"conveyor": {
+"kind": "facing",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+13,
+16
+]
+],
+"solid": false,
+"conveyor": true
+},
+"catwalk": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+14,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"outline": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [],
+"solid": false,
+"decal": true
+},
+"pad_arrow": {
+"kind": "facing",
+"light": 10,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"pad_corner": {
+"kind": "facing",
+"light": 10,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"pad_centre": {
+"kind": "facing",
+"light": 10,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": true
+},
+"vent_grate": {
+"kind": "vent",
+"light": 0,
+"sound": "copper"
+},
+"vent_frame": {
+"kind": "vent_frame",
+"light": 0,
+"sound": "copper"
+},
+"barrier": {
+"kind": "static",
+"light": 0,
+"sound": "metal",
+"shape": [
+[
+0,
+0,
+0,
+16,
+16,
+16
+]
+],
+"solid": false
+},
+"machine": {
+"kind": "machine",
+"light": 0,
+"sound": "metal",
+"shape": []
+},
+"room_sign": {
+"kind": "sign",
+"light": 7,
+"sound": "glass",
+"shape": []
+},
+"wall_clock": {
+"kind": "clock",
+"light": 6,
+"sound": "glass",
+"shape": []
+}
+}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"dontmove:block/station/sofa_atrium"},"facing=east":{"model":"dontmove:block/station/sofa_atrium","y":90},"facing=south":{"model":"dontmove:block/station/sofa_atrium","y":180},"facing=west":{"model":"dontmove:block/station/sofa_atrium","y":270}}}
