@@ -28,7 +28,7 @@ public final class TestCtx {
         CompletableFuture<T> f = new CompletableFuture<>();
         server.execute(() -> { try { f.complete(c.call()); } catch (Throwable e) { f.completeExceptionally(e); } });
         try { return f.get(60, TimeUnit.SECONDS); }
-        catch (java.util.concurrent.ExecutionException e) { throw new AssertionError(e.getCause().toString(), e.getCause()); }
+        catch (java.util.concurrent.ExecutionException e) { if (e.getCause() instanceof DevMod.Skip s) throw s; throw new AssertionError(e.getCause().toString(), e.getCause()); }
         catch (Exception e) { throw new AssertionError(e); }
     }
 
