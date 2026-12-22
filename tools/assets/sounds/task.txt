@@ -1,0 +1,57 @@
+task.pour | short liquid squirt into a glass vessel, 5 mL | 0.35 | 3
+task.flush | vessel draining down a pipe | 0.9 | 2
+task.bottle | glass flask filled and corked | 0.6 | 2
+task.scan | analyzer sweep, rising clean electronic hum | 2.0 | 1
+task.chime | bright two-note success chime of a machine | 0.7 | 1
+task.tube | pneumatic tube whoosh and clunk | 1.0 | 1
+task.buzzer | short harsh low double buzz, rejected | 0.5 | 1
+task.complete | satisfying four-note resolved chord with a soft shimmer, job done forever | 1.8 | 1
+task.grab | light plastic and metal pick-up | 0.25 | 3
+task.socket | heavy cartridge slides in, twist-lock clunk | 0.6 | 2
+task.grip | gloved hand closes on a metal wheel | 0.25 | 2
+task.valve | small ratcheting turn of a metal valve wheel | 0.35 | 3
+task.hum_up | reactor hum stepping up, one step | 0.8 | 1
+task.hum_down | hum sagging away | 0.7 | 1
+task.unplug | cable plug pulled out, spring return | 0.35 | 2
+task.plug | chunky connector clicks home | 0.35 | 2
+task.spark | electric arc crack and fizz | 0.8 | 2
+task.breaker | big breaker lever thrown, power surges on | 1.2 | 1
+task.sizzle | food hitting a hot pan, sizzle | 1.2 | 2
+task.ding | kitchen timer ding | 0.6 | 1
+task.burn | burning hiss | 0.9 | 1
+task.plate | food slid off a pan | 0.35 | 2
+task.stack | soft food layer placed | 0.2 | 3
+task.bell | counter service bell | 0.9 | 1
+task.bin | something dropped down a chute with lid flap | 0.6 | 2
+task.crate | crate handled, hollow composite thud | 0.4 | 2
+task.crate_lock | mag clamps lock a crate, scanner beep | 0.7 | 1
+task.glass | sample tube clinks into a holder | 0.3 | 3
+task.centrifuge | centrifuge spinning up, whirring and slowing | 3.5 | 1
+task.slide | microscope slide clicks over | 0.2 | 2
+task.knob | rubber knob clicks one stop | 0.15 | 3
+task.leaves | leaves rustle, stem snips | 0.5 | 2
+task.ripe | soft magical plant bloom | 0.8 | 1
+task.dial | tuning dial tick with faint radio warble | 0.2 | 3
+task.key | keypad beep | 0.12 | 1
+task.belt | conveyor item picked up | 0.4 | 2
+task.lever | heavy lever pulled, machine unjams | 0.9 | 1
+task.crush | industrial crusher cycle | 2.0 | 1
+task.ring | holographic ring rotates one notch, glassy tick | 0.15 | 3
+task.tick_in | ring snaps into alignment, clear ping | 0.4 | 1
+task.cell | power cell slides into a dock | 0.4 | 2
+task.charged | charger full, three rising beeps | 0.7 | 1
+task.vent | overheated charger vents steam | 1.1 | 1
+task.power_on | socket energises, deep whoom | 0.9 | 1
+task.contact | palm panel recognises a hand, soft tone | 0.4 | 1
+task.metal | small metal part picked or placed | 0.25 | 3
+task.assemble | part fits with a precise click | 0.35 | 2
+task.ratchet | power driver tightens the last fastener | 0.9 | 1
+task.scrub | wet scrub stroke on tile | 0.3 | 4
+task.sparkle | squeaky clean shine | 0.5 | 1
+task.filter_out | wet filter canister pulled | 0.6 | 1
+task.filter_in | filter canister seats, water flows | 0.8 | 1
+task.feed | pinch of food dropped on water | 0.4 | 2
+task.pad_on | calibration pad powers up under feet | 0.7 | 1
+task.pad_off | pad powers down | 0.5 | 1
+task.pad_key | floor arrow lights, clean tone | 0.18 | 1
+task.sequence | new arrow sequence sweeps on | 0.6 | 1

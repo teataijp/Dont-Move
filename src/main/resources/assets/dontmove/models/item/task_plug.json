@@ -1,0 +1,1 @@
+{"parent":"dontmove:item/task_plug_0","overrides":[{"predicate":{"custom_model_data":1},"model":"dontmove:item/task_plug_1"},{"predicate":{"custom_model_data":2},"model":"dontmove:item/task_plug_2"},{"predicate":{"custom_model_data":3},"model":"dontmove:item/task_plug_3"},{"predicate":{"custom_model_data":4},"model":"dontmove:item/task_plug_4"}]}
