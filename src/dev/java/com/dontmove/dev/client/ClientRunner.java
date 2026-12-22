@@ -36,8 +36,8 @@ import java.util.TreeMap;
 /**
  * Executes the operations a tour step asks for (see Tour on the server): raw key and mouse events through the real GLFW
  * handlers, a free film camera, named screenshots, frame-time statistics and OpenGL error detection. Inert unless
- * -Ddontmove.dev=true. Operations: key, mouse, cursor, scroll, ctx, look, cam, track, view, hud, fov, settle, shot, perf, state,
- * close, quit.
+ * -Ddontmove.dev=true. Operations: key, mouse, cursor, scroll, ctx, look, cam, track, view, hud, fov, settle, shot, burst, trace,
+ * where, guide, perf, state, close, quit. Pictures are captured on the render thread and compressed on another one.
  */
 @Mod(value = "dontmove_dev", dist = Dist.CLIENT)
 public final class ClientRunner {
@@ -48,6 +48,10 @@ public final class ClientRunner {
     private final List<Pending> jobs = new ArrayList<>();
     private final List<Long> frames = new ArrayList<>();
     private final TreeMap<String, Integer> glErrors = new TreeMap<>();
+    private final java.util.concurrent.ExecutorService writer = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "dm-pictures"); t.setDaemon(true); return t; });
+    /** When this client was moved to the deck, got control, and first had the floor around it (and the whole deck) drawn. */
+    private long revealAt, activeAt, chunksAt, nearAt, deckAt;
+    private com.dontmove.core.RoundPhase lastPhase;
     private boolean hello, perf;
     private long lastFrame, clientTicks, frameNo;
     private String label = "boot";
@@ -90,7 +94,7 @@ public final class ClientRunner {
             if (jobs.size() > 1) return null;
             if (stage[0]++ < 20) return null;
             DontMove.LOG.info("[DMCLIENT] integrated server {} station={}\n{}", mc.hasSingleplayerServer(), ClientState.station, state());
-            shoot("integrated"); mc.stop(); return "ok";
+            shoot("integrated"); writer.shutdown(); writer.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS); mc.stop(); return "ok";
         }));
     }
 
@@ -104,6 +108,7 @@ public final class ClientRunner {
         long now = System.nanoTime();
         if (perf && lastFrame != 0) frames.add(now - lastFrame);
         lastFrame = now;
+        watchDeck(now);
         int err;
         for (int i = 0; i < 8 && (err = GL11.glGetError()) != 0; i++) glErrors.merge(label + ":0x" + Integer.toHexString(err), 1, Integer::sum);
         for (Pending p : List.copyOf(jobs)) {
@@ -175,7 +180,7 @@ public final class ClientRunner {
                 long limit = System.nanoTime() + Long.parseLong(a[0]) * 1_000_000L, first = frameNo;
                 int[] calm = {0};
                 return () -> {
-                    boolean ready = !(mc.screen instanceof ReceivingLevelScreen) && mc.levelRenderer.hasRenderedAllSections() && mc.levelRenderer.countRenderedSections() > 0;
+                    boolean ready = !(mc.screen instanceof ReceivingLevelScreen) && chunksHere() && mc.levelRenderer.hasRenderedAllSections() && mc.levelRenderer.countRenderedSections() > 0;
                     calm[0] = ready ? calm[0] + 1 : 0;
                     if (calm[0] >= 6 && frameNo - first >= 10) return "ok sections=" + mc.levelRenderer.countRenderedSections();
                     return System.nanoTime() > limit ? "timeout" : null;
@@ -187,6 +192,39 @@ public final class ClientRunner {
                 long at = frameNo + 2; // two complete frames after the request
                 return () -> frameNo < at ? null : shoot(a[0]);
             }
+            case "burst" -> { // name | comma-separated client ticks from now: one picture at each
+                int[] at = Arrays.stream(a[1].split(",")).mapToInt(Integer::parseInt).toArray(), next = {0};
+                long begin = clientTicks;
+                label = a[0];
+                mc.getToasts().clear();
+                StringBuilder log = new StringBuilder();
+                List<Runnable> save = new ArrayList<>(); // compressing in between would cost frames
+                return () -> {
+                    if (clientTicks - begin < at[next[0]]) return null;
+                    shoot(a[0] + "-" + (char) ('a' + next[0]), save::add);
+                    log.append(clientTicks - begin).append(' ');
+                    while (next[0] < at.length && at[next[0]] <= clientTicks - begin) next[0]++; // a slow frame may swallow a slot
+                    if (next[0] < at.length) return null;
+                    save.forEach(writer::execute);
+                    return "at ticks " + log;
+                };
+            }
+            case "trace" -> { // entity id | ticks: how smoothly this client saw it move, and where it ended
+                Entity e = mc.level.getEntity(Integer.parseInt(a[0]));
+                if (e == null) throw new IllegalStateException("entity not visible here");
+                long end = clientTicks + Integer.parseInt(a[1]);
+                Vec3[] last = {e.position()}; double[] worst = {0, 0}; long[] tick = {clientTicks};
+                return () -> {
+                    if (clientTicks != tick[0]) {
+                        double d = e.position().distanceTo(last[0]) / (clientTicks - tick[0]);
+                        if (d > worst[0]) { worst[0] = d; worst[1] = clientTicks; }
+                        last[0] = e.position(); tick[0] = clientTicks;
+                    }
+                    return clientTicks < end ? null : String.format(java.util.Locale.ROOT, "%.4f,%.4f,%.4f,%.3f", e.getX(), e.getY(), e.getZ(), worst[0]);
+                };
+            }
+            case "where" -> { Entity e = mc.level.getEntity(Integer.parseInt(a[0])); return done(e == null ? "none" : e.getX() + "," + e.getY() + "," + e.getZ()); }
+            case "guide" -> { mc.setScreen(new com.dontmove.client.ui.GuideScreen(null, a[0].equals("controls"))); return done("ok"); }
             case "perf" -> {
                 if (a[0].equals("start")) { frames.clear(); perf = true; return done("ok"); }
                 perf = false;
@@ -194,7 +232,7 @@ public final class ClientRunner {
             }
             case "close" -> { mc.setScreen(null); return done("ok"); }
             case "state" -> { return done(state()); }
-            case "quit" -> { mc.stop(); return done("bye"); }
+            case "quit" -> { writer.shutdown(); writer.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS); mc.stop(); return done("bye"); }
             default -> throw new IllegalArgumentException("unknown operation " + name);
         }
     }
@@ -203,18 +241,57 @@ public final class ClientRunner {
         Method m = MouseHandler.class.getDeclaredMethod(n, p); m.setAccessible(true); return m;
     }
 
-    private String shoot(String name) throws java.io.IOException {
+    private String shoot(String name) { return shoot(name, writer::execute); }
+
+    private String shoot(String name, java.util.function.Consumer<Runnable> save) {
         File dir = new File(mc.gameDirectory, "screenshots"); dir.mkdirs();
-        try (NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            img.writeToFile(new File(dir, name + ".png"));
-            long sum = 0; int n = 0, first = img.getPixelRGBA(0, 0), distinct = 0;
-            for (int x = 0; x < img.getWidth(); x += 16) for (int y = 0; y < img.getHeight(); y += 16) {
-                int c = img.getPixelRGBA(x, y); sum += (c & 255) + (c >> 8 & 255) + (c >> 16 & 255); n++; if (c != first) distinct++;
-            }
-            String r = "size=" + img.getWidth() + "x" + img.getHeight() + " brightness=" + sum / (3 * n) + " varied=" + 100 * distinct / n + "%";
-            DontMove.LOG.info("[DMCLIENT] shot {} {}", name, r);
-            return r;
+        NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        long sum = 0; int n = 0, first = img.getPixelRGBA(0, 0), distinct = 0;
+        for (int x = 0; x < img.getWidth(); x += 16) for (int y = 0; y < img.getHeight(); y += 16) {
+            int c = img.getPixelRGBA(x, y); sum += (c & 255) + (c >> 8 & 255) + (c >> 16 & 255); n++; if (c != first) distinct++;
         }
+        String r = "brightness=" + sum / (3 * n) + " varied=" + 100 * distinct / n + "%";
+        DontMove.LOG.info("[DMCLIENT] shot {} {}", name, r);
+        save.accept(() -> { try (img) { img.writeToFile(new File(dir, name + ".png")); } catch (java.io.IOException e) { DontMove.LOG.error("[DMCLIENT] picture {}", name, e); } });
+        return r;
+    }
+
+    /** Every chunk within four of the viewer has arrived. */
+    private boolean chunksHere() {
+        Vec3 p = camPos != null && film != null ? film.position() : mc.player.position();
+        int cx = Mth.floor(p.x) >> 4, cz = Mth.floor(p.z) >> 4, view = mc.options.getEffectiveRenderDistance() - 1;
+        int px = mc.player.chunkPosition().x, pz = mc.player.chunkPosition().z;
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++)
+            if (Math.max(Math.abs(cx + x - px), Math.abs(cz + z - pz)) < view && !mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+        return true;
+    }
+
+    private void watchDeck(long now) {
+        if (mc.level == null || mc.player == null) return;
+        var phase = ClientState.phase;
+        if (phase != lastPhase) {
+            if (phase == com.dontmove.core.RoundPhase.REVEAL) { revealAt = now; activeAt = chunksAt = nearAt = deckAt = 0; }
+            if (phase == com.dontmove.core.RoundPhase.ACTIVE && lastPhase == com.dontmove.core.RoundPhase.REVEAL) activeAt = now;
+            lastPhase = phase;
+        }
+        if (revealAt == 0 || deckAt != 0 || mc.player.getZ() < -62) return;
+        if (nearAt == 0 && drawn(28)) nearAt = now;
+        if (chunksAt == 0 && received()) chunksAt = now;
+        if (nearAt != 0 && chunksAt != 0 && mc.levelRenderer.hasRenderedAllSections()) { deckAt = now; DontMove.LOG.info("[DMCLIENT] deck {}", deck()); }
+    }
+    private boolean received() {
+        for (int x = -4; x < 4; x++) for (int z = -4; z < 4; z++) if (!mc.level.getChunkSource().hasChunk(x, z)) return false;
+        return true;
+    }
+    /** All floor sections of the deck whose centre lies within this radius have been meshed. */
+    private boolean drawn(double radius) {
+        for (int x = -4; x < 4; x++) for (int z = -4; z < 4; z++)
+            if (Math.hypot(x * 16 + 8, z * 16 + 8) < radius && !mc.levelRenderer.isSectionCompiled(new net.minecraft.core.BlockPos(x * 16 + 8, 63, z * 16 + 8))) return false;
+        return true;
+    }
+    private String deck() {
+        java.util.function.LongFunction<String> ms = v -> v == 0 || revealAt == 0 ? "never" : String.valueOf((v - revealAt) / 1_000_000);
+        return "controlMs=" + ms.apply(activeAt) + " chunksMs=" + ms.apply(chunksAt) + " nearFloorMs=" + ms.apply(nearAt) + " allVisibleMs=" + ms.apply(deckAt) + " renderDistance=" + mc.options.getEffectiveRenderDistance();
     }
 
     private String stats() {
@@ -235,7 +312,7 @@ public final class ClientRunner {
          .append("\nbodies=").append(ClientState.bodies.size()).append("\nscreen=").append(mc.screen == null ? "none" : mc.screen.getClass().getName())
          .append("\nentities=").append(mc.level.getEntityCount()).append("\nfps=").append(mc.getFps()).append("\nsections=").append(mc.levelRenderer.countRenderedSections())
          .append("\nheapMb=").append((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20).append("\nrenderer=").append(GL11.glGetString(GL11.GL_RENDERER))
-         .append("\nglErrors=").append(glErrors).append("\naudio=").append(com.dontmove.audio.client.AudioClient.status());
+         .append("\ndeck=").append(deck()).append("\nglErrors=").append(glErrors).append("\naudio=").append(com.dontmove.audio.client.AudioClient.status());
         for (var t : ClientState.tasks) s.append("\ntask=").append(t.id()).append(',').append(t.room()).append(',').append(t.done()).append(',').append(t.x()).append(',').append(t.y()).append(',').append(t.z());
         return s.toString();
     }
@@ -250,6 +327,9 @@ public final class ClientRunner {
             double yaw = Math.toRadians(t.getViewYRot(partial) + trackSide);
             camAt = p.add(0, t.getBbHeight() * .55, 0);
             camPos = p.add(-Math.sin(yaw) * trackDist, trackHeight, Math.cos(yaw) * trackDist);
+            // Never film from inside a wall: come closer instead.
+            var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(camAt, camPos, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) camPos = hit.getLocation().add(camAt.subtract(camPos).normalize().scale(.35));
         }
         Vec3 v = camAt.subtract(camPos);
         float yaw = (float) Math.toDegrees(Mth.atan2(-v.x, v.z)), pitch = (float) -Math.toDegrees(Mth.atan2(v.y, Math.hypot(v.x, v.z)));

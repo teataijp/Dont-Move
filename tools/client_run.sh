@@ -1,10 +1,12 @@
 #!/bin/bash
 # Real dedicated server plus two real clients (software OpenGL under Xvfb), driven by the Tour fixture.
 # Needs: ./gradlew assemble devJar launchScripts, a filled libs/, xvfb, Mesa llvmpipe, ImageMagick.
-# Usage: tools/client_run.sh [tour/all|tour/quick] [max-minutes]      Output: out-ci/
+# Usage: tools/client_run.sh [tour/lobby|tour/tasks|tour/items|tour/fight|tour/quick] [max-minutes]      Output: out-ci/
+# tour/items runs behind tools/relay.py, which can add latency; tour/fight uses render distance 12; tour/lobby ends in singleplayer.
 #        tools/client_run.sh server:<fixture prefixes> [max-minutes]   bots only, no clients; "server:restart" does both boots
 set -uo pipefail; cd "$(dirname "$0")/.."; ROOT=$PWD
 TOUR=${1:-tour/quick}; MAX=$((${2:-18} * 60)); W=${WIDTH:-1280}; H=${HEIGHT:-720}
+RD=${RD:-10}; [ "$TOUR" = tour/fight ] && RD=12
 R=$ROOT/build/clientrun; OUT=$ROOT/out-ci; rm -rf "$R" "$OUT"; mkdir -p "$OUT"
 PIDS=(); cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; sleep 2; for p in "${PIDS[@]}"; do kill -9 "$p" 2>/dev/null; done; }; trap cleanup EXIT
 
@@ -15,7 +17,7 @@ voice() { mkdir -p "$1/config/voicechat"; printf 'onboarding_finished=true\nmute
 SERVER_ONLY=; case "$TOUR" in server:*) SERVER_ONLY=1; TOUR=${TOUR#server:};; esac
 prepare "$R/server"
 cd "$R/server"; echo eula=true > eula.txt; mkdir -p config/voicechat; echo "port=24454" > config/voicechat/voicechat-server.properties
-printf 'online-mode=false\nuse-native-transport=false\nlevel-type=dontmove\\:asterion\nserver-port=25565\nmax-tick-time=-1\nview-distance=10\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
+printf 'online-mode=false\nuse-native-transport=false\nlevel-type=dontmove\\:asterion\nserver-port=25565\nmax-tick-time=-1\nview-distance=%s\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\nenforce-secure-profile=false\n' "$RD" > server.properties
 if [ -n "$SERVER_ONLY" ]; then
   FILTERS=("$TOUR"); [ "$TOUR" = restart ] && FILTERS=(restart/a restart/b); BAD=
   for f in "${FILTERS[@]}"; do
@@ -25,7 +27,11 @@ if [ -n "$SERVER_ONLY" ]; then
   done
   cp -r crash-reports "$OUT/" 2>/dev/null; pkill -P $$ tail 2>/dev/null; trap - EXIT; [ -z "$BAD" ]; exit
 fi
-tail -f /dev/null | GAME_JVM="-Xmx1300m -Ddontmove.dev=true -Ddontmove.test=$TOUR" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
+PORT=25565; RELAY=
+if [ "$TOUR" = tour/items ]; then
+  echo 0 > "$R/delay"; python3 -I "$ROOT/tools/relay.py" 25566 25565 "$R/delay" > "$OUT/relay.log" 2>&1 & PIDS+=($!); PORT=25566; RELAY="-Ddontmove.delayFile=$R/delay"
+fi
+tail -f /dev/null | GAME_JVM="-Xmx1300m $RELAY -Ddontmove.dev=true -Ddontmove.test=$TOUR" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
 SRV=$!; PIDS+=($SRV); T0=$SECONDS
 until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
   if ! kill -0 $SRV 2>/dev/null || [ $((SECONDS - T0)) -gt 240 ]; then echo "SERVER DID NOT START"; tail -60 "$OUT/server.log"; exit 1; fi; sleep 1; done
@@ -40,7 +46,7 @@ joinedFirstServer:true
 tutorialStep:none
 pauseOnLostFocus:false
 narrator:0
-renderDistance:10
+renderDistance:$RD
 simulationDistance:5
 maxFps:60
 enableVsync:false
@@ -52,11 +58,11 @@ soundCategory_master:0.0
 realmsNotifications:false
 O
   Xvfb ":$2" -screen 0 "${W}x${H}x24" +extension GLX +render -noreset > /dev/null 2>&1 & PIDS+=($!); sleep 2
-  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true ${SOLO:-}" \
+  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true -Ddontmove.skipGuide=true ${SOLO:-}" \
     "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" "${@:3}" > "$OUT/client-$1.log" 2>&1 &
   eval "PID_$1=$!"; PIDS+=($!)
 }
-client Actor 91 --quickPlayMultiplayer localhost:25565; client Camera 92 --quickPlayMultiplayer localhost:25565; cd "$ROOT"
+client Actor 91 --quickPlayMultiplayer "127.0.0.1:$PORT"; client Camera 92 --quickPlayMultiplayer "127.0.0.1:$PORT"; cd "$ROOT"
 
 while kill -0 $SRV 2>/dev/null; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT"; TIMED_OUT=1; break; fi
@@ -66,7 +72,7 @@ while kill -0 $SRV 2>/dev/null; do
 done
 free -m | tee "$OUT/memory.txt"
 # Integrated server: open a copy of the station world in singleplayer (T01). The dev jar takes one screenshot and quits.
-if [ -z "${TIMED_OUT:-}" ] && [ $((SECONDS - T0)) -lt $((MAX - 150)) ]; then
+if [ "$TOUR" = tour/lobby ] && [ -z "${TIMED_OUT:-}" ] && [ $((SECONDS - T0)) -lt $((MAX - 150)) ]; then
   cleanup; PIDS=(); mkdir -p "$R/Solo/saves"; cp -r "$R/server/world" "$R/Solo/saves/station"; rm -f "$R/Solo/saves/station/session.lock"
   SOLO=-Ddontmove.solo=true client Solo 93 --quickPlaySingleplayer station; cd "$ROOT"
   for i in $(seq 140); do kill -0 $PID_Solo 2>/dev/null || break; sleep 1; done
@@ -86,7 +92,7 @@ cp -r "$R/server/crash-reports" "$OUT/server-crash-reports" 2>/dev/null
 FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite|Microphone|TargetDataLine'
 { echo "commit ${GITHUB_SHA:-local}  tour $TOUR  $(date -u +%FT%TZ)"
   ls libs | sed 's/^/mod /'
-  grep -h '\[DMTEST\]' "$OUT/server.log" | sed 's/.*\[DMTEST\]/[DMTEST]/'
+  grep -hE '\[DMTEST\]|\[body\]' "$OUT/server.log" | sed -E 's/.*\[(DMTEST|body)\]/[\1]/'
   cat "$OUT/solo.txt" 2>/dev/null
   for l in server client-Actor client-Camera client-Solo; do [ -f "$OUT/$l.log" ] || continue; echo "--- errors in $l"; grep -nE '/(ERROR|FATAL)\]|Exception|OpenGL debug message' "$OUT/$l.log" | grep -vE "$FILTER" | cut -c1-300 | sort -u -k2 | sort -n | head -40; done
 } > "$OUT/SUMMARY.txt"

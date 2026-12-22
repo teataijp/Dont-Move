@@ -19,23 +19,35 @@ public final class RealClient {
 
     void ack(DevNet.Ack a) { var f = open.remove(a.id()); if (f != null) f.complete(a); }
 
-    /** Runs one operation and waits for the answer. Operations are listed in ClientRunner. */
-    public String op(String name, Object... args) {
-        int id = IDS.incrementAndGet();
-        StringBuilder sb = new StringBuilder();
-        for (Object o : args) sb.append(sb.isEmpty() ? "" : "|").append(o);
-        var f = new CompletableFuture<DevNet.Ack>();
-        open.put(id, f);
-        PacketDistributor.sendToPlayer(player, new DevNet.Op(id, name, sb.toString()));
-        try {
-            DevNet.Ack a = f.get(90, TimeUnit.SECONDS);
-            if (!a.ok()) throw new AssertionError(player.getScoreboardName() + " " + name + " " + sb + ": " + a.text());
-            return a.text();
-        } catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
-            open.remove(id);
-            throw new AssertionError(player.getScoreboardName() + " did not answer " + name + " " + sb);
+    /** An operation under way, so two clients can work at the same moment. */
+    public final class Call {
+        private final int id; private final String what; private final CompletableFuture<DevNet.Ack> f = new CompletableFuture<>();
+        private Call(String name, String args) {
+            id = IDS.incrementAndGet(); what = name + " " + args;
+            open.put(id, f);
+            PacketDistributor.sendToPlayer(player, new DevNet.Op(id, name, args));
+        }
+        public String done() {
+            try {
+                DevNet.Ack a = f.get(90, TimeUnit.SECONDS);
+                if (!a.ok()) throw new AssertionError(player.getScoreboardName() + " " + what + ": " + a.text());
+                return a.text();
+            } catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+                open.remove(id);
+                throw new AssertionError(player.getScoreboardName() + " did not answer " + what);
+            }
         }
     }
+
+    /** Starts an operation without waiting. Operations are listed in ClientRunner. */
+    public Call go(String name, Object... args) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < args.length; i++) sb.append(i == 0 ? "" : "|").append(args[i]);
+        return new Call(name, sb.toString());
+    }
+
+    /** Runs one operation and waits for the answer. */
+    public String op(String name, Object... args) { return go(name, args).done(); }
 
     /** Closes the client. No answer comes back, the connection goes away. */
     public void quit() { PacketDistributor.sendToPlayer(player, new DevNet.Op(0, "quit", "")); }

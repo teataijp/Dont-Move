@@ -41,10 +41,10 @@ public final class Hands implements InputContext {
         return p != null && PlayerClient.onStation() && !ClientState.ghost && Locomotor.normal(p) && (ClientState.phase == RoundPhase.LOBBY || ClientState.living() || ClientState.role == null && com.dontmove.api.Services.station.shuttleBounds().contains(p.position()));
     }
 
-    /** Another mode that owns the body, such as the pad or a panel, is in front. */
+    /** Another mode that owns the body, such as the pad or a panel, is in front. Modes that merely listen for a key (map, menu, morph) do not count. */
     static boolean modal() {
         var all = Inputs.contexts();
-        for (int i = 0; i < all.size() && all.get(i).priority() > 300; i++) if (all.get(i).active()) return true;
+        for (int i = 0; i < all.size() && all.get(i).priority() > 300; i++) if (all.get(i).active() && all.get(i).blocksMovement()) return true;
         return false;
     }
 

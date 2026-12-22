@@ -62,7 +62,7 @@ public final class Shuttle {
         add(Kind.POOL, -15, 96, -139, NORTH, 0, table);
         add(Kind.BAG, -17, 96, -129, EAST, 0, -17, 97, -129, 7, -17, 98, -129, 7, -16, 97, -129, 7);
         for (int i = 0; i < 4; i++) add(Kind.ARCADE, 18, 96, -143 + i * 2, WEST, new int[]{0, 1, 2, 1}[i], 18, 97, -143 + i * 2, 0);
-        add(Kind.BOOTH, 12, 96, -130, EAST, 0);
+        add(Kind.BOOTH, 12, 96, -130, EAST, 0, 12, 97, -130, 7);
         add(Kind.RANGE, 15, 94, -122, SOUTH, 0);
         add(Kind.RACK, 17, 90, -119, WEST, 0, 17, 91, -119, 0);
         for (int i = 0; i < 3; i++) add(Kind.VENDING, -18, 90, -111 + i, EAST, i, -18, 91, -111 + i, 0);

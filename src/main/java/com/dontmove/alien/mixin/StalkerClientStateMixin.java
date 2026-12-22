@@ -13,8 +13,8 @@ import java.util.UUID;
 @Mixin(value = ClientState.class, remap = false)
 public abstract class StalkerClientStateMixin {
     @Inject(method = "isStalker", at = @At("HEAD"), cancellable = true)
-    private static void dontmove$form(UUID player, CallbackInfoReturnable<Boolean> cir) { if (AlienViews.onStation()) cir.setReturnValue(AlienViews.clapper(player)); }
+    private static void dontmove$form(UUID player, CallbackInfoReturnable<Boolean> cir) { if (AlienViews.rules(player)) cir.setReturnValue(AlienViews.clapper(player)); }
 
     @Inject(method = "morphProgress", at = @At("HEAD"), cancellable = true)
-    private static void dontmove$progress(UUID player, CallbackInfoReturnable<Float> cir) { if (AlienViews.onStation()) cir.setReturnValue(AlienViews.progress(player)); }
+    private static void dontmove$progress(UUID player, CallbackInfoReturnable<Float> cir) { if (AlienViews.rules(player)) cir.setReturnValue(AlienViews.progress(player)); }
 }

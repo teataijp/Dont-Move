@@ -19,7 +19,17 @@ final class AimFocus {
         boolean down = mc.screen == null && (mc.options.keyUse.isDown() || mc.mouseHandler.isRightPressed()) && !p.getMainHandItem().isEmpty()
                 && mc.options.getCameraType().isFirstPerson() && ClientState.form(p.getUUID()) == Form.HUMAN && !ClientState.bodies.containsKey(p.getUUID()) && !ClientState.captures.containsKey(p.getUUID());
         held = down ? held + 1 : 0;
-        if (held > 3 && firearm(p.getMainHandItem())) distance = (float) Math.max(2, p.pick(60, 1, false).getLocation().distanceTo(p.getEyePosition()));
+        if (held > 3 && firearm(p.getMainHandItem())) distance = (float) Math.max(2, target(p));
+    }
+
+    /** Distance to whatever is under the sights: the person first, then the wall behind. */
+    private static double target(LocalPlayer p) {
+        var eye = p.getEyePosition(); var look = p.getViewVector(1);
+        double wall = p.pick(60, 1, false).getLocation().distanceTo(eye);
+        var end = eye.add(look.scale(wall));
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, end, new net.minecraft.world.phys.AABB(eye, end).inflate(.5),
+                e -> !e.isSpectator() && e.isPickable() && !ClientState.ghosts.contains(e.getUUID()), wall * wall);
+        return hit == null ? wall : hit.getLocation().distanceTo(eye);
     }
 
     static void frame(LocalPlayer p) {
