@@ -34,14 +34,14 @@ public final class StrengthBag extends Machine {
     @Override public Vec3 centre() { return HANG.add(0, -1.2, 0); }
     @Override protected double reach() { return 3.2; }
 
-    @Override public Component prompt(Player p, ItemStack held, HitResult hit) { return ready ? text("bag") : text("bag_wait"); }
+    @Override public Component prompt(Player p, ItemStack held, HitResult hit) { return null; } // the hint line explains the held punch
     @Override public boolean interact(ServerPlayer p, ItemStack held, HitResult hit) { return punch(p, 8); }
 
     @Override public void act(ServerPlayer p, int code, int arg) {
         long now = be.getLevel().getGameTime();
-        if (code == WINDUP) { if (windups.size() < 64) windups.put(p.getUUID(), now); }
+        if (code == WINDUP) { if (windups.size() < 64) { windups.put(p.getUUID(), now); changed(); } }
         // The server times the wind-up itself; the client's own count is never trusted.
-        else if (code == PUNCH) { Long at = windups.remove(p.getUUID()); if (at != null) punch(p, (int) Math.min(100, now - at)); }
+        else if (code == PUNCH) { Long at = windups.remove(p.getUUID()); if (at != null) changed(); if (at != null) punch(p, (int) Math.min(100, now - at)); }
     }
 
     private boolean punch(ServerPlayer p, int ticks) {
@@ -65,18 +65,22 @@ public final class StrengthBag extends Machine {
         return true;
     }
 
+    /** Client: nothing is swinging and this player may punch / is drawing back. */
+    public boolean armed() { return ready; }
+    public boolean winding(UUID id) { return windups.containsKey(id); }
     public int peak() { return sim.peak; }
     public boolean ready() { return sim.ready(); }
 
     @Override public void tick(ServerLevel l) {
+        if (!windups.isEmpty() && windups.values().removeIf(at -> l.getGameTime() - at > 100)) changed();
         for (Lobby.Body b : Lobby.bodies()) if (b.ragdolled && b.inside && b.box().intersects(box())) struck(b.player.getScoreboardName(), 1.4, b.vel);
         if (sim.since < 200) { sim.step(); if (sim.ready() && !ready) { ready = true; sound("lobby.bag_ready", .5f, 1); } if (sim.since < 60 || sim.since % 4 == 0) changed(); }
     }
     @Override public void close() { super.close(); windups.clear(); }
     @Override protected void save(CompoundTag t) { scores.save(t); }
     @Override protected void load(CompoundTag t) { scores.load(t); }
-    @Override protected void write(FriendlyByteBuf b) { b.writeFloat((float) sim.angleX); b.writeFloat((float) sim.angleZ); b.writeVarInt(sim.since); b.writeVarInt(sim.peak); b.writeBoolean(ready); b.writeUtf(last, 32); scores.write(b); }
-    @Override protected void read(FriendlyByteBuf b) { tx = b.readFloat(); tz = b.readFloat(); since = b.readVarInt(); sim.peak = b.readVarInt(); ready = b.readBoolean(); last = b.readUtf(32); scores.read(b); }
+    @Override protected void write(FriendlyByteBuf b) { b.writeFloat((float) sim.angleX); b.writeFloat((float) sim.angleZ); b.writeVarInt(sim.since); b.writeVarInt(sim.peak); b.writeBoolean(ready); b.writeUtf(last, 32); scores.write(b); b.writeByte(windups.size()); windups.keySet().forEach(b::writeUUID); }
+    @Override protected void read(FriendlyByteBuf b) { tx = b.readFloat(); tz = b.readFloat(); since = b.readVarInt(); sim.peak = b.readVarInt(); ready = b.readBoolean(); last = b.readUtf(32); scores.read(b); windups.clear(); for (int n = b.readByte(); n > 0; n--) windups.put(b.readUUID(), 0L); }
     @Override public void clientTick() { axO = ax; azO = az; ax = tx; az = tz; since++; }
 
     @Override public void draw(Sink s, View v) {

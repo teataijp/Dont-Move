@@ -55,6 +55,7 @@ final class Controls {
         return aboard() && me().getMainHandItem().isEmpty() && Minecraft.getInstance().hitResult instanceof BlockHitResult h && me().distanceToSqr(h.getLocation()) < 12
                 && MachineBlock.at(me().level(), h.getBlockPos()) instanceof StrengthBag b ? b : null;
     }
+    static boolean bagReady() { StrengthBag b = bag(); return b != null && b.armed(); }
     static boolean atBag() { return bag() != null; }
     private static void act(Machine m, int code, int arg) { PacketDistributor.sendToServer(new LobbyNet.Act(m.pos(), code, arg)); }
     private static void wind(float ticks) { held = 0; full = ticks; }
@@ -71,7 +72,10 @@ final class Controls {
             if (m instanceof PoolTable t && a == Action.ATTACK && !t.rolling()) wind(30);
             return true;
         }
-        @Override public void hold(Action a, int ticks) { if (a == Action.ATTACK && held >= 0) held = ticks; }
+        @Override public void hold(Action a, int ticks) {
+            if (a == Action.ATTACK && held >= 0) held = ticks;
+            if ((a == Action.LEFT || a == Action.RIGHT) && machine() instanceof PoolTable) me().setYRot(me().getYRot() + (a == Action.LEFT ? -1 : 1) * Math.min(.9f, .05f + ticks * .02f)); // fine aim
+        }
         @Override public void release(Action a, int ticks) {
             if (a != Action.ATTACK || held < 0) return;
             if (machine() instanceof PoolTable t && !t.rolling()) act(t, Machine.SHOOT, Math.max(4, Math.min(100, Math.round(ticks / full * 100))));
@@ -106,6 +110,7 @@ final class Controls {
         @Override public boolean active() { return atBag(); }
         @Override public boolean press(Action a) {
             if (a != Action.ATTACK || (target = bag()) == null) return false;
+            if (!target.armed()) { target = null; return true; }
             act(target, Machine.WINDUP, 0); wind(20);
             return true;
         }

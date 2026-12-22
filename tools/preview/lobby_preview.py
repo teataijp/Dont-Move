@@ -138,6 +138,11 @@ def montage(out, names, path):
 def main():
     d = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); exe = '/tmp/dm-trace'
     subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-w', os.path.join(HERE, 'trace_lobby.c'), '-o', exe, '-lm', '-lpthread'])
+    cue = next((r for r in d['draws'] if r.get('id') == 'pool_ball_0'), None)
+    if cue: # the seated player's view, same numbers as PoolView at a normal downward look
+        c = mat(cue['m']) @ np.array([.5, .5, .5, 1]); yaw = math.radians(150); up, back = 1.04, 1.19
+        VIEWS['pool_pov'] = (1280, 720, c[0] + math.sin(yaw) * back, c[1] - .095 + up, c[2] - math.cos(yaw) * back, 150, 25.4, 70)
+    VIEWS['arcade_pov'] = (1280, 720, 16.9, 97.62, -142.5, -90, 11, 70); VIEWS['range_pov'] = (1280, 720, 15.5, 91.62, -120.7, 180, 0, 50)
     want = sys.argv[3:] or list(VIEWS) + ['sheet', 'screens']
     if any(v in VIEWS for v in want):
         s = build(d); people = [((-13.0, 90, -114.6), 90, 0x5FE8F0, 1), ((3.5, 90, -117), 160, 0xE9B95C, 0), ((-2, 90, -134), 175, 0xC7463C, 2), ((13.2, 96, -139.0), -100, 0x62F09A, 7), ((-15.2, 90, -119.4), 180, 0x7048B8, 0), ((16.6, 96, -130.6), 90, 0xE57A2C, 2), ((16.4, 96, -128.4), 90, 0x5FE8F0, 6)]

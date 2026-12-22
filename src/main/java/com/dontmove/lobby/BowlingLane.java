@@ -128,7 +128,7 @@ public final class BowlingLane extends Machine {
             s.model("pin", m, false);
         }
         float drop = barO + (bar - barO) * v.pt();
-        s.model("lane_bar", world(-17, 91.6 - drop * 1.3, -137.6 - Math.sin(drop * Math.PI) * .5), false);
+        for (int i = 0; i < 5; i++) s.model("lane_bar", world(-17 + i, 91.6 - drop * 1.3, -137.6 - Math.sin(drop * Math.PI) * .5), false);
         s.panel(face(local(), 0, 1.9f, -.54f, 4.8f, 154), g -> {
             g.frame(154, 58, "STARLANE", Panel.CYAN); g.right(phase == ROLLING ? roller : ball == 1 ? "SECOND BALL" : "READY", 150, 3, 1, Panel.INK);
             for (int row = 0, i = 0; row < 4; row++) for (int c = 0; c <= row; c++, i++) { boolean down = phase == ROLLING ? sim.gone[i] || cur[i * 5 + 3] > .7f : sim.gone[i]; g.rect(28 + (c - row / 2f) * 12 - 4, 48 - row * 9, 8, 7, down ? 0xFF24384C : Panel.INK); if (!down) g.rect(28 + (c - row / 2f) * 12 - 4, 50 - row * 9, 8, 1, Panel.RED); }

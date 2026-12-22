@@ -57,7 +57,7 @@ final class TourLobby {
     private void basketball() throws Exception {
         Hoop hoop = machine(Hoop.class);
         int start = t.get(hoop::total);
-        int[][] tries = {{9, -54}, {10, -58}, {9, -58}, {10, -54}, {8, -50}, {11, -62}};
+        int[][] tries = {{9, -32}, {10, -38}, {9, -38}, {10, -32}, {8, -26}, {11, -45}};
         for (int i = 0; i < tries.length; i++) {
             take(LobbyItem.Kind.BASKETBALL, new Vec3(-4.5, 90, -138.6));
             stand(.5, 90, -135.2, .5, 91.6, -145);
@@ -203,7 +203,7 @@ final class TourLobby {
         stand(15.9, 90, -114.5, 18.3, 91.6, -114.5); o.shot(a, "microphone-booth");
         stand(13.8, 90, -110.5, 18, 92.3, -110.6); o.shot(a, "results-board");
         film(4.8, 93.4, -119.6, 0, 92.6, -125); o.shot(b, "hologram");
-        film(-7.5, 93.2, -115.5, -17.5, 90.8, -110); o.shot(b, "lounge");
+        film(-5.5, 92.4, -108.5, -17.5, 91, -111); o.shot(b, "lounge");
     }
 
     /** B sprints into A: both should visibly give way. */

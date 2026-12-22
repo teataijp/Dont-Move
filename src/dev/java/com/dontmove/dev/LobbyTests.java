@@ -59,11 +59,6 @@ public final class LobbyTests {
     }
 
     public static void register() {
-        DevMod.add("lobby/dump", t -> {
-            String to = System.getProperty("dontmove.lobbydump");
-            if (to != null) demo(t, Path.of(to));
-        });
-
         DevMod.add("lobby/layout", t -> {
             fresh(t, "Ada"); t.ticks(40);
             t.run(() -> {
@@ -114,7 +109,7 @@ public final class LobbyTests {
             b = shot(t, BASKET, rim.add(1.1, 1, .2), Vec3.ZERO); t.ticks(30); t.check(h.total() == 2, "beside the hoop scores nothing"); t.run(b::discard);
             // A player can really make a basket: scan sensible aims from the free throw line with full payload flow.
             int made = 0, tries = 0;
-            for (int charge = 8; charge <= 11; charge++) for (int pitch = -62; pitch <= -46; pitch += 4) {
+            for (int charge = 8; charge <= 11; charge++) for (int pitch = -41; pitch <= -17; pitch += 4) {
                 put(t, a, .5, 90, -135.2);
                 t.run(() -> { a.player.getInventory().selected = 0; a.player.getInventory().setItem(0, LobbyItem.stack(BASKET)); a.player.setYRot(180); });
                 int p = pitch; t.run(() -> a.player.setXRot(p));
@@ -323,6 +318,12 @@ public final class LobbyTests {
             double ms = ns[0] / 1e6 / n; t.log(String.format("whole shuttle with 12 players and everything in motion: %.2f ms per tick", ms)); t.check(ms < 6, "shuttle tick cost " + ms);
             Path f = Files.createTempFile("lobby", ".json"); t.run(() -> { try { LobbyDump.write(t.level(), f, Lobby.balls(t.level(), null)); } catch (Exception e) { throw new RuntimeException(e); } }); t.check(Files.size(f) > 100_000, "every machine draws in a busy state"); Files.delete(f);
         });
+
+        // Last, because it leaves scores and photos behind.
+        DevMod.add("lobby/dump", t -> {
+            String to = System.getProperty("dontmove.lobbydump");
+            if (to != null) demo(t, Path.of(to));
+        });
     }
 
     private static AABB body(Vec3 p) { return new AABB(p.x - .3, p.y + .001, p.z - .3, p.x + .3, p.y + 1.8, p.z + .3); }
@@ -358,6 +359,9 @@ public final class LobbyTests {
         LobbyBall s1 = shot(t, BASKET, Shuttle.RIM.add(0, 1, 0), Vec3.ZERO); t.ticks(14);
         StrengthBag bag = m(t, StrengthBag.class); shot(t, BOWL, new Vec3(-13, 97.4, -128.5), new Vec3(-1.6, .05, 0)); t.ticks(50);
         shot(t, BOWL, new Vec3(-14.4, 90.3, -134), new Vec3(0, 0, -.6)); t.ticks(10);
+        Bot d = t.bot("Dov"); put(t, d, 15.5, 90, -120.7); t.run(() -> d.player.getInventory().setItem(0, LobbyItem.stack(GUN))); PracticeRange g = m(t, PracticeRange.class);
+        t.run(() -> LobbyDump.copy(t.level(), g.pos()));
+        t.until(200, "a target", () -> { for (int k = 0; k < 2; k++) if (g.sim().up[k] && g.sim().tick - g.sim().pop[k] > 3 && g.sim().tick - g.sim().pop[k] < 50) { Vec3 q = Shuttle.RANGE_ORIGIN; d.look(q.x + RangeSim.x(k, g.sim().tick), q.y + RangeSim.HEIGHT[k], q.z - RangeSim.DIST[k]); d.send(new LobbyNet.Gear(false, 0)); d.player.setYRot(d.player.getYRot() + 4); d.send(new LobbyNet.Gear(false, 0)); return g.session(d.id()) != null && g.session(d.id()).hits > 0; } return false; });
         t.run(() -> { try { LobbyDump.write(t.level(), out, Lobby.balls(t.level(), null)); } catch (Exception e) { throw new RuntimeException(e); } });
     }
 }

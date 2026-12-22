@@ -106,16 +106,20 @@ public final class PoolTable extends Machine {
             float ox = HALF + (struck > 0 ? px[0] : cx[0]), oz = HALF + (struck > 0 ? pz[0] : cz[0]);
             s.model("cue", new Matrix4f().translate(ox, BED + .13f, oz).rotateY((float) Math.atan2(dx, dz)).rotateX(.09f).translate(-.5f, -.5f, -(float) PoolSim.R - back - 2f), false);
             if (struck == 0) {
-                double reach = 2.6;
+                int hit = 0; double reach = 9;
                 for (int i = 1; i < 16; i++) if (!sim.down[i]) { // distance at which the cue ball would touch ball i
                     double rx = cx[i] - cx[0], rz = cz[i] - cz[0], t = rx * dx + rz * dz, off = rx * rx + rz * rz - t * t, r2 = 4 * PoolSim.R * PoolSim.R;
-                    if (t > 0 && off < r2) reach = Math.min(reach, t - Math.sqrt(r2 - off));
+                    if (t > 0 && off < r2 && t - Math.sqrt(r2 - off) < reach) { reach = t - Math.sqrt(r2 - off); hit = i; }
                 }
-                for (float t = .2f; t < reach; t += .14f) {
-                    float x = cx[0] + dx * t, z = cz[0] + dz * t;
-                    if (Math.abs(x) > PoolSim.W / 2 - .05 || Math.abs(z) > PoolSim.L / 2 - .05) break;
-                    float q = .016f, y = BED + .02f;
-                    s.glow(new Matrix4f().translate(HALF + x, y, HALF + z), new float[]{-q, 0, -q, -q, 0, q, q, 0, q, q, 0, -q}, me ? 0xD05FE8F0 : 0x605FE8F0);
+                double wx = Math.abs(dx) < 1e-6 ? 9 : (Math.copySign(PoolSim.W / 2 - PoolSim.R, dx) - cx[0]) / dx, wz = Math.abs(dz) < 1e-6 ? 9 : (Math.copySign(PoolSim.L / 2 - PoolSim.R, dz) - cz[0]) / dz;
+                if (Math.min(wx, wz) < reach) { reach = Math.max(0, Math.min(wx, wz)); hit = 0; }
+                float y = BED + .012f, gx = (float) (cx[0] + dx * reach), gz = (float) (cz[0] + dz * reach), r = (float) PoolSim.R;
+                Matrix4f bed = new Matrix4f().translate(HALF, y, HALF);
+                if (reach > r * 2) line(s, bed, cx[0] + dx * r, cz[0] + dz * r, gx - dx * r, gz - dz * r, me ? .012f : .008f, me ? 0xE05FE8F0 : 0x605FE8F0);
+                for (int i = 0; i < 16; i++) { double a = i * Math.PI / 8, e = a + Math.PI / 8; line(s, bed, gx + (float) Math.cos(a) * r, gz + (float) Math.sin(a) * r, gx + (float) Math.cos(e) * r, gz + (float) Math.sin(e) * r, .006f, me ? 0xE0FFFFFF : 0x60FFFFFF); }
+                if (hit > 0 && me) { // where the struck ball will head
+                    float nx = (cx[hit] - gx) / (2 * r), nz = (cz[hit] - gz) / (2 * r);
+                    line(s, bed, cx[hit] + nx * r, cz[hit] + nz * r, cx[hit] + nx * (r + .45f), cz[hit] + nz * (r + .45f), .01f, 0xD0E9B95C);
                 }
             }
         }
@@ -126,5 +130,14 @@ public final class PoolTable extends Machine {
             scores.draw(g, 66, 19, 56, 8, .8f, true);
         });
     }
+    /** A flat strip of light on the cloth. */
+    private static void line(Sink s, Matrix4f m, float x0, float z0, float x1, float z1, float half, int argb) {
+        float dx = x1 - x0, dz = z1 - z0, l = (float) Math.hypot(dx, dz);
+        if (l < 1e-4f) return;
+        float nx = -dz / l * half, nz = dx / l * half;
+        s.glow(m, new float[]{x0 - nx, 0, z0 - nz, x1 - nx, 0, z1 - nz, x1 + nx, 0, z1 + nz, x0 + nx, 0, z0 + nz}, argb);
+    }
+    /** Client: the cue ball in the world. */
+    public net.minecraft.world.phys.Vec3 cueBall(float pt) { return new net.minecraft.world.phys.Vec3(pos.getX() + HALF + px[0] + (cx[0] - px[0]) * pt, pos.getY() + BED, pos.getZ() + HALF + pz[0] + (cz[0] - pz[0]) * pt); }
     static final int[] COLORS = {0xFFF4EFE2, 0xFFE8B93A, 0xFF2F62C9, 0xFFD23B3B, 0xFF7048B8, 0xFFE57A2C, 0xFF2C9C63, 0xFF8E2F3A, 0xFF1B1D24, 0xFFE8B93A, 0xFF2F62C9, 0xFFD23B3B, 0xFF7048B8, 0xFFE57A2C, 0xFF2C9C63, 0xFF8E2F3A};
 }
