@@ -114,7 +114,8 @@ public final class ComplianceTests {
         toss.accept(pads.get(0), puzzle.pads()[1]);
         t.ticks(60);
         t.check(t.get(job::progress) == 0 && loose(t, TaskItems.PARCEL.get()).size() == 1, "the wrong parcel stays a loose object");
-        t.run(() -> { for (Entity e : loose(t, TaskItems.PARCEL.get())) e.discard(); });
+        var wrong = loose(t, TaskItems.PARCEL.get());
+        t.run(() -> wrong.forEach(Entity::discard));
         for (int i = 0; i < 3; i++) {
             toss.accept(pads.get(i), puzzle.pads()[i]);
             int k = i;
