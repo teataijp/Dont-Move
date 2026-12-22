@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"dontmove:block/lobby/hull_stripe","up":"dontmove:block/lobby/hull_stripe","north":"dontmove:block/lobby/hull_stripe","south":"dontmove:block/lobby/hull_stripe","west":"dontmove:block/lobby/hull_stripe","east":"dontmove:block/lobby/hull_stripe","particle":"dontmove:block/lobby/hull_stripe"}}

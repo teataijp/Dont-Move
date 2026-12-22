@@ -1103,22 +1103,6 @@
   ],
   "subtitle": "subtitles.dontmove.item.shatter_glass"
  },
- "item.swap": {
-  "sounds": [
-   {
-    "name": "dontmove:item/swap",
-    "attenuation_distance": 10
-   },
-   {
-    "name": "dontmove:item/swap_1",
-    "attenuation_distance": 10
-   },
-   {
-    "name": "dontmove:item/swap_2",
-    "attenuation_distance": 10
-   }
-  ]
- },
  "item.swing_heavy": {
   "sounds": [
    {
@@ -2776,14 +2760,6 @@
    }
   ],
   "subtitle": "subtitles.dontmove.prop.scan"
- },
- "prop.scan_fail": {
-  "sounds": [
-   {
-    "name": "dontmove:prop/scan_fail",
-    "attenuation_distance": 12
-   }
-  ]
  },
  "prop.slip": {
   "sounds": [

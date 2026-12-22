@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"dontmove:block/lobby/stone_glow","up":"dontmove:block/lobby/stone_glow","north":"dontmove:block/lobby/stone_glow","south":"dontmove:block/lobby/stone_glow","west":"dontmove:block/lobby/stone_glow","east":"dontmove:block/lobby/stone_glow","particle":"dontmove:block/lobby/stone_glow"}}

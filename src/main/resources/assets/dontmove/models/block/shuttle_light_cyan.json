@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"dontmove:block/lobby/light_cyan","up":"dontmove:block/lobby/light_cyan","north":"dontmove:block/lobby/light_cyan","south":"dontmove:block/lobby/light_cyan","west":"dontmove:block/lobby/light_cyan","east":"dontmove:block/lobby/light_cyan","particle":"dontmove:block/lobby/light_cyan"}}

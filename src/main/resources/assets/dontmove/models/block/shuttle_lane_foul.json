@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"dontmove:block/lobby/lane_foul","up":"dontmove:block/lobby/lane_foul","north":"dontmove:block/lobby/lane_foul","south":"dontmove:block/lobby/lane_foul","west":"dontmove:block/lobby/lane_foul","east":"dontmove:block/lobby/lane_foul","particle":"dontmove:block/lobby/lane_foul"}}
