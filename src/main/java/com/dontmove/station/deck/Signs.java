@@ -1,31 +1,26 @@
 package com.dontmove.station.deck;
 
-import com.dontmove.core.Room;
+import com.dontmove.core.Plan;
 
-/** Room lettering over every arch and digital clocks, on walls at any 15 degree bearing. */
+/** Room lettering over every doorway, on both sides, and a digital clock beside the first doorway of each room. */
 final class Signs {
     private Signs() {}
-    /** rot counts 15 degree steps clockwise from north for the direction the face looks. */
-    private static void put(Deck d, double r, double bearing, int y, double look, String id) {
-        double a = Math.toRadians(bearing); int x = (int) Math.round(Math.sin(a) * r), z = (int) Math.round(-Math.cos(a) * r);
-        for (int i = 0; i < 6; i++) {
-            Spec s = d.get(x, y, z);
-            if (s == null || s.def == null || s.def.decal) { d.set(x, y, z, id.replace("rot=", "rot=" + Math.floorMod(Math.round(look / 15), 24))); return; }
-            r += (look == bearing ? .5 : look == bearing + 180 ? -.5 : 0);
-            if (look != bearing && look != bearing + 180) bearing += Math.sin(Math.toRadians(look - bearing)) > 0 ? .8 : -.8;
-            a = Math.toRadians(bearing); x = (int) Math.round(Math.sin(a) * r); z = (int) Math.round(-Math.cos(a) * r);
-        }
-        View.PROBLEMS.add("no space for " + id + " at bearing " + bearing);
-    }
     static void build(Deck d) {
-        for (int w = 0; w < 12; w++) {
-            double b = w * 30; int next = (w + 1) % 12;
-            put(d, w == 6 ? 23 : 22.8, b, w == 6 ? 71 : 69, b + 180, "room_sign[rot=,room=" + (w + 1) + "]");
-            put(d, 32.2, b, w == 5 || w == 8 ? 69 : 70, b, "room_sign[rot=,room=0]");
-            put(d, 43, b + 12.7, 70, b + 15 - 90, "room_sign[rot=,room=" + (next + 1) + "]");
-            put(d, 43, b + 17.3, 70, b + 15 + 90, "room_sign[rot=,room=" + (w + 1) + "]");
-            put(d, 32.2, b - 9.5, 68, b, "wall_clock[rot=]");
+        boolean[] clock = new boolean[Plan.ZONES.size() + 1];
+        for (Plan.Door o : Plan.DOORS) {
+            if (o.upper()) continue;
+            for (int s = -1; s <= 1; s += 2) {
+                Plan.Zone here = Frame.side(o, s), there = Frame.side(o, -s); int x = o.alongX() ? (o.x0() + o.x1()) / 2 : s < 0 ? o.x0() - 1 : o.x1(), z = o.alongX() ? s < 0 ? o.z0() - 1 : o.z1() : (o.z0() + o.z1()) / 2;
+                String face = o.alongX() ? s < 0 ? "north" : "south" : s < 0 ? "west" : "east"; int rot = Defs.dir(face) * 6, y = Deck.F + Frame.height(o);
+                if (here.room != there.room) hang(d, x, y, z, "room_sign[rot=" + rot + ",room=" + there.room.ordinal() + "]");
+                if (!clock[here.index]) for (int k = 5; k < 9 && !clock[here.index]; k++) for (int t = -1; t <= 1 && !clock[here.index]; t += 2) {
+                    int X = x + (o.alongX() ? t * k : 0), Z = z + (o.alongX() ? 0 : t * k); Spec w = d.get(X - View.dx(face), y - 1, Z - View.dz(face));
+                    if (d.get(X, y - 1, Z) == null && Frame.zone(X, Z) == here && w != null && w.opaque()) { d.set(X, y - 1, Z, "wall_clock[rot=" + rot + "]"); clock[here.index] = true; }
+                }
+            }
         }
-        for (int b = 45; b < 360; b += 90) put(d, 28.8, b, 75, b + 180, "wall_clock[rot=]");
+    }
+    private static void hang(Deck d, int x, int y, int z, String id) {
+        Spec s = d.get(x, y, z); if (s == null || s.def == null || s.def.decal) d.set(x, y, z, id); else View.PROBLEMS.add("no space for " + id + " at " + x + "," + y + "," + z + " because of " + s);
     }
 }

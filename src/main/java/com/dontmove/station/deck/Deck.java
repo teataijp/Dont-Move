@@ -11,7 +11,9 @@ import java.util.Set;
 
 /** The authored main deck as plain data: a block grid, fixed anchors, vents and hazards. Built once, no Minecraft types. */
 public final class Deck {
-    public static final int MIN = -64, SIZE = 128, Y0 = 48, H = 64;
+    public static final int MIN = -80, SIZE = 160, Y0 = 48, H = 64;
+    /** Standing height in the tunnels under the main floor. */
+    public static final int LOW = 58;
     /** Standing height on the main floor. */
     public static final int F = 64;
     /** Duct interior floor (feet) and grate height. */
@@ -34,6 +36,8 @@ public final class Deck {
     private final Map<String, Spec> parsed = new HashMap<>();
     /** Columns that must stay clear between feet height and +3 (workstations, vent landings, spawns). */
     final Set<Long> reserved = new HashSet<>();
+    /** Columns taken by stairs and their landings; rails leave them open. */
+    final Set<Long> stairs = new HashSet<>();
     /** Duct columns (interior and shell) that later parts may not touch between the grates and the duct roof. */
     final Set<Long> ducts = new HashSet<>();
     boolean sealed(int x, int y, int z) { return y >= GRATE && y <= DUCT + 2 && ducts.contains(key(x, 0, z)); }
@@ -43,10 +47,15 @@ public final class Deck {
 
     private Deck() {
         palette.add(null);
-        Shell.build(this);
+        Frame.build(this);
         Ducts.build(this);
-        Atrium.build(this);
-        Rooms.build(this);
+        Underdeck.build(this);
+        Concourse.build(this);
+        Bow.build(this);
+        West.build(this);
+        Wards.build(this);
+        Works.build(this);
+        Exterior.build(this);
         Signs.build(this);
         Finish.connect(this);
         Finish.checkAnchors(this);

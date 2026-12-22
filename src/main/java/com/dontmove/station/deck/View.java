@@ -1,53 +1,40 @@
 package com.dontmove.station.deck;
 
+import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
 
-/**
- * A drawing frame for one room. Every department is authored in a canonical wedge: north rooms point at -Z, diagonal rooms
- * lean 30 degrees east of it. The view mirrors and quarter-turns that onto the real bearing without any rounding.
- */
+/** Drawing helpers for one room, in world coordinates. Room files draw through this, so mistakes surface in the layout checks. */
 final class View {
     static final int F = Deck.F;
+    /** Feet height on walkways and galleries. */
+    static final int UP = F + Plan.UPPER;
     static final List<String> PROBLEMS = new ArrayList<>();
-    final Deck d; final Room room; final String k; final boolean diag, mirror; final int q; final SplittableRandom rnd;
+    final Deck d; final Room room; final String k; final SplittableRandom rnd;
     private final String area;
 
-    View(Deck d, Room room, String key, String area) {
-        this.d = d; this.room = room; k = key; this.area = area; int w = Math.max(0, room.wedge);
-        diag = w % 3 != 0; mirror = w % 3 == 2; q = (mirror ? (w + 1) / 3 : w / 3) & 3; rnd = new SplittableRandom(w * 7919L + 17);
-    }
+    View(Deck d, Room room, String area) { this.d = d; this.room = room; k = Frame.key(room); this.area = area; rnd = new SplittableRandom(room.ordinal() * 7919L + 17); }
 
-    // ---- frame
-    double bearing() { return diag ? 30 : 0; }
-    int px(double r, double off) { return (int) Math.round(Math.sin(Math.toRadians(bearing() + off)) * r); }
-    int pz(double r, double off) { return (int) Math.round(-Math.cos(Math.toRadians(bearing() + off)) * r); }
-    int wx(int x, int z) { if (mirror) x = -x; return switch (q) { case 1 -> -z; case 2 -> -x; case 3 -> z; default -> x; }; }
-    int wz(int x, int z) { if (mirror) x = -x; return switch (q) { case 1 -> x; case 2 -> -z; case 3 -> -x; default -> z; }; }
-    double wxd(double x, double z) { if (mirror) x = -x; return switch (q) { case 1 -> -z; case 2 -> -x; case 3 -> z; default -> x; }; }
-    double wzd(double x, double z) { if (mirror) x = -x; return switch (q) { case 1 -> x; case 2 -> -z; case 3 -> -x; default -> z; }; }
-    static double r(double x, double z) { return Math.sqrt(x * x + z * z); }
-    double off(double x, double z) { return Math.toDegrees(Math.atan2(x, -z)) - bearing(); }
-    float yaw(String facing) { return switch (Defs.dir(d.spec("chair[facing=" + facing + "]").turn(mirror, q).get("facing"))) { case 0 -> 180; case 1 -> -90; case 2 -> 0; default -> 90; }; }
+    static float yaw(String facing) { return switch (Defs.dir(facing)) { case 0 -> 180; case 1 -> -90; case 2 -> 0; default -> 90; }; }
     static String opp(String f) { return Defs.DIRS[(Defs.dir(f) + 2) & 3]; }
     static String cw(String f) { return Defs.DIRS[(Defs.dir(f) + 1) & 3]; }
     static int dx(String f) { return switch (f) { case "east" -> 1; case "west" -> -1; default -> 0; }; }
     static int dz(String f) { return switch (f) { case "south" -> 1; case "north" -> -1; default -> 0; }; }
 
     // ---- blocks
-    Spec get(int x, int y, int z) { Spec s = d.get(wx(x, z), y, wz(x, z)); return s; }
-    boolean free(int x, int y, int z) { if (d.sealed(wx(x, z), y, wz(x, z))) return false; Spec s = get(x, y, z); return s == null || s.def != null && (s.def.decal || s.def.id.startsWith("rug_")); }
-    void set(int x, int y, int z, String s) { if (!d.sealed(wx(x, z), y, wz(x, z))) d.set(wx(x, z), y, wz(x, z), s == null ? null : d.spec(s).turn(mirror, q)); }
+    Spec get(int x, int y, int z) { Spec s = d.get(x, y, z); return s; }
+    boolean free(int x, int y, int z) { if (d.sealed(x, y, z)) return false; Spec s = get(x, y, z); return s == null || s.def != null && (s.def.decal || s.def.id.startsWith("rug_")); }
+    void set(int x, int y, int z, String s) { if (!d.sealed(x, y, z)) d.set(x, y, z, s == null ? null : d.spec(s)); }
     void box(int x0, int y0, int z0, int x1, int y1, int z1, String s) {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, s);
     }
     /** Furniture: refuses walls, other furniture and reserved floor, so authoring mistakes surface in the tests. */
     void put(int x, int y, int z, String s) {
         if (!free(x, y, z)) { bad(s, x, y, z, "on " + get(x, y, z)); return; }
-        if (y < F + 3 && d.reserved.contains(Deck.key(wx(x, z), 0, wz(x, z))) && !d.spec(s).def.kind.equals("neon") && !d.spec(s).def.id.startsWith("banner")) { bad(s, x, y, z, "in reserved space"); return; }
+        if (y < F + 3 && d.reserved.contains(Deck.key(x, 0, z)) && !d.spec(s).def.kind.equals("neon") && !d.spec(s).def.id.startsWith("banner")) { bad(s, x, y, z, "in reserved space"); return; }
         set(x, y, z, s);
     }
     void put(int x, int z, String s) { put(x, F, z, s); }
@@ -58,35 +45,28 @@ final class View {
     void bad(String s, int x, int y, int z, String why) { PROBLEMS.add(room + ": " + s + " at " + x + "," + y + "," + z + " " + why); }
     void floor(int x, int z, String s) { Spec b = get(x, F - 1, z); if (b != null && b.def != null && b.def.id.startsWith("floor")) set(x, F - 1, z, s); }
 
-    interface Cell { String at(int x, int z, double r, double off); }
-    /** Repaints this wedge's floor. Null keeps what is there. */
-    void floors(Cell c) {
-        for (int x = -16; x <= 45; x++) for (int z = -57; z <= -7; z++) {
-            double r = r(x, z), o = off(x, z); if (r < 29.5 || r > 54 || Math.abs(o) > 15.5) continue;
-            String s = c.at(x, z, r, o); if (s != null) floor(x, z, s);
-        }
-    }
-    /** Repaints the ceiling course this wedge owns. */
+    interface Cell { String at(int x, int z); }
+    /** Repaints the floor of this room's footprints (corridors included for the Atrium). Null keeps what is there. */
+    void floors(Cell c) { cells((x, z) -> { String s = c.at(x, z); if (s != null) floor(x, z, s); return null; }); }
+    /** Replaces the ceiling course of this room where it is still plain ceiling, or draws at another height into free air. "air" clears. */
     void ceiling(int y, Cell c) {
-        for (int x = -16; x <= 45; x++) for (int z = -57; z <= -7; z++) {
-            double r = r(x, z), o = off(x, z); if (r < 31.4 || r > 53.6 || Math.abs(o) > 15) continue;
-            if (Math.sin(Math.toRadians(15 - Math.abs(o))) * r < 1.2) continue;
-            String s = c.at(x, z, r, o); if (s == null) continue;
-            if (y == F + room.ceiling || get(x, y, z) == null) set(x, y, z, s.equals("air") ? null : s);
-        }
+        cells((x, z) -> { String s = c.at(x, z); if (s != null && (y == F + Plan.zone(x + .5, z + .5).ceiling || get(x, y, z) == null)) set(x, y, z, s.equals("air") ? null : s); return null; });
     }
+    /** Calls c for every cell of the room. */
+    void cells(Cell c) { for (int x = Plan.MINX; x < Plan.MINX + Plan.W; x++) for (int z = Plan.MINZ; z < Plan.MINZ + Plan.D; z++) { Plan.Zone q = Plan.zone(x + .5, z + .5); if (q != null && q.room == room) c.at(x, z); } }
+    static boolean inZone(int x, int z, String name) { Plan.Zone q = Plan.zone(x + .5, z + .5); return q != null && q.name.equals(name); }
 
     // ---- fixed data
-    Deck.Mark mark(String n, double x, double y, double z, String facing) { return new Deck.Mark(n, room, wxd(x, z) + .5, y, wzd(x, z) + .5, yaw(facing)); }
+    Deck.Mark mark(String n, double x, double y, double z, String facing) { return new Deck.Mark(n, room, x + .5, y, z + .5, yaw(facing)); }
     /** Keeps floor columns clear up to head height. */
     void reserve(int x0, int z0, int x1, int z1) {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
             for (int y = F; y < F + 3; y++) if (!free(x, y, z)) bad("reserve", x, y, z, "blocked by " + get(x, y, z));
-            d.reserved.add(Deck.key(wx(x, z), 0, wz(x, z)));
+            d.reserved.add(Deck.key(x, 0, z));
         }
     }
     /** Like reserve but tolerates what already stands there. */
-    void reserve2(int x0, int z0, int x1, int z1) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) d.reserved.add(Deck.key(wx(x, z), 0, wz(x, z))); }
+    void reserve2(int x0, int z0, int x1, int z1) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) d.reserved.add(Deck.key(x, 0, z)); }
     /** A 2x2 workstation with its low corner at x,z plus two clear blocks in front. facing is where the user stands. */
     void task(String name, int x, int z, String facing) {
         int ux = dx(facing), uz = dz(facing);
@@ -99,13 +79,14 @@ final class View {
         d.tasks.add(mark("task/" + task + "/" + room.name().toLowerCase(java.util.Locale.ROOT), x, F, z, "south"));
         reserve(x - 1, z - 1, x + 1, z + 1);
     }
-    void prop(double x, double y, double z) { d.props.add(new Deck.Mark(area, room, wxd(x, z) + .5, y, wzd(x, z) + .5, rnd.nextInt(360) - 180)); }
-    void weapon(double x, double y, double z) { d.weapons.add(new Deck.Mark("weapon/" + k + "/" + d.weapons.size(), room, wxd(x, z) + .5, y, wzd(x, z) + .5, rnd.nextInt(360) - 180)); }
+    void prop(double x, double y, double z) { d.props.add(new Deck.Mark(area, room, x + .5, y, z + .5, rnd.nextInt(360) - 180)); }
+    void weapon(double x, double y, double z) { d.weapons.add(new Deck.Mark("weapon/" + k + "/" + d.weapons.size(), room, x + .5, y, z + .5, rnd.nextInt(360) - 180)); }
     void hazard(String n, Hazard.Kind kind, double[] b, double[] dir, int period, int warn, int on, int offset, double dmg) {
-        double[] w = {wxd(b[0] - .5, b[2] - .5) + .5, b[1], wzd(b[0] - .5, b[2] - .5) + .5, wxd(b[3] - .5, b[5] - .5) + .5, b[4], wzd(b[3] - .5, b[5] - .5) + .5};
-        d.hazards.add(new Hazard(k + "/" + n, kind, room, w, new double[]{wxd(dir[0], dir[2]), dir[1], wzd(dir[0], dir[2])}, period, warn, on, offset, (float) dmg));
+        d.hazards.add(new Hazard(k + "/" + n, kind, room, b, dir, period, warn, on, offset, (float) dmg));
     }
-    void machine(int x, int y, int z, String kind) { set(x, y, z, "machine[kind=" + Meshes.index(kind) + "]"); }
+    void machine(int x, int y, int z, String kind) { machine(x, y, z, kind, "south"); }
+    /** Machines are modelled facing south. */
+    void machine(int x, int y, int z, String kind, String facing) { set(x, y, z, "machine[facing=" + facing + ",kind=" + Meshes.index(kind) + "]"); }
 
     // ---- furniture
     void table(int x, int z, String type) { put(x, z, type); prop(x, F + 1, z); }
@@ -152,22 +133,48 @@ final class View {
     /** Hanging light on a rod from the first solid block above. */
     void pendant(int x, int y, int z) { put(x, y, z, "chandelier"); for (int i = y + 1; i < y + 12 && free(x, i, z); i++) set(x, i, z, "rod"); }
 
-    /** Interior cell next to the radial wall on a side (-1 anticlockwise, +1 clockwise) at a radius: {x, z, facing}. */
-    Object[] wall(int side, double radius, int y) {
-        for (double o = side * 15; Math.abs(o) > 5; o -= side * .15) {
-            int x = px(radius, o), z = pz(radius, o);
-            if (!free(x, y, z)) continue;
-            String best = null; double bd = -9; double a = Math.toRadians(bearing() + side * 15);
-            double nx = -side * Math.cos(a), nz = -side * Math.sin(a);
-            for (String f : Defs.DIRS) { double dot = dx(f) * nx + dz(f) * nz; Spec b = get(x - dx(f), y, z - dz(f)); if (b != null && b.opaque() && dot > bd) { bd = dot; best = f; } }
-            if (best != null) return new Object[]{x, z, best};
+    /** Facing for something hung on the wall next to this free cell, or null when there is none. */
+    String wall(int x, int y, int z) { for (String f : Defs.DIRS) { Spec b = get(x - dx(f), y, z - dz(f)); if (b != null && b.opaque()) return f; } return null; }
+    /** Hangs a facing block (screen, sconce, monitor) on the wall beside a free cell. */
+    void onWall(int x, int y, int z, String id) { String f = wall(x, y, z); if (f == null) bad(id, x, y, z, "no wall"); else put(x, y, z, id + "[facing=" + f + "]"); }
+    /** Two-block banner in the room colour, top at y. */
+    void banner(int x, int y, int z) { String f = wall(x, y, z); if (f == null) { bad("banner", x, y, z, "no wall"); return; } put(x, y, z, "banner_" + k + "[facing=" + f + "]"); put(x, y - 1, z, "banner_" + k + "_low[facing=" + f + "]"); }
+    /** Floor-to-ceiling column with light bars on its lower half. */
+    void column(int x, int z, String body) { put(x, F, z, "titanium"); for (int y = 1; y < 5; y++) put(x, F + y, z, "strip_" + k); up(x, F + 5, z, body); }
+    /** Waist-high planter wall with a frosted screen: breaks sight lines without closing a route. */
+    void divider(int x0, int z0, int x1, int z1) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean end = x == x0 && z == z0 || x == x1 && z == z1; put(x, z, end ? "titanium_panel" : "panel_" + k);
+            if (end) { put(x, F + 1, z, "strip_" + k); put(x, F + 2, z, "titanium_slab"); } else { put(x, F + 1, z, "partition"); put(x, F + 2, z, "partition"); }
         }
-        throw new IllegalStateException(room + " no wall cell at " + radius);
     }
-    void onWall(int side, double radius, int y, String id) { Object[] c = wall(side, radius, y); put((int) c[0], y, (int) c[1], id + "[facing=" + c[2] + "]"); }
-    void banner(int side, double radius, int top) {
-        Object[] c = wall(side, radius, top); int x = (int) c[0], z = (int) c[1]; String f = "[facing=" + c[2] + "]";
-        if (free(x, top, z) && free(x, top - 1, z)) { put(x, top, z, "banner_" + k + f); put(x, top - 1, z, "banner_" + k + "_low" + f); }
+    /** Solid partition from the floor to height h with a light bar at both ends. */
+    void screen(int x0, int z0, int x1, int z1, int h) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) { boolean end = x == x0 && z == z0 || x == x1 && z == z1; for (int y = 0; y < h; y++) put(x, F + y, z, y == 0 ? "titanium" : end && y < h - 1 ? "strip_" + k : y == h - 1 ? "panel_" + k : "wall_" + k); }
+    }
+    /** Walkway floor (surface at UP) with rails along every open edge; leave gaps with railGap afterwards. */
+    void walkway(int x0, int z0, int x1, int z1, String floor) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (free(x, UP - 1, z)) set(x, UP - 1, z, floor); }
+    /** Rails on all cells of this room's walkways that border a drop. Call once after every walkway and stair is drawn. */
+    void rails(String rail) {
+        cells((x, z) -> {
+            if (get(x, UP - 1, z) == null || Defs.boxes(get(x, UP - 1, z)).length == 0 || !free(x, UP, z) || d.stairs.contains(Deck.key(x, 0, z))) return null;
+            for (String f : Defs.DIRS) { int X = x + dx(f), Z = z + dz(f); if (Plan.zone(X + .5, Z + .5) != null && get(X, UP - 1, Z) == null && get(X, UP, Z) == null && !d.stairs.contains(Deck.key(X, 0, Z))) { put(x, UP, z, rail); return null; } }
+            return null;
+        });
+    }
+    /**
+     * Straight stairs from a walkway down to the main floor. (x, z) is the top step's low corner, dir points down the
+     * flight, width runs along the other axis (towards +x or +z). Takes UPPER steps; two cells beyond the foot stay clear.
+     */
+    void flight(int x, int z, String dir, int width, String block, String side) {
+        int ax = dx(dir), az = dz(dir), px = az != 0 ? 1 : 0, pz = ax != 0 ? 1 : 0; String up = opp(dir);
+        for (int i = 0; i < Plan.UPPER; i++) for (int w = 0; w < width; w++) {
+            int X = x + ax * i + px * w, Z = z + az * i + pz * w, y = UP - 1 - i;
+            for (int h = F; h < y; h++) set(X, h, Z, h == F ? "titanium" : side);
+            set(X, y, Z, block + "_stairs[facing=" + up + "]"); for (int h = y + 1; h < y + 4; h++) set(X, h, Z, null);
+            d.stairs.add(Deck.key(X, 0, Z));
+        }
+        for (int w = 0; w < width; w++) { for (int i = 0; i < 2; i++) d.reserved.add(Deck.key(x + ax * (Plan.UPPER + i) + px * w, 0, z + az * (Plan.UPPER + i) + pz * w)); d.stairs.add(Deck.key(x - ax + px * w, 0, z - az + pz * w)); }
     }
     /** Fills upward from y until something solid. */
     void up(int x, int y, int z, String s) { for (; y < 90 && free(x, y, z); y++) put(x, y, z, s); }

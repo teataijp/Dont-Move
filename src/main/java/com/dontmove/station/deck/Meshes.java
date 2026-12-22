@@ -13,7 +13,8 @@ public final class Meshes {
     public static final int LIT = 0, GLOW = 1, HOLO = 2;
     public interface Sink { void quad(double px, double py, double pz, double ux, double uy, double uz, double vx, double vy, double vz, int argb, String tex, int mode); }
 
-    private static final List<String> KINDS = List.of("planet", "orrery", "dish", "wave", "samples", "scanner", "turbine", "rings", "crusher", "fire", "aquarium", "disco");
+    private static final List<String> KINDS = List.of("planet", "orrery", "dish", "wave", "samples", "scanner", "turbine", "rings", "crusher", "fire", "aquarium", "disco",
+            "kinetic", "neon", "helm", "mast", "jelly", "mill", "sorter", "claw", "surgeon", "cryo", "pistons", "gears", "rods");
     private Meshes() {}
     public static int index(String kind) { int i = KINDS.indexOf(kind); if (i < 0) throw new IllegalArgumentException(kind); return i; }
     public static String kind(int i) { return KINDS.get(Math.floorMod(i, KINDS.size())); }
@@ -22,11 +23,12 @@ public final class Meshes {
     public static String hazard(String kind) { return switch (kind) { case "crusher" -> "waste/crusher"; case "fire" -> "waste/incinerator"; default -> null; }; }
     /** Half extents of what a machine draws: x/z, down, up. */
     public static double[] bounds(String kind) {
-        return switch (kind) { case "planet" -> new double[]{8, 8, 7}; case "orrery" -> new double[]{4, 4, 3}; case "rings", "disco" -> new double[]{8, 7, 6}; case "aquarium" -> new double[]{6, 6, 1}; default -> new double[]{5, 7, 5}; };
+        return switch (kind) { case "planet" -> new double[]{8, 8, 7}; case "orrery" -> new double[]{4, 4, 3}; case "rings", "disco" -> new double[]{8, 7, 6}; case "aquarium" -> new double[]{6, 6, 1};
+            case "kinetic", "neon" -> MeshConcourse.bounds(kind); case "helm", "mast", "jelly" -> MeshBow.bounds(kind); case "mill", "sorter", "claw" -> MeshWest.bounds(kind); case "surgeon", "cryo", "pistons" -> MeshWards.bounds(kind); case "gears", "rods" -> MeshWorks.bounds(kind); default -> new double[]{5, 7, 5}; };
     }
 
     /** Applies the facing, then a free local transform, before handing quads on. */
-    private static final class Pen {
+    static final class Pen {
         final Sink out; final int q; double m00 = 1, m01, m02, m10, m11 = 1, m12, m20, m21, m22 = 1, tx, ty, tz;
         Pen(Sink out, int q) { this.out = out; this.q = q; }
         Pen at(double x, double y, double z) { m00 = m11 = m22 = 1; m01 = m02 = m10 = m12 = m20 = m21 = 0; tx = x; ty = y; tz = z; return this; }
@@ -64,7 +66,7 @@ public final class Meshes {
         }
     }
 
-    private static int alpha(int rgb, double a) { return (int) (Math.max(0, Math.min(1, a)) * 255) << 24 | rgb & 0xFFFFFF; }
+    static int alpha(int rgb, double a) { return (int) (Math.max(0, Math.min(1, a)) * 255) << 24 | rgb & 0xFFFFFF; }
 
     /** facing is the quarter index of the block's facing (0 north .. 3 west); level is the driving hazard's plate or flame value. */
     public static void build(String kind, int facing, double t, double level, Sink out) {
@@ -72,7 +74,9 @@ public final class Meshes {
         switch (kind) {
             case "planet" -> planet(p, t); case "orrery" -> orrery(p, t); case "dish" -> dish(p, t); case "wave" -> wave(p, t); case "samples" -> samples(p, t);
             case "scanner" -> scanner(p, t); case "turbine" -> turbine(p, t); case "rings" -> rings(p, out, t); case "crusher" -> crusher(p, level); case "fire" -> fire(p, t, level);
-            case "aquarium" -> aquarium(p, t); case "disco" -> disco(p, t); default -> {}
+            case "aquarium" -> aquarium(p, t); case "disco" -> disco(p, t);
+            case "kinetic", "neon" -> MeshConcourse.build(kind, p, t); case "helm", "mast", "jelly" -> MeshBow.build(kind, p, t); case "mill", "sorter", "claw" -> MeshWest.build(kind, p, t);
+            case "surgeon", "cryo", "pistons" -> MeshWards.build(kind, p, t); case "gears", "rods" -> MeshWorks.build(kind, p, t); default -> {}
         }
     }
 

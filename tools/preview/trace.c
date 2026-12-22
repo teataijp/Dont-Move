@@ -5,9 +5,9 @@
 #include <string.h>
 #include <math.h>
 #include <pthread.h>
-#define W 128
+#define W 160
 #define H 64
-#define MN -64
+#define MN -80
 #define Y0 48
 typedef struct { float p[3], u[3], v[3], uv0[2], uu[2], uv[2]; int tex, flags, cull, dir; float n[3]; } Quad;
 typedef struct { int op, em, n; Quad *q; } State;

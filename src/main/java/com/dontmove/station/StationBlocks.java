@@ -130,7 +130,7 @@ public final class StationBlocks {
         @Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.INVISIBLE; }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new StationBlockEntity(pos, s); }
     }
-    public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 15), ROT = IntegerProperty.create("rot", 0, 23), ROOM = IntegerProperty.create("room", 0, 12);
+    public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 31), ROT = IntegerProperty.create("rot", 0, 23), ROOM = IntegerProperty.create("room", 0, 12);
     static final class Machine extends Host {
         Machine(Properties p) { super(p); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(KIND, Facing.FACING); }

@@ -20,6 +20,7 @@ public final class DeckDump {
                 .append(' ').append((float) vx).append(' ').append((float) vy).append(' ').append((float) vz).append(' ').append(c).append(' ').append(tex).append(' ').append(mode).append('\n');
     }
     public static void main(String[] a) throws Exception {
+        if (a[0].equals("--audit")) { audit(); return; }
         long t0 = System.nanoTime(); Deck d = Deck.get();
         System.out.println("deck built in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
         Map<String, Integer> pal = new LinkedHashMap<>(); pal.put("air", 0);
@@ -44,6 +45,12 @@ public final class DeckDump {
         Files.write(out.resolve("palette.txt"), pal.keySet());
         com.dontmove.station.deck.Report.print(d);
         if (a.length > 2) Files.writeString(Path.of(a[2]), doc(d));
+    }
+
+    private static void audit() {
+        Deck d = Deck.get(); var l = new com.dontmove.station.deck.Lights(d); var t = new com.dontmove.station.deck.Audit(d, (x, y, z) -> com.dontmove.station.deck.Defs.boxes(d.get(x, y, z)), l::at);
+        try { t.run(); } catch (RuntimeException e) { System.out.println("audit stopped early (rooms still missing?): " + e); }
+        t.info.forEach(System.out::println); t.bad.stream().distinct().forEach(s -> System.out.println("FAIL " + s)); System.out.println(t.bad.size() + " violations");
     }
 
     /** docs/anchors.md */

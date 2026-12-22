@@ -26,37 +26,36 @@ public final class Audit {
         bad.addAll(View.PROBLEMS);
         List<Walk.Node> starts = new ArrayList<>(); need(d.spawns.size() >= 12, "spawns " + d.spawns.size());
         for (Deck.Mark m : d.spawns) { Walk.Node n = w.drop(fl(m.x()), m.y(), fl(m.z())); need(n != null && n.y() == m.y(), "spawn not standing " + m); starts.add(n); }
+        if (starts.isEmpty()) starts.add(w.drop(6, Deck.F, 20)); // an unfinished deck still gets its other checks
         Set<Walk.Node> all = w.flood(starts.subList(0, 1), (x, z) -> true); for (Walk.Node n : starts) need(all.contains(n), "spawn cut off " + n);
         Set<Walk.Node> trapped = w.trapped(all, starts); trapped.stream().limit(12).forEach(n -> bad.add("no way back from " + n + " " + Room.at(n.x() + .5, n.z() + .5)));
-        Set<Room> rooms = new HashSet<>(); Map<Room, Integer> area = new HashMap<>(); int dark = 0, high = 0; boolean balcony = false;
+        Set<Room> rooms = new HashSet<>(); Map<Room, Integer> area = new HashMap<>(); int dark = 0, high = 0; boolean balcony = false; Set<Room> low = new HashSet<>();
         for (Walk.Node n : all) {
             Room r = Room.at(n.x() + .5, n.z() + .5); if (r == null) { bad.add("walked outside at " + n); break; } rooms.add(r); area.merge(r, 1, Integer::sum);
-            if (Math.abs(n.y() - 71) < .1 && r == Room.ATRIUM) balcony = true;
+            if (Math.abs(n.y() - View.UP) < .1 && r == Room.ATRIUM) balcony = true; if (n.y() < 60) low.add(r);
             need(!(n.y() >= 72.5 && n.y() < 74.9 && duct(n.x(), n.z())), "citizen inside a duct at " + n); if (n.y() > 75) high++;
             int l = light.at(n.x(), fl(n.y() + .01) + (n.h16() % 16 > 0 ? 1 : 0), n.z()); if (l < 4 && dark++ < 6) bad.add("light " + l + " at " + n);
         }
-        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony, "balcony unreachable"); need(high == 0, "walkable above the ducts: " + high);
+        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony, "balcony unreachable"); need(low.size() >= 5, "underdeck reached only below " + low); need(high == 0, "walkable above the ducts: " + high);
         info.add("walkable nodes " + all.size() + " per room " + area);
         doors(); ducts(); anchors(all); pad(); hazards();
         return this;
     }
 
-    /** Every department reaches both neighbours without the atrium, and the promenade without its neighbours. */
+    /** Every doorway on the plan really connects its two rooms without a detour through a third. */
     private void doors() {
-        for (int i = 0; i < 12; i++) {
-            Room a = Shell.room(i), b = Shell.room((i + 1) % 12); Walk.Node s = task(area(a)), t = task(area(b)), hub = w.drop(fl(d.spawns.get(0).x()), 64, fl(d.spawns.get(0).z()));
-            need(w.flood(List.of(s), (x, z) -> in(x, z, a, b)).contains(t), a + " does not reach " + b); need(w.flood(List.of(t), (x, z) -> in(x, z, a, b)).contains(s), b + " does not reach " + a);
-            need(w.flood(List.of(s), (x, z) -> in(x, z, a, Room.ATRIUM)).contains(hub), a + " does not reach the promenade"); need(w.flood(List.of(hub), (x, z) -> in(x, z, a, Room.ATRIUM)).contains(s), "promenade does not reach " + a);
+        for (com.dontmove.core.Plan.Door o : com.dontmove.core.Plan.DOORS) {
+            Walk.Node[] n = new Walk.Node[2]; int y = o.upper() ? View.UP : Deck.F;
+            for (int s = 0; s < 2; s++) { double k = s == 0 ? -1.5 : 1.5; double x = o.alongX() ? o.cx() : (s == 0 ? o.x0() : o.x1()) + k, z = o.alongX() ? (s == 0 ? o.z0() : o.z1()) + k : o.cz(); n[s] = w.drop(fl(x), y, fl(z)); }
+            need(n[0] != null && n[1] != null && n[0].y() == y && n[1].y() == y, "nothing to stand on at " + o); if (n[0] == null || n[1] == null) continue;
+            int x0 = o.x0() - 3, x1 = o.x1() + 2, z0 = o.z0() - 3, z1 = o.z1() + 2; Walk.Area a = (x, z) -> x >= x0 && x <= x1 && z >= z0 && z <= z1;
+            need(w.flood(List.of(n[0]), a).contains(n[1]) && w.flood(List.of(n[1]), a).contains(n[0]), "blocked " + o);
         }
     }
-    private static boolean in(int x, int z, Room a, Room b) { Room r = Room.at(x + .5, z + .5); return r == a || r == b; }
-    private static String area(Room r) { return "task/14/" + r.name().toLowerCase(java.util.Locale.ROOT); }
-    private Walk.Node task(String name) { for (Deck.Mark m : d.tasks) if (m.name().equals(name)) { Walk.Node n = w.drop(fl(m.x()), m.y(), fl(m.z())); if (n != null) return n; } throw new IllegalStateException(name); }
-
     private boolean duct(int x, int z) { Spec top = d.get(x, Deck.DUCT + 2, z); return top != null && top.def != null && top.def.id.equals("duct") && !d.opaque(x, Deck.DUCT, z); }
     private boolean full(int x, int y, int z) { double[][] b = solid.boxes(x, y, z); return b.length == 1 && b[0][1] <= 0 && b[0][4] >= 16 && b[0][0] <= 0 && b[0][3] >= 16 && b[0][2] <= 0 && b[0][5] >= 16; }
     private void ducts() {
-        need(d.vents.size() == 13, "vents " + d.vents.size()); Set<Room> r = new HashSet<>(); Set<Long> seen = new HashSet<>(); List<int[]> q = new ArrayList<>();
+        need(d.vents.size() >= 13, "vents " + d.vents.size()); Set<Room> r = new HashSet<>(); Set<Long> seen = new HashSet<>(); List<int[]> q = new ArrayList<>();
         Deck.VentAt first = d.vents.get(0); q.add(new int[]{first.x(), first.z()}); seen.add(Deck.key(first.x(), 0, first.z()));
         for (int i = 0; i < q.size(); i++) {
             int[] c = q.get(i);
@@ -134,7 +133,7 @@ public final class Audit {
             for (Deck.Mark m : d.tasks) { double a = Math.toRadians(m.yaw()); need(gap(h, m.x() - Math.sin(a) * 2, m.z() + Math.cos(a) * 2) > .9, h.name + " covers the user of " + m.name()); }
         }
         // with every hazard volume treated as a wall all rooms still connect
-        List<Walk.Node> s = List.of(w.drop(fl(d.spawns.get(0).x()), 64, fl(d.spawns.get(0).z())));
+        List<Walk.Node> s = List.of(d.spawns.isEmpty() ? w.drop(6, Deck.F, 20) : w.drop(fl(d.spawns.get(0).x()), 64, fl(d.spawns.get(0).z())));
         Set<Walk.Node> safe = w.flood(s, (x, z) -> { for (Hazard h : d.hazards) if (gap(h, x + .5, z + .5) < .31) return false; return true; });
         for (Deck.Mark m : d.tasks) { double a = Math.toRadians(m.yaw()); boolean spot = m.name().startsWith("task/14/"); if (m.name().endsWith("/pad")) continue; need(safe.contains(new Walk.Node(fl(m.x() - (spot ? 0 : Math.sin(a) * 2)), fl(m.z() + (spot ? 0 : Math.cos(a) * 2)), Deck.F * 16)), m.name() + " needs a hazard crossing"); }
     }
