@@ -27,6 +27,7 @@ public final class Keys {
         own(Action.MORPH, "morph", GLFW.GLFW_KEY_V); own(Action.VENT, "vent", GLFW.GLFW_KEY_E);
         own(Action.MAP, "map", GLFW.GLFW_KEY_TAB); own(Action.HOST, "settings", GLFW.GLFW_KEY_C);
         own(Action.LISTEN, "listen", GLFW.GLFW_KEY_F); own(Action.TAIL, "tail", GLFW.GLFW_KEY_R);
+        own(Action.SURRENDER, "surrender", GLFW.GLFW_KEY_H);
         own(Action.SWAP, "swap", InputConstants.UNKNOWN.getValue());
     }
     private Keys() {}

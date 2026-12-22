@@ -67,7 +67,7 @@ public final class ReviewTests {
         t.ticks(2);
     }
     private static void end(TestCtx t) throws InterruptedException {
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         t.until(400, "lobby again", () -> Services.round.phase() == RoundPhase.LOBBY);
     }
 

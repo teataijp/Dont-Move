@@ -9,5 +9,6 @@
   "key.dontmove.listen": "Listen (creature)",
   "key.dontmove.tail": "Tail attack (creature)",
   "key.dontmove.swap": "Switch item (besides the wheel)",
-  "hud.dontmove.empty": "EMPTY"
+  "hud.dontmove.empty": "EMPTY",
+  "key.dontmove.surrender": "Hands up (surrender)"
 }

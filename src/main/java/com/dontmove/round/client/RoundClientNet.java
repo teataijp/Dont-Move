@@ -4,6 +4,7 @@ import com.dontmove.api.Sfx;
 import com.dontmove.client.ClientState;
 import com.dontmove.core.RoundPhase;
 import com.dontmove.round.Ghosts;
+import com.dontmove.round.RoundEngine;
 import com.dontmove.round.RoundNet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -19,6 +20,11 @@ public final class RoundClientNet {
     /** Ticks since this client entered the phase. */
     static int phaseAge;
     static boolean participant;
+    private static boolean announced;
+    /** Ticks since the round was decided; also right for somebody who joined in between. */
+    static int verdictAge() { return results == null ? 0 : Math.max(0, RoundEngine.verdict(results.cause()) + RoundEngine.RESULT_TICKS - phaseLeft); }
+    /** Ticks since the results page itself came up, negative while the winners are announced. */
+    static int resultsAge() { return results == null ? 0 : RoundEngine.RESULT_TICKS - phaseLeft; }
     static @Nullable RoundNet.Results results;
     static @Nullable RoundNet.Panel panel;
     private static @Nullable Boolean hudWasHidden;
@@ -52,7 +58,6 @@ public final class RoundClientNet {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof HostScreen && s.phase() != RoundPhase.LOBBY || mc.screen instanceof ObserverScreen || fullscreen() && mc.screen != null) mc.setScreen(null);
             if (s.phase() == RoundPhase.REVEAL && participant) sound("round.reveal", 1);
-            if (s.phase() == RoundPhase.RESULTS) sound("round.results", 1);
         }
     }
 
@@ -90,6 +95,8 @@ public final class RoundClientNet {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !ClientState.station || mc.isPaused()) return;
         phaseAge++;
+        if (ClientState.phase == RoundPhase.RESULTS && !announced && verdictAge() >= RoundEngine.CLOSE_TICKS) { announced = true; sound("round.results", 1); }
+        if (ClientState.phase != RoundPhase.RESULTS) announced = false;
         Docking.tick(mc);
         if (phaseLeft > 0) phaseLeft--;
         if (ClientState.phase == RoundPhase.ACTIVE) {

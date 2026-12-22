@@ -15,4 +15,6 @@ final class PlayerData {
     Vec3 last;
     boolean touching;
     Payloads.Vitals sent;
+    /** Hands were already up last tick. */
+    boolean surrendered;
 }

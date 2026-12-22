@@ -4,6 +4,7 @@ import com.dontmove.client.ClientState;
 import com.dontmove.client.InputContext;
 import com.dontmove.client.Inputs;
 import com.dontmove.client.ui.Ui;
+import com.dontmove.core.Layout;
 import com.dontmove.core.Setting;
 import com.dontmove.round.RoundNet;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -93,7 +94,7 @@ final class HostScreen extends Screen {
         g.fill(rightX() - 5, y + 19, rightX() - 4, y + h(), 0x305FE8F0);
         int body = tabs(g, mx, my) + 4;
         name.visible = tab.equals(PRESETS) && host();
-        if (tab.equals(PRESETS)) presets(g, p, body, mx, my, pt); else settings(g, p, body, mx, my);
+        if (tab.equals(PRESETS)) presets(g, p, body, mx, my, pt); else if (tab.equals(Setting.MAP.category)) maps(g, p, body, mx, my); else settings(g, p, body, mx, my);
         warnings(g, p);
         footer(g, p, mx, my);
     }
@@ -149,6 +150,47 @@ final class HostScreen extends Screen {
         if (s == Setting.ALIENS && v == 0) return RoundHud.tr("panel.dontmove.auto");
         String n = RoundHud.number(v).equals(String.valueOf(Math.round(v))) ? String.valueOf(Math.round(v)) : String.format(Locale.ROOT, s.step < 0.1 || s.step == 0.25 ? "%.2f" : "%.1f", v);
         return s.unit.isEmpty() ? n : s.unit.equals("x") ? "x" + n : s.unit.equals("%") ? n + "%" : n + " " + s.unit;
+    }
+
+    /** Horizontal runs of a floor plan at one block per unit: x0, x1, z, colour. */
+    private static final Map<Layout, List<int[]>> PLANS = new IdentityHashMap<>();
+    private static List<int[]> plan(Layout l) {
+        return PLANS.computeIfAbsent(l, k -> {
+            List<int[]> out = new ArrayList<>();
+            for (int z = -72; z < 72; z += 2) for (int x = -76; x < 76; ) {
+                var q = k.zone(x + .5, z + 1); if (q == null) { x++; continue; }
+                int e = x + 1; while (e < 76 && k.zone(e + .5, z + 1) == q) e++;
+                out.add(new int[]{x, e, z, q.corridor() || q.index == 1 ? 0xFFB9D4E4 : q.room.color | 0xFF000000}); x = e;
+            }
+            return out;
+        });
+    }
+
+    /** One card per map with its floor plan drawn to scale. */
+    private void maps(GuiGraphics g, RoundNet.Panel p, int top, int mx, int my) {
+        int n = Layout.ALL.size(), x = rightX(), rw = rightW(), gap = 6, cw = (rw - gap * (n - 1)) / n, ch = footY() - 38 - top, chosen = (int) Math.round(shown(p, Setting.MAP));
+        for (Layout l : Layout.ALL) {
+            int cx = x + l.index * (cw + gap); boolean on = l.index == chosen, hot = host() && mx >= cx && mx < cx + cw && my >= top && my < top + ch;
+            g.fill(cx, top, cx + cw, top + ch, on ? 0x505C7F9A : hot ? 0x40305070 : 0x50101C30);
+            int edge = on ? Ui.CYAN : hot ? 0x805FE8F0 : 0x305FE8F0, t = on ? 2 : 1;
+            g.fill(cx, top, cx + cw, top + t, edge); g.fill(cx, top + ch - t, cx + cw, top + ch, edge); g.fill(cx, top, cx + t, top + ch, edge); g.fill(cx + cw - t, top, cx + cw, top + ch, edge);
+            var desc = font.split(Component.translatable("panel.dontmove.map." + l.index + ".desc"), (int) ((cw - 10) / .8f));
+            int lines = Math.min(desc.size(), ch < 100 ? 2 : 4), text = 22 + Math.round(lines * 8);
+            float k = Math.min((cw - 12) / 144f, (ch - text - 8) / 132f);
+            if (k > .15f) {
+                g.pose().pushPose(); g.pose().translate(cx + cw / 2f, top + 5 + 66 * k, 0); g.pose().scale(k, k, 1);
+                for (int[] r : plan(l)) g.fill(r[0], r[2], r[1], r[2] + 2, on || hot ? r[3] : (r[3] & 0xFEFEFE) >> 1 | 0xFF000000);
+                g.pose().popPose();
+            }
+            int ty = top + ch - text + 2;
+            Ui.text(g, RoundHud.tr("panel.dontmove.map." + l.index), cx + 5, ty, on ? Ui.CYAN : Ui.INK | 0xFF000000);
+            String tag = on ? RoundHud.tr("panel.dontmove.map.chosen") : host() ? RoundHud.tr("panel.dontmove.map.choose") : "";
+            if (font.width(tag) + font.width(RoundHud.tr("panel.dontmove.map." + l.index)) < cw - 14) Ui.text(g, tag, cx + cw - 5 - font.width(tag), ty, on ? Ui.GREEN : Ui.DIM | 0xFF000000);
+            g.pose().pushPose(); g.pose().translate(cx + 5, ty + 11, 0); g.pose().scale(.8f, .8f, 1);
+            for (int i = 0; i < lines; i++) g.drawString(font, desc.get(i), 0, i * 10, Ui.DIM | 0xFF000000, false);
+            g.pose().popPose();
+            if (host()) buttons.add(new Button(cx, top, cw, ch, () -> { if (!on) set(Setting.MAP, l.index); }));
+        }
     }
 
     private void settings(GuiGraphics g, RoundNet.Panel p, int top, int mx, int my) {

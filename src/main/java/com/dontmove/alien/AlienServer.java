@@ -69,6 +69,7 @@ public final class AlienServer implements AlienService {
         MinecraftServer server = e.getServer();
         ServerLevel level = server.overworld();
         if (level == null || !Services.station.isStation(level)) return;
+        if (Services.round.fading()) return;
         if (Services.round.phase() != RoundPhase.ACTIVE) { if (!creatures.isEmpty() || !holds.isEmpty()) clearAll(); return; }
         if (round != Services.round.roundId()) { clearAll(); round = Services.round.roundId(); }
         for (Participant part : Services.round.participants()) if (part.isAlien() && part.alive) {

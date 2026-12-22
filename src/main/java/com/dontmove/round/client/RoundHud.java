@@ -85,7 +85,7 @@ final class RoundHud {
             case PREPARING -> loading(g, w, h, Math.min(1, age / 6), age, "round.dontmove.boarding");
             case RESETTING -> loading(g, w, h, 1, age, "round.dontmove.returning");
             case REVEAL -> reveal(g, w, h, age, RoundClientNet.phaseLeft - pt);
-            case RESULTS -> results(g, w, h, age);
+            case RESULTS -> { if (RoundClientNet.resultsAge() + pt < 0) verdict(g, w, h, RoundClientNet.verdictAge() + pt); else results(g, w, h, RoundClientNet.resultsAge() + pt); }
             default -> {}
         }
         g.pose().popPose();
@@ -130,15 +130,39 @@ final class RoundHud {
         }
     }
 
+    private static String title(RoundNet.Results r) {
+        return r.trial() ? tr(r.cause() == com.dontmove.round.Victory.Cause.FINAL_OBJECTIVE ? "results.dontmove.trial" : "results.dontmove.trial_over")
+                : tr(r.cause().winner == Role.ALIEN ? "results.dontmove.aliens" : "results.dontmove.citizens");
+    }
+
+    /** The world fades to black, then the winners stand alone on the screen before the results. */
+    private static void verdict(GuiGraphics g, int w, int h, float t) {
+        RoundNet.Results r = RoundClientNet.results;
+        int close = com.dontmove.round.RoundEngine.CLOSE_TICKS;
+        float dark = Mth.clamp(t / (close - 3), 0, 1);
+        g.fill(0, 0, w, h, alpha(0xFF000000, dark * dark * (3 - 2 * dark)));
+        if (r == null || r.cause().winner == null || t < close) return;
+        float end = com.dontmove.round.RoundEngine.verdict(r.cause()), in = Mth.clamp((t - close - 4) / 10, 0, 1), out = Mth.clamp((end - t) / 8, 0, 1), a = in * out, ease = 1 - (1 - in) * (1 - in) * (1 - in);
+        int color = r.cause().winner == Role.ALIEN ? CRIMSON : Ui.CYAN, half = h / 2;
+        g.fillGradient(0, half - h / 3, w, half, alpha(color, 0), alpha(color, .22f * a));
+        g.fillGradient(0, half, w, half + h / 3, alpha(color, .22f * a), alpha(color, 0));
+        int line = Math.round(w * .42f * ease), gap = h / 7;
+        g.fill(w / 2 - line, half - gap, w / 2 + line, half - gap + 1, alpha(color, a));
+        g.fill(w / 2 - line, half + gap, w / 2 + line, half + gap + 1, alpha(color, a));
+        float scale = Math.min(w / 80f, h / 34f) * (1.15f - .15f * ease + (t - close) * .0006f);
+        big(g, title(r), w / 2f, half - 4 * scale, scale, Math.round(w * .84f), alpha(color, a));
+        float late = Mth.clamp((t - close - 20) / 10, 0, 1) * out, small = Math.max(1, Math.min(1.6f, h / 260f));
+        big(g, tr("results.dontmove.cause." + r.cause().name().toLowerCase(Locale.ROOT)), w / 2f, half + gap + 10, small, w - 24, alpha(Ui.INK | 0xFF000000, late));
+    }
+
     private static void results(GuiGraphics g, int w, int h, float t) {
         RoundNet.Results r = RoundClientNet.results;
-        g.fill(0, 0, w, h, 0xF004070D);
+        g.fill(0, 0, w, h, 0xFF000000 | 0x04070D);
         if (r == null) return;
         Role winner = r.cause().winner;
         int color = winner == null ? Ui.INK | 0xFF000000 : winner == Role.ALIEN ? CRIMSON : Ui.CYAN;
         g.fillGradient(0, 0, w, h / 2, alpha(color, 0.16f), alpha(color, 0));
-        String title = r.trial() ? tr(r.cause() == com.dontmove.round.Victory.Cause.FINAL_OBJECTIVE ? "results.dontmove.trial" : "results.dontmove.trial_over")
-                : tr(winner == Role.ALIEN ? "results.dontmove.aliens" : "results.dontmove.citizens");
+        String title = title(r);
         float in = Mth.clamp(t / 6, 0, 1), scale = Mth.clamp(h / 100f, 2, 4.5f);
         big(g, title, w / 2f, 10, scale, w - 40, alpha(color, in));
         int y = Math.round(14 + 9 * scale);

@@ -137,5 +137,11 @@
   "board.dontmove.title": "HALL OF RECORDS",
   "board.dontmove.empty": "No completed rounds yet",
   "board.dontmove.last": "Last round: %s",
-  "board.dontmove.awards": "%s awards"
+  "board.dontmove.awards": "%s awards",
+  "panel.dontmove.map.0": "Asterion",
+  "panel.dontmove.map.0.desc": "The wheel. Twelve rooms around one great hall, doors on every side.",
+  "panel.dontmove.map.1": "Asterion II",
+  "panel.dontmove.map.1.desc": "The long ship. Corridors, walkways, a tunnel below and more vents to hunt from.",
+  "panel.dontmove.map.chosen": "SELECTED",
+  "panel.dontmove.map.choose": "Choose"
 }

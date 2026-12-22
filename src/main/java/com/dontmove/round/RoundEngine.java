@@ -23,8 +23,10 @@ import java.util.concurrent.TimeUnit;
 
 /** The server-side round state machine. Everything runs on the server thread. */
 public final class RoundEngine implements RoundService {
-    public static final int REVEAL_TICKS = 60, REVEAL_CAP = 240, REVEAL_FADE = 6, RESULT_TICKS = 200, MAX_PLAYERS = 12;
+    public static final int REVEAL_TICKS = 60, REVEAL_CAP = 240, REVEAL_FADE = 6, RESULT_TICKS = 200, CLOSE_TICKS = 24, VERDICT_TICKS = 100, MAX_PLAYERS = 12;
     private static final int CLOCK_CORRECTION = 100;
+    /** How long the screen is black before the results: the fade, then the winners. A trial somebody left has none. */
+    public static int verdict(Victory.Cause c) { return c.winner == null ? CLOSE_TICKS : VERDICT_TICKS; }
 
     private final SecureRandom random = new SecureRandom();
     private MinecraftServer server;
@@ -124,7 +126,7 @@ public final class RoundEngine implements RoundService {
 
     private void clearSession() {
         phase = RoundPhase.LOBBY; participants.clear(); roster = List.of(); seats.clear(); ready.clear(); corpses.clear(); Ghosts.SERVER.clear();
-        connected.clear(); panels.clear(); profiles.clear(); host = null; results = null; activeTicks = phaseLeft = step = 0; trial = checkPending = saveSoon = false;
+        connected.clear(); panels.clear(); profiles.clear(); host = null; results = null; activeTicks = phaseLeft = step = 0; closing = trial = checkPending = saveSoon = false;
         frozen = RoundSettings.DEFAULT; store = new RecordStore(null);
     }
 
@@ -238,7 +240,7 @@ public final class RoundEngine implements RoundService {
                 if (activeTicks >= frozen.durationTicks()) check(false, true);
                 else if (activeTicks % CLOCK_CORRECTION == 0) sendStates();
             }
-            case RESULTS -> { if (--phaseLeft <= 0) { step = 0; setPhase(RoundPhase.RESETTING, 0); resetStep(); } }
+            case RESULTS -> { phaseLeft--; if (closing && results != null && phaseLeft <= RESULT_TICKS + verdict(results.cause()) - CLOSE_TICKS) reunite(); if (phaseLeft <= 0) { step = 0; setPhase(RoundPhase.RESETTING, 0); resetStep(); } }
             case RESETTING -> resetStep();
         }
     }
@@ -355,9 +357,9 @@ public final class RoundEngine implements RoundService {
     private void check(boolean objectives, boolean timeUp) {
         checkPending = false;
         if (phase != RoundPhase.ACTIVE) return;
-        int citizens = 0, aliens = 0;
-        for (Participant p : participants.values()) if (p.alive) { if (p.isAlien()) aliens++; else citizens++; }
-        Victory.Cause cause = Victory.resolve(objectives, citizens, aliens, timeUp, trial);
+        int citizens = 0;
+        for (Participant p : participants.values()) if (p.alive && !p.isAlien()) citizens++;
+        Victory.Cause cause = Victory.resolve(objectives, citizens, timeUp);
         if (cause != null) finish(cause);
     }
 
@@ -386,21 +388,32 @@ public final class RoundEngine implements RoundService {
                     awards.stream().map(a -> new RecordStore.Given(a.kind().name(), all.get(a.player()).uuid)).toList()));
             save();
         }
+        safe("noise cleanup", Services.noise::clearAll);
+        // The world stands as it is until every screen is black, see reunite().
+        closing = true;
+        for (ServerPlayer p : List.copyOf(level.players())) Net.to(p, results);
+        setPhase(RoundPhase.RESULTS, verdict(cause) + RESULT_TICKS);
+        safe("shuttle board", () -> board(cause, all));
+    }
+
+    private boolean closing;
+    @Override public boolean fading() { return closing && phase == RoundPhase.RESULTS; }
+
+    /** Behind the black: everybody meets in the Atrium as ordinary people, on one voice channel while the results show. */
+    private void reunite() {
+        closing = false;
         safe("ragdoll cleanup", Services.body::clearAll);
         safe("alien cleanup", Services.alien::clearAll);
-        safe("noise cleanup", Services.noise::clearAll);
-        // Everybody meets in the Atrium on one voice channel while the results show.
         Ghosts.SERVER.clear();
         List<StationService.Anchor> anchors = shuffled(Services.station.spawnAnchors());
         int i = 0;
         for (ServerPlayer p : List.copyOf(level.players())) {
             neutral(p);
             if (!anchors.isEmpty()) place(p, anchors.get(i++ % anchors.size()));
-            Net.to(p, results);
         }
-        setPhase(RoundPhase.RESULTS, RESULT_TICKS);
+        sendStates();
+        audiences();
         Ghosts.refresh(level);
-        safe("shuttle board", () -> board(cause, all));
     }
 
     /** The physical previous-round board aboard the shuttle. */

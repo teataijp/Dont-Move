@@ -15,7 +15,7 @@ import java.util.List;
 public final class GuideScreen extends Screen {
     private record Row(String id, Action... keys) {}
     private static final List<Row> EVERYONE = List.of(new Row("move", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT), new Row("sprint", Action.SPRINT), new Row("crouch", Action.CROUCH), new Row("jump", Action.JUMP),
-            new Row("attack", Action.ATTACK), new Row("use", Action.USE), new Row("swap", Action.SWAP), new Row("throw", Action.THROW), new Row("ragdoll", Action.RAGDOLL), new Row("map", Action.MAP), new Row("host", Action.HOST));
+            new Row("attack", Action.ATTACK), new Row("use", Action.USE), new Row("swap", Action.SWAP), new Row("throw", Action.THROW), new Row("ragdoll", Action.RAGDOLL), new Row("surrender", Action.SURRENDER), new Row("map", Action.MAP), new Row("host", Action.HOST));
     private static final List<Row> ALIEN = List.of(new Row("morph", Action.MORPH), new Row("vent", Action.VENT), new Row("listen", Action.LISTEN), new Row("tail", Action.TAIL), new Row("claw", Action.ATTACK), new Row("grab", Action.USE), new Row("cling", Action.JUMP));
     private static final int SECTIONS = 6;
 

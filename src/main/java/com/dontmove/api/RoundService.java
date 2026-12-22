@@ -27,6 +27,8 @@ public interface RoundService {
     default boolean isGhost(UUID id) { return false; }
     /** True for unranked solo/dev rounds. */
     default boolean isTrial() { return false; }
+    /** The result is in and screens are still fading to black: nothing may visibly change yet. */
+    default boolean fading() { return false; }
     default @Nullable UUID host() { return null; }
     /** Called by HealthService exactly when a pool hits zero, and by the round module itself for disconnects. Idempotent. */
     default void onDeath(ServerPlayer p, Hit hit) {}

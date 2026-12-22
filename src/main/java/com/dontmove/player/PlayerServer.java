@@ -104,9 +104,24 @@ final class PlayerServer {
             if (!Interactions.handsFree(p)) d.intent &= ~(Act.POINT | Act.INSPECT);
             else show |= hands & (empty ? Act.POINT : Act.INSPECT);
         }
+        boolean up = (d.intent & Act.SURRENDER) != 0;
+        if (up && !Interactions.handsFree(p)) { d.intent &= ~Act.SURRENDER; up = false; }
+        if (up) {
+            // Raising the hands lets go of what they hold; picking something up later lowers them again.
+            if (!p.getMainHandItem().isEmpty()) { if (d.surrendered) { d.intent &= ~Act.SURRENDER; up = false; } else letGo(p); }
+            if (up) show = show & ~(Act.POINT | Act.INSPECT) | Act.SURRENDER;
+        }
+        d.surrendered = up;
         if (show != d.shown) { d.shown = show; Net.tracking(p, new Act(p.getId(), (byte) show)); }
         if (now % 5 == 0) syncVitals(p);
         if (pos.y < -30) rescue(p, lobby);
+    }
+
+    private static void letGo(ServerPlayer p) {
+        Services.tasks.releaseAll(p.getUUID());
+        if (Services.lobby.stow(p)) return;
+        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+        Services.items.ejectVisible(p, look.scale(.09).add(0, .06, 0));
     }
 
     /** The flag flickers off for a tick when the server re-simulates a resting body, so a floor touching the soles counts too. */
@@ -195,6 +210,6 @@ final class PlayerServer {
 
     static void intent(ServerPlayer p, Payloads.Intent m) {
         PlayerData d = data(p);
-        if (d.intents.allow(p.server.getTickCount())) d.intent = m.flags() & (Act.MOVING | Act.POINT | Act.INSPECT);
+        if (d.intents.allow(p.server.getTickCount())) d.intent = m.flags() & (Act.MOVING | Act.POINT | Act.INSPECT | Act.SURRENDER);
     }
 }

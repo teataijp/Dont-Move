@@ -58,6 +58,8 @@ public final class CameraEvents {
         return RIG.drop > .0005f && p != null && Compat.onStation() && ordinary(mc, p) ? RIG.drop : 0;
     }
 
+    public static boolean steadyWorld() { return Compat.onStation(); }
+
     /** Multiplier for vanilla view bobbing. */
     public static float bob() { return !Compat.onStation() ? 1 : PostFx.focusRequested() ? .25f : .6f; }
 }

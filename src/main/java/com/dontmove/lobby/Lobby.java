@@ -178,6 +178,15 @@ public final class Lobby implements LobbyService {
         machine.act(p, m.code(), m.arg());
     }
 
+    @Override public boolean stow(ServerPlayer p) {
+        int slot = p.getInventory().selected; Body b = BODIES.get(p.getUUID());
+        LobbyItem.Kind k = slot > 1 ? null : LobbyItem.kind(p.getInventory().getItem(slot));
+        if (k == null) return false;
+        p.getInventory().setItem(slot, ItemStack.EMPTY);
+        if (k.ball() && b != null) LobbyBall.launch((ServerLevel) p.level(), p, b, k, 0); else Sfx.play((ServerLevel) p.level(), p.position(), "lobby.stow", .6f, 1);
+        return true;
+    }
+
     static void gear(ServerPlayer p, LobbyNet.Gear m) {
         if (!canPlay(p) || !gearAllowed(p)) return;
         Body b = BODIES.get(p.getUUID());

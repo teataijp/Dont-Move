@@ -82,6 +82,12 @@ final class LocomotionLayer implements Poses.Layer {
 
         float point = PoseMath.ease(b.point.at(pt));
         if (point > 0.001f) point(p, m, main, point, pt);
+
+        float up = PoseMath.ease(b.surrender.at(pt));
+        if (up > 0.001f) { // hands up in a wide V beside the head, swaying a little with the breath
+            float sway = 0.03f * Mth.sin(age * 0.09f);
+            raise(m.rightArm, up, -2.92f + sway, 0, -0.38f - sway); raise(m.leftArm, up, -2.92f - sway, 0, 0.38f - sway);
+        }
     }
 
     /** Rotates everything above the hips as one rigid group. The head keeps its own aim. */

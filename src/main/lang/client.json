@@ -2,7 +2,7 @@
   "dontmove.map.title": "Shift checklist",
   "dontmove.map.empty": "No jobs yet. Red numbered dots will mark them on the deck once a round starts.",
   "dontmove.map.you": "YOU",
-  "dontmove.map.shuttle": "Asterion, main deck",
+  "dontmove.map.shuttle": "Main deck",
   "dontmove.map.away": "You are not on this deck",
   "dontmove.visuals.button": "Visuals",
   "dontmove.visuals.title": "Don't Move visuals",
@@ -52,7 +52,7 @@
   "dontmove.guide.key.grab": "Grab one person, then throw with the claw button",
   "dontmove.guide.key.cling": "Attach to a wall or ceiling, or let go",
   "dontmove.guide.rule1": "Citizens finish the jobs",
-  "dontmove.guide.rule1.text": "Complete every job on the checklist before the clock runs out, or eliminate every alien. Some jobs need several people.",
+  "dontmove.guide.rule1.text": "Complete every job on the checklist before the clock runs out. Getting rid of every alien makes that safer, but the jobs still have to be done. Some need several people.",
   "dontmove.guide.rule2": "Aliens look like anyone",
   "dontmove.guide.rule2.text": "They win by eliminating every citizen or by running out the clock. In human form they can do everything you can, jobs included.",
   "dontmove.guide.rule3": "The creature hunts by sound",
@@ -62,5 +62,6 @@
   "dontmove.guide.rule5": "Caught?",
   "dontmove.guide.rule5.text": "Alternate your left and right keys to break free. Friends can stun the creature or hit it hard to make it let go.",
   "dontmove.guide.rule6": "Dead is dead",
-  "dontmove.guide.rule6.text": "You stay for the round as a ghost. Other ghosts can hear you, the living cannot."
+  "dontmove.guide.rule6.text": "You stay for the round as a ghost. Other ghosts can hear you, the living cannot.",
+  "dontmove.guide.key.surrender": "Put your hands up. You drop what you hold"
 }

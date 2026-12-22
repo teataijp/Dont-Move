@@ -6,7 +6,7 @@ package com.dontmove.client;
  * results 1000, incapacitated 900, captured 800, pad 700, vent 600, creature 500, item 300, hands 100.
  */
 public interface InputContext {
-    enum Action { ATTACK, USE, THROW, RAGDOLL, MORPH, VENT, MAP, HOST, LISTEN, TAIL, JUMP, CROUCH, SPRINT, FORWARD, BACK, LEFT, RIGHT, SWAP }
+    enum Action { ATTACK, USE, THROW, RAGDOLL, MORPH, VENT, MAP, HOST, LISTEN, TAIL, JUMP, CROUCH, SPRINT, FORWARD, BACK, LEFT, RIGHT, SWAP, SURRENDER }
 
     int priority();
     boolean active();

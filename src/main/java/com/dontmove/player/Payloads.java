@@ -36,7 +36,7 @@ public final class Payloads {
 
     /** Public body language of one player, for everyone who can see them. */
     public record Act(int entityId, byte flags) implements CustomPacketPayload {
-        public static final int POINT = 1, INSPECT = 2, MOVING = 4, TIRED = 8, REACH = 16;
+        public static final int POINT = 1, INSPECT = 2, MOVING = 4, TIRED = 8, REACH = 16, SURRENDER = 32;
         public static final Type<Act> TYPE = named("act");
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = codec((v, b) -> { b.writeVarInt(v.entityId); b.writeByte(v.flags); }, b -> new Act(b.readVarInt(), b.readByte()));
         @Override public Type<Act> type() { return TYPE; }

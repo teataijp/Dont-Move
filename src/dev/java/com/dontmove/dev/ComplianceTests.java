@@ -46,7 +46,7 @@ public final class ComplianceTests {
     }
 
     private static void end(TestCtx t) throws InterruptedException {
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         t.until(300, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
         t.check(loose(t, TaskItems.PARCEL.get()).isEmpty() && loose(t, TaskItems.CELL.get()).isEmpty(), "no component survives the reset");
     }

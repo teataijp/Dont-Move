@@ -47,7 +47,7 @@ public final class RoundTests {
     /** Results last exactly 200 ticks, then everyone is back in a clean lobby. */
     private static void backToLobby(TestCtx t) throws Exception {
         fast(t, 230);
-        t.until(230, "lobby after results", () -> phase() == RoundPhase.LOBBY);
+        t.until(330, "lobby after results", () -> phase() == RoundPhase.LOBBY);
         t.run(() -> t.server.tickRateManager().stopSprinting());
         t.check(t.get(() -> corpses(t).isEmpty() && Services.round.participants().isEmpty()), "clean lobby");
         t.check(t.get(() -> t.level().players().stream().allMatch(p -> Services.station.shuttleBounds().contains(p.position()))), "everyone in the shuttle");
@@ -99,7 +99,7 @@ public final class RoundTests {
                     t.check(t.get(() -> phase() == RoundPhase.ACTIVE), "no empty-team victory in a trial");
                     t.run(() -> all.get(0).send(act(RoundNet.Op.EXIT_TRIAL, "", 0)));
                     t.check(ledger(t) == 0 && t.get(() -> cause(all.get(0))) == Victory.Cause.TRIAL_EXIT, "trial exit is unranked");
-                } else t.run(() -> { for (Bot b : all) if (part(b).isAlien()) kill(b, null); });
+                } else t.run(() -> { for (Bot b : all) if (!part(b).isAlien()) kill(b, null); });
                 backToLobby(t);
             }
             Component refusal = t.get(() -> t.server.getPlayerList().canPlayerLogin(new java.net.InetSocketAddress("127.0.0.1", 1), new GameProfile(UUID.randomUUID(), "Thirteen")));
@@ -131,7 +131,7 @@ public final class RoundTests {
             t.run(b::disconnect);
             t.check(t.get(() -> a.id().equals(Services.round.host())), "handover to the longest connected");
             Path f = t.get(() -> t.server.getWorldPath(LevelResource.ROOT).resolve("data/dontmove/records.json"));
-            t.run(() -> Services.round.participants().stream().filter(Participant::isAlien).forEach(p -> { ServerPlayer sp = t.server.getPlayerList().getPlayer(p.uuid); if (sp != null) Services.round.onDeath(sp, Hit.of(1, DamageKind.DEV, null)); }));
+            t.run(() -> Services.round.participants().stream().filter(p -> !p.isAlien()).forEach(p -> { ServerPlayer sp = t.server.getPlayerList().getPlayer(p.uuid); if (sp != null) Services.round.onDeath(sp, Hit.of(1, DamageKind.DEV, null)); }));
             backToLobby(t);
 
             // A full stop and start of the round module, reading what is on disk.
@@ -156,11 +156,18 @@ public final class RoundTests {
                 int rounds0 = t.get(() -> RoundRecords.profile(c.get(0).id()) == null ? 0 : (int) RoundRecords.profile(c.get(0).id()).stat(Stat.ROUNDS));
                 record Case(String name, Victory.Cause expect, java.util.function.Consumer<List<Bot>> event) {}
                 List<Case> cases = List.of(
-                        new Case("aliens eliminated in the first minute", Victory.Cause.ALIENS_ELIMINATED, l -> l.stream().filter(b -> part(b).isAlien()).forEach(b -> kill(b, null))),
                         new Case("citizens eliminated", Victory.Cause.CITIZENS_ELIMINATED, l -> l.stream().filter(b -> !part(b).isAlien()).forEach(b -> kill(b, null))),
                         new Case("everyone in one blast, alien first", Victory.Cause.CITIZENS_ELIMINATED, l -> { l.stream().filter(b -> part(b).isAlien()).forEach(b -> kill(b, null)); l.forEach(b -> kill(b, null)); }),
                         new Case("final objective", Victory.Cause.FINAL_OBJECTIVE, l -> { tasks.done = 1; Services.round.onObjectiveCommitted(job, List.of(l.get(0).id(), l.get(1).id())); }));
-                int done = 0;
+                // Killing every alien settles nothing: the jobs still have to be done.
+                begin(t);
+                t.run(() -> c.stream().filter(b -> part(b).isAlien()).forEach(b -> kill(b, null)));
+                t.ticks(40);
+                t.check(t.get(() -> phase() == RoundPhase.ACTIVE && c.stream().noneMatch(b -> !b.received(RoundNet.Results.class).isEmpty())), "play goes on without aliens");
+                t.run(() -> { tasks.done = 1; Services.round.onObjectiveCommitted(job, List.of()); });
+                t.check(t.get(() -> cause(c.get(0))) == Victory.Cause.FINAL_OBJECTIVE, "and the last job wins it");
+                backToLobby(t);
+                int done = 1;
                 for (Case k : cases) {
                     tasks.done = 0;
                     t.run(() -> { for (Bot b : c) b.clearInbox(); });
@@ -178,7 +185,7 @@ public final class RoundTests {
                     t.ticks(1);
                     done++;
                     int took = t.get(() -> lobbyAt - resultsAt);
-                    t.check(took >= 200 && took <= 203, k.name + ": lobby after " + took + " ticks");
+                    t.check(took >= 300 && took <= 303, k.name + ": lobby after " + took + " ticks");
                 }
                 // Timeout, and a final objective on the very last tick.
                 t.run(() -> c.get(0).send(act(RoundNet.Op.SET, "DURATION", 3)));
@@ -217,8 +224,9 @@ public final class RoundTests {
             t.run(alien::disconnect);
             t.ticks(2);
             Bot w = c.stream().filter(b -> b != alien).findFirst().orElseThrow();
-            t.check(t.get(() -> cause(w)) == Victory.Cause.ALIENS_ELIMINATED, "last alien leaving ends the round, was " + t.get(() -> cause(w)));
+            t.check(t.get(() -> phase() == RoundPhase.ACTIVE), "the crew plays on after the last alien left");
             t.check(t.get(() -> corpses(t).size()) == 1, "one corpse for the leaver, was " + t.get(() -> corpses(t).size()));
+            t.run(() -> { for (Bot b : c) if (b != alien) kill(b, null); }); t.ticks(2);
             t.check(t.get(() -> w.last(RoundNet.Results.class).lines().size()) == 4, "the leaver still appears in the results");
             backToLobby(t);
             // Everyone leaves in the middle of a round: it still resolves and the empty server returns to the lobby.
@@ -233,8 +241,9 @@ public final class RoundTests {
             t.until(50, "reveal", () -> phase() == RoundPhase.REVEAL);
             Bot gone = aliens(t, d).get(0);
             t.run(gone::disconnect);
-            t.until(80, "resolved", () -> phase() == RoundPhase.RESULTS);
-            t.check(t.get(() -> cause(d.stream().filter(b -> b != gone).findFirst().orElseThrow())) == Victory.Cause.ALIENS_ELIMINATED, "reveal leaver");
+            t.until(80, "play", () -> phase() == RoundPhase.ACTIVE); t.ticks(3);
+            t.check(t.get(() -> phase() == RoundPhase.ACTIVE && !part(gone).alive), "somebody who left during the reveal is dead, the rest play");
+            t.run(() -> { for (Bot b : d) if (b != gone) kill(b, null); });
             backToLobby(t);
         });
 
@@ -280,7 +289,12 @@ public final class RoundTests {
                 t.run(() -> { for (Bot b : c) b.clearInbox(); living.player.kill(); living.player.hurt(t.level().damageSources().fellOutOfWorld(), 1000); living.player.die(t.level().damageSources().generic()); });
                 t.check(t.get(() -> living.player.isAlive() && Services.round.isLiving(living.player) && living.received(ClientboundPlayerCombatKillPacket.class).isEmpty()), "no vanilla death");
                 t.run(() -> kill(alien, living));
+                t.ticks(2);
+                t.check(t.get(() -> phase() == RoundPhase.ACTIVE), "the last alien's death ends nothing");
+                t.run(() -> { for (Bot b : cit) kill(b, null); });
                 t.ticks(1);
+                t.check(t.get(() -> phase() == RoundPhase.RESULTS && Services.round.fading() && Services.round.isGhost(victim.id())), "nothing moves while the screens fade");
+                t.ticks(RoundEngine.CLOSE_TICKS + 2);
                 t.check(t.get(() -> phase() == RoundPhase.RESULTS && !Services.round.isGhost(victim.id()) && !victim.player.getAbilities().mayfly), "reunited as ordinary players");
                 t.ticks(2);
                 t.check(t.get(() -> added(living, vid)), "former ghosts are visible again");
@@ -397,7 +411,7 @@ public final class RoundTests {
             t.run(() -> { for (Bot b : c) b.clearInbox(); kill(al.get(0), null); });
             t.check(t.get(() -> al.get(1).last(RoundNet.Fellows.class).aliens().isEmpty() && al.get(0).last(RoundNet.Fellows.class).aliens().isEmpty()), "cubes hidden after death");
             t.check(t.get(() -> ci.stream().allMatch(b -> b.received(RoundNet.Fellows.class).isEmpty() && b.received(RoundNet.OwnRole.class).isEmpty() && b.received(RoundNet.State.class).isEmpty())), "a death is not announced");
-            t.run(() -> kill(al.get(1), null));
+            t.run(() -> { kill(al.get(1), null); for (Bot b : ci) kill(b, null); });
             backToLobby(t);
         });
 

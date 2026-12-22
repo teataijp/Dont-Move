@@ -34,7 +34,7 @@ final class BodyMotion {
     private ItemStack held = ItemStack.EMPTY;
     int reach, swap;
     final Smooth leanF = new Smooth(), leanS = new Smooth(), run = new Smooth(), air = new Smooth(), rise = new Smooth(), land = new Smooth(),
-            tired = new Smooth(), point = new Smooth(), inspect = new Smooth(), shove = new Smooth();
+            tired = new Smooth(), point = new Smooth(), inspect = new Smooth(), shove = new Smooth(), surrender = new Smooth();
 
     void flags(int f) { flags = f; if ((f & Act.REACH) != 0) reach = 10; }
     void startReach() { reach = 10; }
@@ -75,6 +75,7 @@ final class BodyMotion {
         tired.toward((self ? Locomotor.STAMINA.tired() : (flags & Act.TIRED) != 0) ? 1 : 0, 0.08f);
         point.toward(pointing ? 1 : 0, pointing ? 0.38f : 0.28f);
         inspect.toward(inspecting ? 1 : 0, 0.24f);
+        surrender.toward((self ? h.surrendering() : (flags & Act.SURRENDER) != 0) ? 1 : 0, 0.3f);
         shove.toward(touching(p, forward) ? 1 : 0, 0.35f);
 
         ItemStack now = p.getMainHandItem();

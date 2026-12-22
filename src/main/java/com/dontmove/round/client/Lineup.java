@@ -71,7 +71,7 @@ final class Lineup {
     static void tick() {
         if (ACTORS.isEmpty()) return;
         for (Actor a : ACTORS) a.tickCount++;
-        if (!changed && com.dontmove.client.ClientState.phase == com.dontmove.core.RoundPhase.RESULTS && RoundClientNet.phaseAge >= CHANGE) {
+        if (!changed && com.dontmove.client.ClientState.phase == com.dontmove.core.RoundPhase.RESULTS && RoundClientNet.resultsAge() >= CHANGE) {
             changed = true;
             for (Actor a : ACTORS) if (a.alien) ClientState.setStalker(a.getUUID(), true, true);
         }

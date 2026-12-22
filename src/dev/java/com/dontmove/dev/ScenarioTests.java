@@ -55,7 +55,9 @@ public final class ScenarioTests {
         });
         DevMod.add("scenario/citizens-by-kills", t -> {
             var bots = begin(t, 6, 1);
-            t.run(() -> DevRound.killRole(t.server, Role.ALIEN, bots.get(1).id()));
+            t.run(() -> DevRound.killRole(t.server, Role.ALIEN, bots.get(1).id())); t.ticks(60);
+            t.check(t.get(() -> Services.round.phase()) == RoundPhase.ACTIVE, "the round goes on without aliens");
+            t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
             finish(t, bots, Role.CITIZEN);
         });
         DevMod.add("scenario/aliens-by-kills", t -> {
@@ -104,7 +106,7 @@ public final class ScenarioTests {
     }
 
     private static void backToLobby(TestCtx t, List<Bot> bots) throws InterruptedException {
-        t.until(260, "lobby about 200 ticks after the result", () -> Services.round.phase() == RoundPhase.LOBBY);
+        t.until(360, "lobby about 200 ticks after the result", () -> Services.round.phase() == RoundPhase.LOBBY);
         t.ticks(10);
         t.run(() -> {
             var ship = Services.station.shuttleBounds().inflate(1);
@@ -159,7 +161,7 @@ public final class ScenarioTests {
                 t.check(Services.round.isLiving(b.player), "alive at tick zero");
             }
         });
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         finish(t, bots, Role.CITIZEN);
     }
 
@@ -195,7 +197,7 @@ public final class ScenarioTests {
             t.check(!DevRound.kill(v.player, bots.get(0).id()), "a ghost cannot be killed again");
         });
         if (gear) t.check(t.get(() -> looseItems(t)) > before[0], "held items fell into the world");
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         finish(t, bots, Role.CITIZEN);
     }
 
@@ -219,7 +221,7 @@ public final class ScenarioTests {
             t.run(() -> dug.forEach(p -> t.level().setBlock(p, Blocks.AIR.defaultBlockState(), 2)));
             t.ticks(20);
             Role loser = i % 2 == 0 ? Role.CITIZEN : Role.ALIEN;
-            t.run(() -> DevRound.killRole(t.server, loser, null));
+            t.run(() -> { if (loser == Role.ALIEN) DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)); else DevRound.killRole(t.server, loser, null); });
             t.until(5, "results of round " + i, () -> Services.round.phase() == RoundPhase.RESULTS);
             backToLobby(t, list);
             t.run(() -> t.server.tickRateManager().stopSprinting());
@@ -249,8 +251,9 @@ public final class ScenarioTests {
         Bot back = t.bot("Bot9"); t.ticks(5);
         t.check(!t.get(() -> Services.round.isLiving(back.player)), "no respawn through a reconnect");
         t.run(() -> { bots.get(0).disconnect(); bots.get(1).disconnect(); });
-        t.until(5, "citizens win when the last alien leaves", () -> Services.round.phase() == RoundPhase.RESULTS);
-        t.until(260, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
+        t.ticks(5); t.check(t.get(() -> Services.round.phase()) == RoundPhase.ACTIVE, "the crew plays on when the last alien leaves");
+        t.run(() -> DevRound.killRole(t.server, Role.CITIZEN, null)); t.until(5, "nobody left to finish the jobs", () -> Services.round.phase() == RoundPhase.RESULTS);
+        t.until(360, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
         // Join and leave in every phase, several rounds in a row, with a fixed seed.
         Random r = new Random(7);
         for (int round = 0; round < 4; round++) {
@@ -263,7 +266,7 @@ public final class ScenarioTests {
                 t.ticks(1 + r.nextInt(6));
             }
             t.until(200, "round under way or already over", () -> Services.round.phase() == RoundPhase.ACTIVE || Services.round.phase() == RoundPhase.RESULTS || Services.round.phase() == RoundPhase.LOBBY);
-            t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+            t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         }
         t.run(() -> { for (Bot b : List.copyOf(DevMod.BOTS)) b.disconnect(); });
         t.until(900, "an empty server returns to the lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
@@ -313,7 +316,7 @@ public final class ScenarioTests {
 
     private static void stalePayloads(TestCtx t) throws InterruptedException {
         var bots = begin(t, 6, 1);
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         finish(t, bots, Role.CITIZEN);
         startRound(t, bots, 1);
         t.ticks(20);
@@ -414,7 +417,7 @@ public final class ScenarioTests {
         if (hidden[0].isEmpty()) t.log("item module inert: hidden slot and ammunition not exercised");
         t.check(leaks.isEmpty(), leaks.size() + " leaks to a citizen: " + String.join("; ", new HashSet<>(leaks)));
         if (types.isEmpty()) throw new DevMod.Skip("the mod sent no payloads to inspect yet");
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         finish(t, bots, Role.CITIZEN);
     }
 
@@ -447,7 +450,7 @@ public final class ScenarioTests {
         });
         t.run(b::disconnect); t.ticks(5);
         var bots = begin(t, 6, 1);
-        t.run(() -> DevRound.killRole(t.server, Role.ALIEN, null));
+        t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
         finish(t, bots, Role.CITIZEN);
     }
 }

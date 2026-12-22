@@ -29,7 +29,9 @@ public final class Hands implements InputContext {
     record Target(Interactive what, HitResult hit, Component prompt) {}
     private static final int INSPECT_TAP = 46;
 
-    private boolean pointing, inspectHeld;
+    private boolean pointing, inspectHeld, surrender;
+    /** Ticks the hands have been up. */
+    private int raised;
     private int inspect, sentFlags = Payloads.Act.MOVING;
     private ItemStack inspected = ItemStack.EMPTY;
     int reach, slotShow;
@@ -50,7 +52,13 @@ public final class Hands implements InputContext {
 
     @Override public boolean press(Action a) {
         LocalPlayer p = Minecraft.getInstance().player;
+        if (surrender && (a == Action.ATTACK || a == Action.USE || a == Action.SWAP || a == Action.THROW)) surrender = false; // hands are needed again
         switch (a) {
+            case SURRENDER -> {
+                surrender = !surrender; raised = 0; pointing = false; stopInspect();
+                Sfx.play(p.level(), p.position().add(0, 1, 0), "player.swap", 0.3f, surrender ? 0.8f : 0.9f);
+                return true;
+            }
             case ATTACK -> { return true; }
             case SWAP -> {
                 p.getInventory().selected = p.getInventory().selected == 0 ? 1 : 0;
@@ -82,19 +90,22 @@ public final class Hands implements InputContext {
 
     private void stopInspect() { inspect = Math.min(inspect, 6); inspectHeld = false; }
     boolean pointing() { return pointing; }
+    boolean surrendering() { return surrender; }
     boolean inspecting() { return inspect > 6; }
 
-    void reset() { pointing = inspectHeld = false; inspect = reach = slotShow = 0; sentFlags = Payloads.Act.MOVING; inspected = ItemStack.EMPTY; }
+    void reset() { pointing = inspectHeld = surrender = false; inspect = reach = slotShow = 0; sentFlags = Payloads.Act.MOVING; inspected = ItemStack.EMPTY; }
 
     void tick(LocalPlayer p) {
         if (!active() || !p.getMainHandItem().isEmpty()) pointing = false;
+        // The server needs a moment to take the item out of the hand; one that turns up later means the hands came down for it.
+        if (surrender && (!active() || ++raised > 20 && !p.getMainHandItem().isEmpty())) surrender = false;
         if (reach > 0) reach--;
         if (slotShow > 0) slotShow--;
         if (inspect > 0) {
             if (!active() || !ItemStack.isSameItem(p.getMainHandItem(), inspected)) stopInspect();
             if (!inspectHeld || inspect > 10) inspect--;
         }
-        int f = (Locomotor.moving() ? Payloads.Act.MOVING : 0) | (pointing ? Payloads.Act.POINT : 0) | (inspecting() ? Payloads.Act.INSPECT : 0);
+        int f = (Locomotor.moving() ? Payloads.Act.MOVING : 0) | (pointing ? Payloads.Act.POINT : 0) | (inspecting() ? Payloads.Act.INSPECT : 0) | (surrender ? Payloads.Act.SURRENDER : 0);
         if (f != sentFlags) { sentFlags = f; PacketDistributor.sendToServer(new Payloads.Intent((byte) f)); }
     }
 

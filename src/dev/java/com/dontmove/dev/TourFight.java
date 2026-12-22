@@ -265,7 +265,7 @@ final class TourFight {
 
     /** Line-up until tick 60 (aliens change from 18), statistics until 140, awards until 200. */
     private void results(String who) throws Exception {
-        var x = a.go("burst", "results-" + who, "10,26,44,72,118,150,186"); var y = b.go("burst", "results-" + who + "-other", "34,52,100,176");
+        var x = a.go("burst", "results-" + who, "6,13,20,34,60,94,103,118,144,172,218,250,286"); var y = b.go("burst", "results-" + who + "-other", "16,46,112,200");
         t.log("results pictures " + x.done() + "/ " + y.done());
         t.until(400, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
         t.ticks(10); a.op("settle", 15000); o.shot(a, "lobby-after-" + who);
