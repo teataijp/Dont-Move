@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class StalkerCameraMixin {
     @Inject(method = "eyePosition", at = @At("RETURN"), cancellable = true)
     private static void dontmove$stayInside(Entity entity, float partialTick, CallbackInfoReturnable<Vec3> cir) {
-        if (cir.getReturnValue() != null) cir.setReturnValue(ClapperRender.clipCamera(entity, partialTick, cir.getReturnValue()));
+        Vec3 held = ClapperRender.captiveEyes(entity, partialTick);
+        if (held != null) cir.setReturnValue(held);
+        else if (cir.getReturnValue() != null) cir.setReturnValue(ClapperRender.clipCamera(entity, partialTick, cir.getReturnValue()));
     }
 }

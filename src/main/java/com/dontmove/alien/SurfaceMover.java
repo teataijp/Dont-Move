@@ -8,7 +8,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
-import java.util.List;
 import javax.annotation.Nullable;
 
 /**
@@ -19,7 +18,7 @@ public final class SurfaceMover {
     public enum Result { OK, LANDED, LOST }
     public static final double HALF = 0.6, WALK = 0.25, RUN = 0.36;
     private static final double STICK = 0.3, PROBE = HALF + 0.35;
-    /** Tolerance for "the whole displacement is free"; anything looser would let the body sink into corners. */
+    /** Tolerance for "the whole displacement is free". Always add the swept result, never the wish: vanilla collision ignores blocks already overlapped by 1e-7. */
     private static final double EXACT = 1e-5;
     private static final int TURN_COOLDOWN = 5;
 
@@ -37,7 +36,10 @@ public final class SurfaceMover {
 
     private static Vector3d sweep(Player p, Vector3d from, Vector3d d, double half) {
         if (d.lengthSquared() < 1e-14) return new Vector3d();
-        Vec3 r = Entity.collideBoundingBox(p, new Vec3(d.x, d.y, d.z), cube(from, half), p.level(), List.of());
+        AABB box = cube(from, half);
+        Vec3 want = new Vec3(d.x, d.y, d.z);
+        // solid entities count as well: task consoles, the crane's load
+        Vec3 r = Entity.collideBoundingBox(p, want, box, p.level(), p.level().getEntityCollisions(p, box.expandTowards(want)));
         return new Vector3d(r.x, r.y, r.z);
     }
 
@@ -85,10 +87,11 @@ public final class SurfaceMover {
     private boolean hop(Player p, Vector3d dir) {
         for (double h : new double[]{0.3, 0.65, 1.1}) {
             Vector3d out = new Vector3d(basis.up).mul(h), on = new Vector3d(dir).mul(HALF + 0.15);
-            if (sweep(p, c, out, HALF).distance(out) > EXACT) return false;
-            Vector3d q = new Vector3d(c).add(out);
-            if (sweep(p, q, on, HALF).distance(on) > EXACT) continue;
-            if (settle(p, q.add(on), h + 0.4)) return true;
+            Vector3d off = sweep(p, c, out, HALF);
+            if (off.distance(out) > EXACT) return false;
+            Vector3d q = new Vector3d(c).add(off), along = sweep(p, q, on, HALF);
+            if (along.distance(on) > EXACT) continue;
+            if (settle(p, q.add(along), h + 0.4)) return true;
         }
         return false;
     }
@@ -96,7 +99,8 @@ public final class SurfaceMover {
     /** Crosses into a recess or over a ledge up to a block deep, keeping the same surface. */
     private boolean recess(Player p, Vector3d dir) {
         Vector3d on = new Vector3d(dir).mul(HALF);
-        return sweep(p, c, on, HALF).distance(on) <= EXACT && settle(p, new Vector3d(c).add(on), 1.15);
+        Vector3d got = sweep(p, c, on, HALF);
+        return got.distance(on) <= EXACT && settle(p, new Vector3d(c).add(got), 1.15);
     }
 
     /** Presses the body from q onto the current surface within the given depth and takes that place when it holds. */
@@ -118,7 +122,7 @@ public final class SurfaceMover {
             Vector3d beside = new Vector3d(c).add(over);
             if (!solid(p, beside, basis.up, PROBE)) continue;
             if (sweep(p, c, over, HALF).distance(over) > EXACT || sweep(p, new Vector3d(c).add(over), on, HALF).distance(on) > 0.01) continue;
-            c.add(over.normalize(speed));
+            c.add(sweep(p, c, over.normalize(speed), HALF));
             return;
         }
     }
@@ -175,22 +179,26 @@ public final class SurfaceMover {
             boolean ceiling = d == Direction.UP;
             if (ceiling && look.y < 0.35 && p.onGround()) continue;
             Vector3d into = new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ()), n = new Vector3d(into).negate();
-            Vector3d mid = new Vector3d(p.getX(), p.getY() + (ceiling ? Math.max(HALF, h - HALF) : Math.max(HALF, Math.min(1.3, h - HALF))), p.getZ());
-            if (!p.level().noCollision(p, cube(mid, HALF - 1e-4))) continue;
+            for (double height : ceiling || h < 2 ? new double[]{Math.max(HALF, h - HALF)} : new double[]{1.3, 0.75, 2.0}) {
+            Vector3d mid = new Vector3d(p.getX(), p.getY() + height, p.getZ());
+            if (!p.level().noCollision(p, cube(mid, HALF - 1e-7))) continue;
             // on stepped, curved walls only a shoulder may touch: look a little to either side for a proper hold
             for (double shift : ceiling ? new double[]{0} : new double[]{0, 0.35, -0.35, 0.7, -0.7}) {
-            Vector3d slide = new Vector3d(into.z, 0, -into.x).mul(shift), from = new Vector3d(mid).add(slide);
-            if (sweep(p, mid, slide, HALF).distance(slide) > EXACT) continue;
+            Vector3d slide = new Vector3d(into.z, 0, -into.x).mul(shift), slid = sweep(p, mid, slide, HALF), from = new Vector3d(mid).add(slid);
+            if (slid.distance(slide) > EXACT) continue;
             Vector3d reach = new Vector3d(into).mul(ceiling ? 1.3 : 0.8), got = sweep(p, from, reach, HALF);
             if (got.distance(reach) < 1e-3) continue;
             Vector3d at = new Vector3d(from).add(got);
             if (!solid(p, at, n, PROBE)) continue;
-            double score = 1.5 + look.x * into.x + look.y * into.y + look.z * into.z - got.length() * 0.5 - Math.abs(shift) * 0.4;
+            double score = 1.5 + look.x * into.x + look.y * into.y + look.z * into.z - got.length() * 0.5 - Math.abs(shift) * 0.4 - (ceiling ? 0 : Math.abs(height - 1.3) * 0.3);
             if (score <= bestScore) continue;
             SurfaceBasis b = SurfaceBasis.floor(p.getYRot());
             b.cross(n);
+            // walking up to a wall means wanting to go up it, not slanting off along a curved one
+            if (!ceiling && look.x * into.x + look.z * into.z > 0.6 * Math.hypot(look.x, look.z)) b.setHeading(new Vector3d(0, 1, 0));
             best = new SurfaceMover(new Vec3(at.x, at.y - HALF, at.z), b);
             bestScore = score;
+            }
             }
         }
         return best;

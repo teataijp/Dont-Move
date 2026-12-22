@@ -338,14 +338,47 @@ public final class Tour {
         needCreature();
         place(a.player, new Vec3(.5, 64, 12.5), new Vec3(6, 65, 12.5)); place(b.player, new Vec3(2.6, 64, 12.5), new Vec3(.5, 65.6, 12.5)); t.ticks(16);
         t.check(t.get(() -> a.player.distanceTo(b.player)) < 3, "actor and victim stand together");
+        // the longest open lane from here, so the flight is a flight
+        float lane = t.get(() -> {
+            float best = -90; double far = 0;
+            for (int d = -180; d < 180; d += 10) {
+                double r = Math.toRadians(d); Vec3 dir = new Vec3(-Math.sin(r), 0, Math.cos(r)), from = a.player.position().add(0, .45, 0);
+                var box = new net.minecraft.world.phys.AABB(from.x - .3, from.y, from.z - .3, from.x + .3, from.y + 1.8, from.z + .3);
+                double free = Entity.collideBoundingBox(a.player, dir.scale(14), box, t.level(), List.of()).horizontalDistance();
+                // a sweep slides along walls; only straight progress counts
+                Vec3 end = Entity.collideBoundingBox(a.player, dir.scale(free), box, t.level(), List.of());
+                double straight = end.x * dir.x + end.z * dir.z;
+                if (straight > far) { far = straight; best = d; }
+            }
+            return best;
+        });
         a.op("mouse", 1, "hold", 3);
         t.until(40, "captured", () -> Services.alien.isCaptured(b.player.getUUID()));
-        shot(b, "grab-victim-fp"); track(b, a.player, 4.5, 1.6, 70); t.ticks(4); shot(b, "grab-third-person"); shot(a, "grab-alien-fp");
-        a.op("mouse", 0, "hold", 3); t.ticks(4); shot(b, "throw-release"); track(b, b.player, 5, 2, 60); t.ticks(8); shot(b, "throw-flight");
-        t.ticks(50); shot(b, "throw-rest");
+        // the captive is free after six seconds: from here on time runs slowly, and nothing waits longer than it must
+        pace(5);
+        t.ticks(7); shot(b, "grab-victim-fp"); track(b, a.player, 4.5, 1.6, 70); t.ticks(1); both("grab-alien-fp", "grab-third-person");
+        a.op("look", lane, -14); t.ticks(3);
+        t.check(t.get(() -> Services.alien.isCaptured(b.player.getUUID())), "still held when the throw starts");
+        a.op("mouse", 0, "hold", 1);
+        t.until(20, "thrown", () -> Services.body.isRagdolled(b.player.getUUID()));
+        Vec3 off = t.get(b.player::position);
+        shot(b, "throw-release"); track(b, b.player, 5, 2, 60); t.ticks(3); shot(b, "throw-flight"); t.ticks(3); shot(b, "throw-flight-2");
+        pace(20);
+        Vec3[] was = {off}; int[] calm = {0};
+        t.until(200, "body at rest", () -> { Vec3 p = Services.body.pelvis(b.player.getUUID()); if (p == null) return true; calm[0] = p.distanceTo(was[0]) < .01 ? calm[0] + 1 : 0; was[0] = p; return calm[0] >= 8; });
+        Vec3 rest = t.get(() -> Services.body.pelvis(b.player.getUUID()));
+        t.check(rest != null, "the body waits for Space");
+        double flew = Math.hypot(rest.x - off.x, rest.z - off.z);
+        t.log(String.format("throw: lane %.0f, flew %.2f blocks", lane, flew));
+        shot(b, "throw-rest");
+        t.check(flew > 3, "a real throw, flew " + flew);
         b.op("key", "key.keyboard.space", "hold", 2);
         t.until(160, "victim recovery", () -> !Services.body.isRagdolled(b.player.getUUID()));
+        Vec3 up = t.get(b.player::position);
+        double error = Math.hypot(up.x - rest.x, up.z - rest.z);
+        t.log(String.format("recovery error %.3f blocks", error));
         t.ticks(20); shot(b, "throw-recovered");
+        t.check(error < .75 && Math.abs(up.y - rest.y) < 1.2, "stands where the body lay: off by " + error);
     }
 
     private void revert() throws Exception {

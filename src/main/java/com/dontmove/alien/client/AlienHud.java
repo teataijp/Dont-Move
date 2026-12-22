@@ -117,7 +117,7 @@ final class AlienHud {
     }
 
     private static void captive(GuiGraphics g, LocalPlayer p, int w, int h, float partial) {
-        int x = w / 2 - 70, y = h / 2 + 40;
+        int x = w / 2 - 70, y = h - 84;
         Ui.panel(g, x - 26, y - 6, 192, 34);
         Ui.bar(g, x, y, 140, 6, AlienViews.meter / (float) Struggle.NEEDED, Ui.AMBER);
         boolean left = AlienViews.meterSide != -1;

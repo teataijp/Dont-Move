@@ -25,6 +25,8 @@ public final class AlienInput {
     private static final Quaternionf IDENTITY = new Quaternionf();
     static @Nullable SurfaceMover mover;
     private static float pitch;
+    /** View tilt away from the surface still to be eased in, and how much of it was applied. The mouse always wins. */
+    private static float tiltLeft, tilted;
     /** Leftover camera rotation from the last seam, eased to nothing. */
     private static final Quaternionf lag = new Quaternionf();
     private static boolean lagging, scaling;
@@ -173,6 +175,7 @@ public final class AlienInput {
         // the server replays exactly these single-precision values
         float hx = (float) m.basis.fwd.x, hy = (float) m.basis.fwd.y, hz = (float) m.basis.fwd.z;
         double speed = (run ? SurfaceMover.RUN : SurfaceMover.WALK) * attackSlow(v);
+        Vector3d old = new Vector3d(m.basis.up);
         SurfaceMover.Result[] r = new SurfaceMover.Result[1];
         turned(() -> { m.basis.setHeading(new Vector3d(hx, hy, hz)); r[0] = m.step(p, f, s, speed); if (r[0] != SurfaceMover.Result.OK) land(r[0] == SurfaceMover.Result.LANDED); });
         p.setPos(m.feet());
@@ -180,7 +183,11 @@ public final class AlienInput {
         p.setOnGround(true);
         p.resetFallDistance();
         PacketDistributor.sendToServer(new StepMsg(ClientState.roundId, hx, hy, hz, f, s, run, m.feet()));
-        if (r[0] != SurfaceMover.Result.OK) p.refreshDimensions(); else face(p);
+        if (r[0] != SurfaceMover.Result.OK) p.refreshDimensions();
+        else {
+            if (m.basis.up.dot(old) < 0.5) tilt();
+            face(p);
+        }
         return true;
     }
 
@@ -195,6 +202,8 @@ public final class AlienInput {
         if (p == null || v == null) return;
         boolean fresh = mover == null;
         turned(() -> { if (fresh) pitch = p.getXRot(); mover = new SurfaceMover(feet, b); });
+        if (fresh) tilted = 0;
+        tilt();
         v.surface = b;
         v.startTurn();
         p.setPos(feet);
@@ -208,9 +217,10 @@ public final class AlienInput {
         SurfaceMover m = mover;
         if (m == null || p == null) return;
         mover = null;
+        tiltLeft = 0;
         if (walked) {
             p.setYRot(p.getYRot() + (float) Mth.wrapDegrees(SurfaceBasis.yaw(m.basis.fwd) - p.getYRot()));
-            p.setXRot(pitch);
+            p.setXRot(Mth.clamp(pitch - tilted, -90, 90));
             p.yRotO = p.getYRot(); p.xRotO = p.getXRot();
         }
         AlienView v = AlienViews.me();
@@ -220,6 +230,20 @@ public final class AlienInput {
     static void leave() { if (mover != null) { turned(() -> land(false)); if (me() != null) me().refreshDimensions(); } }
     /** Hard reset without easing. */
     static void drop() { leave(); lagging = false; lag.identity(); }
+
+    /** Crawling with the nose on the plating shows nothing but plating: lift the view towards the open room, most of all under a ceiling. */
+    private static void tilt() {
+        float want = mover.basis.up.y < -0.5 ? -26 : -14;
+        tiltLeft = pitch + tiltLeft > want ? want - pitch : 0;
+    }
+
+    private static void easeTilt(double dt) {
+        if (mover == null || Math.abs(tiltLeft) < 0.05f) return;
+        float d = tiltLeft * (float) (1 - Math.exp(-dt * 6));
+        tiltLeft -= d; tilted += d;
+        pitch = Mth.clamp(pitch + d, -90, 90);
+        face(me());
+    }
 
     /** Keeps vanilla yaw and pitch equal to the real look direction, so aiming and other modules need no special case. */
     private static void face(LocalPlayer p) {
@@ -244,6 +268,7 @@ public final class AlienInput {
         }
         if (mover == null) return false;
         mover.basis.turn(dYaw * 0.15);
+        if (Math.abs(dPitch) > 0.5) { tiltLeft = 0; if (Math.abs(dPitch) > 8) tilted = 0; }
         pitch = Mth.clamp(pitch + (float) dPitch * 0.15f, -90, 90);
         face(p);
         return true;
@@ -268,6 +293,7 @@ public final class AlienInput {
         double dt = Math.min(0.25, (now - nanos) / 1e9);
         nanos = now;
         if (mover == null && !lagging || e.getCamera().isDetached() || e.getCamera().getEntity() != me()) return;
+        easeTilt(dt);
         if (lagging) {
             lag.slerp(IDENTITY, (float) (1 - Math.exp(-dt * 9)));
             if (Math.abs(lag.w) > 0.99999f) { lagging = false; lag.identity(); }

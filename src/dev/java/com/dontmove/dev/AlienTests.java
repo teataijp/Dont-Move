@@ -129,12 +129,15 @@ public final class AlienTests {
         // furniture deflected the walk: nothing upright in front of the chest, so nothing to attach to
         if (level.noCollision(p, new net.minecraft.world.phys.AABB(p.getX() - .6, p.getY() + .7, p.getZ() - .6, p.getX() + .6, p.getY() + 1.9, p.getZ() + .6).move(x * .4, 0, z * .4))) return new Climb("skipped", 0, at, dir);
         SurfaceMover s = SurfaceMover.attach(p);
+        if (s == null) com.dontmove.DontMove.LOG.info("[DMTEST] no hold {} {} at {} facing {} wall {}", room, off, p.position(), dir, w);
         if (s == null) return new Climb("NO-HOLD", 0, p.position(), dir);
         double start = s.feet().y, last = start;
         int idle = 0;
         for (int i = 0; i < 260; i++) {
+            String was = s.c + " up " + s.basis.up + " fwd " + s.basis.fwd;
             SurfaceMover.Result q = s.step(p, 1, 0, SurfaceMover.WALK);
             double h = s.feet().y - start;
+            if (!SurfaceMover.free(p, s.feet())) com.dontmove.DontMove.LOG.info("[DMTEST] clip {} {} from {} to {} up {}", room, off, was, s.c, s.basis.up);
             if (!SurfaceMover.free(p, s.feet())) return new Climb("CLIPPED", h, at, dir);
             if (q == SurfaceMover.Result.LOST) return new Climb("LOST", h, at, dir);
             if (q == SurfaceMover.Result.LANDED) return new Climb("top", h, at, dir);
@@ -423,7 +426,7 @@ public final class AlienTests {
             Map<String, Integer> n = new TreeMap<>();
             for (Room room : Room.values()) {
                 StringBuilder line = new StringBuilder();
-                for (double off = -12; off <= 12; off += 2) for (double base : room == Room.ATRIUM ? new double[]{0, 60, 120, 180, 240, 300} : new double[]{0}) {
+                for (double off = -14; off <= 14; off += 1) for (double base : room == Room.ATRIUM ? new double[]{0, 60, 120, 180, 240, 300} : new double[]{0}) {
                     double o = off + base;
                     Climb c = t.get(() -> climb(a.player, room, o));
                     n.merge(c.end, 1, Integer::sum);
