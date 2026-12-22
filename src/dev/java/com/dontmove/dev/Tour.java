@@ -1,97 +1,87 @@
 package com.dontmove.dev;
 
 import com.dontmove.DontMove;
-import com.dontmove.api.Interactive;
 import com.dontmove.api.Services;
 import com.dontmove.core.NoiseKind;
-import com.dontmove.core.Role;
 import com.dontmove.core.Room;
 import com.dontmove.core.RoundPhase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
- * The scripted camera tour for two real clients. "Actor" plays, "Camera" films. Runs as fixture tour/all (or tour/quick) on the
- * dedicated server; every step is independent: a failure is logged and the tour goes on, an inert module is a SKIP.
+ * The scripted camera tour for two real clients. "Actor" plays, "Camera" films. Split into parts that run as separate jobs:
+ * tour/lobby, tour/tasks, tour/items, tour/fight, plus tour/quick as a short check. Every step is independent: a failure is logged and the tour goes on, an inert module is a SKIP.
  * Screenshots land in each client's screenshots folder.
  */
 public final class Tour {
-    private interface Body { void run() throws Exception; }
-    private final TestCtx t;
+    interface Body { void run() throws Exception; }
+    final TestCtx t;
     private final List<String> failed = new ArrayList<>();
-    private RealClient a, b;
-    private final List<Bot> bots = new ArrayList<>();
+    RealClient a, b;
+    final List<Bot> bots = new ArrayList<>();
     private int ok, skipped;
-    private boolean arrived;
 
     private Tour(TestCtx t) { this.t = t; }
 
     public static void register() {
-        DevMod.addManual("tour/all", t -> new Tour(t).run(true));
-        DevMod.addManual("tour/quick", t -> new Tour(t).run(false));
+        for (String part : new String[]{"lobby", "tasks", "items", "fight", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
     }
 
-    private void step(String name, Body body) throws InterruptedException {
+    void step(String name, Body body) throws InterruptedException {
         long t0 = System.nanoTime();
         try { body.run(); ok++; t.log("STEP OK " + name + " " + (System.nanoTime() - t0) / 1_000_000 + " ms"); }
         catch (DevMod.Skip s) { skipped++; t.log("STEP SKIP " + name + ": " + s.getMessage()); }
         catch (InterruptedException e) { throw e; }
         catch (Throwable e) { failed.add(name); t.log("STEP FAIL " + name + ": " + e); DontMove.LOG.error("tour step {}", name, e); }
+        pace(20);
         for (RealClient c : new RealClient[]{a, b}) if (c != null) try { c.op("cam", "off"); c.op("view", "first"); c.op("hud", "on"); } catch (Throwable e) { t.log("client lost: " + e.getMessage()); }
     }
 
-    private void run(boolean full) throws Exception {
+    private void run(String part) throws Exception {
         long end = System.nanoTime() + 420_000_000_000L;
         while ((a = client("Actor")) == null | (b = client("Camera")) == null) {
             if (System.nanoTime() > end) throw new AssertionError("real clients did not join: actor=" + (a != null) + " camera=" + (b != null));
             Thread.sleep(500);
         }
         t.log("both clients joined, renderer " + a.state("renderer"));
+        Set<java.util.UUID> actor = Set.of(a.player.getUUID()), camera = Set.of(b.player.getUUID());
         try {
-            step("shuttle", this::shuttle);
-            step("arrival", () -> { DevRound.need(Services.round, "round"); t.check(arrived, "joining players start inside the shuttle"); });
-            if (full) step("shuttle-activities", this::activities);
-            step("host-panel", this::hostPanel);
-            step("round-alien", () -> round(Set.of(a.player.getUUID()), "alien"));
-            step("rooms", () -> rooms(full));
-            step("map", this::map);
-            if (full) {
-                step("vents", this::vents);
-                step("tasks", this::tasks);
-                step("items", this::items);
-                step("ragdoll", this::ragdoll);
-                step("morph", this::morph);
-                step("creature-view", this::creatureView);
-                step("surface-crawl", this::crawl);
-                step("grab-throw", this::grab);
-                step("revert", this::revert);
-                step("corpse", this::corpse);
-                step("ghost", this::ghost);
-                step("results-aliens", () -> results(Role.CITIZEN, "aliens"));
-                step("round-citizen", () -> round(Set.of(b.player.getUUID()), "citizen"));
-                step("results-citizens", () -> results(Role.ALIEN, "citizens"));
+            step("arrival", () -> t.check(t.get(() -> Services.station.shuttleBounds().contains(a.player.position()) && Services.station.shuttleBounds().contains(b.player.position())), "joining players start inside the shuttle"));
+            switch (part) {
+                case "lobby" -> { step("shuttle", this::shuttle); step("host-panel", this::hostPanel); new TourLobby(this).run(); }
+                case "tasks" -> { step("round", () -> round(camera, "citizen", false)); new TourTasks(this).run(); }
+                case "items" -> {
+                    step("round", () -> round(camera, "citizen", false));
+                    step("rooms", () -> rooms(true)); step("map", this::map); step("vents", this::vents); step("items", this::items);
+                    step("performance", this::performance);
+                    new TourFight(this).latency();
+                }
+                case "fight" -> {
+                    TourFight f = new TourFight(this);
+                    step("round-alien", () -> round(actor, "alien", true));
+                    f.human();
+                    step("morph", this::morph); step("creature-view", this::creatureView); step("surface-crawl", this::crawl); step("grab-throw", this::grab);
+                    f.creature();
+                    step("revert", this::revert);
+                    f.death();
+                    f.endings(() -> round(camera, "citizen", true));
+                }
+                default -> { step("shuttle", this::shuttle); step("host-panel", this::hostPanel); step("round-alien", () -> round(actor, "alien", true)); step("rooms", () -> rooms(false)); step("map", this::map); step("performance", this::performance); }
             }
-            step("performance", this::performance);
             step("gl-errors", () -> { for (RealClient c : new RealClient[]{a, b}) { String g = c.state("glErrors"); t.log(c.player.getScoreboardName() + " glErrors=" + g + " heapMb=" + c.state("heapMb")); t.check(g.equals("{}"), "OpenGL errors: " + g); } });
         } finally {
             for (RealClient c : new RealClient[]{a, b}) c.quit();
-            Thread.sleep(2000);
+            Thread.sleep(4000);
         }
         t.log("TOUR ok=" + ok + " skipped=" + skipped + " failed=" + failed);
         t.check(failed.isEmpty(), "tour steps failed: " + failed);
@@ -104,18 +94,48 @@ public final class Tour {
 
     // ---- filming helpers
 
-    private void film(RealClient c, Vec3 eye, Vec3 target, String shot) {
+    void film(RealClient c, Vec3 eye, Vec3 target, String shot) {
         c.op("hud", "off");
         c.op("cam", eye.x, eye.y, eye.z, target.x, target.y, target.z);
         String s = c.op("settle", 12000);
         t.log("shot " + shot + " " + c.op("shot", shot) + (s.startsWith("ok") ? "" : " (world still loading)"));
     }
 
-    private void track(RealClient c, Entity e, double dist, double height, double side) { c.op("hud", "off"); c.op("track", e.getId(), dist, height, side); }
-    private void shot(RealClient c, String name) { t.log("shot " + name + " " + c.op("shot", name)); }
+    void track(RealClient c, Entity e, double dist, double height, double side) { c.op("hud", "off"); c.op("track", e.getId(), dist, height, side); }
+    void shot(RealClient c, String name) { t.log("shot " + name + " " + c.op("shot", name)); }
+
+    /** Slow motion: software rendering manages about three pictures a second, so fast things are played slower. 20 is normal. */
+    void pace(double ticksPerSecond) { t.run(() -> t.server.tickRateManager().setTickRate((float) ticksPerSecond)); }
+
+    /** One picture on both clients at the same moment. */
+    void both(String nameA, String nameB) { var x = a.go("shot", nameA); var y = b.go("shot", nameB); t.log("shot " + nameA + " " + x.done()); t.log("shot " + nameB + " " + y.done()); }
+
+    /** True when nothing solid is between two points. Server thread. */
+    boolean clear(Vec3 from, Vec3 to) {
+        return t.level().getBlockState(BlockPos.containing(from)).isAir() && t.level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, a.player)).getLocation().distanceTo(to) < .6;
+    }
+
+    /** Moves a wanted camera position aside until it stands in the open and sees some distance toward the target. */
+    private Vec3 inOpen(Vec3 eye, Vec3 target) {
+        Vec3 best = eye; double score = -1;
+        for (double back : new double[]{0, 1.5, 3, 5}) for (double side : new double[]{0, 1.5, -1.5, 3, -3, 5, -5}) for (double up : new double[]{0, 1, -1}) {
+            Vec3 f = target.subtract(eye).multiply(1, 0, 1).normalize(), e = eye.add(f.scale(back)).add(-f.z * side, up, f.x * side);
+            boolean free = true;
+            for (int i = 0; i < 8 && free; i++) free = t.level().getBlockState(BlockPos.containing(e.add(i % 2 * .8 - .4, i / 2 % 2 * .6 - .3, i / 4 * .8 - .4))).isAir();
+            if (!free) continue;
+            double see = 0;
+            for (double turn : new double[]{-.35, 0, .35}) {
+                Vec3 d = target.subtract(e).yRot((float) turn), to = e.add(d);
+                see += Math.min(12, t.level().clip(new ClipContext(e, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, a.player)).getLocation().distanceTo(e));
+            }
+            double v = see - (Math.abs(side) + back + Math.abs(up)) * .6;
+            if (v > score) { score = v; best = e; }
+        }
+        return best;
+    }
 
     /** An open-air viewpoint around a target with a clear line to it. Server thread. */
-    private Vec3 viewpoint(Vec3 target, double dist) {
+    Vec3 viewpoint(Vec3 target, double dist) {
         Vec3 best = target.add(dist, 1.2, 0); double score = -1;
         for (int i = 0; i < 16; i++) for (double up : new double[]{1.0, .3, 1.8}) {
             double ang = Math.PI * i / 8;
@@ -128,25 +148,22 @@ public final class Tour {
         return best;
     }
 
-    private void place(ServerPlayer p, Vec3 pos, Vec3 lookAt) {
+    void place(ServerPlayer p, Vec3 pos, Vec3 lookAt) {
         t.run(() -> {
             Vec3 v = lookAt.subtract(pos.add(0, 1.62, 0));
             DevRound.tp(p, pos.x, pos.y, pos.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)), (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
         });
     }
 
-    private static Vec3 in(Room r, double radius, double deg, double y) { return new Vec3(r.x(radius, deg) + .5, y, r.z(radius, deg) + .5); }
+    static Vec3 in(Room r, double radius, double deg, double y) { return new Vec3(r.x(radius, deg) + .5, y, r.z(radius, deg) + .5); }
 
-    private void needRound(RoundPhase p) { if (t.get(() -> Services.round.phase()) != p) throw new DevMod.Skip("round is not " + p); }
+    void needRound(RoundPhase p) { if (t.get(() -> Services.round.phase()) != p) throw new DevMod.Skip("round is not " + p); }
 
     // ---- steps
 
     private void shuttle() throws Exception {
-        AABB s = t.get(() -> Services.station.shuttleBounds());
         Vec3 c = new Vec3(0, 91.5, -125);
-        boolean placed = t.get(() -> s.contains(a.player.position()) && s.contains(b.player.position()));
-        arrived = placed;
-        if (!placed) { t.log("players did not arrive in the shuttle, placing them"); t.run(() -> { int i = 0; for (RealClient rc : new RealClient[]{a, b}) { var x = Services.station.lobbyAnchors().get(3 * i++); DevRound.tp(rc.player, x.pos().x, x.pos().y, x.pos().z, x.yaw(), 0); } }); t.ticks(20); a.op("settle", 12000); }
+        a.op("settle", 20000); b.op("settle", 20000);
         shot(a, "shuttle-first-person");
         a.op("view", "back"); a.op("settle", 8000); shot(a, "shuttle-third-person"); a.op("view", "first");
         film(b, c.add(14, 6, 18), c.add(-4, 0, -4), "shuttle-overview-a");
@@ -155,58 +172,36 @@ public final class Tour {
         film(b, new Vec3(70, 105, -95), new Vec3(0, 78, -60), "exterior");
     }
 
-    /** Films every distinct interactive fixture inside a box: blocks and entities implementing Interactive, or with block entities. */
-    private int fixtures(AABB box, String prefix, int max) {
-        Map<String, Vec3> found = t.get(() -> {
-            Map<String, Vec3> m = new LinkedHashMap<>();
-            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.getMinPosition()), BlockPos.containing(box.getMaxPosition()))) {
-                BlockState st = t.level().getBlockState(p);
-                if (st.isAir()) continue;
-                var id = BuiltInRegistries.BLOCK.getKey(st.getBlock());
-                if (id.getNamespace().equals("dontmove") && (st.getBlock() instanceof Interactive || st.getBlock() instanceof EntityBlock)) m.putIfAbsent(id.getPath().replace('/', '_'), Vec3.atCenterOf(p));
-            }
-            for (Entity e : t.level().getEntities((Entity) null, box, e -> !(e instanceof Player)))
-                m.putIfAbsent("entity_" + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), e.getBoundingBox().getCenter());
-            return m;
-        });
-        int n = 0;
-        for (var e : found.entrySet()) { if (n++ >= max) break; film(b, t.get(() -> viewpoint(e.getValue(), 3.5)), e.getValue(), prefix + e.getKey()); }
-        return found.size();
-    }
-
-    private void activities() {
-        int n = fixtures(t.get(() -> Services.station.shuttleBounds()).deflate(1), "lobby-", 24);
-        if (n == 0) throw new DevMod.Skip("no interactive fixtures in the shuttle yet");
-        t.log(n + " distinct lobby fixtures");
-    }
-
     private void hostPanel() throws Exception {
-        for (RealClient c : new RealClient[]{a, b}) {
-            c.op("key", "key.keyboard.q", "hold", 2); t.ticks(10);
-            String screen = c.state("screen");
-            if (screen.equals("none")) continue;
-            shot(c, "host-panel");
-            for (int i = 0; i < 3; i++) { c.op("cursor", .5, .6); c.op("scroll", -3); }
-            t.ticks(4); shot(c, "host-panel-scrolled");
-            c.op("key", "key.keyboard.escape", "hold", 2); t.ticks(4);
-            if (!c.state("screen").equals("none")) c.op("close");
-            return;
-        }
-        throw new DevMod.Skip("Q opened no screen on either client");
+        java.util.UUID host = t.get(() -> Services.round.host());
+        RealClient h = b.player.getUUID().equals(host) ? b : a, other = h == a ? b : a;
+        t.check(h.player.getUUID().equals(host), "one of the clients is the host");
+        while (bots.size() < 3) bots.add(t.bot("Bot" + bots.size()));
+        t.ticks(10);
+        h.op("key", "key.keyboard.q", "hold", 2); t.ticks(12);
+        t.check(h.state("screen").endsWith(".HostScreen"), "Q opens the host panel, but the screen is " + h.state("screen"));
+        shot(h, "host-panel");
+        for (int i = 0; i < 6; i++) { h.op("cursor", .5, .6); h.op("scroll", -2); if (i == 2) { t.ticks(3); shot(h, "host-panel-middle"); } }
+        t.ticks(3); shot(h, "host-panel-end");
+        h.op("key", "key.keyboard.escape", "hold", 2); t.ticks(6);
+        t.check(h.state("screen").equals("none"), "Escape closes the host panel, but " + h.state("screen") + " stays");
+        other.op("key", "key.keyboard.q", "hold", 2); t.ticks(12); shot(other, "host-panel-as-guest");
+        if (!other.state("screen").equals("none")) other.op("close");
     }
 
-    private void round(Set<java.util.UUID> aliens, String tag) throws Exception {
-        t.get(() -> { DevRound.need(Services.round, "round"); return 0; });
+    void round(Set<java.util.UUID> aliens, String tag, boolean reveal) throws Exception {
         t.until(400, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
         while (bots.size() < 5) bots.add(t.bot("Bot" + bots.size()));
         t.ticks(20);
         String err = t.get(() -> DevRound.start(t.server, Services.round.host(), aliens));
         t.check(err == null, "start refused: " + err);
-        t.until(400, "reveal or active", () -> Services.round.phase() == RoundPhase.REVEAL || Services.round.phase() == RoundPhase.ACTIVE);
-        t.ticks(20);
-        shot(a, "reveal-" + tag + "-actor"); shot(b, "reveal-" + tag + "-camera");
+        t.until(400, "reveal", () -> Services.round.phase() == RoundPhase.REVEAL);
+        t.ticks(24);
+        if (reveal) both("reveal-" + tag + "-actor", "reveal-" + tag + "-camera");
         t.until(600, "active", () -> Services.round.phase() == RoundPhase.ACTIVE);
-        t.ticks(10);
+        if (reveal) both("control-" + tag + "-actor", "control-" + tag + "-camera"); // exactly what people see when the reveal ends
+        a.op("settle", 40000); b.op("settle", 40000);
+        for (RealClient c : new RealClient[]{a, b}) t.log("DECK " + c.player.getScoreboardName() + " " + c.state("deck"));
         shot(a, "active-" + tag);
         String want = aliens.contains(a.player.getUUID()) ? "ALIEN" : "CITIZEN";
         t.check(a.state("role").equals(want), "client role " + a.state("role") + ", expected " + want);
@@ -216,11 +211,12 @@ public final class Tour {
     private void rooms(boolean all) {
         b.op("fov", 90);
         film(b, new Vec3(0, 72, 17), new Vec3(0, 66, -10), "room-00-atrium");
-        film(b, new Vec3(22, 69, 22), new Vec3(0, 67, 0), "room-00-atrium-b");
+        { Vec3 mid = new Vec3(0, 68, 0); film(b, t.get(() -> inOpen(new Vec3(-17, 72, 5), mid)), mid, "room-00-atrium-b"); }
         if (all) for (Room r : Room.values()) if (r != Room.ATRIUM) {
             String n = String.format("room-%02d-%s", r.wedge + 1, r.name().toLowerCase());
-            film(b, in(r, 33, 0, 67.5), in(r, 48, 0, 65.5), n + "-in");
-            film(b, in(r, 52, 8, 68), in(r, 38, -4, 65), n + "-out");
+            Vec3 out = in(r, 48, 0, 65.5), back = in(r, 38, -4, 65);
+            film(b, t.get(() -> inOpen(in(r, 33, 0, 67.5), out)), out, n + "-in");
+            film(b, t.get(() -> inOpen(in(r, 51, 8, 68), back)), back, n + "-out");
         }
         b.op("fov", 70);
         place(a.player, new Vec3(.5, 64, 12.5), new Vec3(0, 66, 0));
@@ -241,27 +237,6 @@ public final class Tour {
         for (int i : new int[]{0, 5}) { var x = v.get(i); film(b, x.exit().add(2.5, 1.6, 2.5), Vec3.atCenterOf(x.grate()), "vent-" + x.room().name().toLowerCase()); }
     }
 
-    private void tasks() throws Exception {
-        needRound(RoundPhase.ACTIVE);
-        List<String> list = new ArrayList<>();
-        for (String l : a.op("state").split("\n")) if (l.startsWith("task=")) list.add(l.substring(5));
-        if (list.isEmpty()) throw new DevMod.Skip("client received no task list");
-        for (String s : list) {
-            String[] f = s.split(",");
-            Vec3 at = new Vec3(Double.parseDouble(f[3]), Double.parseDouble(f[4]), Double.parseDouble(f[5]));
-            Vec3 eye = t.get(() -> viewpoint(at, 2.2));
-            String n = f[0].replaceAll("[^a-z0-9_]", "_");
-            film(b, t.get(() -> viewpoint(at, 4.5)), at, "task-" + n);
-            place(a.player, new Vec3(eye.x, Math.floor(at.y), eye.z), at);
-            t.run(() -> a.player.getInventory().clearContent());
-            t.ticks(8); shot(a, "task-" + n + "-prompt");
-            a.op("mouse", 1, "hold", 3); t.ticks(10);
-            shot(a, "task-" + n + "-use");
-            a.op("key", "key.keyboard.space", "hold", 3);
-            if (!a.state("screen").equals("none")) a.op("close");
-        }
-    }
-
     private void items() throws Exception {
         List<String> ids = t.get(() -> {
             List<String> l = new ArrayList<>();
@@ -270,7 +245,7 @@ public final class Tour {
         });
         if (ids.isEmpty()) throw new DevMod.Skip("item module provides no stacks yet");
         t.log(ids.size() + " items: " + ids);
-        place(a.player, new Vec3(.5, 64, 12.5), new Vec3(6, 65, 24)); t.ticks(5);
+        place(a.player, new Vec3(.5, 64, 12.5), new Vec3(6, 65.4, 24)); t.ticks(5); a.op("settle", 12000);
         for (String id : ids) {
             boolean weapon = id.matches(".*(shotgun|eagle|pistol|taser|knife|crowbar).*");
             t.run(() -> { ItemStack s = Services.items.stack(id); DevRound.give(a.player, 0, s); });
@@ -278,28 +253,13 @@ public final class Tour {
             shot(a, "item-" + id + "-fp");
             if (!weapon) continue;
             track(b, a.player, 2.4, 1.5, 35); t.ticks(4); shot(b, "item-" + id + "-tp");
-            a.op("mouse", 1, "down"); t.ticks(10); shot(a, "item-" + id + "-aim"); shot(b, "item-" + id + "-aim-tp"); a.op("mouse", 1, "up"); t.ticks(4);
-            a.op("mouse", 0, "down"); shot(a, "item-" + id + "-fire"); a.op("mouse", 0, "up"); t.ticks(4); shot(b, "item-" + id + "-fire-tp"); t.ticks(20);
+            a.op("mouse", 1, "down"); t.ticks(10); both("item-" + id + "-aim", "item-" + id + "-aim-tp");
+            pace(4);
+            var x = a.go("burst", "item-" + id + "-use", "0,1,2,3,5,8"); var y = b.go("burst", "item-" + id + "-use-tp", "0,1,2,3,5,8");
+            a.op("mouse", 0, "hold", 2); x.done(); y.done();
+            pace(20); a.op("mouse", 1, "up"); t.ticks(24);
         }
         t.run(() -> { a.player.getInventory().clearContent(); a.player.inventoryMenu.broadcastChanges(); });
-    }
-
-    /** B collapses by key, slides, recovers with Space where the body landed. Filmed by A. */
-    private void ragdoll() throws Exception {
-        t.get(() -> { DevRound.need(Services.body, "body"); return 0; });
-        place(b.player, new Vec3(.5, 64, 14.5), new Vec3(10, 65, 14)); place(a.player, new Vec3(4.5, 64, 20.5), new Vec3(2, 65, 14)); t.ticks(10);
-        track(a, b.player, 4.5, 1.8, 60);
-        b.op("key", "key.keyboard.w", "down"); t.ticks(12);
-        b.op("key", "key.keyboard.z", "hold", 2); b.op("key", "key.keyboard.w", "up"); t.ticks(6);
-        shot(a, "ragdoll-start"); shot(b, "ragdoll-first-person"); t.ticks(30); shot(a, "ragdoll-rest");
-        t.check(t.get(() -> Services.body.isRagdolled(b.player.getUUID())), "Z starts a ragdoll");
-        Vec3 pelvis = t.get(() -> Services.body.pelvis(b.player.getUUID()));
-        b.op("key", "key.keyboard.space", "hold", 2); t.ticks(8); shot(a, "ragdoll-recovering");
-        t.until(100, "recovery", () -> !Services.body.isRagdolled(b.player.getUUID()));
-        t.ticks(25); shot(a, "ragdoll-recovered");
-        double err = t.get(() -> Math.hypot(b.player.getX() - pelvis.x, b.player.getZ() - pelvis.z));
-        t.log(String.format("recovery error %.3f blocks", err));
-        t.near(err, 0, .6, "recovered where the body landed");
     }
 
     private void morph() throws Exception {
@@ -317,7 +277,7 @@ public final class Tour {
         a.op("key", "key.keyboard.r", "hold", 2); t.ticks(5); shot(b, "creature-tail");
     }
 
-    private void needCreature() { if (!t.get(() -> Services.alien.isCreature(a.player.getUUID()))) throw new DevMod.Skip("actor is not a creature"); }
+    void needCreature() { if (!t.get(() -> Services.alien.isCreature(a.player.getUUID()))) throw new DevMod.Skip("actor is not a creature"); }
 
     private void creatureView() throws Exception {
         needCreature();
@@ -363,32 +323,6 @@ public final class Tour {
         t.run(() -> Services.alien.forceRevert(a.player)); t.ticks(12); shot(b, "revert-mid");
         t.until(120, "human form", () -> !Services.alien.isTransformed(a.player.getUUID()));
         t.ticks(5); shot(b, "revert-done");
-    }
-
-    private void corpse() throws Exception {
-        needRound(RoundPhase.ACTIVE);
-        Bot v = bots.get(1);
-        t.run(() -> DevRound.tp(v.player, 4.5, 64, 14.5, 0, 0)); t.ticks(5);
-        t.check(t.get(() -> DevRound.kill(v.player, a.player.getUUID())), "dev hit landed");
-        t.ticks(8); film(b, new Vec3(7, 66.5, 17), new Vec3(4.5, 64.2, 14.5), "corpse");
-    }
-
-    private void ghost() throws Exception {
-        needRound(RoundPhase.ACTIVE);
-        place(b.player, new Vec3(.5, 64, 16.5), new Vec3(4.5, 65, 14.5));
-        t.check(t.get(() -> DevRound.kill(b.player, a.player.getUUID())), "dev hit landed");
-        t.ticks(20); shot(b, "ghost-first-person"); b.op("view", "back"); t.ticks(4); shot(b, "ghost-self"); shot(a, "ghost-hidden-from-living");
-        t.check(b.state("ghost").equals("true"), "client knows it is a ghost");
-    }
-
-    private void results(Role loser, String tag) throws Exception {
-        needRound(RoundPhase.ACTIVE);
-        t.run(() -> DevRound.killRole(t.server, loser, null));
-        t.until(40, "results", () -> Services.round.phase() == RoundPhase.RESULTS);
-        t.ticks(25); shot(a, "results-" + tag + "-lineup"); shot(b, "results-" + tag + "-lineup-b");
-        t.ticks(70); shot(a, "results-" + tag + "-stats"); t.ticks(65); shot(a, "results-" + tag + "-awards");
-        t.until(400, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
-        t.ticks(30); shot(a, "lobby-after-" + tag);
     }
 
     private void performance() throws Exception {
