@@ -267,6 +267,21 @@ public final class BodyTests {
             t.near(w.settle(a).y, 1.3, 0.02, "rests on the machine");
             t.run(s::discard); t.ticks(3);
             t.near(w.settle(a).y, 0.3, 0.02, "drops when its support goes");
+            // rides a moving platform, and stands up on it
+            net.minecraft.world.entity.vehicle.Boat cart = t.get(() -> {
+                var e = new net.minecraft.world.entity.vehicle.Boat(w.level, X - 5, Y, Z - 5);
+                w.level.addFreshEntity(e); return e;
+            });
+            w.put(a, -5, 0.9, -5);
+            w.limp(a, RagdollCause.KNOCKDOWN, Vec3.ZERO, 0, null);
+            t.ticks(12);
+            Vec3 aboard = w.pelvis(a); double cx = t.get(() -> cart.getX());
+            t.check(aboard.y > 0.7, "lies on the cart, " + aboard);
+            for (int i = 0; i < 30; i++) { t.run(() -> cart.setDeltaMovement(0.12, 0, 0)); t.ticks(1); }
+            t.ticks(10);
+            Vec3 rode = w.pelvis(a); double moved = t.get(() -> cart.getX()) - cx;
+            t.check(moved > 1.5 && Math.abs(rode.x - aboard.x - moved) < 0.2, "carried " + (rode.x - aboard.x) + " of " + moved);
+            t.check(w.stand(a) != null && w.at(a).y > 0.4, "stands on the cart");
         });
 
         add("corner", 8, 5, (t, w) -> {
@@ -320,7 +335,7 @@ public final class BodyTests {
             t.check(t.get(() -> w.hurts.stream().allMatch(h -> thrower.id().equals(h.hit.attacker()))), "thrower credited");
             t.check(w.hp(b) <= 12 && w.hp(a) < 9, "bounded: " + w.hp(a) + " " + w.hp(b));
             t.check(w.stat(a, Stat.SECONDARY_HITS) >= 1, "bowling ball stat");
-            t.check(w.stat(thrower, Stat.THROWS) == 1 && w.stat(a, Stat.THROW_TRAVEL) > 3, "throw stats");
+            t.check(w.stat(a, Stat.THROW_TRAVEL) > 3, "throw stats");
             t.check(t.get(() -> w.ejected.stream().filter(a.id()::equals).count()) == 1, "visible item ejected once");
             for (Bot x : List.of(a, b, c)) if (w.down(x)) { w.settle(x); t.check(w.stand(x) != null, "everyone gets up"); }
             // creatures stagger, never flop

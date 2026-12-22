@@ -30,10 +30,6 @@ final class Bodies implements BodyService, Core.Hooks {
     // ------------------------------------------------------------------ service
 
     @Override public boolean ragdoll(ServerPlayer p, RagdollCause cause, Vec3 velocity, int lockTicks, @Nullable UUID source) {
-        if (cause == RagdollCause.THROWN) {
-            velocity = velocity.scale(Services.round.settings().get(Setting.THROW_FORCE));
-            if (allowed(p, cause)) stat(source, Stat.THROWS, 1);
-        }
         return start(p, cause, velocity, lockTicks, source, 0);
     }
 
@@ -280,7 +276,7 @@ final class Bodies implements BodyService, Core.Hooks {
             Vec3 j = n.scale(0.6 * vn);
             b.vel = b.vel.subtract(j);
             b.asleep = false;
-            hurt(o, other, DamageKind.COLLISION, culprit, j);
+            hurt(o, other, DamageKind.COLLISION, culprit, Vec3.ZERO); // the momentum is applied below, once
             if (ob != null) {
                 if (live(ob)) { push(ob, j); ob.chain = Math.max(ob.chain, b.chain + 1); if (ob.source == null) ob.source = culprit; }
             } else if (vn >= DamageCurves.KNOCKDOWN && b.chain < DamageCurves.MAX_CHAIN && start(o, RagdollCause.KNOCKDOWN, ov.add(j).add(0, 0.08, 0), 0, culprit, b.chain + 1)) {

@@ -44,7 +44,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 /** Client side of this module: replays the accepted path, dresses it with the articulated body, and stands players up. */
 public final class BodyClient {
@@ -54,13 +53,13 @@ public final class BodyClient {
     private static final Set<UUID> PUSHED = new HashSet<>();
 
     /**
-     * Whether a limp player may be drawn for this viewer. Creatures see humans only inside three blocks by default;
-     * whoever owns noise silhouettes can replace this to add the reveal window.
+     * A creature sees humans only up close. Beyond that the articulated body is not drawn and the ordinary player model
+     * stands in for it, so whoever renders noise silhouettes treats limp and walking humans alike.
      */
-    public static Predicate<AbstractClientPlayer> bodyVisible = p -> {
+    private static boolean articulated(AbstractClientPlayer p) {
         LocalPlayer me = Minecraft.getInstance().player;
         return me == null || p == me || ClientState.form(me.getUUID()) != Form.CREATURE || ClientState.fellowAliens.contains(p.getUUID()) || p.distanceToSqr(me) <= 9;
-    };
+    }
 
     private BodyClient() {}
 
@@ -193,7 +192,9 @@ public final class BodyClient {
             if (!body && !l.physics) Ragdolls.spawn(p, l);
             else if (body && !l.physics) { l.physics = true; if (l.cause == RagdollCause.TASER) Ragdolls.spasm(l.entity, l.lock); }
             else if (!body) l.physics = false; // removed by somebody else: make a new one
-            Ragdolls.steer(l, bodyVisible.test(p));
+            boolean seen = articulated(p);
+            Ragdolls.steer(l, seen);
+            body &= seen;
         }
         if (body != l.hidden) { Ragdolls.hide(l.entity, body); l.hidden = body; }
     }
@@ -207,7 +208,7 @@ public final class BodyClient {
         Vec3 eye = e.getCamera().getPosition();
         for (Limp l : LIMP.values()) {
             AbstractClientPlayer p = l.hidden ? player(l) : null;
-            if (p == null || !bodyVisible.test(p)) continue;
+            if (p == null) continue;
             ItemStack stack = p.getMainHandItem();
             boolean left = p.getMainArm() == HumanoidArm.LEFT;
             Ragdolls.Hand h = stack.isEmpty() ? null : Ragdolls.hand(l.entity, left);
