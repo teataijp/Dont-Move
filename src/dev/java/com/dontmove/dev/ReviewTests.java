@@ -45,6 +45,7 @@ public final class ReviewTests {
         DevMod.add("review/duct-climb", ReviewTests::climb);
         DevMod.add("review/duct-leaver", ReviewTests::leaver);
         DevMod.add("review/voice-shuttle", ReviewTests::voice);
+        DevMod.add("review/morph-key", ReviewTests::morph);
         DevMod.add("review/chaos", ReviewTests::chaos);
     }
 
@@ -131,6 +132,22 @@ public final class ReviewTests {
             t.run(() -> Services.body.clear(a.id()));
         }
         t.check(bad.isEmpty(), bad.toString());
+        end(t);
+    }
+
+    /** The real key, on the real deck, at the real time: refused before the lock ends, accepted after, items on the floor. */
+    private static void morph(TestCtx t) throws InterruptedException {
+        List<Bot> bots = begin(t, 3, 1);
+        Bot a = bots.get(0);
+        Runnable key = () -> a.send(new AlienNet.AskMsg(Services.round.roundId(), AlienNet.Ask.MORPH, 0, 0));
+        t.run(() -> { DevRound.give(a.player, 0, Services.items.stack("wrench")); key.run(); });
+        t.check(t.get(() -> !Services.alien.isTransformed(a.id()) && !bare(a.player)), "locked at the start");
+        t.run(() -> t.server.tickRateManager().requestGameToSprint(1300));
+        t.until(1400, "end of the lock", () -> Services.round.activeTicks() > 1205);
+        t.run(() -> t.server.tickRateManager().stopSprinting());
+        t.run(key);
+        t.check(t.get(() -> Services.alien.isTransformed(a.id()) && bare(a.player)), "accepted, and the wrench fell");
+        t.until(40, "creature", () -> Services.alien.isCreature(a.id()));
         end(t);
     }
 
