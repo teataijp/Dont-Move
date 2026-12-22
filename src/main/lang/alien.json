@@ -1,5 +1,6 @@
 {
  "dontmove.alien.no_command": "The station decides who changes. This command is disabled here.",
+ "dontmove.alien.hold": "Hold %s",
  "dontmove.alien.lunge": "Lunge",
  "dontmove.alien.grab": "Grab",
  "dontmove.alien.stab": "Stab",
