@@ -27,6 +27,7 @@ public final class ComplianceTests {
         DevMod.add("compliance/task-components", ComplianceTests::components);
         DevMod.add("compliance/parcel-comes-to-rest", ComplianceTests::parcels);
         DevMod.add("compliance/pools-example", ComplianceTests::pools);
+        DevMod.add("compliance/morph-key", ComplianceTests::morph);
     }
 
     private static List<Bot> begin(TestCtx t, int n) throws InterruptedException {
@@ -142,6 +143,27 @@ public final class ComplianceTests {
         t.near(now[1], 12 + over * .1, .101, "human pool after the delay and two seconds"); t.near(now[2], 32 + over * .2, .201, "creature pool after the delay and two seconds");
         t.run(() -> Services.alien.forceRevert(alien.player));
         t.check(t.get(() -> p.form == Form.HUMAN && Math.abs(p.health.hp(false) - now[1]) < 1), "reverting uses the human pool");
+        end(t);
+    }
+
+    /** V on the real deck with the default settings: refused before the initial lock ends, accepted after it, both items dropped, 30 ticks later a creature. */
+    private static void morph(TestCtx t) throws InterruptedException {
+        var bots = begin(t, 3);
+        Bot alien = bots.get(0), citizen = bots.get(1);
+        t.run(() -> { DevRound.give(alien.player, 1, TaskItems.of(TaskItems.CELL, 0)); DevRound.give(alien.player, 0, TaskItems.of(TaskItems.PARCEL, 3, mark("M-1"))); });
+        java.util.function.Consumer<Bot> key = b -> t.run(() -> b.send(new com.dontmove.alien.AlienNet.AskMsg(Services.round.roundId(), com.dontmove.alien.AlienNet.Ask.MORPH, 0, 0)));
+        key.accept(alien);
+        t.ticks(2);
+        t.check(!t.get(() -> Services.alien.isTransformed(alien.id())), "refused during the initial lock");
+        int lock = t.get(() -> Services.round.settings().ticks(Setting.INITIAL_LOCK));
+        t.run(() -> t.server.tickRateManager().requestGameToSprint(lock + 40));
+        t.until(lock + 200, "end of the initial lock", () -> Services.round.activeTicks() > lock);
+        t.run(() -> t.server.tickRateManager().stopSprinting());
+        key.accept(citizen); key.accept(alien);
+        t.ticks(2);
+        t.check(t.get(() -> Services.alien.isTransformed(alien.id()) && !Services.alien.isTransformed(citizen.id())), "accepted for the alien only");
+        t.check(loose(t, TaskItems.CELL.get()).size() == 1 && loose(t, TaskItems.PARCEL.get()).size() == 1 && t.get(() -> alien.player.getInventory().isEmpty()), "both items dropped once");
+        t.until(40, "creature form", () -> Services.alien.isCreature(alien.id()));
         end(t);
     }
 }

@@ -5,9 +5,9 @@ Independent audit against `docs/design/Dont-Move-Master.md`. Status: Done, Parti
 Evidence: **F** server fixture with bots, **U** pure unit test, **C** picture from the first real-client tour (software rendering), **R** code reading only.
 F proves server behaviour, not controls, pictures, voice or feel. "Done" with R alone means nobody has seen it work.
 
-Totals: 138 Done, 3 Partial, 0 Missing, 1 Deviates of 142 rows.
+Totals: 139 Done, 2 Partial, 0 Missing, 1 Deviates of 142 rows.
 
-@RESULTS@
+Fixture runs for this audit, all passing: scenario, smoke, player, body (40) and alien, compliance (19) on the final code of this branch; compliance, review, station, task, audio (55) and round, scenario, item, lobby (50) just before dev/alien was merged in. The first full run, before the merges, had 15 failures of 134 (alien, task 16, audio, one station check).
 
 ## 01 · Lobby, roles and rounds
 
@@ -85,7 +85,7 @@ Totals: 138 Done, 3 Partial, 0 Missing, 1 Deviates of 142 rows.
 | Supplied model, camera, clips kept | Done | alien/client | C creature-* |
 | Disguised aliens: all equipment, tasks and vents, normal vision | Done | AlienServer | F alien/real-vents, task fixtures use an alien |
 | No private voice, filter, feeding, feigned death | Done | absent | R |
-| Morph 30 ticks each way, staged, slow, no attack | Done | MorphRules, Rig | F alien/t12-morph; C morph-1..5 |
+| Morph 30 ticks each way, staged, slow, no attack | Done | MorphRules, Rig | F alien/t12-morph, compliance/morph-key (real deck, V key); C morph-1..5 |
 | Morph drops both slots once | Done | morphKey | F t12-morph, review/carry-components |
 | Locks: minimum stay, attack, damage; taser overrides | Done | MorphRules | U MorphRulesTest; F t12-morph |
 | Fit check before and in ducts | Done | settle | F alien/t12-fit |
@@ -93,7 +93,7 @@ Totals: 138 Done, 3 Partial, 0 Missing, 1 Deviates of 142 rows.
 | Thrown object marks the impact, not the thrower | Done | NoiseEngine.world | F audio/world-is-anonymous |
 | Ability table: damage, cooldowns, once per attack | Done | Attack | F alien/attacks |
 | Listen: stationary, exactly 5 s, double range | Done | listen | F alien/t13-listen, audio/radii-and-listen. The 20 s cooldown counts from the end of listening |
-| Crawl, walls and ceilings, inversion, seams | Partial | SurfaceMover | F alien/t12-surfaces passes; alien/t12-convex (round a pillar) failed in the full run and is with the alien engineer |
+| Crawl, walls and ceilings, inversion, seams | Done | SurfaceMover | F alien/t12-surfaces, t12-convex, deck-walls; camera R |
 | 13 vents, one per room, physical ducts, no jumps | Done | Ducts, Vents | F station/vents, alien/real-vents; U DeckTest |
 | Citizens cannot enter vents | Done | ask() role check | F alien/t12-vents |
 | Human climbs out; tail first, body exactly 20 ticks later | Done | TAIL_TICKS | F alien/t12-vents |
