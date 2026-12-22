@@ -124,10 +124,12 @@ public final class AlienTests {
                 // defining the class runs the mixins; a missing target or injection point throws here
                 try { k = Class.forName("com.stalker.client." + c, false, AlienTests.class.getClassLoader()); }
                 catch (Throwable e) { t.log(c + " NOT APPLIED " + e); bad.add(c); continue; }
+                if (c.equals("TongueRenderer") && !java.lang.reflect.Modifier.isPublic(k.getModifiers())) bad.add(c);
                 try {
                     int merged = 0;
                     for (var m : k.getDeclaredMethods()) if (m.getName().contains("dontmove$")) merged++;
                     if (merged == 0 && !c.equals("BoneMath")) bad.add(c);
+                    if (c.equals("BoneMath") && !java.lang.reflect.Modifier.isPublic(k.getModifiers())) bad.add(c);
                     Class.forName(k.getName(), true, k.getClassLoader());
                     t.log(c + " applied, " + merged + " merged, verified");
                 } catch (VerifyError e) { t.log(c + " " + e); bad.add(c); }
@@ -391,14 +393,26 @@ public final class AlienTests {
                     if (!t.get(() -> Services.alien.isInVent(a.id())) || t.get(() -> a.player.getY()) < v.grate().getY() + 0.9) { bad.add(n + " cannot enter, at " + a.player.position()); continue; }
                     if (!t.get(() -> t.level().noCollision(a.player, a.player.getBoundingBox().deflate(1e-3)))) bad.add(n + " stuck in the duct");
                     Vec3 in = t.get(() -> a.player.position());
-                    double far = 0;
-                    for (Vec3 d : new Vec3[]{new Vec3(.25, 0, 0), new Vec3(-.25, 0, 0), new Vec3(0, 0, .25), new Vec3(0, 0, -.25)}) {
-                        t.run(() -> { r.place(a, in.x, in.y, in.z); a.walk = d; });
-                        t.ticks(14);
-                        far = Math.max(far, t.get(() -> a.player.position().distanceTo(in)));
-                        t.run(() -> a.walk = Vec3.ZERO);
+                    if (v == r.vents.get(0)) {
+                        // walk the whole network with this body's own box
+                        Set<Integer> met = t.get(() -> {
+                            double w = a.player.getBbWidth() / 2, h = a.player.getBbHeight();
+                            Set<Long> seen = new HashSet<>(); ArrayDeque<int[]> q = new ArrayDeque<>(); Set<Integer> out = new TreeSet<>();
+                            q.add(new int[]{0, 0}); seen.add(0L);
+                            while (!q.isEmpty()) {
+                                int[] c = q.poll();
+                                double x = in.x + c[0] * .5, z = in.z + c[1] * .5;
+                                for (StationService.Vent g : r.vents) if (Math.hypot(x - g.grate().getX() - .5, z - g.grate().getZ() - .5) < 0.8) out.add(g.index());
+                                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                                    int i = c[0] + d[0], j = c[1] + d[1];
+                                    double X = in.x + i * .5, Z = in.z + j * .5;
+                                    if (seen.add((long) i << 32 | j & 0xffffffffL) && t.level().noCollision(a.player, new net.minecraft.world.phys.AABB(X - w, in.y + .01, Z - w, X + w, in.y + h, Z + w))) q.add(new int[]{i, j});
+                                }
+                            }
+                            return out;
+                        });
+                        if (met.size() != 13) bad.add(n + " reaches only vents " + met);
                     }
-                    if (far < 2.5) bad.add(n + " duct leads nowhere: " + far);
                     t.run(() -> r.place(a, in.x, in.y, in.z));
                     t.ticks(8);
                     r.ask(a, Ask.VENT);
