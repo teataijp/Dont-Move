@@ -8,7 +8,12 @@ public final class ItemLogicTest {
 
     public static void main(String[] a) {
         System.setProperty("dontmove.props", "src/main/resources/dontmove/props.json");
-        ammo(); spawns(); curves(); table(); physics();
+        calc(); ammo(); spawns(); curves(); table(); physics();
+    }
+
+    static void calc() {
+        String[][] c = {{"12+7=", "19"}, {"5/2=", "2.5"}, {"1/3=", "0.333333333"}, {"2*3+4=", "10"}, {"7/0=", "ERROR"}, {"7/0=C4", "4"}, {"0.1+0.2=", "0.3"}, {"9-12=", "-3"}, {"8008", "8008"}, {"100*2=", "200"}};
+        for (String[] t : c) { Calc k = new Calc(); for (char x : t[0].toCharArray()) k.key(x); check(k.text().equals(t[1]), t[0] + " gave " + k.text()); }
     }
 
     static void ammo() {

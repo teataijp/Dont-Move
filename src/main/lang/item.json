@@ -1,12 +1,10 @@
 {
- "dontmove.item.aim": "Aim",
  "dontmove.item.calculator": "Calculator",
  "dontmove.item.load": "Load dart",
  "dontmove.item.pull": "Pull out %s",
- "dontmove.item.scan.none": "No subject",
+ "dontmove.item.scan.self": "You",
  "dontmove.item.scan.title": "Subject",
  "dontmove.item.take": "Take %s",
- "dontmove.item.throw": "Throw",
  "entity.dontmove.prop": "Loose object",
  "item.dontmove.air_horn": "Air Horn",
  "item.dontmove.antenna": "Spare Antenna",

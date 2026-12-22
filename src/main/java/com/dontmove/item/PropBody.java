@@ -20,6 +20,8 @@ public final class PropBody {
     public final double mass, restitution, friction, drag;
     public final double[] half = new double[3];
     private final int cyl; private final boolean sphere; private final boolean upright;
+    /** Set while an object is being put down: objects with a base land on it. Cleared by throws and blows. */
+    public boolean righting;
     private final double[] invI = new double[3];
     private final double core, reach;
     private final double[] pts;
@@ -37,7 +39,7 @@ public final class PropBody {
     private double impSpeed, inx, iny, inz, ipx, ipy, ipz;
 
     public PropBody(PropDef d) {
-        mass = d.mass; restitution = d.restitution; friction = d.friction; drag = d.drag; cyl = d.cylAxis(); sphere = d.sphere(); upright = d.upright;
+        mass = d.mass; restitution = d.restitution; friction = d.friction; drag = d.drag; cyl = d.cylAxis(); sphere = d.sphere(); upright = righting = d.upright;
         for (int i = 0; i < 3; i++) half[i] = d.h(i);
         double a = half[0] * half[0], b = half[1] * half[1], c = half[2] * half[2], k = 3.0;
         invI[0] = k / Math.max(1e-4, b + c); invI[1] = k / Math.max(1e-4, a + c); invI[2] = k / Math.max(1e-4, a + b); // per unit mass
@@ -90,7 +92,7 @@ public final class PropBody {
         double sp = Math.max(speed(), Math.sqrt(wx * wx + wy * wy + wz * wz) * reach);
         int n = (int) Math.max(2, Math.min(10, Math.ceil(sp / Math.max(.05, Math.min(.16, core * 3)))));
         double dt = 1.0 / n;
-        if (upright && speed() < .55) { // self-righting objects land on their base
+        if (upright && righting && speed() < .55) { // self-righting objects land on their base
             t1.set(0, 1, 0); q.transform(t1);
             wx = wx * .8 - t1.z * .12; wz = wz * .8 + t1.x * .12;
         }
@@ -111,11 +113,13 @@ public final class PropBody {
         }
         double ad = contact ? sphere ? .985 : cyl >= 0 ? .97 : .82 : .992; wx *= ad; wy *= contact ? .85 : .992; wz *= ad;
         if (contact && round()) { vx *= .985; vz *= .985; }
+        if (contact && thrust <= 0 && speed() < .07) ease();
         double w = Math.sqrt(wx * wx + wy * wy + wz * wz) * reach, v = speed();
+        if (contact && thrust <= 0 && v < .05 && w < .12) { vx *= .8; vz *= .8; wx *= .7; wy *= .7; wz *= .7; }
         if (w > 1.4) { double k = 1.4 / w; wx *= k; wy *= k; wz *= k; }
         if (v > 3) { double k = 3 / v; vx *= k; vy *= k; vz *= k; }
-        if (thrust <= 0 && contact && v < .022 && w < .03) still++; else still = Math.max(0, still - 2);
-        if (still >= 5 || age > 400 && contact && v < .08) { settle(); return true; }
+        if (thrust <= 0 && contact && v < .024 && w < .035) still++; else still = Math.max(0, still - 2);
+        if (still >= 5 || age > 160 && contact && v < .06 && w < .12) { settle(); return true; }
         return false;
     }
 
@@ -251,22 +255,33 @@ public final class PropBody {
         return n;
     }
 
+    /** The small rotation that would lay the body flat on a face or on its side, or null when it is not nearly flat. */
+    private Quaterniond flat(double minUp, double maxTilt) {
+        if (sphere) return null;
+        for (int a = 0; a < 3; a++) {
+            if (cyl >= 0 && a != cyl) continue;
+            t1.set(a == 0 ? 1 : 0, a == 1 ? 1 : 0, a == 2 ? 1 : 0); q.transform(t1);
+            if (Math.abs(t1.y) > minUp) { double s = Math.signum(t1.y); return new Quaterniond().rotationTo(t1.x * s, t1.y * s, t1.z * s, 0, 1, 0); }
+            if (a == cyl && Math.abs(t1.y) < maxTilt) { double l = Math.hypot(t1.x, t1.z); return new Quaterniond().rotationTo(t1.x, t1.y, t1.z, t1.x / l, 0, t1.z / l); }
+        }
+        return null;
+    }
+
+    /** Impulses alone let light objects see-saw between their ends; ease the last few degrees instead. */
+    private void ease() {
+        Quaterniond f = flat(.975, .16);
+        if (f == null) return;
+        q.premul(new Quaterniond().slerp(f, .4)).normalize();
+        double keep = 0, ax = 0, ay = 0, az = 0;
+        if (cyl >= 0) { t1.set(cyl == 0 ? 1 : 0, cyl == 1 ? 1 : 0, cyl == 2 ? 1 : 0); q.transform(t1); ax = t1.x; ay = t1.y; az = t1.z; keep = (wx * ax + wy * ay + wz * az) * .85; }
+        wx = wx * .15 + ax * keep; wz = wz * .15 + az * keep; wy = cyl >= 0 ? wy * .15 + ay * keep : wy * .8;
+    }
+
     /** Snaps small residual tilts flat and seats the body on the surface below. */
     public void settle() {
         vx = vy = vz = wx = wy = wz = 0; still = 0;
-        if (!sphere) {
-            double best = .97, bx = 0, by = 0, bz = 0;
-            for (int a = 0; a < 3; a++) {
-                if (cyl >= 0 && a != cyl) continue;
-                t1.set(a == 0 ? 1 : 0, a == 1 ? 1 : 0, a == 2 ? 1 : 0); q.transform(t1);
-                if (Math.abs(t1.y) > best) { best = Math.abs(t1.y); double s = Math.signum(t1.y); bx = t1.x * s; by = t1.y * s; bz = t1.z * s; }
-            }
-            if (by > 0 && by < 1) q.premul(new Quaterniond().rotationTo(bx, by, bz, 0, 1, 0)).normalize();
-        }
-        if (cyl >= 0) {
-            t1.set(cyl == 0 ? 1 : 0, cyl == 1 ? 1 : 0, cyl == 2 ? 1 : 0); q.transform(t1);
-            if (Math.abs(t1.y) < .2) { double l = Math.hypot(t1.x, t1.z); q.premul(new Quaterniond().rotationTo(t1.x, t1.y, t1.z, t1.x / l, 0, t1.z / l)).normalize(); }
-        }
+        Quaterniond f = flat(.97, .2);
+        if (f != null) q.premul(f).normalize();
         double h = extent(1), top = -1e9, ex = Math.min(core, extent(0)), ez = Math.min(core, extent(2));
         for (int i = 0; i < boxes; i++) { int o = i * 6; if (x + ex > box[o] && x - ex < box[o + 3] && z + ez > box[o + 2] && z - ez < box[o + 5] && box[o + 4] <= y && box[o + 4] > top) top = box[o + 4]; }
         if (Math.abs(top + h - y) < .08) y = top + h;

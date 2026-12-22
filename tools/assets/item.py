@@ -94,16 +94,18 @@ def effects():
     out = os.path.join(ASSETS, 'textures/effect/item'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     n = 64; v, u = np.mgrid[0:n, 0:n]; x, y = (u + .5) / n * 2 - 1, (v + .5) / n * 2 - 1; r, a = np.hypot(x, y), np.arctan2(y, x); rng = np.random.default_rng(11)
     def save(name, rgb_, al): Image.fromarray(np.dstack([np.clip(rgb_, 0, 255), np.clip(al, 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(out, name + '.png'))
+    def add(name, rgb_, al): save(name, rgb_ * np.clip(al, 0, 1)[..., None], np.ones((n, n)))  # for additive blending
     def flat(c): return np.ones((n, n, 3)) * rgb(c)
     ray = .55 + .45 * np.cos(a * 7 + .6) ** 2; f = np.clip(1.15 - r / (.35 + .6 * ray), 0, 1)
-    q = np.floor(f * 6) / 6; save('flash', flat(0xFFB347) + (q[..., None] > .4) * np.array([0, 50, 120]), q ** .8)
-    save('glow', flat(0xFFFFFF), np.clip(1 - r, 0, 1) ** 2)
+    q = np.floor(f * 6) / 6; add('flash', flat(0xFFB347) + (q[..., None] > .4) * np.array([0, 50, 120]), q ** .8)
+    add('glow', flat(0xFFFFFF), np.clip(1 - r, 0, 1) ** 2)
     noise = rng.random((n, n)); p4 = lambda z: np.repeat(np.repeat(z[::4, ::4], 4, 0), 4, 1)
     r4_ = p4(r + (noise - .5) * .25)
     save('bullet', flat(0x14161B) + (r4_ > .3)[..., None] * 38, np.where(r4_ < .34, .95, np.where(r4_ < .62, .45, 0)))
     save('scorch', flat(0x101218), np.clip(.75 - r4_, 0, .6)); save('dent', flat(0x2A2E36) + ((y - x) > .1)[..., None] * 70, np.where((abs(x + y) < .16) & (r < .8), .75, 0) * (noise > .1))
     sp = p4(r + .22 * np.sin(a * 5 + 1) + (noise - .5) * .2); save('sauce', flat(0xFFC21A) + (sp < .35)[..., None] * 30, np.where(sp < .62, .95, 0))
-    save('foam', flat(0xF4FBFF), np.where(p4(r + (noise - .5) * .3) < .7, .8, 0)); save('spark', flat(0xFFE9A8), np.where((abs(x) + abs(y)) < .6, 1, 0))
+    save('foam', flat(0xF4FBFF), np.where(p4(r + (noise - .5) * .3) < .7, .8, 0)); add('spark', flat(0xFFE9A8), np.where((abs(x) + abs(y)) < .6, 1, 0))
+    add('beam', flat(0xFFFFFF), np.clip(1 - abs(x), 0, 1) ** 1.5); save('white', flat(0xFFFFFF), np.ones((n, n)))
     cl = np.clip(1 - r - .25 * noise, 0, 1); save('smoke', flat(0xF0F6FA) * (.9 + .1 * noise[..., None]), np.floor(cl * 5) / 5 * .8)
     pg = (abs(x) < .72) & (abs(y) < .92); ln = pg & (v % 8 == 4) & (abs(x) < .5); save('page', np.where(ln[..., None], rgb(0x93A2B7), rgb(0xFAF8F2)), pg * 1.0)
 
@@ -183,8 +185,8 @@ prop.mop | wet mop swipe | 0.45 | 3
 prop.plush | plush toy squeeze | 0.3 | 2
 prop.syringe | empty syringe plunger puff of air | 0.25 | 2
 """
-LANG = {'dontmove.item.take': 'Take %s', 'dontmove.item.pull': 'Pull out %s', 'dontmove.item.load': 'Load dart', 'dontmove.item.throw': 'Throw', 'dontmove.item.aim': 'Aim',
-        'dontmove.item.scan.none': 'No subject', 'dontmove.item.scan.title': 'Subject', 'dontmove.item.calculator': 'Calculator', 'entity.dontmove.prop': 'Loose object', 'itemGroup.dontmove.items': "Don't Move: Items"}
+LANG = {'dontmove.item.take': 'Take %s', 'dontmove.item.pull': 'Pull out %s', 'dontmove.item.load': 'Load dart', 
+        'dontmove.item.scan.title': 'Subject', 'dontmove.item.scan.self': 'You', 'dontmove.item.calculator': 'Calculator', 'entity.dontmove.prop': 'Loose object', 'itemGroup.dontmove.items': "Don't Move: Items"}
 
 
 def build():
@@ -217,6 +219,20 @@ def sheets(models, out):
         if 'left' in d: arm(pos + R @ (np.array(d['left'], float) - g) / 16, (-.42, -.55, .62), inn)
         t = Image.fromarray(can.astype(np.uint8)); ImageDraw.Draw(t).text((4, 4), f"{d['id']} [{d['style']}]", fill=(255, 255, 255)); im.paste(t, (i % cols * W, i // cols * H))
     im.save(os.path.join(out, 'firstperson.png'))
+    # third person: right arm raised by the style angle, item placed by its display transform exactly as ItemInHandLayer does
+    px, cols = 170, 11; im = Image.new('RGB', (cols * px, -(-len(models) // cols) * px)); view = euler(12, 0, 0) @ euler(0, -52, 0)
+    man = Model('man'); suit = Mat(0xE8E4DC); man.box(-4, 0, -2, 4, 12, 2, Mat(0x5B7BD5)); man.box(-4, 12, -4, 4, 20, 4, Mat(0xD9A07C)); man.box(-4, -12, -2, 4, 0, 2, Mat(0x39465F)); man.bake()
+    for i, (m, d) in enumerate(models):
+        can = np.zeros((px, px, 3)); can[:] = (46, 52, 68); z = np.full((px, px), -1e9); a = math.radians(STYLES[d['style']][0]); sc = px / 46; o = np.array([0, 2, 6.])
+        def put(mod, R, t): render(can, z, quads_of(mod), np.hstack([view @ R, (view @ (t - o))[:, None]]), px / 2, px / 2, sc)
+        put(man, np.eye(3), np.zeros(3))
+        F = np.array([[1, 0, 0], [0, math.sin(a), math.cos(a)], [0, -math.cos(a), math.sin(a)]])  # columns: right, front, up-arm
+        shoulder = np.array([6, 10, 0.]); tip = shoulder - F[:, 2] * 10
+        put(sk, np.stack([F[:, 0], F[:, 2], -F[:, 1]], 1), tip)
+        disp = display(m, d)['thirdperson_righthand']; R = euler(*disp['rotation']); T = np.array(disp['translation']) + np.array([0, 2, 0])
+        put(m, F @ R, tip + F @ (T - R @ np.array([8, 8, 8.])))
+        t = Image.fromarray(can.astype(np.uint8)); ImageDraw.Draw(t).text((3, 3), d['id'], fill=(255, 255, 255)); im.paste(t, (i % cols * px, i // cols * px))
+    im.save(os.path.join(out, 'thirdperson.png'))
 
 
 def main():
