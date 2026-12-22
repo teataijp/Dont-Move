@@ -62,7 +62,7 @@ public enum Kind {
     FEEDER(36, 38, 20, 0, p(-15, 23, -6, -5.5, 37, 10), p(-5, 23, -6, 5, 37, 10), p(5.5, 23, -6, 15, 37, 10), p(-16, 1, 5, 16, 7, 12)),
     AQUA_CARD(28, 32, 14, 4.5),
     // 16
-    CAL_PAD(48, 3, 48, false, 0, p(-24, 0, -24, 24, 5, 24)), CAL_MONITOR(48, 42, 14, 0), CAL_READER(24, 1, 24, false, 0);
+    CAL_PAD(48, 3, 48, 0, p(-24, 0, -24, 24, 5, 24)), CAL_MONITOR(48, 42, 14, 0), CAL_READER(24, 1, 24, false, 0);
 
     /** Overall size in sixteenths. */
     public final double w, h, d;
@@ -95,6 +95,8 @@ public enum Kind {
 
     /** Axis-aligned bounds of the turned footprint, relative to the fixture position. */
     AABB bounds(float yaw) {
+        // A low step people walk onto: keep it inside the drawn pad instead of around its turned corners.
+        if (this == CAL_PAD) return new AABB(-1.375, 0, -1.375, 1.375, h / 16, 1.375);
         double a = Math.toRadians(yaw), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
         double hx = (w * c + d * s) / 32, hz = (w * s + d * c) / 32;
         return new AABB(-hx, 0, -hz, hx, h / 16, hz);

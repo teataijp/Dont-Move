@@ -76,7 +76,7 @@ public final class TaskTests {
         }
         void stand(Bot b, Fix f, int part) {
             Vec3 c = Kind.toLocal(f.centre(part).subtract(f.pos), f.yaw);
-            boolean flat = !f.kind.solid;
+            boolean flat = !f.kind.solid || f.kind == Kind.CAL_PAD;
             Vec3 at = f.at(flat ? 0 : c.x * 16, 0, flat ? 16 : f.kind.d / 2 + 13);
             b.player.teleportTo(at.x, f.pos.y, at.z);
             Vec3 to = f.centre(part);

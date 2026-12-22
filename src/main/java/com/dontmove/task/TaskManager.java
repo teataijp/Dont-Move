@@ -144,7 +144,7 @@ public final class TaskManager implements TaskService {
         if (level == null || u.round() != Services.round.roundId() || !(level.getEntity(u.entity()) instanceof TaskFixture e) || e.fix == null) return;
         if (u.part() < 0 || u.part() >= e.kind().parts.length || clock - lastUse.getOrDefault(p.getUUID(), -9) < 2) return;
         Vec3 to = e.fix.centre(u.part()).subtract(p.getEyePosition());
-        if (to.lengthSqr() > 1 && to.normalize().dot(p.getViewVector(1)) < 0.6) return;
+        if (to.lengthSqr() > 0.2 && to.normalize().dot(p.getViewVector(1)) < 0.6) return;
         lastUse.put(p.getUUID(), clock);
         use(p, e, u.part());
     }
