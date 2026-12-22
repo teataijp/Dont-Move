@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PlayerModel.class)
 abstract class PlayerModelMixin {
     @Shadow @Final public ModelPart leftSleeve, rightSleeve, leftPants, rightPants, jacket;
-    private static final String SETUP = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V";
+    @Unique private static final String SETUP = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V";
 
     /** First-person arms call this with every value exactly zero; they are posed by HandView instead. */
     @Unique private static boolean dontmove$posed(LivingEntity e, float limb, float age, float yaw, float pitch) {

@@ -90,6 +90,14 @@ public final class PlayerTests {
     /** Bots never acknowledge chunk batches, and entities are only tracked in chunks that were sent. Acknowledge for them. */
     private static void see(TestCtx t) throws InterruptedException {
         for (int i = 0; i < 20; i++) { t.run(() -> { for (Bot b : DevMod.BOTS) b.player.connection.handleChunkBatchReceived(new ServerboundChunkBatchReceivedPacket(64)); }); t.ticks(1); }
+        // Visibility is only re-evaluated when somebody changes section.
+        for (int dz : new int[]{-20, 20}) { t.run(() -> { for (Bot b : DevMod.BOTS) b.player.teleportTo(b.player.getX(), b.player.getY(), b.player.getZ() + dz); }); t.ticks(3); }
+    }
+
+    private static List<ClientboundSetEquipmentPacket> equipment(Bot b) {
+        var out = new ArrayList<>(b.received(ClientboundSetEquipmentPacket.class));
+        for (var m : b.received(ClientboundBundlePacket.class)) for (var x : m.subPackets()) if (x instanceof ClientboundSetEquipmentPacket e) out.add(e);
+        return out;
     }
 
     private static FakeRound round(TestCtx t) { FakeRound r = new FakeRound(); t.run(() -> Services.round = r); return r; }
@@ -187,15 +195,15 @@ public final class PlayerTests {
                 t.check(!inv.add(third) && third.getCount() == 1, "full hands refuse");
             });
             t.ticks(3);
-            t.check(t.get(() -> b.received(ClientboundAddEntityPacket.class)).stream().anyMatch(e -> e.getId() == a.player.getId()), "Ben really sees Ada");
+            t.check(t.get(() -> b.received(ClientboundBundlePacket.class)).stream().anyMatch(m -> { for (var x : m.subPackets()) if (x instanceof ClientboundAddEntityPacket e && e.getId() == a.player.getId()) return true; return false; }), "Ben really sees Ada");
             t.run(b::clearInbox);
             // Swap the hidden slot: nobody else may hear of it.
             t.run(() -> a.player.getInventory().setItem(0, new ItemStack(Items.DIAMOND)));
             t.ticks(5);
-            t.check(t.get(() -> b.received(ClientboundSetEquipmentPacket.class)).isEmpty(), "hidden slot never leaves the server");
+            t.check(t.get(() -> equipment(b)).isEmpty(), "hidden slot never leaves the server");
             t.run(() -> a.player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(0)));
             t.ticks(3);
-            t.check(t.get(() -> b.received(ClientboundSetEquipmentPacket.class)).stream().anyMatch(e -> e.getSlots().stream().anyMatch(s -> s.getSecond().is(Items.DIAMOND))), "selected item is public");
+            t.check(t.get(() -> equipment(b)).stream().anyMatch(e -> e.getSlots().stream().anyMatch(s -> s.getSecond().is(Items.DIAMOND))), "selected item is public");
             t.run(() -> {
                 a.player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(5));
                 t.check(a.player.getInventory().selected == 0, "third slot refused");
