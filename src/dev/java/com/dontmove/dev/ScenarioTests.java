@@ -226,6 +226,7 @@ public final class ScenarioTests {
             // The reset works in time slices, so it may still be busy when the lobby opens.
             t.until(100, "dug blocks restored within 5 s of the lobby, round " + i, () -> { for (BlockPos p : dug) if (t.level().getBlockState(p) != original.get(p)) return false; return true; });
             Map<String, Integer> now = entities(t);
+            t.run(() -> list.forEach(Bot::clearInbox)); // recorded packets are ours, not the mod's
             if (i == 2) { base = now; heap = usedHeap(); }
             if (i > 2) t.check(now.equals(base), "same entities after round " + i + ": " + base + " vs " + now);
         }
