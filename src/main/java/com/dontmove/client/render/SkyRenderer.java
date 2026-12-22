@@ -33,11 +33,16 @@ final class SkyRenderer {
 
     static void render(ClientLevel level, float partial, Matrix4f modelView, Camera camera, Matrix4f projection) {
         if (failed || Compat.shaderPack()) return;
+        double seconds = (level.getGameTime() % 1_728_000L + (double) partial) / 20;
+        draw(level, seconds, modelView, camera.getPosition().x, camera.getPosition().y, camera.getPosition().z, projection, Minecraft.getInstance().options.getEffectiveRenderDistance());
+    }
+
+    /** level null draws the whole distant station (offline preview). */
+    static void draw(ClientLevel level, double seconds, Matrix4f modelView, double cx, double cy, double cz, Matrix4f projection, int viewDistance) {
         try (Gl.State s = new Gl.State()) {
             if (warmup < 3) Gl.drain();
             if (sky == null) sky = new Gl.Program("sky.vsh", "sky.fsh", "BAKED");
             bakeStep();
-            double seconds = (level.getGameTime() % 1_728_000L + (double) partial) / 20;
             GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, s.drawFbo());
             GL11C.glViewport(0, 0, s.viewW(), s.viewH());
             GL11C.glEnable(0x884F); // seamless cube filtering
@@ -49,7 +54,7 @@ final class SkyRenderer {
             sky.tex("uCube", GL13C.GL_TEXTURE_CUBE_MAP, cube);
             Gl.fullscreen();
             GL11C.glBindTexture(GL13C.GL_TEXTURE_CUBE_MAP, 0);
-            objects(level, seconds, modelView, camera, projection);
+            objects(level, seconds, modelView, cx, cy, cz, projection, viewDistance);
             if (warmup < 3) { Gl.check("sky"); warmup++; }
         } catch (Throwable t) { failed = true; Gl.disabled("Custom sky", t); }
     }
@@ -79,7 +84,7 @@ final class SkyRenderer {
         if (++facesDone == 6) { readySince = System.nanoTime(); bake.delete(); bake = null; }
     }
 
-    private static void objects(ClientLevel level, double seconds, Matrix4f modelView, Camera camera, Matrix4f projection) {
+    private static void objects(ClientLevel level, double seconds, Matrix4f modelView, double cx, double cy, double cz, Matrix4f projection, int viewDistance) {
         if (trafficFailed) return;
         try {
             if (mesh == null) mesh = new Gl.Program("mesh.vsh", "mesh.fsh");
@@ -87,8 +92,7 @@ final class SkyRenderer {
             farProjection(projection, 1, 8000, FAR).mul(modelView);
             GL11C.glEnable(GL11C.GL_DEPTH_TEST); GL11C.glDepthFunc(GL11C.GL_LEQUAL); GL11C.glDepthMask(true);
             GL11C.glEnable(GL11C.GL_CULL_FACE); GL11C.glCullFace(GL11C.GL_BACK);
-            double cx = camera.getPosition().x, cy = camera.getPosition().y, cz = camera.getPosition().z;
-            mesh.use().set("uFill", .018f, .018f, .032f);
+            mesh.use().set("uSunlit", 1f).set("uFill", .018f, .018f, .032f);
             boolean blending = false;
             for (SpaceTraffic.Body b : bodies) {
                 b.update(seconds);
@@ -102,7 +106,7 @@ final class SkyRenderer {
                 MODELS[b.model].draw();
             }
             GL11C.glDisable(GL11C.GL_BLEND);
-            if (!hullFailed) farStation(level, cx, cy, cz);
+            if (!hullFailed) farStation(level, cx, cy, cz, viewDistance);
             // Only the picture stays: world geometry must always win against the sky.
             GL11C.glClear(GL11C.GL_DEPTH_BUFFER_BIT);
         } catch (Throwable t) {
@@ -112,20 +116,20 @@ final class SkyRenderer {
     }
 
     /** Draws the coarse hull for template chunks the client does not have or does not render. */
-    private static void farStation(ClientLevel level, double cx, double cy, double cz) {
+    private static void farStation(ClientLevel level, double cx, double cy, double cz, int far) {
         if (hull == null) {
             if (hullJob == null) hullJob = CompletableFuture.supplyAsync(() -> Impostor.build(StationTemplate.get()), Util.backgroundExecutor());
             if (!hullJob.isDone()) return;
             try { Impostor.Hull h = hullJob.join(); hull = new Gl.Vbo(h.mesh()); ranges = h.ranges(); hullJob = CompletableFuture.completedFuture(null); }
             catch (Throwable t) { hullFailed = true; Gl.disabled("Distant station", t); return; }
         }
-        int far = Minecraft.getInstance().options.getEffectiveRenderDistance(), px = (int) Math.floor(cx) >> 4, pz = (int) Math.floor(cz) >> 4;
+        int px = (int) Math.floor(cx) >> 4, pz = (int) Math.floor(cz) >> 4;
         boolean ready = false; int first = -1, count = 0;
         for (Impostor.Range r : ranges) {
-            boolean real = Math.abs(r.cx() - px) <= far && Math.abs(r.cz() - pz) <= far && level.getChunkSource().hasChunk(r.cx(), r.cz());
+            boolean real = level != null && Math.abs(r.cx() - px) <= far && Math.abs(r.cz() - pz) <= far && level.getChunkSource().hasChunk(r.cx(), r.cz());
             if (!real && !ready) {
                 ready = true;
-                mesh.set("uMvp", M.set(FAR).translate((float) -cx, (float) -cy, (float) -cz)).set("uRot", R.identity()).set("uBlink", 1f).set("uFade", 1f).set("uFill", .16f, .155f, .19f);
+                mesh.set("uMvp", M.set(FAR).translate((float) -cx, (float) -cy, (float) -cz)).set("uRot", R.identity()).set("uBlink", 1f).set("uFade", 1f).set("uSunlit", .22f).set("uFill", .045f, .048f, .085f);
             }
             if (!real && first + count == r.first() && first >= 0) count += r.count();
             else {

@@ -46,7 +46,7 @@ final class MapRenderer {
         if (mesh == null && !job.isDone()) return false;
         try (Gl.State s = new Gl.State()) {
             if (mesh == null) { MapMesh.Result r = job.join(); mesh = new Gl.Vbo(r.mesh()); faint = r.faint(); job = CompletableFuture.completedFuture(null); }
-            if (surface == null) { surface = new Gl.Program("map.vsh", "map.fsh"); copy = new Gl.Program("full.vsh", "copy.fsh"); }
+            if (surface == null) { surface = new Gl.Program("map.vsh", "map.fsh"); copy = new Gl.Program("full.vsh", "mapcomp.fsh"); }
             float k = Math.min(VisualConfig.get().preset.mapScale, 4096f / Math.max(pw, ph));
             int tw = Math.max(1, Math.round(pw * k)), th = Math.max(1, Math.round(ph * k));
             if (target == null || target.w != tw || target.h != th) { if (target != null) target.delete(); target = null; target = new Gl.Target(tw, th, GL11C.GL_RGBA8, true, true); }
@@ -62,7 +62,7 @@ final class MapRenderer {
             GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, s.drawFbo());
             GL11C.glViewport(px, windowH - py - ph, pw, ph);
             GL11C.glColorMask(true, true, true, false);
-            copy.use().tex("uTex", target.tex);
+            GL11C.glEnable(GL11C.GL_BLEND); copy.use().tex("uTex", target.tex);
             Gl.fullscreen();
             return true;
         } catch (Throwable t) {

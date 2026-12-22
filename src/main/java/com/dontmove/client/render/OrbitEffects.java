@@ -27,8 +27,8 @@ public final class OrbitEffects extends DimensionSpecialEffects {
 
     /** Indigo in unlit corners, warm ivory under lamps, no torch flicker. Never black, so faces and silhouettes stay readable. */
     @Override public void adjustLightmapColors(ClientLevel level, float partial, float skyDarken, float skyLight, float blockLight, int x, int y, Vector3f c) {
-        float b = curve(x / 15f);
-        c.set(.150f + (1.00f - .150f) * b, .158f + (.965f - .158f) * b, .245f + (.905f - .245f) * b);
+        float b = curve(x / 15f), s = curve(y / 15f) * .62f * (1 - b); // sky light, should the dimension carry any, is cool starlight
+        c.set(.150f + (1.00f - .150f) * b + s * .92f, .158f + (.965f - .158f) * b + s * .97f, .245f + (.905f - .245f) * b + s);
     }
 
     /** Lamp falloff: softer than vanilla so large rooms do not pool into spots. */

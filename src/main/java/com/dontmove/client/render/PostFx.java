@@ -128,7 +128,10 @@ public final class PostFx {
             PROJ.screen(SUN_DIR, SUN);
             float sun = SUN.z <= .05f ? 0 : Math.max(0, Math.min(1, (1 - Math.max(Math.abs(SUN.x - .5f), Math.abs(SUN.y - .5f))) / .35f));
             boolean shafts = q.shafts > 0 && sun > 0;
-            if (shafts) { p.shafts.bind(); common(p.program("shafts.fsh", "STEPS " + q.shafts), p, time).tex("uLin", lin).set("uSun", SUN.x, SUN.y, sun * .22f); Gl.fullscreen(); }
+            if (shafts) {
+                p.shafts.bind(); common(p.program("shafts.fsh", "STEPS " + q.shafts), p, time).tex("uLin", lin).set("uSun", SUN.x, SUN.y, sun * .22f); Gl.fullscreen();
+                for (int i = 0; i < 2; i++) { (i == 0 ? p.shaftsB : p.shafts).bind(); p.program("up.fsh").use().tex("uTex", (i == 0 ? p.shafts : p.shaftsB).tex).tex("uBase", p.soft.tex).set("uPx", (i * 3 + 2f) / p.shafts.w, (i * 3 + 2f) / p.shafts.h).set("uMix", 1f); Gl.fullscreen(); }
+            }
 
             p.luma.bind(); common(p.program("luma.fsh"), p, time).tex("uSoft", p.soft.tex); Gl.fullscreen();
             Gl.Target adapt = p.adapt[p.adaptIndex ^= 1], before = p.adapt[p.adaptIndex ^ 1];
@@ -186,7 +189,7 @@ public final class PostFx {
         final VisualConfig.Preset preset;
         final Map<String, Gl.Program> programs;
         final List<Gl.Target> all = new ArrayList<>();
-        final Gl.Target linear, quarter, soft, aoRaw, ao, ssrA, ssrB, shafts, luma, dof, graded;
+        final Gl.Target linear, quarter, soft, aoRaw, ao, ssrA, ssrB, shafts, shaftsB, luma, dof, graded;
         final Gl.Target[] down, up, adapt = new Gl.Target[2];
         int adaptIndex;
         boolean fresh = true;
@@ -199,7 +202,7 @@ public final class PostFx {
                 quarter = target(w / 4, h / 4, GL11C.GL_RGBA8, true); soft = target(w / 16, h / 16, GL11C.GL_RGBA8, true);
                 aoRaw = q.ao > 0 ? target(w / d, h / d, GL30C.GL_R8, true) : null; ao = q.ao > 0 ? target(w / d, h / d, GL30C.GL_R8, true) : null;
                 ssrA = target(w / d, h / d, f, true); ssrB = target(w / d, h / d, f, true);
-                shafts = target(w / 4, h / 4, GL30C.GL_R16F, true);
+                shafts = target(w / 4, h / 4, GL30C.GL_R16F, true); shaftsB = target(w / 4, h / 4, GL30C.GL_R16F, true);
                 luma = target(1, 1, GL30C.GL_R16F, false); adapt[0] = target(1, 1, GL30C.GL_R16F, false); adapt[1] = target(1, 1, GL30C.GL_R16F, false);
                 dof = target(w / 2, h / 2, f, true); graded = target(w, h, GL11C.GL_RGBA8, true);
                 int n = q.bloom;

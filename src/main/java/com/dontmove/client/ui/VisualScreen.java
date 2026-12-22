@@ -19,9 +19,9 @@ public final class VisualScreen extends Screen {
     public VisualScreen(Screen parent) { super(Component.translatable("dontmove.visuals.title")); this.parent = parent; }
 
     @Override protected void init() {
-        pw = Math.min(300, width - 12); ph = Math.min(222, height - 8);
+        pw = Math.min(300, width - 12); ph = Math.min(206, height - 8);
         px = width >= 560 ? Math.max(12, width / 24) : (width - pw) / 2; py = (height - ph) / 2;
-        int gap = 4, x = px + 10, w = pw - 20, half = (w - gap) / 2, bh = 16, step = ph >= 220 ? 20 : 18, y = py + 26;
+        int gap = 4, x = px + 10, w = pw - 20, half = (w - gap) / 2, bh = 16, step = 20, y = py + 26;
         VisualConfig.Preset[] all = VisualConfig.Preset.values(); int q = (w - gap * 3) / 4;
         for (int i = 0; i < all.length; i++) {
             VisualConfig.Preset p = all[i];

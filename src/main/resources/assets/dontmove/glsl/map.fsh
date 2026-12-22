@@ -9,7 +9,7 @@ void main() {
     if (kind < 0.5) {
         vec2 g = abs(fract(pos.xz / 5.0) - 0.5) * 5.0, w = fwidth(pos.xz) * 1.2;
         float line = max(smoothstep(w.x, 0.0, abs(g.x - 2.5)), smoothstep(w.y, 0.0, abs(g.y - 2.5)));
-        a = 0.34 + 0.16 * line; c = mix(c * 0.42, c, 0.25 + 0.4 * line);
+        a = 0.44 + 0.16 * line; c = mix(c * 0.42, c, 0.25 + 0.4 * line);
     } else if (kind < 1.5) { a = 0.46; c *= mix(0.62, 0.95, top); }
     else if (kind < 2.5) { a = mix(0.44, 0.90, top); c = mix(c * 0.62, mix(c, vec3(1.0), 0.42), top); }
     else if (kind < 3.5) { a = 0.16; c = mix(c, vec3(1.0), 0.3); }

@@ -29,7 +29,7 @@ public final class MapHud implements InputContext {
     private boolean open;
     private int idle;
     private final MapView view = new MapView();
-    private int laidW, laidH; private double laidScale;
+    private int laidW, laidH, laidDots; private double laidScale;
     private final List<MapView.Label> labels = new ArrayList<>();
     private final Vector3f a = new Vector3f(), b = new Vector3f();
 
@@ -56,11 +56,17 @@ public final class MapHud implements InputContext {
 
     /** Separated from {@link #render} so the offline preview can drive it. */
     void draw(GuiGraphics g, int gw, int gh, double gs, float partial, LocalPlayer p, int windowH) {
-        if (gw != laidW || gh != laidH || gs != laidScale) { view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; labels.clear(); }
-        if (labels.isEmpty()) { for (Room r : Room.values()) labels.add(new MapView.Label(r, Ui.font().width(r.title))); view.place(labels); labels.sort(Comparator.comparingDouble(l -> -l.depth)); }
+        List<ClientState.TaskView> tasks = ClientState.tasks;
+        int dots = 1; for (ClientState.TaskView t : tasks) dots = dots * 31 + (t.done() ? 0 : Double.hashCode(t.x() * 97 + t.z()));
+        if (gw != laidW || gh != laidH || gs != laidScale || dots != laidDots) {
+            view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; laidDots = dots; labels.clear();
+            for (Room r : Room.values()) labels.add(new MapView.Label(r, Ui.font().width(r.title)));
+            List<float[]> pins = new ArrayList<>(); float s = pinScale();
+            for (ClientState.TaskView t : tasks) if (!t.done()) { view.project((float) t.x(), (float) t.y(), (float) t.z(), a); pins.add(new float[]{a.x, a.y - 7.5f * s, 11 * s, 17 * s}); }
+            view.place(labels, pins); labels.sort(Comparator.comparingDouble(l -> -l.depth));
+        }
         float time = (System.nanoTime() / 1_000_000 % 600_000) / 1000f;
 
-        Ui.veil(g, view.x, view.y, view.w, view.h, .20f);
         g.flush();
         boolean model = MapRenderer.draw((int) (view.x * gs), (int) (view.y * gs), (int) (view.w * gs), (int) (view.h * gs), windowH, view.matrix, time);
         if (!model && MapRenderer.flat()) flat(g);
@@ -69,7 +75,6 @@ public final class MapHud implements InputContext {
         if (p != null) { px = Mth.lerp(partial, p.xo, p.getX()); py = Mth.lerp(partial, p.yo, p.getY()); pz = Mth.lerp(partial, p.zo, p.getZ()); yaw = p.getViewYRot(partial); here = Room.at(px, pz); }
 
         for (MapView.Label l : labels) label(g, l, l.room == here);
-        List<ClientState.TaskView> tasks = ClientState.tasks;
         for (int i = 0; i < tasks.size(); i++) if (!tasks.get(i).done()) taskDot(g, tasks.get(i), i + 1, time);
         if (here != null) self(g, px, Mth.clamp(py, 60, 84), pz, yaw, time);
 
@@ -86,10 +91,12 @@ public final class MapHud implements InputContext {
         Ui.scaled(g, l.room.title, l.cx, y + 1.5f * l.scale + .5f, l.scale, .5f, here ? 0xFFFFFFFF : c, false);
     }
 
+    private float pinScale() { return Math.max(.75f, view.textScale) * 1.05f; }
+
     /** Red numbered disc on a stem that touches the exact spot; the number matches the checklist. */
     private void taskDot(GuiGraphics g, ClientState.TaskView t, int number, float time) {
         view.project((float) t.x(), (float) t.y(), (float) t.z(), a);
-        float s = Math.max(.75f, view.textScale) * 1.05f, lift = 11 * s, r = 4.5f * s;
+        float s = pinScale(), lift = 11 * s, r = 4.5f * s;
         float pulse = .5f + .5f * Mth.sin(time * 3.2f + number);
         rect(g, a.x - .5f * s, a.y - lift + r, a.x + .5f * s, a.y, Ui.alpha(Ui.RED, .9f));
         rect(g, a.x - 1.5f * s, a.y - .75f * s, a.x + 1.5f * s, a.y + .75f * s, Ui.RED);
@@ -142,6 +149,7 @@ public final class MapHud implements InputContext {
             if (t.done()) Ui.icon(g, Ui.Icon.CHECK, x + pad, ty, s, Ui.GREEN);
             else { Ui.icon(g, Ui.Icon.DOT, x + pad, ty, s, Ui.RED); String num = Integer.toString(i + 1); float ns = s * (num.length() > 1 ? .6f : .75f); Ui.scaled(g, num, x + pad + 4.5f * s + ns * .5f, ty + 4.5f * s - 3.6f * ns, ns, .5f, 0xFFFFFFFF, false); }
             int tx = x + pad + Math.round(13 * s), room = w - pad - (tx - x); float ts = tall && row >= 18 ? 1 : s * .8f;
+            ts = Math.max(ts * .7f, Math.min(ts, room / (float) Math.max(1, Ui.font().width(t.title())))); // shrink a little before cutting
             String title = Ui.fit(t.title(), (int) (room / ts));
             Ui.scaled(g, title, tx, ty + (tall ? 0 : 1), ts, 0, ink, false);
             if (t.done()) rect(g, tx, ty + 4 * ts, tx + Ui.width(title, ts), ty + 4 * ts + .6f, 0xB08FB8A2);

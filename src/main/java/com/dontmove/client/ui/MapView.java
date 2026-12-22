@@ -61,8 +61,8 @@ public final class MapView {
         public Label(Room r, float width) { room = r; w = width; h = 9; }
     }
 
-    /** Positions labels at room centres, sizes them by depth, then separates overlaps and keeps them inside the map. */
-    public void place(List<Label> labels) {
+    /** Positions labels at room centres, sizes them by depth, then separates overlaps with each other and with task pins. */
+    public void place(List<Label> labels, List<float[]> fixed) {
         Vector3f v = new Vector3f(); float near = Float.MAX_VALUE, far = 0;
         for (Label l : labels) {
             boolean hub = l.room == Room.ATRIUM;
@@ -81,6 +81,13 @@ public final class MapView {
                 if (ox <= 0 || oy <= 0) continue;
                 moved = true;
                 if (oy <= ox) { float s = a.cy <= b.cy ? .5f : -.5f; a.cy -= s * oy; b.cy += s * oy; } else { float s = a.cx <= b.cx ? .5f : -.5f; a.cx -= s * ox; b.cx += s * ox; }
+            }
+            // Task pins (centre x, centre y, width, height) stay put, names step aside.
+            for (Label l : labels) for (float[] f : fixed) {
+                float ox = (l.w + f[2]) / 2 + 1 - Math.abs(l.cx - f[0]), oy = (l.h + f[3]) / 2 + 1 - Math.abs(l.cy - f[1]);
+                if (ox <= 0 || oy <= 0) continue;
+                moved = true;
+                if (oy <= ox) l.cy += (l.cy < f[1] ? -1 : 1) * oy * .7f; else l.cx += (l.cx < f[0] ? -1 : 1) * ox * .7f;
             }
             for (Label l : labels) {
                 l.cx = Math.max(x + l.w / 2, Math.min(x + w - l.w / 2, l.cx)); l.cy = Math.max(y + l.h / 2, Math.min(y + h - l.h / 2, l.cy));

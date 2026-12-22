@@ -84,6 +84,8 @@ def post(main, P, V, preset='high', focus=None, time=3.0, hand=True, scale=None)
         sx, sy = s[0] / -s[2] * P[0, 0] * .5 + .5, s[1] / -s[2] * P[1, 1] * .5 + .5; m = max(abs(sx - .5), abs(sy - .5)); vis = max(0, min(1, (1.0 - m) / .35))
     shT = T(W // 4, H // 4, 1); on = sh and vis > 0
     if on: run(prog('shafts.fsh', ['STEPS %d' % sh]), shT, {'uLin': lin.t}, uSun=(sx, sy, vis * .22), **com)
+    if on:
+        for i in range(2): x = T(W // 4, H // 4, 1); run(prog('up.fsh'), x, {'uTex': shT.t, 'uBase': soft.t}, uPx=((i * 3 + 2) / (W // 4), (i * 3 + 2) / (H // 4)), uMix=1.0); shT = x
     l0 = T(1, 1, 1); run(prog('luma.fsh'), l0, {'uSoft': soft.t}, **com); ad = T(1, 1, 1); run(prog('adapt.fsh'), ad, {'uNow': l0.t, 'uPrev': l0.t}, uRate=1.0)
     d = T(W // 2, H // 2); F = focus or (1, 1, 0)
     if focus: run(prog('dof.fsh', ['TAPS %d' % max(dof, 10)]), d, {'uLin': lin.t, 'uColor': main.t}, uFocus=F, **com)

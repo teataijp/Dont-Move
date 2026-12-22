@@ -51,7 +51,7 @@ public class UiButton extends Button {
             frame(g, getX(), getY(), width, height, false, isHoveredOrFocused(), active);
             int k = (int) Math.round(value * (width - 8));
             g.fill(getX() + 1, getY() + height - 4, getX() + 1 + k, getY() + height - 1, 0xC03F9CB0);
-            g.fill(getX() + 1 + k, getY() + 1, getX() + 7 + k, getY() + height - 1, isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF9FDCE6);
+            g.fill(getX() + 2 + k, getY() + 1, getX() + 5 + k, getY() + height - 1, isHoveredOrFocused() ? 0xFFFFFFFF : 0xC05FC4D6);
             Ui.scaled(g, Ui.fit(getMessage().getString(), width - 6), getX() + width / 2f, getY() + (height - 8) / 2f, 1, .5f, 0xFFF4F9FF, true);
         }
     }
