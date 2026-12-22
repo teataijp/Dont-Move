@@ -39,7 +39,7 @@ public final class Audit {
         }
         need(rooms.size() == 13, "rooms reached " + rooms); need(balcony, "balcony unreachable"); need(d.layout == Layout.WHEEL || low.size() >= 5, "underdeck reached only below " + low); need(high == 0, "walkable above the ducts: " + high);
         info.add("walkable nodes " + all.size() + " per room " + area);
-        doors(); ducts(); anchors(all); pad(); hazards();
+        doors(); ducts(); anchors(all); pad(); hazards(); if (d.layout != Layout.WHEEL) airtight();
         return this;
     }
 
@@ -54,6 +54,25 @@ public final class Audit {
             need(w.flood(List.of(n[0]), a).contains(n[1]) && w.flood(List.of(n[1]), a).contains(n[0]), "blocked " + o);
         }
     }
+    /** Air inside the hull never touches space, whether or not anyone could squeeze through. */
+    private void airtight() {
+        Deck.Mark s = d.spawns.get(0); java.util.Map<Long, Long> from = new HashMap<>(); java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        int[] a = {fl(s.x()), Deck.F + 1, fl(s.z())}; from.put(Deck.key(a[0], a[1], a[2]), 0L); q.add(a);
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            if (d.layout.away(c[0] + .5, c[2] + .5) > 6 || c[1] <= Deck.Y0 || c[1] >= Deck.Y0 + Deck.H - 1) {
+                StringBuilder path = new StringBuilder(); long k = Deck.key(c[0], c[1], c[2]);
+                for (int i = 0; i < 60 && k != 0; i++, k = from.get(k)) path.append(' ').append((int) (k << 4 >> 44)).append(',').append(k & 0xFFF).append(',').append((int) (k << 32 >> 44));
+                bad.add("hull open to space:" + path); return;
+            }
+            for (int i = 0; i < 6; i++) {
+                int x = c[0] + (i == 0 ? 1 : i == 1 ? -1 : 0), y = c[1] + (i == 2 ? 1 : i == 3 ? -1 : 0), z = c[2] + (i == 4 ? 1 : i == 5 ? -1 : 0); long k = Deck.key(x, y, z);
+                if (from.containsKey(k) || solid.boxes(x, y, z).length > 0) continue; from.put(k, Deck.key(c[0], c[1], c[2])); q.add(new int[]{x, y, z});
+            }
+        }
+        info.add("airtight, " + from.size() + " cells of air");
+    }
+
     /** First map: every department reaches both neighbours without the atrium, and the promenade without its neighbours. */
     private void wheelDoors() {
         for (int i = 0; i < 12; i++) {

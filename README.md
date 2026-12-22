@@ -9,7 +9,7 @@ Citizens finish every shared job or eliminate every alien. Aliens look like ever
 | Mod | Version |
 |---|---|
 | Minecraft / NeoForge | 1.21.1 / 21.1.209 or newer (tested on 21.1.268) |
-| `dontmove-neoforge-1.21.1-1.1.0.jar` | this repository |
+| `dontmove-neoforge-1.21.1-1.2.0.jar` | this repository |
 | Stalker | 1.0.0, the build in `docs/design/Build-inputs.txt` |
 | Ragdollified | 1.2.2 |
 | Zarith | 0.4.0 |

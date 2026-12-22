@@ -113,7 +113,7 @@ public final class StationTests {
         t.log("first slice " + worst[0] / 1000 + " us, complete after " + ticks + " ticks"); t.check(ticks < 200, "restored");
         t.run(() -> { long a = System.nanoTime(); Services.station.reset(t.level()); t.log("clean pass slice " + (System.nanoTime() - a) / 1000 + " us"); });
         t.until(60, "crane present once", () -> t.level().getEntities(StationModule.CRANE.get(), e -> true).size() == 1);
-        t.check(t.get(() -> t.level().getBlockEntity(new BlockPos(0, 73, 0)) instanceof StationBlockEntity), "machine hosts restored");
+        t.check(t.get(() -> { StationTemplate w = StationTemplate.get(); for (long k : w.chunkKeys()) { BlockState[] c = w.chunk(ChunkPos.getX(k), ChunkPos.getZ(k)); int bx = ChunkPos.getX(k) << 4, bz = ChunkPos.getZ(k) << 4; for (int i = 0; i < c.length; i++) if (c[i] != null && c[i].hasBlockEntity() && t.level().getBlockEntity(new BlockPos(bx + (i & 15), i >> 8, bz + (i >> 4 & 15))) == null) return false; } return true; }), "machine hosts restored");
     }
 
     /** Swaps in a round that is always live and records hazard effects. Returns the undo. */

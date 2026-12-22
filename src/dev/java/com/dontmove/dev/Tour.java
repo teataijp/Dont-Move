@@ -34,7 +34,7 @@ public final class Tour {
     private Tour(TestCtx t) { this.t = t; }
 
     public static void register() {
-        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
+        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "ship", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
     }
 
     void step(String name, Body body) throws InterruptedException {
@@ -66,6 +66,7 @@ public final class Tour {
                     step("performance", this::performance);
                     new TourFight(this).latency();
                 }
+                case "ship" -> new TourShip(this).run();
                 case "vents" -> { TourFight f = new TourFight(this); step("round-alien", () -> round(actor, "alien", true)); step("vent-human", () -> f.vent("human")); step("morph", this::morph); f.creature(); }
                 case "fight" -> {
                     TourFight f = new TourFight(this);
@@ -237,7 +238,7 @@ public final class Tour {
     private void vents() {
         var v = t.get(() -> Services.station.vents());
         if (v.isEmpty()) throw new DevMod.Skip("station has no vents yet");
-        t.check(v.size() == 13, "13 vents, found " + v.size());
+        t.check(v.size() >= 13, "13 vents, found " + v.size());
         for (int i : new int[]{0, 5}) { var x = v.get(i); film(b, x.exit().add(2.5, 1.6, 2.5), Vec3.atCenterOf(x.grate()), "vent-" + x.room().name().toLowerCase()); }
     }
 

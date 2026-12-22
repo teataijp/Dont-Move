@@ -46,6 +46,7 @@ public final class DevMod {
         String filter = System.getProperty("dontmove.test", "");
         if (filter.isEmpty() || filter.equals("none")) return;
         Thread t = new Thread(() -> {
+            if (Integer.getInteger("dontmove.map", 0) > 0) try { TestCtx c = new TestCtx(server, "map"); StationTests.use(c, com.dontmove.core.Layout.get(Integer.getInteger("dontmove.map"))); } catch (Throwable e) { DontMove.LOG.error("[DMTEST] map", e); }
             int pass = 0, skipped = 0; List<String> failed = new ArrayList<>();
             for (var e : TESTS.entrySet()) {
                 boolean match = filter.equals("all") && !MANUAL.contains(e.getKey());

@@ -317,10 +317,19 @@ final class JobsB {
                 Vec3 q = spot(at, i, n);
                 at.add(q);
                 dirt[i] = DIRT;
-                Fix f = new Fix(this, Kind.PATCH, i, q, r.nextInt(360));
+                Fix f = new Fix(this, Kind.PATCH, i, q, side(q));
                 f.put("k", i < 3 ? i : r.nextInt(3)).put("d", DIRT);
                 fixes.add(f);
             }
+        }
+        /** Turned so that somebody can stand in front of it. */
+        private int side(Vec3 q) {
+            int from = r.nextInt(360);
+            for (int k = 0; k < 24; k++) {
+                double a = Math.toRadians(from + k * 15), x = q.x - Math.sin(a) * 1.3, z = q.z + Math.cos(a) * 1.3;
+                if (m.clear(new AABB(x - 0.45, q.y + 0.05, z - 0.45, x + 0.45, q.y + 1.9, z + 0.45))) return (from + k * 15) % 360;
+            }
+            return from;
         }
         /** Open floor in the same room, in plain view of the stand and clear of machinery and other patches. */
         private Vec3 spot(List<Vec3> others, int i, int n) {
@@ -332,7 +341,7 @@ final class JobsB {
                 for (Vec3 o : m.occupied()) free &= Math.hypot(o.x - q.x, o.z - q.z) > 2.2;
                 for (var o : Services.station.taskAnchors()) free &= o.room() != room || Math.hypot(o.pos().x - q.x, o.pos().z - q.z) > 1.6;
                 if (!free) continue;
-                AABB body = new AABB(q.x - 0.6, q.y + 0.05, q.z - 0.6, q.x + 0.6, q.y + 1.9, q.z + 0.6), under = new AABB(q.x - 0.6, q.y - 0.3, q.z - 0.6, q.x + 0.6, q.y - 0.05, q.z + 0.6);
+                AABB body = new AABB(q.x - 0.72, q.y + 0.05, q.z - 0.72, q.x + 0.72, q.y + 1.9, q.z + 0.72), under = new AABB(q.x - 0.72, q.y - 0.3, q.z - 0.72, q.x + 0.72, q.y - 0.05, q.z + 0.72);
                 if (!m.clear(body) || !m.floor(under) || !m.open(stand.pos.add(0, 1.2, 0), q.add(0, 0.6, 0))) continue;
                 return q;
             }

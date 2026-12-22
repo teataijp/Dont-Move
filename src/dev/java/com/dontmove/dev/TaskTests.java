@@ -795,6 +795,7 @@ public final class TaskTests {
                     var f = s.job(14).fixes;
                     if (f.size() != 10) throw new AssertionError("patches " + f.size());
                     for (Fix q : f) if (q.kind == Kind.PATCH && (Room.at(q.pos.x, q.pos.z) != room || q.pos.distanceTo(f.get(0).pos) > 9)) throw new AssertionError(room + " patch outside " + q.pos);
+                    for (Fix q : f) if (q.kind == Kind.PATCH && !t.level().noBlockCollision(null, new net.minecraft.world.phys.AABB(q.pos.x - .7, q.pos.y + .05, q.pos.z - .7, q.pos.x + .7, q.pos.y + 1.8, q.pos.z + .7))) throw new AssertionError(room + " patch without room " + q.pos);
                 });
             }
         }
