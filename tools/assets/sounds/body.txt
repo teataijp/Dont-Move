@@ -1,0 +1,4 @@
+body.thud | limp body landing softly on station flooring, cloth and a dull bump | 0.4 | 4
+body.impact | heavy full-speed body slam into metal or wall, deep hit with a short panel rattle, no gore | 0.8 | 4
+body.scrape | suit fabric sliding across a smooth floor | 0.5 | 3
+body.getup | quick shuffle of clothing and boots as a person pushes up onto their feet | 0.7 | 2

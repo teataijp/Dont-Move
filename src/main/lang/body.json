@@ -1,0 +1,6 @@
+{
+ "hud.dontmove.body.stunned": "Stunned",
+ "hud.dontmove.body.queued": "Getting up when you land",
+ "hud.dontmove.body.blocked": "No room to stand here",
+ "hud.dontmove.body.get_up": "Get up"
+}
