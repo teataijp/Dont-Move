@@ -66,7 +66,7 @@ public final class Tour {
                     step("performance", this::performance);
                     new TourFight(this).latency();
                 }
-                case "vents" -> { TourFight f = new TourFight(this); step("round-alien", () -> round(actor, "alien", true)); step("vent-human", () -> f.vent("human")); f.creature(); }
+                case "vents" -> { TourFight f = new TourFight(this); step("round-alien", () -> round(actor, "alien", true)); step("vent-human", () -> f.vent("human")); step("morph", this::morph); f.creature(); }
                 case "fight" -> {
                     TourFight f = new TourFight(this);
                     step("round-alien", () -> round(actor, "alien", true));

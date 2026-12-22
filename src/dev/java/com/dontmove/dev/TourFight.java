@@ -184,7 +184,7 @@ final class TourFight {
         StationService.Vent v = t.get(() -> Services.station.vents().get(0));
         Vec3 g = Vec3.atCenterOf(v.grate()), way = new Vec3(g.x, 0, g.z).normalize();
         o.place(a.player, v.exit(), g); t.ticks(14);
-        Vec3 look = v.exit().add(0, 6.2, 0), side = t.get(() -> o.viewpoint(v.exit().add(0, 2.4, 0), 6)), eye = new Vec3(side.x, 67.4, side.z);
+        Vec3 look = v.exit().add(0, 6.2, 0), side = t.get(() -> o.viewpoint(v.exit().add(0, 2.4, 0), 4.5)), eye = new Vec3(side.x, 67.4, side.z);
         b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 8000);
         o.shot(a, "vent-" + form + "-prompt");
         o.pace(4); var film = b.go("burst", "vent-" + form + "-enter", "3,5,7,9,11,13,15,17,19,21,23,26");

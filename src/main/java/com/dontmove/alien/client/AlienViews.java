@@ -35,7 +35,8 @@ public final class AlienViews {
     private AlienViews() {}
 
     public static @Nullable AlienView get(UUID id) { return VIEWS.get(id); }
-    public static boolean passing(UUID id) { AlienView v = VIEWS.get(id); return v != null && v.passage() != null; }
+    /** Swimming tilt of a human figure: 0 on its way through a grate, 1 in a duct, -1 everywhere else. */
+    public static float lying(UUID id) { AlienView v = VIEWS.get(id); return v == null || v.creature() ? -1 : v.passage() != null ? 0 : v.vent ? 1 : -1; }
     static AlienView of(UUID id) { return VIEWS.computeIfAbsent(id, AlienView::new); }
     static @Nullable AlienView me() { LocalPlayer p = Minecraft.getInstance().player; return p == null ? null : VIEWS.get(p.getUUID()); }
     static boolean local(UUID id) { LocalPlayer p = Minecraft.getInstance().player; return p != null && p.getUUID().equals(id); }
