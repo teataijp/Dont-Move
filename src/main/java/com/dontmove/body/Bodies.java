@@ -52,7 +52,7 @@ final class Bodies implements BodyService, Core.Hooks {
 
     void onCollapse(ServerPlayer p, BodyNet.Collapse c) {
         if (c.round() != Services.round.roundId() || bodies.containsKey(p.getUUID())) return;
-        start(p, RagdollCause.VOLUNTARY, motion(p).bounded(c.vel()), 0, null, 0);
+        start(p, RagdollCause.VOLUNTARY, motion(p).bounded(c.vel(), p.position(), !p.level().noCollision(p, p.getBoundingBox().expandTowards(0, -0.1, 0))), 0, null, 0);
     }
 
     void onRecover(ServerPlayer p, BodyNet.Recover r) {
@@ -132,7 +132,7 @@ final class Bodies implements BodyService, Core.Hooks {
         for (ServerPlayer p : level.players()) {
             if (bodies.containsKey(p.getUUID())) continue;
             Motion m = motion(p);
-            m.sample(p);
+            m.sample(p.position());
             falling(p, m);
         }
         if (bodies.isEmpty()) return;

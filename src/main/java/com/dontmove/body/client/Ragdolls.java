@@ -74,9 +74,12 @@ public final class Ragdolls {
     }
 
     static void steer(Limp l, boolean seen) {
-        TARGETS.put(l.entity, new Steering.Target(l.prev, l.pos, l.grounded, l.asleep, l.serial));
+        TARGETS.put(l.entity, new Steering.Target(l.prev, l.pos, l.grounded, l.asleep, l.calm, l.serial));
         if (seen) UNSEEN.remove(l.entity); else UNSEEN.add(l.entity);
     }
+
+    /** Hides or shows one body for this viewer at once, from the render thread. */
+    static void veil(int entity, boolean hidden) { if (hidden) UNSEEN.add(entity); else UNSEEN.remove(entity); }
 
     public static boolean driven(int entity) { return TARGETS.containsKey(entity); }
     public static boolean unseen(int entity) { return !UNSEEN.isEmpty() && UNSEEN.contains(entity); }

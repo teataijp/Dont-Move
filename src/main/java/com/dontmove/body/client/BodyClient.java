@@ -193,7 +193,7 @@ public final class BodyClient {
             else if (body && !l.physics) { l.physics = true; if (l.cause == RagdollCause.TASER) Ragdolls.spasm(l.entity, l.lock); }
             else if (!body) { l.physics = false; l.asked = -100; } // removed by somebody else: make a new one
             boolean seen = articulated(p);
-            Ragdolls.steer(l, seen);
+            Ragdolls.steer(l, seen && !(p == mc.player && BodyCamera.inside()));
             body &= seen;
         }
         if (body != l.hidden) { Ragdolls.hide(l.entity, body); l.hidden = body; }
@@ -208,7 +208,7 @@ public final class BodyClient {
         Vec3 eye = e.getCamera().getPosition();
         for (Limp l : LIMP.values()) {
             AbstractClientPlayer p = l.hidden ? player(l) : null;
-            if (p == null) continue;
+            if (p == null || p == mc.player && BodyCamera.inside()) continue;
             ItemStack stack = p.getMainHandItem();
             boolean left = p.getMainArm() == HumanoidArm.LEFT;
             Ragdolls.Hand h = stack.isEmpty() ? null : Ragdolls.hand(l.entity, left);

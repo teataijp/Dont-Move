@@ -10,15 +10,22 @@ import net.minecraft.world.phys.Vec3;
 
 /** Third-person view of your own limp body. It follows the pelvis, never its rotation, and glides back into the eyes. */
 public final class BodyCamera {
-    private static final double DISTANCE = 3.1, IN = 0.28, OUT = 0.38;
-    private static double mix, reach = 0.5;
+    private static final double DISTANCE = 3.1, START = 1.6, CLOSE = 0.9, OUT = 0.38;
+    /** Other places to look from when a wall, floor or ceiling is right behind: turned aside and tilted down, nearest first. */
+    private static final float[][] ASIDE = {{0, 20}, {40, 15}, {-40, 15}, {0, 50}, {85, 20}, {-85, 20}, {60, 50}, {-60, 50}, {0, 80}, {135, 25}, {-135, 25}, {180, 25}};
+    private static double mix, reach = START;
+    private static float turn, tilt;
+    private static boolean inside;
     private static long clock;
     private static Vec3 focus, orbit;
 
     public record View(Vec3 pos, float yaw, float pitch, boolean detached) {}
     private BodyCamera() {}
 
-    static void reset() { mix = 0; reach = 0.5; focus = orbit = null; }
+    static void reset() { mix = 0; reach = START; turn = tilt = 0; inside = false; focus = orbit = null; }
+
+    /** So cramped that the view is within the body: it must not be drawn for its owner. */
+    static boolean inside() { return inside; }
 
     /** Null when the ordinary camera should be left alone. */
     public static View frame(Camera camera, float partial) {
@@ -33,13 +40,27 @@ public final class BodyCamera {
         Vec3 eye = camera.getPosition();
         float yaw = me.getViewYRot(partial), pitch = me.getViewXRot(partial);
         if (l != null) {
-            Vec3 want = l.at(partial).add(0, 0.4, 0);
-            focus = focus == null || focus.distanceToSqr(want) > 16 ? want : focus.lerp(want, 1 - Math.exp(-dt * 13));
-            double open = clear(me, focus, Vec3.directionFromRotation(pitch, yaw).scale(-DISTANCE));
-            reach = open < reach ? open : reach + (open - reach) * (1 - Math.exp(-dt * 6));
-            orbit = focus.subtract(Vec3.directionFromRotation(pitch, yaw).scale(reach));
-            mix = Math.min(1, mix + dt / IN);
+            Vec3 hips = l.at(partial), want = hips.add(0, Math.max(0, clear(me, hips, new Vec3(0, 0.5, 0)) - 0.1), 0);
+            boolean cut = focus == null || focus.distanceToSqr(want) > 16;
+            focus = cut ? want : focus.lerp(want, 1 - Math.exp(-dt * 13));
+            float aside = 0, down = 0;
+            double open = clear(me, focus, back(pitch, yaw));
+            for (int i = 0; i < ASIDE.length && open < START; i++) {
+                float p = Math.max(pitch, ASIDE[i][1]);
+                double o = clear(me, focus, back(p, yaw + ASIDE[i][0]));
+                if (o > open + 0.2) { open = o; aside = ASIDE[i][0]; down = p - pitch; }
+            }
+            float ease = cut ? 1 : (float) (1 - Math.exp(-dt * 7));
+            turn += Mth.wrapDegrees(aside - turn) * ease; tilt += (down - tilt) * ease;
+            pitch += tilt; yaw += turn;
+            open = clear(me, focus, back(pitch, yaw)); // the direction really used, part way through a turn
+            reach = open < reach ? open : reach + (open - reach) * (1 - Math.exp(-dt * 5));
+            orbit = focus.add(back(pitch, yaw).scale(reach / DISTANCE));
+            inside = reach < CLOSE;
+            Ragdolls.veil(l.entity, inside);
+            mix = 1; // a clean cut to behind the head, then it draws back: gliding out of the eyes would pass through the skull
         } else {
+            inside = false;
             mix = Math.max(0, mix - dt / OUT);
             if (mix <= 0 || orbit == null || orbit.distanceToSqr(eye) > 64) { reset(); return null; }
         }
@@ -48,8 +69,10 @@ public final class BodyCamera {
             double full = pos.distanceTo(eye);
             if (full > 1e-3) pos = eye.add(pos.subtract(eye).scale(clear(me, eye, pos.subtract(eye)) / full));
         }
-        return new View(pos, yaw, pitch, pos.distanceToSqr(eye) > 0.7 * 0.7 || l != null && mix > 0.5);
+        return new View(pos, yaw, pitch, l != null ? !inside : pos.distanceToSqr(eye) > CLOSE * CLOSE);
     }
+
+    private static Vec3 back(float pitch, float yaw) { return Vec3.directionFromRotation(pitch, yaw).scale(-DISTANCE); }
 
     /** Open distance along a ray, tested at the corners of the near plane so walls never slice the view. */
     private static double clear(LocalPlayer me, Vec3 from, Vec3 ray) {
