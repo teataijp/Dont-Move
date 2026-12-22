@@ -71,7 +71,7 @@ public class Preview {
             room.use().set("uInv", new Matrix4f(proj).mul(mv).invert()).set("uVp", vp).set("uCam", cam.x, cam.y, cam.z).set("uKind", kind); Gl.fullscreen();
         }
         if (!post) return;
-        Object ev = U.allocateInstance(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); put(ev, "projectionMatrix", proj); put(ev, "modelViewMatrix", mv);
+        Object ev = U.allocateInstance(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); put(ev, "projectionMatrix", proj); put(ev, "modelViewMatrix", mv); put(ev, "camera", eye());
         Method cap = PostFx.class.getDeclaredMethod("captureDepth", net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); cap.setAccessible(true); cap.invoke(null, ev);
         GL11C.glDepthMask(true); GL11C.glClear(0x100);
         if (hand) try (Gl.State s = new Gl.State()) {
@@ -84,6 +84,9 @@ public class Preview {
         if (PostFx.unavailable()) throw new IllegalStateException("post chain failed");
     }
     static Gl.Program room, lit; static Gl.Vbo cube;
+    static Object eye() throws Exception { Object c = U.allocateInstance(net.minecraft.client.Camera.class); put(c, "position", new net.minecraft.world.phys.Vec3(cam.x, cam.y, cam.z)); return c; }
+    static Object dyn(String m, Class<?>[] t, Object... a) throws Exception { Method x = Dynamics.class.getDeclaredMethod(m, t); x.setAccessible(true); return x.invoke(null, a); }
+    static void shade(double x, double y, double z, float ax, float az, float w) throws Exception { dyn("add", new Class<?>[]{double.class, double.class, double.class, float.class, float.class, float.class, float.class}, x, y, z, ax, az, w, 1f); }
 
     static void mockDeck(Canvas c) { // stands in for the station module's rooms: hull, radial walls with arches, furniture, balcony
         var wall = Blocks.WHITE_CONCRETE.defaultBlockState(); var glass = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(); var lamp = Blocks.SEA_LANTERN.defaultBlockState();
@@ -119,12 +122,23 @@ public class Preview {
         VisualConfig cfg = VisualConfig.get();
         for (int i = 0; i < 9; i++) frame(180, 4, 0, true, true, 30); Thread.sleep(700);
         if (all || modes.contains("post")) for (VisualConfig.Preset p : VisualConfig.Preset.values()) { cfg.preset = p; PostFx.reload(); for (int i = 0; i < 9; i++) frame(180, 4, 0, true, true, 30); Thread.sleep(650); long t0 = System.nanoTime(); for (int i = 0; i < 8; i++) { frame(180, 4, 0, true, true, 30); GL11C.glFinish(); } System.out.println(p + " " + (System.nanoTime() - t0) / 8_000_000 + " ms per 720p frame on llvmpipe"); save(grab(), "java_post_" + p.name().toLowerCase()); }
-        if (all || modes.contains("perf")) for (VisualConfig.Preset p : VisualConfig.Preset.values()) { cfg.preset = p; PostFx.reload(); for (int i = 0; i < 9; i++) frame(180, 4, 0, true, false, 30); Method cap = PostFx.class.getDeclaredMethod("captureDepth", net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); cap.setAccessible(true); Object ev = U.allocateInstance(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); put(ev, "projectionMatrix", proj); put(ev, "modelViewMatrix", mv); GL11C.glFinish(); long t0 = System.nanoTime(); for (int i = 0; i < 6; i++) { cap.invoke(null, ev); PostFx.afterWorld(); GL11C.glFinish(); } long t1 = System.nanoTime(); for (int i = 0; i < 6; i++) { frame(180, 4, -1, false, false, 30); GL11C.glFinish(); } System.out.println("PERF " + p + " post " + (t1 - t0) / 6_000_000 + " ms, sky " + (System.nanoTime() - t1) / 6_000_000 + " ms (software GL, 720p)"); }
+        if (all || modes.contains("perf")) for (VisualConfig.Preset p : VisualConfig.Preset.values()) { cfg.preset = p; PostFx.reload(); for (int i = 0; i < 9; i++) frame(180, 4, 0, true, false, 30); Method cap = PostFx.class.getDeclaredMethod("captureDepth", net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); cap.setAccessible(true); Object ev = U.allocateInstance(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class); put(ev, "projectionMatrix", proj); put(ev, "modelViewMatrix", mv); put(ev, "camera", eye()); GL11C.glFinish(); long t0 = System.nanoTime(); for (int i = 0; i < 6; i++) { cap.invoke(null, ev); PostFx.afterWorld(); GL11C.glFinish(); } long t1 = System.nanoTime(); for (int i = 0; i < 6; i++) { frame(180, 4, -1, false, false, 30); GL11C.glFinish(); } System.out.println("PERF " + p + " post " + (t1 - t0) / 6_000_000 + " ms, sky " + (System.nanoTime() - t1) / 6_000_000 + " ms (software GL, 720p)"); }
         cfg.preset = VisualConfig.Preset.HIGH; PostFx.reload();
         if (all || modes.contains("sky")) { // what the shuttle lounge sees, with the far half of Asterion as impostor
             for (int i = 0; i < 8; i++) { frame(0, 6, -1, false, false, 40); Thread.sleep(150); }
             cam = new Vector3f(0, 95, -112); frame(0, 8, -1, true, false, 62); save(grab(), "java_shuttle_view"); frame(12, -6, -1, true, false, 118); save(grab(), "java_space_traffic");
             cam = new Vector3f(0, 65.62f, 12);
+        }
+        if (all || modes.contains("dynamics")) { // shadows under the figure, in the air and stretched; then a shot and an arc
+            shade(4, 64, -2.95, .4f, 0, .4f); shade(1.6, 64, 7.6, .4f, 0, .4f); shade(-.2, 64, 7, .55f, -.55f, .4f); shade(-1.6, 65, 7.4, .4f, 0, .4f); shade(-2.6, 64, 8.6, .12f, 0, .12f); shade(-1, 65, -9.6, .4f, 0, .4f);
+            frame(180, 22, 0, true, true, 30); frame(180, 22, 0, true, true, 30); save(grab(), "java_shadows");
+            Dynamics.light(new net.minecraft.world.phys.Vec3(1.5, 65.6, 8), 0xFFC271, 11, 1.5f, 30); Dynamics.light(new net.minecraft.world.phys.Vec3(-7, 65, 3.6), 0x6FD8FF, 5, .9f, 30);
+            frame(180, 22, 0, true, true, 30); frame(180, 22, 0, true, true, 30); save(grab(), "java_lights");
+            for (int round = 0; round < 2; round++) for (int n : new int[]{0, 5, 24}) { // cost of the extra terms on top of the whole frame
+                dyn("clear", new Class<?>[0]); for (int i = 0; i < n; i++) shade(i % 6 - 3, 64, 9 - i / 6 * 2, .4f, .2f, .4f); if (n == 24) for (int i = 0; i < 8; i++) Dynamics.light(new net.minecraft.world.phys.Vec3(i - 4, 65, 6), 0xFFC271, 9, .3f, 600);
+                frame(180, 22, 0, true, true, 30); GL11C.glFinish(); long t0 = System.nanoTime(); for (int i = 0; i < 10; i++) { frame(180, 22, 0, true, true, 30); GL11C.glFinish(); }
+                if (round == 1) System.out.println("DYNAMICS " + n + " shadows, " + (n == 24 ? 8 : 0) + " lights: " + (System.nanoTime() - t0) / 10_000_000 + " ms per 720p frame (software GL)");
+            } dyn("clear", new Class<?>[0]);
         }
         if (all || modes.contains("dof")) { long end = System.nanoTime() + 2_500_000_000L; while (System.nanoTime() < end) { PostFx.focus(1.1f, .25f, .85f); frame(180, 4, 0, true, true, 30); } PostFx.focus(1.1f, .25f, .85f); frame(180, 4, 0, true, true, 30); save(grab(), "java_inspect"); }
         if (all || modes.contains("resize")) { target(333, 777); frame(180, 4, 0, true, true, 30); frame(180, 4, 0, true, true, 30); target(64, 32); frame(180, 4, 0, true, true, 30); System.out.println("resize ok"); }

@@ -102,15 +102,12 @@ final class AlienHud {
         float k = AlienVision.heard;
         int rgb = Mth.lerpInt(k, 0x06, 0x1E) << 16 | Mth.lerpInt(k, 0x10, 0x5C) << 8 | Mth.lerpInt(k, 0x18, 0x66);
         float breath = 0.9f + 0.1f * Mth.sin(t * 0.06f);
-        int a = Math.round((ClientState.listenTicks > 0 ? 190 : 150) * breath), depth = Math.round(h * 0.2f), side = Math.round(w * 0.12f), steps = 12;
+        int a = Math.round((ClientState.listenTicks > 0 ? 190 : 150) * breath), depth = Math.round(h * 0.2f), side = Math.round(w * 0.12f);
         g.fillGradient(0, 0, w, depth, a << 24 | rgb, rgb);
         g.fillGradient(0, h - depth, w, h, rgb, a << 24 | rgb);
-        for (int i = 0; i < steps; i++) {
-            float f = 1 - (i + 0.5f) / steps;
-            int c = Math.round(a * f * f) << 24 | rgb, x0 = side * i / steps, x1 = side * (i + 1) / steps;
-            g.fill(x0, 0, x1, h, c);
-            g.fill(w - x1, 0, w - x0, h, c);
-        }
+        int edge = Math.round(a * 0.8f) << 24 | rgb;
+        Ui.sideGradient(g, 0, 0, side, h, edge, rgb);
+        Ui.sideGradient(g, w - side, 0, w, h, rgb, edge);
     }
 
     private static void captive(GuiGraphics g, LocalPlayer p, int w, int h, float partial) {

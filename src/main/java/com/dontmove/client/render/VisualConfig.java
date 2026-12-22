@@ -12,15 +12,15 @@ import java.nio.file.Path;
 /** Client-only visual preferences in config/dontmove-visuals.json. Never affects gameplay. */
 public final class VisualConfig {
     public enum Preset {
-        //          ao ssr shafts dof bloomLevels cube ssaa
-        PERFORMANCE(0, 0, 0, 10, 5, 768, 1f, 2),
-        BALANCED(8, 16, 14, 14, 6, 1024, 1.5f, 2),
-        HIGH(12, 28, 24, 22, 6, 1536, 2f, 2),
-        CINEMATIC(18, 48, 40, 36, 7, 2048, 2f, 1);
-        public final int ao, ssr, shafts, dof, bloom, cube, divisor;
+        //          ao ssr shafts dof bloomLevels cube mapScale divisor shadows
+        PERFORMANCE(0, 0, 0, 10, 5, 768, 1f, 2, 10),
+        BALANCED(8, 16, 14, 14, 6, 1024, 1.5f, 2, 16),
+        HIGH(12, 28, 24, 22, 6, 1536, 2f, 2, 24),
+        CINEMATIC(18, 48, 40, 36, 7, 2048, 2f, 1, 24);
+        public final int ao, ssr, shafts, dof, bloom, cube, divisor, shadows;
         public final float mapScale;
-        Preset(int ao, int ssr, int shafts, int dof, int bloom, int cube, float mapScale, int divisor) {
-            this.ao = ao; this.ssr = ssr; this.shafts = shafts; this.dof = dof; this.bloom = bloom; this.cube = cube; this.mapScale = mapScale; this.divisor = divisor;
+        Preset(int ao, int ssr, int shafts, int dof, int bloom, int cube, float mapScale, int divisor, int shadows) {
+            this.ao = ao; this.ssr = ssr; this.shafts = shafts; this.dof = dof; this.bloom = bloom; this.cube = cube; this.mapScale = mapScale; this.divisor = divisor; this.shadows = shadows;
         }
     }
 
