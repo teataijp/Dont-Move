@@ -29,7 +29,7 @@ public final class LobbyTests {
 
     // ---------------------------------------------------------------- helpers
     private static void put(TestCtx t, Bot b, double x, double y, double z) throws InterruptedException {
-        t.run(() -> { b.player.teleportTo(t.level(), x, y, z, 0, 0); b.player.setOldPosAndRot(); });
+        t.run(() -> { b.player.teleportTo(t.level(), x, y, z, 0, 0); b.player.setOldPosAndRot(); t.level().getChunkSource().move(b.player); });
         t.ticks(2);
     }
     private static <T extends Machine> T m(TestCtx t, Class<T> c) { T m = t.get(() -> Shuttle.machine(t.level(), c)); t.check(m != null, c.getSimpleName() + " placed and loaded"); return m; }
@@ -49,7 +49,8 @@ public final class LobbyTests {
         put(t, b, .5, 90, -116.5);
         t.ticks(10);
         t.run(() -> { Services.lobby.close(t.level()); Services.lobby.open(t.level()); });
-        t.ticks(25);
+        for (int i = 0; i < 60 && balls(t, null).size() != 6; i++) t.ticks(5);
+        t.check(balls(t, null).size() == 6, "stocked: " + balls(t, null).size() + " ticking " + t.get(() -> Shuttle.homes(BASKET).stream().map(h -> t.level().isPositionEntityTicking(BlockPos.containing(h))).toList()) + b.player.position());
         return b;
     }
     /** A ball flying from a point with a velocity. */
@@ -118,7 +119,7 @@ public final class LobbyTests {
                 t.run(() -> { a.player.getInventory().selected = 0; a.player.getInventory().setItem(0, LobbyItem.stack(BASKET)); a.player.setYRot(180); });
                 int p = pitch; t.run(() -> a.player.setXRot(p));
                 int before = h.total(); gear(t, a, false, charge); t.ticks(5);
-                t.check(held(t, a) == null, "ball left the hand"); t.ticks(45);
+                t.check(held(t, a) == null, "ball left the hand"); if (tries < 2) for (int k = 0; k < 40; k++) { t.ticks(1); t.run(() -> Lobby.balls(t.level(), BASKET).stream().filter(x -> !x.resting()).forEach(x -> t.log(p + " " + x.centre()))); } t.ticks(45);
                 if (h.total() > before) { made++; t.log("basket with charge " + charge + "/20 at pitch " + pitch); }
                 tries++; t.run(() -> Lobby.balls(t.level(), BASKET).stream().filter(x -> !x.resting()).forEach(LobbyBall::discard));
             }
@@ -129,7 +130,7 @@ public final class LobbyTests {
             Bot a = fresh(t, "Ada"); Random r = new Random(3);
             t.run(() -> { a.player.getInventory().clearContent(); });
             List<LobbyBall> all = new ArrayList<>();
-            for (int i = 0; i < 40; i++) { double an = r.nextDouble() * 6.28, el = r.nextDouble() * 2.4 - 1.2; all.add(shot(t, i % 3 == 0 ? BOWL : BASKET, new Vec3(r.nextInt(9) - 4, 92 + r.nextInt(8), -112 - r.nextInt(20)), new Vec3(Math.cos(an) * Math.cos(el), Math.sin(el), Math.sin(an) * Math.cos(el)).scale(50))); }
+            for (int i = 0; i < 40; i++) { double an = r.nextDouble() * 6.28, el = r.nextDouble() * 2.4 - 1.2; all.add(shot(t, i % 3 == 0 ? BOWL : BASKET, new Vec3(r.nextInt(9) - 4, 92 + r.nextInt(5), -112 - r.nextInt(20)), new Vec3(Math.cos(an) * Math.cos(el), Math.sin(el), Math.sin(an) * Math.cos(el)).scale(50))); }
             shot(t, BASKET, new Vec3(0, 93, -114), new Vec3(Double.NaN, 0, 0)); shot(t, BASKET, new Vec3(0, 93, -114), new Vec3(1e300, 1e300, 0));
             for (int i = 0; i < 160; i++) {
                 t.run(() -> { for (LobbyBall b : Lobby.balls(t.level(), null)) {
@@ -161,7 +162,7 @@ public final class LobbyTests {
                     t.until(300, "roll judged", () -> !lane.call().isEmpty()); sum += t.get(lane::lastResult);
                     t.log("frame " + frame + " roll " + roll + ": " + lane.call());
                     if (lane.call().equals("STRIKE!")) break;
-                    t.until(100, "next ball", () -> lane.call().isEmpty() || lane.ready() || lane.lastResult() >= 0); t.ticks(60);
+                    t.until(100, "next ball", () -> lane.call().isEmpty());
                 }
                 best = Math.max(best, sum); t.check(sum <= 10, "never more than ten");
             }
@@ -255,7 +256,7 @@ public final class LobbyTests {
             act(t, b, s, Machine.WINDUP, 0); t.ticks(2); act(t, b, s, Machine.PUNCH, 0); t.ticks(1); t.check(s.peak() == first, "one reading per swing");
             t.until(200, "rearms", s::ready); act(t, b, s, Machine.WINDUP, 0); t.ticks(3); act(t, b, s, Machine.PUNCH, 0); t.ticks(1); t.check(s.peak() < first && s.peak() > 0, "a rushed punch reads less: " + s.peak());
             t.until(200, "rearms", s::ready); t.run(() -> a.player.setYRot(a.player.getYRot() + 180)); t.check(!click(t, a, s.pos()), "facing away misses");
-            int was = s.peak(); shot(t, BOWL, new Vec3(-13.2, 97.4, -128.5), new Vec3(-2, .05, 0)); t.ticks(8); t.check(s.peak() != was && s.peak() > 300, "a flying ball registers: " + s.peak());
+            int was = s.peak(); put(t, a, .5, 90, -116.5); shot(t, BOWL, new Vec3(-13.2, 97.4, -128.5), new Vec3(-2, .05, 0)); t.ticks(8); t.check(s.peak() != was && s.peak() > 300, "a flying ball registers: " + s.peak());
         });
 
         DevMod.add("lobby/gear-separation", t -> {

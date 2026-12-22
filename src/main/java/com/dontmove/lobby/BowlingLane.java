@@ -81,7 +81,7 @@ public final class BowlingLane extends Machine {
 
     private void next() {
         if (ball >= 2 || before == 10 || foul) { sim.reset(); ball = 0; before = 0; first = 0; sound("lobby.pinset", .7f, 1); }
-        phase = READY; clock = 0; spent.clear(); changed();
+        phase = READY; clock = 0; call = ""; spent.clear(); changed();
     }
 
     public int lastResult() { return result; }

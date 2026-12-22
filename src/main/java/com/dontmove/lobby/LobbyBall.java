@@ -107,13 +107,15 @@ public final class LobbyBall extends Entity implements Interactive {
     }
 
     private void simulate(ServerLevel l) {
-        vel = vel.subtract(0, heavy ? .06 : .045, 0).scale(.992);
+        vel = clean(vel.subtract(0, heavy ? .06 : .045, 0).scale(.992));
         int n = Math.max(1, (int) Math.ceil(vel.length() / (radius * .5)));
         double e = heavy ? .18 : .76, loud = 0;
         grounded = false;
         Hoop hoop = heavy ? null : Shuttle.machine(l, Hoop.class);
         BowlingLane lane = Shuttle.machine(l, BowlingLane.class);
+        StrengthBag bag = Shuttle.machine(l, StrengthBag.class);
         for (int i = 0; i < n && !isRemoved(); i++) {
+            if (bag != null && getBoundingBox().expandTowards(vel.scale(1.0 / n)).intersects(bag.box()) && bag.centre().subtract(centre()).dot(new Vec3(vel.x, 0, vel.z)) > 0) { bag.struck(name(), mass() / 7, vel); vel = new Vec3(vel.x * -.4, vel.y, vel.z * -.4); }
             Vec3 d = vel.scale(1.0 / n), from = centre(), got = Entity.collideBoundingBox(this, d, getBoundingBox(), l, List.of());
             setPos(getX() + got.x, getY() + got.y, getZ() + got.z);
             double vx = vel.x, vy = vel.y, vz = vel.z;
@@ -146,8 +148,6 @@ public final class LobbyBall extends Entity implements Interactive {
             double h = Math.hypot(vel.x, vel.z), drop = heavy ? .0012 : .004, k = h < 1e-6 ? 0 : Math.max(0, h - drop) / h;
             vel = new Vec3(vel.x * k, vel.y, vel.z * k);
         }
-        StrengthBag bag = Shuttle.machine(l, StrengthBag.class);
-        if (bag != null && getBoundingBox().intersects(bag.box())) { bag.struck(name(), mass() / 7, vel); vel = new Vec3(vel.x * -.4, vel.y, vel.z * -.4); }
         for (LobbyBall o : l.getEntitiesOfClass(LobbyBall.class, getBoundingBox().inflate(.3), b -> b != this)) {
             Vec3 d = o.centre().subtract(centre()); double len = d.length(), min = radius + o.radius;
             if (len >= min || len < 1e-6) continue;

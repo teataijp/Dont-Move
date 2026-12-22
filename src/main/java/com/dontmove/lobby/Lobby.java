@@ -95,12 +95,13 @@ public final class Lobby implements LobbyService {
         for (LobbyItem.Kind k : new LobbyItem.Kind[]{LobbyItem.Kind.BASKETBALL, LobbyItem.Kind.BOWLING_BALL}) {
             List<Vec3> homes = Shuttle.homes(k);
             List<LobbyBall> balls = balls(level, k);
+            balls.sort(java.util.Comparator.comparing(LobbyBall::resting)); // surplus is taken from the rack, never from play
             int have = balls.size();
             for (ServerPlayer p : level.players()) for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (LobbyItem.kind(p.getInventory().getItem(i)) == k) have++;
             for (int i = balls.size() - 1; i >= 0 && have > homes.size(); i--, have--) balls.get(i).discard();
             for (Vec3 h : homes) {
                 if (have >= homes.size()) break;
-                if (!cradleFree(level, h) || !level.isLoaded(net.minecraft.core.BlockPos.containing(h))) continue;
+                if (!cradleFree(level, h) || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(h))) continue;
                 LobbyBall b = new LobbyBall(LobbyContent.type(k), level, k);
                 b.rest(h);
                 level.addFreshEntity(b);
