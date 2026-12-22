@@ -92,7 +92,7 @@ final class ItemFx {
         FLASHES.add(new Flash(at, HandAnim.now(pt), g == Gun.SHOTGUN ? 1.1f : g == Gun.TASER ? .35f : .8f, color, pools));
         if (g == Gun.TASER) return;
         Vec3 look = p.getViewVector(pt), right = Vec3.directionFromRotation(0, p.getYRot() + 90);
-        for (int i = 0; i < (g == Gun.SHOTGUN ? 7 : 4); i++) add(l, ParticleTypes.SMOKE, at, look.scale(.05 + r.nextFloat() * .1).add(jitter(r, .02)));
+        for (int i = 0; i < (g == Gun.SHOTGUN ? 3 : 2); i++) puff(at.add(right.scale(.10)), right.scale(.05 + r.nextFloat() * .04).add(look.scale(.03)).add(0, .02, 0), 7 + r.nextInt(4)); // drifts clear of the sight line
         if (g == Gun.DESERT_EAGLE) BITS.add(new Bit(at.add(look.scale(-.45)), right.scale(.11).add(0, .16, 0).add(p.getDeltaMovement()).add(jitter(r, .02)), false, 0xE8B84A, 120, r));
     }
 
@@ -116,7 +116,8 @@ final class ItemFx {
         SoundType snd = l.getBlockState(BlockPos.containing(at.subtract(n.scale(.05)))).getSoundType();
         boolean soft = snd == SoundType.WOOL || snd == SoundType.WOOD || snd == SoundType.GRASS;
         mark(at, f, g == Gun.TASER ? SCORCH : BULLET, g == Gun.DESERT_EAGLE ? .16f : .1f, r.nextInt(4), false);
-        for (int k = 0; k < (g == Gun.SHOTGUN ? 3 : 9); k++) add(l, soft ? ParticleTypes.SMOKE : k % 3 == 0 ? ParticleTypes.SMOKE : ParticleTypes.ELECTRIC_SPARK, at.add(n.scale(.04)), n.scale(.18 + r.nextFloat() * .2).add(jitter(r, .16)));
+        for (int k = 0; k < (g == Gun.SHOTGUN ? 3 : 9); k++) if (!soft && k % 3 != 0) add(l, ParticleTypes.ELECTRIC_SPARK, at.add(n.scale(.04)), n.scale(.18 + r.nextFloat() * .2).add(jitter(r, .16)));
+        if (i % 6 == 0) puff(at.add(n.scale(.06)), n.scale(.03).add(jitter(r, .02)), 6 + r.nextInt(4));
         if (i < 2 && g != Gun.TASER) { Sfx.play(l, at, soft ? "weapon.impact_soft" : "weapon.impact_metal", .6f, .95f + r.nextFloat() * .1f); if (!soft && r.nextInt(3) == 0) Sfx.play(l, at, "weapon.ricochet", .5f, .9f + r.nextFloat() * .2f); }
     }
 
@@ -159,6 +160,8 @@ final class ItemFx {
     }
 
     private static Vec3 jitter(RandomSource r, double s) { return new Vec3((r.nextDouble() - .5) * 2 * s, (r.nextDouble() - .5) * 2 * s, (r.nextDouble() - .5) * 2 * s); }
+    /** A small pale wisp that is gone within half a second. */
+    private static void puff(Vec3 p, Vec3 v, int life) { var q = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.WHITE_SMOKE, p.x, p.y, p.z, v.x, v.y, v.z); if (q != null) q.setLifetime(life); }
     private static void add(ClientLevel l, ParticleOptions o, Vec3 p, Vec3 v) { l.addParticle(o, p.x, p.y, p.z, v.x, v.y, v.z); }
 
     static void tick(ClientLevel l) {

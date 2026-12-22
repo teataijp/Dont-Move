@@ -25,7 +25,19 @@ STYLES = {
     'mop': (52, (42, 0, 0), (.30, -.16, -.62), (46, 8, 0)),
 }
 SHAFT = {'rifle', 'pistol', 'stab', 'tool', 'spear', 'mop'}  # the fist closes around these; other items rest in front of the hand
-def hand(style): return (.05 if style in SHAFT else .04 if style.startswith('carry') or style == 'jug' else -.045), ((.75, -.22, .6) if style in ('carry', 'carry2', 'jug') else (.30, -.55, .75))
+def hand(style): return (.05 if style in SHAFT else .04 if style.startswith('carry') or style == 'jug' else -.045), ((.75, -.22, .6) if style in ('carry', 'carry2', 'jug') else (.32, -.86, .40) if style == 'stab' else (.30, -.55, .75))
+def hold(d):
+    """First-person grip, left grip, position and rotation. The display transforms keep the third-person grip."""
+    st = STYLES[d['style']]; pos, rot = d.get('fp', (st[2], st[3]))
+    return d.get('fpgrip', d['grip']), d.get('fpleft', d.get('left')), pos, rot
+
+
+def aim(d):
+    """Grip position when aiming: sights a little under the crosshair, far enough away that the target stays in view."""
+    g, s = d['grip'], d['sight']; z = -.80 if d['style'] == 'rifle' else -.98
+    return (-(s[0] - g[0]) / 16, -(s[1] - g[1]) / 16 - .034, z)
+
+
 FACING_PLAYER = {'health_scanner', 'pressure_monitor', 'keyboard', 'desk_phone', 'calculator', 'clipboard', 'papers', 'magazine', 'cushion', 'gloves', 'microscope_slide', 'mouse'}
 SOFT = {'soft': .1, 'food': .15, 'rubber': .4, 'paper': .05, 'plastic': .8, 'squeak': .1}
 FRIC = {'rubber': .75, 'soft': .8, 'food': .6, 'glass': .35, 'plastic': .4, 'pool': .25}
@@ -61,16 +73,18 @@ def display(m, d):
 def table(m, d):
     lo, hi = m.bounds(); mass, snd = d['mass'], d['snd']
     hard = d.get('hard', SOFT.get(snd, 1))
-    a, extra, fp, frot = STYLES[d['style']]
+    a = STYLES[d['style']][0]; fgrip, fleft, fp, frot = hold(d)
     t = dict(id=d['id'], mass=mass, restitution=d.get('rest', .2), friction=d.get('fric', FRIC.get(snd, .5)), shape=d.get('shape', 'box'),
-             half=r4((hi - lo) / 2), center=r4((hi + lo) / 2), grip=r4(d['grip']), style=d['style'], arm=a, fpPos=r4(fp), fpRot=r4(frot), handIn=hand(d['style'])[0], armDir=r4(hand(d['style'])[1]),
+             half=r4((hi - lo) / 2), center=r4((hi + lo) / 2), grip=r4(fgrip), style=d['style'], arm=a, fpPos=r4(fp), fpRot=r4(frot), handIn=hand(d['style'])[0], armDir=r4(hand(d['style'])[1]),
              throwSpeed=round(1.4 - .27 * math.log(1 + mass), 3), hard=hard, breakSpeed=d.get('brk', 0), sound=snd, use=d.get('use', ''), feed=d.get('feed', 0),
              melee=d.get('dmg', 0 if hard < .06 else round((.5 + 1.2 * mass ** .6) * min(1, hard * 1.2), 2)), cooldown=d.get('cool', int(min(26, 11 + mass * 2))),
              reach=d.get('reach', 2.6), windup=5 if mass > 3 else 4 if mass > 1.2 else 3, drag=d.get('drag', .005), upright=d.get('upright', False),
              embed=d.get('embed', False), spawn=d.get('spawn', d['use'] not in ('gun', 'knife', 'crowbar') if 'use' in d else True),
              rooms=sorted(set(r.upper() for r in d.get('rooms', '').split())), weight={r.upper(): d.get('rooms', '').split().count(r) for r in d.get('rooms', '').split()},
              parts={k: r4(v) for k, v in m.parts.items()})
-    for k in ('left', 'tip', 'sight', 'muzzle'):
+    if fleft: t['left'] = r4(fleft)
+    if d.get('use') == 'gun': t['aimPos'] = r4(aim(d))
+    for k in ('tip', 'sight', 'muzzle'):
         if k in d: t[k] = r4(d[k])
     if d['id'] == 'knife': t.update(melee=7, cooldown=13, reach=2.3, windup=3)
     if d['id'] == 'crowbar': t.update(melee=5, cooldown=19, reach=3, windup=5)
@@ -203,19 +217,23 @@ def sheets(models, out):
     im.save(os.path.join(out, 'icons.png'))
     sk = Model('skin'); sk.box(-2, 0, -2, 2, 12, 2, Mat(0xE8E4DC, fn=lambda c: c.put(c.y < 3.4, 0xD9A07C)))  # hand end at y=0, shoulder at y=12
     sk.bake(); W, H, cols = 320, 180, 6; ss = 1; focal = H / 2 / math.tan(math.radians(35))
-    im = Image.new('RGB', (cols * W, -(-len(models) // cols) * H))
-    for i, (m, d) in enumerate(models):
-        can = np.zeros((H, W, 3)); can[:] = (58, 66, 84); can[H // 2:] = (76, 82, 98); z = np.full((H, W), -1e9)
-        a, extra, pos, rot = STYLES[d['style']]; R = euler(*rot); g = np.array(d['grip'], float); pos = np.array(pos)
+    shots = [(m, d, False) for m, d in models] + [(m, d, True) for m, d in models if d.get('use') == 'gun']
+    im = Image.new('RGB', (cols * W, -(-len(shots) // cols) * H))
+    for i, (m, d, ads) in enumerate(shots):
+        can = np.zeros((H, W, 3)); can[:] = (58, 66, 84); can[H // 2:] = (76, 82, 98); can[H // 2 - 12:H // 2 + 14, W // 2 - 4:W // 2 + 4] = (190, 90, 90); z = np.full((H, W), -1e9)
+        g, left, pos, rot = hold(d)
+        if ads: pos, rot = aim(d), (0, 0, 0)
+        R = euler(*rot); g = np.array(g, float); pos = np.array(pos)
         def put(mod, R, t): render(can, z, quads_of(mod), np.hstack([R / 16, t[:, None]]), W / 2, H / 2, 1, focal)
         put(m, R, pos - R @ g / 16)
-        def arm(hand, D, inn):
+        def arm(hand, D, inn, far):
             D = np.array(D, float) / np.linalg.norm(D); u = np.array([0, 1, 0.]); ax = np.cross(u, D); s = np.linalg.norm(ax); c = u @ D; ax /= s
             K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); Q = np.eye(3) + s * K + (1 - c) * K @ K
-            put(sk, Q * .68, hand - D * inn)
-        inn, D = hand(d['style']); arm(pos, D, inn)
-        if 'left' in d: arm(pos + R @ (np.array(d['left'], float) - g) / 16, (-.42, -.55, .62), inn)
-        t = Image.fromarray(can.astype(np.uint8)); ImageDraw.Draw(t).text((4, 4), f"{d['id']} [{d['style']}]", fill=(255, 255, 255)); im.paste(t, (i % cols * W, i // cols * H))
+            put(sk, Q @ np.diag([.68, .68 * far, .68]), hand - D * inn)
+        inn, D = hand(d['style']); arm(pos, D, inn, max(1, min(2, -pos[2] / .75)))
+        if left:
+            l = pos + R @ (np.array(left, float) - g) / 16; arm(l, (-.42, -.55, .62), inn, max(1, min(2, -l[2] / .75)))
+        t = Image.fromarray(can.astype(np.uint8)); ImageDraw.Draw(t).text((4, 4), f"{d['id']} [{d['style']}]" + (' aim' if ads else ''), fill=(255, 255, 255)); im.paste(t, (i % cols * W, i // cols * H))
     im.save(os.path.join(out, 'firstperson.png'))
     # third person: right arm raised by the style angle, item placed by its display transform exactly as ItemInHandLayer does
     px, cols = 170, 11; im = Image.new('RGB', (cols * px, -(-len(models) // cols) * px)); view = euler(12, 0, 0) @ euler(0, -52, 0)
@@ -236,7 +254,11 @@ def sheets(models, out):
 def main():
     models = build()
     tex, mod = os.path.join(ASSETS, 'textures/item/prop'), os.path.join(ASSETS, 'models/item')
-    for p in (tex, mod): shutil.rmtree(p, ignore_errors=True); os.makedirs(p)
+    os.makedirs(tex, exist_ok=True); os.makedirs(os.path.join(mod, 'part'), exist_ok=True)
+    for m, _ in models:  # these folders are shared with other generators: clear only this one's files
+        old = [os.path.join(tex, m.id + '.png'), os.path.join(mod, m.id + '.json')] + [os.path.join(mod, 'part', f'{m.id}_{q}.json') for q in ['body', *m.parts]]
+        for f in old:
+            if os.path.exists(f): os.remove(f)
     defs = []
     for m, d in models:
         Image.fromarray(m.atlas, 'RGBA').save(os.path.join(tex, m.id + '.png'), optimize=True)

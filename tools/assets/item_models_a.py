@@ -115,7 +115,7 @@ def taser(m):
     m.body()
 
 
-@prop('knife', 'Knife', mass=.35, rest=.25, snd='metal_light', style='stab', grip=(8, 8, 12.2), use='knife', tip=(0, 0, -1), embed=True)
+@prop('knife', 'Knife', mass=.35, rest=.25, snd='metal_light', style='stab', grip=(8, 7.9, 14.6), use='knife', tip=(0, 0, -1), embed=True)
 def knife(m):
     bl = Mat(0xD3DCE6, 'metal', edge=.12, fn=lambda c: (c.put((c.face in ('west', 'east')) & (c.y < 7.5), 0xF4FAFF), c.mul((c.face in ('west', 'east')) & (c.y > 8.7) & (c.y < 9.0), .7)))
     m.box(7.75, 7, 3.4, 8.25, 9.2, 9.6, bl); m.box(7.75, 7.4, 2.4, 8.25, 9.1, 3.4, bl); m.box(7.75, 7.9, 1.5, 8.25, 9.0, 2.4, bl); m.box(7.8, 8.4, .8, 8.2, 8.9, 1.5, bl)
@@ -145,11 +145,11 @@ def mug_shape(m, mat, inside=0x5A3520):
     m.box(7.65, 3.1, 9.9, 8.35, 3.75, 11.5, mat); m.box(7.65, .9, 9.9, 8.35, 1.55, 11.5, mat); m.box(7.65, 1.2, 11, 8.35, 3.5, 11.65, mat)
 
 
-@prop('mug', 'Coffee Mug', mass=.4, rest=.12, snd='ceramic', brk=.5, style='mug', grip=(8, 2.3, 11.2), rooms='cafeteria command lounge atrium')
+@prop('mug', 'Coffee Mug', mass=.4, rest=.12, snd='ceramic', brk=.5, style='mug', grip=(8, 2.3, 11.2), fp=((.40, -.36, -.72), (6, 48, 0)), rooms='cafeteria command lounge atrium')
 def mug(m): mug_shape(m, Mat(0xF3EFE6, fn=lambda c: c.put((c.face not in ('up', 'down')) & (c.y > 1.0) & (c.y < 1.8), 0x27B8C6)))
 
 
-@prop('numbered_mug', 'Numbered Mug', mass=.4, rest=.12, snd='ceramic', brk=.5, style='mug', grip=(8, 2.3, 11.2), rooms='cafeteria command laboratory')
+@prop('numbered_mug', 'Numbered Mug', mass=.4, rest=.12, snd='ceramic', brk=.5, style='mug', grip=(8, 2.3, 11.2), fp=((.40, -.36, -.72), (6, 48, 0)), rooms='cafeteria command laboratory')
 def nmug(m):
     base = Mat(0x2F62D9)
     mug_shape(m, base)
@@ -163,7 +163,7 @@ def plate(m):
     m.cyl(8, 0, 8, 2.4, .45, w); m.cyl(8, .35, 8, 4.4, .5, w, n=16); m.tube(8, .6, 8, 4.4, .45, .5, w, n=16)
 
 
-@prop('pan', 'Frying Pan', mass=1.4, rest=.35, snd='pan', style='stab', grip=(8, 1.5, 15.5), rooms='cafeteria', dmg=3.5)
+@prop('pan', 'Frying Pan', mass=1.4, rest=.35, snd='pan', style='stab', grip=(8, 1.5, 17.2), rooms='cafeteria', dmg=3.5)
 def pan(m):
     k = Mat(0x33383F, 'metal', edge=.1)
     m.cyl(8, 0, 6, 3.8, .5, k, n=16); m.tube(8, .3, 6, 4.1, 1.5, .4, k, n=16)
@@ -171,13 +171,13 @@ def pan(m):
     m.box(7.3, 1, 9.8, 8.7, 1.6, 12, steel); m.box(7.1, .9, 12, 8.9, 1.9, 18, Mat(0x8E2F28, 'wood', edge=.2)); m.box(7.7, 1.2, 17, 8.3, 1.95, 17.5, black)
 
 
-@prop('fork', 'Fork', mass=.08, rest=.3, snd='cutlery', style='stab', grip=(8, 8, 12), rooms='cafeteria', dmg=1.5, tip=(0, 0, -1))
+@prop('fork', 'Fork', mass=.08, rest=.3, snd='cutlery', style='stab', grip=(8, 8, 14.7), rooms='cafeteria', dmg=1.5, tip=(0, 0, -1))
 def fork(m):
     m.box(7.6, 7.8, 8, 8.4, 8.3, 14.5, steel); m.box(7.3, 7.75, 13.2, 8.7, 8.35, 15.2, steel); m.box(6.7, 7.8, 6.2, 9.3, 8.3, 8.2, steel)
     for x in (6.7, 7.4, 8.1, 8.8): m.box(x, 7.85, 3.4, x + .5, 8.25, 6.3, steel)
 
 
-@prop('spoon', 'Spoon', mass=.08, rest=.3, snd='cutlery', style='stab', grip=(8, 8, 12), rooms='cafeteria', dmg=.5)
+@prop('spoon', 'Spoon', mass=.08, rest=.3, snd='cutlery', style='stab', grip=(8, 8, 14.7), rooms='cafeteria', dmg=.5)
 def spoon(m):
     m.box(7.6, 7.8, 7.2, 8.4, 8.3, 14.5, steel); m.box(7.3, 7.75, 13.2, 8.7, 8.35, 15.2, steel)
     m.box(6.8, 7.5, 3.4, 9.2, 7.9, 7.4, Mat(0x8995A5, 'metal')); m.box(7.2, 7.5, 2.9, 8.8, 7.9, 3.5, Mat(0x8995A5, 'metal'))
@@ -261,7 +261,7 @@ def wrench(m):
     m.box(7.35, 5, 7, 8.65, 5.7, 9, Mat(ORANGE)); m.box(7.35, 8.2, 7, 8.65, 8.6, 9, Mat(ORANGE))
 
 
-@prop('screwdriver', 'Screwdriver', mass=.25, rest=.3, snd='metal_light', style='stab', grip=(8, 8, 12.4), rooms='engineering reactor communications', dmg=2.5, tip=(0, 0, -1))
+@prop('screwdriver', 'Screwdriver', mass=.25, rest=.3, snd='metal_light', style='stab', grip=(8, 8, 14.8), rooms='engineering reactor communications', dmg=2.5, tip=(0, 0, -1))
 def screwdriver(m):
     m.cyl(8, 8, 2.6, .45, 7.6, steel, 'z'); m.box(7.4, 7.8, 1.8, 8.6, 8.2, 3.2, steel)
     h = Mat(0xFF7A1F, edge=.05, fn=lambda c: c.put((c.face not in ('north', 'south')) & (c.u % 4 == 1) & (c.z > 11.2) & (c.z < 14), 0x23272F))
@@ -327,7 +327,7 @@ def spool(m):
     m.cyl(4.6, 5.5, 8, 4.1, 6.8, Mat(0x2B63E0, edge=0, fn=lambda c: c.mul((c.face not in ('east', 'west')) & (np.floor(c.x * 2) % 2 == 0), .62)), 'x', 16)
 
 
-@prop('mask', 'Respirator Mask', mass=.5, rest=.25, snd='rubber', style='mug', grip=(8, 2, 10), rooms='engineering waste reactor', hard=.6)
+@prop('mask', 'Respirator Mask', mass=.5, fp=((.33, -.40, -.78), (10, 152, 0)), fpgrip=(8, .6, 8.6), rest=.25, snd='rubber', style='mug', grip=(8, 2, 10), rooms='engineering waste reactor', hard=.6)
 def mask(m):
     b = Mat(0x343A45, 'rubber', edge=.18)
     m.box(5, 1.6, 6.6, 11, 7.6, 9.6, b); m.box(5.6, .6, 5.6, 10.4, 3.4, 9.4, b)

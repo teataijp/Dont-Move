@@ -73,10 +73,7 @@ final class FirstPerson {
             pos.lerp(new Vector3f(d.twoHanded() && !d.gun() ? .12f : .14f, -.20f, Math.min(-.62f, pos.z)), w * .85f);
             rot.y += w * (Mth.sin(in * .13f) * 62); rot.x += w * (Mth.sin(in * .085f + .6f) * 22); rot.z += w * Mth.cos(in * .1f) * 9;
         }
-        if (aim > 0 && d.sight != null) {
-            float z = d.style.equals("rifle") ? -.40f : -.58f;
-            pos.lerp(new Vector3f(-(d.sight[0] - d.grip[0]) / 16, -(d.sight[1] - d.grip[1]) / 16 - .004f, z), aim); rot.mul(1 - aim);
-        }
+        if (aim > 0 && d.aimPos != null) { pos.lerp(new Vector3f(d.aimPos), aim); rot.mul(1 - aim); }
         if (gun != null) {
             float str = gun == Gun.SHOTGUN ? 1.25f : gun == Gun.DESERT_EAGLE ? 1f : .3f, k = HandAnim.kick(t, s.fire, 9);
             pos.z += .15f * k * str; pos.y += .035f * k * str; rot.x += 13 * k * str * (1 - .45f * aim); rot.z += 2.5f * k * str;
@@ -165,7 +162,7 @@ final class FirstPerson {
         ps.pushPose();
         ps.translate(at.x - dir.x * in, at.y - dir.y * in, at.z - dir.z * in);
         ps.mulPose(new Quaternionf().rotationTo(0, 1, 0, dir.x, dir.y, dir.z));
-        ps.scale(.68f, .68f, .68f);
+        ps.scale(.68f, .68f * Mth.clamp(-at.z / .75f, 1, 2), .68f); // a far hand gets a longer sleeve so its end never shows
         ps.mulPose(Axis.XP.rotationDegrees(180));
         // Slim arms are three pixels wide and hang half a pixel lower.
         boolean slim = p.getSkin().model() == PlayerSkin.Model.SLIM; float across = slim ? 5.5f / 16 : 6f / 16;

@@ -14,7 +14,7 @@ public final class PropDef {
     public float mass, restitution, friction, throwSpeed, hard, breakSpeed, feed, melee, reach, drag, arm, handIn;
     public int cooldown, windup;
     public boolean upright, embed, spawn;
-    public float[] half, center, grip, fpPos, fpRot, armDir, left, tip, sight, muzzle;
+    public float[] half, center, grip, fpPos, fpRot, armDir, left, tip, sight, muzzle, aimPos;
     public List<String> rooms;
     public Map<String, Integer> weight;
     /** Articulated part name to pivot. Non-empty means the item draws through the articulated renderer. */

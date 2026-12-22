@@ -43,7 +43,7 @@ def chem(m):
     m.box(5.9, 1, 5.08, 10.1, 5.4, 5.2, Mat(PURPLE, edge=.05, fn=lab)); m.box(5.9, 1, 10.8, 10.1, 5.4, 10.92, Mat(PURPLE, edge=.05, fn=lab))
 
 
-@prop('syringe', 'Empty Syringe', mass=.08, rest=.25, snd='plastic', style='stab', grip=(8, 8, 11), rooms='medical laboratory', dmg=.8, tip=(0, 0, -1), use='syringe')
+@prop('syringe', 'Empty Syringe', mass=.08, rest=.25, snd='plastic', style='stab', grip=(8, 8, 13.6), rooms='medical laboratory', dmg=.8, tip=(0, 0, -1), use='syringe')
 def syringe(m):
     m.shell(8, 8, 5.4, .95, 6, glass(0xE4F8FF, 95), 'z'); m.cyl(8, 8, 5, .7, .6, ivory, 'z'); m.box(7.9, 7.9, 2.2, 8.1, 8.1, 5.1, steel)
     for z in range(3): m.box(8.0, 8.86, 6.6 + z * 1.4, 8.7, 9.0, 6.85 + z * 1.4, black)
@@ -83,7 +83,7 @@ def gloves(m):
         m.box(5.0 + ox, oy + .05, 7.6, 6.4 + ox, oy + .72, 8.6, g); m.box(5.0 + ox, oy + .05, 6.4, 5.75 + ox, oy + .72, 7.8, g)
 
 
-@prop('specimen_jar', 'Specimen Jar', mass=1.1, rest=.15, snd='glass', brk=.42, shape='cyl:y', style='mug', grip=(8, 3.6, 8), rooms='laboratory laboratory medical', use='jar', dmg=2)
+@prop('specimen_jar', 'Specimen Jar', fp=((.35, -.46, -.80), (8, 156, 0)), fpgrip=(8, 1, 8), mass=1.1, rest=.15, snd='glass', brk=.42, shape='cyl:y', style='mug', grip=(8, 3.6, 8), rooms='laboratory laboratory medical', use='jar', dmg=2)
 def jar(m):
     m.cyl(8, 0, 8, 2.75, .6, dark); m.shell(8, .5, 8, 2.6, 6.6, Mat(0x7BF59A, 'glass', alpha=78, edge=0)); m.cyl(8, 7.1, 8, 2.75, 1.1, dark); m.cyl(8, 8.2, 8, 1.7, .5, steel); m.box(7, .1, 5.15, 9, .5, 5.3, glow(0x7BF59A))
     m.in_part('creature', (8, 3.8, 8)); g = Mat(0xF26BB0, edge=.2)
@@ -123,13 +123,13 @@ def stapler(m):
     m.in_part('top', (8, 1.8, 11.6)); m.box(7.1, 1.7, 4.2, 8.9, 2.9, 12.2, Mat(0xD6332E, edge=.22)); m.box(7.3, 2.8, 5, 8.7, 3.3, 11.6, Mat(0xD6332E, edge=.22)); m.box(7.3, 1.3, 4.3, 8.7, 1.75, 11, steel); m.body()
 
 
-@prop('pen', 'Pen', mass=.03, rest=.3, snd='plastic', shape='cyl:z', style='stab', grip=(8, 8, 10), rooms='command communications medical laboratory', use='click', dmg=.5, tip=(0, 0, -1))
+@prop('pen', 'Pen', mass=.03, rest=.3, snd='plastic', shape='cyl:z', style='stab', grip=(8, 8, 12.2), rooms='command communications medical laboratory', use='click', dmg=.5, tip=(0, 0, -1))
 def pen(m):
     m.cyl(8, 8, 4.6, .5, 7.6, Mat(0x2C6BE8, edge=0), 'z'); m.cyl(8, 8, 3.6, .32, 1.1, steel, 'z'); m.box(7.9, 7.9, 3.1, 8.1, 8.1, 3.7, black); m.cyl(8, 8, 9, .56, .5, steel, 'z'); m.box(7.8, 8.5, 9.4, 8.2, 8.8, 12.2, steel)
     m.in_part('button', (8, 8, 12)); m.cyl(8, 8, 12, .3, 1, steel, 'z'); m.body()
 
 
-@prop('chair', 'Office Chair', mass=8, rest=.12, fric=.35, snd='furniture', style='carry_front', grip=(11.6, 5, 9), left=(4.4, 5, 9), rooms='command communications laboratory', upright=True, dmg=5, cool=26)
+@prop('chair', 'Office Chair', fp=((.30, -.52, -1.25), (12, 160, 0)), fpgrip=(4, 5, 8), fpleft=(12, 5, 8), mass=8, rest=.12, fric=.35, snd='furniture', style='carry_front', grip=(11.6, 5, 9), left=(4.4, 5, 9), rooms='command communications laboratory', upright=True, dmg=5, cool=26)
 def chair(m):
     s = Mat(0x2B4FA8, 'fabric', edge=.16)
     m.box(3.6, 5, 3.6, 12.4, 6.8, 12.4, s); m.box(3.8, 8, 11.6, 12.2, 16.4, 13, s); m.box(4.6, 9, 11.45, 11.4, 15.6, 11.62, Mat(0x3E68CC, 'fabric')); m.box(7.3, 5.6, 12.4, 8.7, 9, 13.2, dark)
@@ -156,7 +156,7 @@ def briefcase(m):
     m.body()
 
 
-@prop('desk_phone', 'Desk Phone', mass=1.2, rest=.15, snd='plastic_heavy', style='two_flat', grip=(11, 1.4, 9), left=(5, 1.4, 9), rooms='command communications lounge medical', use='phone', upright=True, dmg=2.5)
+@prop('desk_phone', 'Desk Phone', fp=((.20, -.40, -.92), (34, 0, 0)), mass=1.2, rest=.15, snd='plastic_heavy', style='two_flat', grip=(11, 1.4, 9), left=(5, 1.4, 9), rooms='command communications lounge medical', use='phone', upright=True, dmg=2.5)
 def phone(m):
     b = Mat(0xE84A3C, edge=.18)
     m.box(4.8, 0, 4.4, 11.2, 1.6, 11.6, b); m.box(4.8, 1.5, 4.4, 11.2, 2.8, 8.4, b); m.box(5.2, .4, 11.55, 10.8, 1.2, 11.7, black)
@@ -169,12 +169,12 @@ def phone(m):
 def calc(m):
     def f(c):
         if c.face != 'up': return
-        c.put((c.v > 1) & (c.v < 9) & (c.u > 1) & (c.u < c.w - 2), 0xB9D6A8); text(c, '8008', c.w - 19, 3, 0x26331F)
+        c.put((c.v > 1) & (c.v < 9) & (c.u > 1) & (c.u < c.w - 2), 0xB9D6A8); text(c, '0', c.w - 7, 3, 0x26331F)
         k = (c.v > 10) & ((c.v - 11) % 4 < 3) & ((c.u - 1) % 5 < 4) & (c.u > 0) & (c.u < c.w - 2); c.put(k, 0xF0EDE5); c.put(k & (c.u > c.w - 7), ORANGE); c.put(k & (c.v > c.h - 6) & (c.u < 6), 0xE2342F)
     m.box(5.4, 0, 4, 10.6, .9, 12, Mat(0x2F3642, edge=.15, fn=f)); m.box(5.4, .6, 3.9, 10.6, 1.3, 4.6, Mat(0x2F3642))
 
 
-@prop('rubber_duck', 'Rubber Duck', mass=.12, rest=.5, snd='squeak', style='mug', grip=(8, 1.6, 9), rooms='command laboratory lounge cafeteria', use='duck', hard=.1)
+@prop('rubber_duck', 'Rubber Duck', fp=((.35, -.40, -.74), (8, 128, 0)), fpgrip=(8, .4, 8.4), mass=.12, rest=.5, snd='squeak', style='mug', grip=(8, 1.6, 9), rooms='command laboratory lounge cafeteria', use='duck', hard=.1)
 def duck(m):
     y = Mat(0xFFD42A, edge=.1)
     m.box(5.8, 0, 5.6, 10.2, 2.6, 11, y); m.box(6.2, .3, 5, 9.8, 2.2, 11.6, y); m.box(6.8, 2, 10.6, 9.2, 3.6, 12, y); m.box(5.4, .9, 7, 5.9, 2.5, 10, Mat(0xF2B918)); m.box(10.1, .9, 7, 10.6, 2.5, 10, Mat(0xF2B918))
@@ -204,7 +204,7 @@ def bowling(m):
     m.ball(8, 3.4, 8, 3.4, ballmat(0x3A1D86, f))
 
 
-@prop('bowling_pin', 'Bowling Pin', mass=1.4, rest=.35, fric=.35, snd='wood', style='tool', grip=(8, 7, 8), rooms='lounge', dmg=3, upright=True)
+@prop('bowling_pin', 'Bowling Pin', mass=1.4, rest=.35, fric=.35, snd='wood', style='tool', grip=(8, 3, 8), rooms='lounge', dmg=3, upright=True)
 def pin(m):
     w = Mat(0xF6F2E9, edge=0, fn=lambda c: c.put((c.face not in ('up', 'down')) & (((c.y > 6.5) & (c.y < 7)) | ((c.y > 7.4) & (c.y < 7.9))), RED))
     for y, r, h in ((0, 1.2, 1), (.9, 1.6, 1), (1.8, 1.95, 2.6), (4.3, 1.6, 1), (5.2, 1.25, 1), (6.1, .95, 2.2), (8.2, 1.2, .8), (8.9, 1.35, 1.3), (10.1, 1.05, .6)): m.cyl(8, y, 8, r, h, w)
@@ -218,12 +218,12 @@ def poolball(m):
     m.ball(8, 1.6, 8, 1.6, ballmat(0x1C1F26, f), step=.4)
 
 
-@prop('pool_cue', 'Pool Cue', mass=.6, rest=.4, fric=.4, snd='wood', shape='cyl:z', style='spear', grip=(8, 8, 15), left=(8, 8, 2), rooms='lounge', dmg=2.5, reach=3.4, tip=(0, 0, -1))
+@prop('pool_cue', 'Pool Cue', fp=((.34, -.30, -.42), (7, 13, 0)), fpgrip=(8, 8, 18), fpleft=(8, 8, 8), mass=.6, rest=.4, fric=.4, snd='wood', shape='cyl:z', style='spear', grip=(8, 8, 15), left=(8, 8, 2), rooms='lounge', dmg=2.5, reach=3.4, tip=(0, 0, -1))
 def cue(m):
     m.cyl(8, 8, -7.4, .34, 14, Mat(0xE6C188, 'wood', edge=0), 'z'); m.cyl(8, 8, -8, .34, .7, Mat(0x2F8FE0), 'z'); m.cyl(8, 8, 6.4, .5, 8, Mat(0x8E2F28, 'wood', edge=0), 'z'); m.cyl(8, 8, 14.2, .6, 8, Mat(0x1D2028, edge=0, fn=lambda c: c.put((c.face not in ('north', 'south')) & (np.floor(c.z) % 3 == 0), 0xD9A441)), 'z')
 
 
-@prop('plush_toy', 'Space Bear Plush', mass=.3, rest=.3, snd='soft', style='mug', grip=(8, 3, 9), rooms='lounge atrium medical', hard=0, use='plush')
+@prop('plush_toy', 'Space Bear Plush', fp=((.33, -.44, -.80), (10, 156, 0)), fpgrip=(8, .4, 8), mass=.3, rest=.3, snd='soft', style='mug', grip=(8, 3, 9), rooms='lounge atrium medical', hard=0, use='plush')
 def plush(m):
     f, w = Mat(0x57A7FF, 'fabric', edge=.1), Mat(0xF6F2E9, 'fabric', edge=.08)
     m.box(5.8, .8, 6.4, 10.2, 5, 9.8, f); m.box(6.6, 1.4, 6.1, 9.4, 4.4, 6.5, w); m.box(5.2, 4.8, 5.6, 10.8, 9.6, 10, f); m.box(5, 8.8, 7, 6.8, 10.8, 8.6, f); m.box(9.2, 8.8, 7, 11, 10.8, 8.6, f)
@@ -232,7 +232,7 @@ def plush(m):
     m.box(4.4, 2.4, 6.2, 6, 4.4, 8, f); m.box(10, 2.4, 6.2, 11.6, 4.4, 8, f); m.box(5.4, 0, 4.4, 7.4, 1.9, 7.6, f); m.box(8.6, 0, 4.4, 10.6, 1.9, 7.6, f); m.box(5.7, .3, 4.3, 7.1, 1.6, 4.5, w); m.box(8.9, .3, 4.3, 10.3, 1.6, 4.5, w); m.box(6.8, 4.6, 5.9, 9.2, 5.1, 6.5, Mat(ORANGE))
 
 
-@prop('bulb_horn', 'Bulb Horn', mass=.6, rest=.3, snd='metal_light', style='device', grip=(8, 5, 11.6), rooms='lounge cargo atrium', use='horn')
+@prop('bulb_horn', 'Bulb Horn', fp=((.36, -.32, -.66), (6, 42, 0)), mass=.6, rest=.3, snd='metal_light', style='device', grip=(8, 5, 11.6), rooms='lounge cargo atrium', use='horn')
 def horn(m):
     g = Mat(0xE9B63A, 'metal', edge=0)
     m.cyl(8, 5, 2, 3, .8, g, 'z', 16); m.cyl(8, 5, 1.9, 2.4, .12, Mat(0x4A3512, edge=0), 'z', 16); m.cyl(8, 5, 2.7, 2.3, .9, g, 'z'); m.cyl(8, 5, 3.5, 1.6, 1.2, g, 'z'); m.cyl(8, 5, 4.6, 1, 4.6, g, 'z')
@@ -266,7 +266,7 @@ def cone(m):
     for i in range(10): m.cyl(8, .9 + i, 8, 3.1 - i * .25, 1.02, w if i in (3, 4, 7) else o)
 
 
-@prop('rubber_chicken', 'Rubber Chicken', mass=.25, rest=.4, snd='rubber', style='tool', grip=(8, 2.6, 8), rooms='lounge cafeteria', use='chicken', hard=.05, dmg=0)
+@prop('rubber_chicken', 'Rubber Chicken', fp=((.38, -.44, -.80), (-8, 132, 0)), mass=.25, rest=.4, snd='rubber', style='tool', grip=(8, 2.6, 8), rooms='lounge cafeteria', use='chicken', hard=.05, dmg=0)
 def chicken(m):
     y, o = Mat(0xF6E08A, 'rubber', edge=.12), Mat(0xFF8A1F)
     m.box(6.3, 4, 6.4, 9.7, 9.4, 9.8, y); m.box(6.7, 3.4, 6.8, 9.3, 4.2, 9.4, y); m.box(7.1, 9.2, 7, 8.9, 13, 8.8, y); m.box(6.7, 12.6, 5.8, 9.3, 15.2, 9, y); m.box(7.4, 13, 4.2, 8.6, 14, 6, o); m.box(7.6, 15, 6, 8.4, 16.2, 8.8, Mat(0xE2342F)); m.box(7.6, 11.6, 5.4, 8.4, 13, 6.2, Mat(0xE2342F))
@@ -275,7 +275,7 @@ def chicken(m):
     for x in (6.8, 8.6): m.box(x, .6, 7.6, x + .7, 3.6, 8.4, o); m.box(x - .3, 0, 6.6, x + 1, .7, 8.6, o)
 
 
-@prop('mop', 'Mop', mass=1.1, rest=.25, snd='wood', style='mop', grip=(8, 13, 8), left=(8, 7, 8), rooms='waste cafeteria life_support', use='mop', dmg=2, reach=3)
+@prop('mop', 'Mop', fp=((.42, -.26, -.56), (62, 0, -28)), fpgrip=(8, 19, 8), fpleft=(8, 12, 8), mass=1.1, rest=.25, snd='wood', style='mop', grip=(8, 13, 8), left=(8, 7, 8), rooms='waste cafeteria life_support', use='mop', dmg=2, reach=3)
 def mop(m):
     m.cyl(8, 1, 8, .5, 21, Mat(0x3E8FD8, edge=0)); m.box(5.4, .6, 7, 10.6, 2, 9, Mat(0xE2342F)); m.cyl(8, 20.6, 8, .65, 1.8, black)
     r = np.random.default_rng(5)
@@ -294,7 +294,7 @@ def sign(m):
     m.box(6.6, 10.7, 7, 9.4, 12.4, 9, y.but(fn=None))
 
 
-@prop('cushion', 'Lounge Cushion', mass=.5, rest=.15, snd='soft', style='two', grip=(11.4, 4, 8), left=(4.6, 4, 8), rooms='lounge atrium', hard=0, use='plush')
+@prop('cushion', 'Lounge Cushion', fp=((.26, -.42, -1.0), (-10, 0, 0)), mass=.5, rest=.15, snd='soft', style='two', grip=(11.4, 4, 8), left=(4.6, 4, 8), rooms='lounge atrium', hard=0, use='plush')
 def cushion(m):
     c = Mat(0x138C8C, 'fabric', edge=.14)
     m.box(4, .6, 6.6, 12, 7.4, 9.4, c); m.box(3.4, 0, 7.2, 12.6, 8, 8.8, c); m.box(7.6, 3.6, 6.45, 8.4, 4.4, 9.55, Mat(0xFFC95C))
@@ -326,7 +326,7 @@ def can(m):
     m.box(7.4, 1.4, 1.8, 8.6, 2.6, 7, g, ('x', 22.5, (8, 1.8, 7))); m.cyl(8, 4.4, 1.2, 1.35, .9, Mat(0xE8C04A, 'metal', edge=0), 'z')
 
 
-@prop('trowel', 'Garden Trowel', mass=.35, rest=.3, snd='metal_light', style='stab', grip=(8, 8, 12.6), rooms='hydroponics hydroponics', dmg=2, tip=(0, 0, -1))
+@prop('trowel', 'Garden Trowel', mass=.35, rest=.3, snd='metal_light', style='stab', grip=(8, 8.3, 14.4), rooms='hydroponics hydroponics', dmg=2, tip=(0, 0, -1))
 def trowel(m):
     m.box(6.6, 7.7, 4, 9.4, 8.1, 8.6, steel); m.box(7, 7.7, 2.8, 9, 8.1, 4.1, steel); m.box(7.5, 7.7, 2, 8.5, 8.1, 2.9, steel); m.box(6.4, 7.9, 4.6, 6.8, 8.6, 8.4, steel); m.box(9.2, 7.9, 4.6, 9.6, 8.6, 8.4, steel)
     m.box(7.6, 7.9, 8.5, 8.4, 8.7, 10.4, dark); m.cyl(8, 8.3, 10.3, .85, 4.8, Mat(0x35B56A, edge=0), 'z')
@@ -342,7 +342,7 @@ def coolant(m):
     m.cyl(8, 0, 8, 2.1, 1.2, Mat(RED, 'metal')); m.cyl(8, 1.1, 8, 1.35, 5, Mat(0x4BB8FF, glow=True, fn=lambda c: c.put((c.face not in ('up', 'down')) & (c.rng.random((c.h, c.w)) < .1), 0xD9F4FF))); m.shell(8, 1.1, 8, 1.8, 5, glass(0x9ADFFF, 70)); m.cyl(8, 6, 8, 2.1, 1.1, Mat(RED, 'metal')); m.box(6.4, 7, 7.5, 7, 9, 8.5, dark); m.box(9, 7, 7.5, 9.6, 9, 8.5, dark); m.box(6.4, 8.3, 7.5, 9.6, 9.1, 8.5, dark)
 
 
-@prop('parcel', 'Cargo Parcel', mass=2.4, rest=.08, snd='box', style='two', grip=(12, 2.4, 8), left=(4, 2.4, 8), rooms='cargo cargo cargo communications', dmg=2.5, hard=.6)
+@prop('parcel', 'Cargo Parcel', fp=((.26, -.52, -1.2), (20, 0, 0)), mass=2.4, rest=.08, snd='box', style='two', grip=(12, 2.4, 8), left=(4, 2.4, 8), rooms='cargo cargo cargo communications', dmg=2.5, hard=.6)
 def parcel(m):
     def f(c):
         if c.face in ('up', 'down', 'north', 'south'): c.put(abs(c.x - 8) < .8, 0xE8C98F)
@@ -351,7 +351,7 @@ def parcel(m):
     m.box(4, 0, 4, 12, 6.6, 12, Mat(0xC08B52, edge=.14, fn=f))
 
 
-@prop('data_cartridge', 'Data Cartridge', mass=.3, rest=.25, snd='plastic', style='mug', grip=(8, 1.8, 8), rooms='communications communications command', brk=0)
+@prop('data_cartridge', 'Data Cartridge', fp=((.35, -.40, -.74), (6, 158, 0)), fpgrip=(8, .4, 8), mass=.3, rest=.25, snd='plastic', style='mug', grip=(8, 1.8, 8), rooms='communications communications command', brk=0)
 def cartridge(m):
     m.box(5.4, 0, 7, 10.6, 5.6, 9, Mat(0x2B313C, edge=.2)); m.box(5.9, 1.6, 6.9, 10.1, 5, 7.0, Mat(0x176BFF, fn=lambda c: c.put((c.v % 4 == 1) & (c.u > 1) & (c.u < 11), 0xCFE2FF))); m.box(5.9, 1.6, 9, 10.1, 5, 9.1, Mat(0x176BFF)); m.box(6, -.4, 7.4, 10, .1, 8.6, Mat(0xE9B63A, 'metal')); m.box(9.6, 5.0, 7.3, 10.2, 5.75, 8.7, glow(0x57A7FF))
 
