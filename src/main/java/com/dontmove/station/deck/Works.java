@@ -44,7 +44,7 @@ final class Works {
         int ax = View.dx(dir), az = View.dz(dir), px = az != 0 ? 1 : 0, pz = ax != 0 ? 1 : 0;
         for (int i = 0; i < 6; i++) for (int w = 0; w < 2; w++) {
             int X = x + ax * i + px * w, Z = z + az * i + pz * w, top = UP - 1 - i;
-            for (int y = F; y < top; y++) v.set(X, y, Z, y == top - 1 ? (i % 2 == 0 ? lit : accent) : i < 3 ? null : y == F ? "titanium" : "greeble");
+            for (int y = F; y < top; y++) v.set(X, y, Z, y == top - 1 ? (i == 0 ? accent : lit) : i < 3 ? null : y == F ? "titanium" : "greeble");
         }
     }
     /** Hanging rod from the first solid block above down to y. */
@@ -54,6 +54,19 @@ final class Works {
     private static void vessel(View v, int x, int z, int h, String pipe) {
         v.put(x, z, "tank_cap"); for (int y = 1; y < h; y++) v.put(x, F + y, z, "tank_reactor"); v.put(x, F + h, z, "tank_top"); v.up(x, F + h + 1, z, pipe);
     }
+    /** Ribs and a double pipe run high on every wall, following corners and cuts of the outline. */
+    private static void walls(View v, int low, int high, String pipe) {
+        v.cells((x, z) -> {
+            if (Frame.rim(x, z) != 1 || v.d.sealed(x, F + 9, z)) return null; int k = Math.floorMod(x + z, 6);
+            for (int y : new int[]{F + 9, F + 10}) if (v.free(x, y, z)) v.set(x, y, z, k == 0 ? "greeble" : y == F + 9 ? pipe : "cable");
+            if (k == 0) for (int y = low; y <= high; y++) if (v.free(x, y, z)) v.set(x, y, z, "titanium_rib");
+            return null;
+        });
+    }
+    /** Straps and hangers that make a duct look carried: across an east-west run at each x. */
+    private static void straps(View v, int[] xs, int z0, int z1) { for (int x : xs) { for (int z = z0; z <= z1; z++) if (v.free(x, F + 7, z)) v.set(x, F + 7, z, z == z0 || z == z1 ? "greeble" : "titanium_rib[axis=z]"); hang(v, x, F + 12, z0); hang(v, x, F + 12, z1); } }
+    /** The same across a north-south run at each z. */
+    private static void straps2(View v, int[] zs, int x0, int x1) { for (int z : zs) { for (int x = x0; x <= x1; x++) if (v.free(x, F + 7, z)) v.set(x, F + 7, z, x == x0 || x == x1 ? "greeble" : "titanium_rib[axis=x]"); hang(v, x0, F + 12, z); hang(v, x1, F + 12, z); } }
     /** Lockers two high. */
     private static void lockers(View v, int x0, int z0, int x1, int z1, String facing) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) { v.put(x, F, z, "locker[facing=" + facing + "]"); v.put(x, F + 1, z, "locker[facing=" + facing + "]"); v.put(x, F + 2, z, "titanium_slab"); } }
 
@@ -133,9 +146,10 @@ final class Works {
 
     private static void workshop(View v) {
         // tool wall down the middle, benches to the south, stores to the north. The west end stays low: from the Atrium door the gears show above it
-        for (int x = 23; x <= 31; x++) for (int y = 0; y < 4; y++) v.put(x, F + y, 14, y == 0 ? "titanium" : x == 23 || x == 31 ? (y < 3 ? "strip_engineering" : "panel_engineering") : y == 3 ? "panel_engineering" : y == 2 && x % 3 != 0 ? "screen_engineering" : "titanium_panel");
+        for (int x = 23; x <= 31; x++) for (int y = 0; y < (x == 23 ? 2 : 4); y++) v.put(x, F + y, 14, y == 0 ? "titanium" : x == 23 ? "titanium_slab" : x == 24 || x == 31 ? (y < 3 ? "strip_engineering" : "panel_engineering") : y == 3 ? "panel_engineering" : y == 2 && x % 3 != 0 ? "screen_engineering" : "titanium_panel");
         v.put(22, 14, "titanium_panel"); v.put(22, F + 1, 14, "titanium_slab");
-        for (int z = 15; z <= 16; z++) { v.put(22, z, "rack_engineering[facing=west]"); v.put(22, F + 1, z, z == 15 ? "rack_engineering[facing=west]" : "titanium_panel"); } v.put(22, F + 2, 15, "titanium_slab");
+        for (int z = 15; z <= 16; z++) { v.put(22, z, "rack_engineering[facing=west]"); v.put(22, F + 1, z, "titanium_slab"); }
+        for (int z = 17; z <= 18; z++) { v.put(22, z, "panel_engineering"); v.put(22, F + 1, z, "partition"); }
         v.drawers(23, 15, "south", true); v.put(23, F + 1, 15, "monitor_engineering[facing=south]"); v.shelf(26, F, 15, "south", true); v.shelf(26, F + 1, 15, "south", false); v.shelf(27, F, 15, "south", false); v.shelf(27, F + 1, 15, "south", true);
         v.counter(30, 15, 30, 17, "west", 1); v.counter(31, 15, 31, 17, "east", 2); v.put(30, F + 1, 16, "monitor_engineering[facing=west]"); v.put(32, 17, "stool_dark"); v.put(31, F + 1, 16, "lantern");
         // north side: stock
@@ -190,7 +204,7 @@ final class Works {
         v.shelf(43, F, 23, "south", false); v.shelf(43, F + 1, 23, "south", true); v.put(44, 23, "locker_low[facing=south]"); v.prop(44, F + 1, 23); v.put(48, 27, "drawers[facing=west]"); v.prop(48, F + 1, 27); v.put(48, 26, "chair[facing=west]"); v.put(42, 27, "barrel"); v.put(42, 26, "greeble"); v.put(48, 23, "crate"); v.prop(48, F + 1, 23);
         for (int[] c : new int[][]{{43, 25}, {46, 25}}) v.set(c[0], UP - 1, c[1], "lamp_warm");
         // lookout on its roof
-        for (int z = 23; z <= 25; z++) v.put(48, UP, z, "console_engineering[facing=west]"); v.put(46, UP, 24, "chair[facing=east]"); v.put(42, UP, 24, "drawers[facing=east]"); v.weapon(42, UP + 1, 24); v.put(42, UP, 25, "locker[facing=east]"); v.put(42, UP + 1, 25, "locker[facing=east]"); v.put(42, UP, 26, "bench[facing=east]"); v.put(42, UP, 27, "bench[facing=east]"); v.put(42, UP, 23, "crate"); v.prop(42, UP + 1, 23);
+        for (int z = 23; z <= 25; z++) v.put(48, UP, z, "console_engineering[facing=west]"); v.put(46, UP, 24, "chair[facing=east]"); v.put(42, UP, 24, "drawers[facing=east]"); v.weapon(42, UP + 1, 24); v.put(42, UP, 25, "locker[facing=east]"); v.put(42, UP + 1, 25, "locker[facing=east]"); v.put(42, UP, 26, "bench[facing=east]"); v.put(42, UP, 27, "bench[facing=east]"); v.put(43, UP, 27, "crate"); v.prop(43, UP + 1, 27);
         v.put(59, UP, 13, "crate"); v.weapon(59, UP + 1, 13);
     }
 
@@ -198,16 +212,14 @@ final class Works {
         // three parallel lines beside the duct, over the shop and on to turbine A
         String[] line = {"pipe_engineering", "cable", "pipe_alu"};
         for (int i = 0; i < 3; i++) { int z = 15 + i; for (int x = 21; x <= 33; x++) if (v.free(x, F + 7, z)) v.set(x, F + 7, z, line[i]); for (int x = 37; x <= 44; x++) if (v.free(x, F + 7, z)) v.set(x, F + 7, z, line[i]); }
-        for (int y = F; y < F + 7; y++) if (y != F + 3) v.put(21, y, 17, y == F ? "greeble" : "pipe_alu"); else v.put(21, y, 17, "greeble");
+        for (int z = 15; z <= 17; z++) { v.set(21, F + 7, z, "greeble"); hang(v, 21, F + 8, z); }
         for (int x : new int[]{24, 30, 40}) for (int z = 15; z <= 17; z += 2) hang(v, x, F + 8, z);
         // gearbox on turbine A where the shaft arrives, and the exhaust stacks
         for (int x = 43; x <= 45; x++) for (int z = 15; z <= 17; z++) for (int y = 5; y < 7; y++) if (v.free(x, F + y, z)) v.set(x, F + y, z, y == 6 ? "titanium_panel" : (x + z) % 2 == 0 ? "greeble" : "panel_engineering");
         for (int[] c : new int[][]{{46, 16}, {46, 17}, {61, 22}, {62, 22}, {61, 23}, {62, 23}}) for (int y = F + 5; y < F + 13; y++) if (v.free(c[0], y, c[1])) v.set(c[0], y, c[1], y == F + 6 || y == F + 11 ? "panel_engineering" : y == F + 9 ? "lamp_warm" : "titanium_rib");
-        // ribs and a pipe run on the long bare walls
-        for (int x = 18; x <= 62; x++) { if (v.free(x, F + 9, 8) && !v.d.sealed(x, F + 9, 9)) v.set(x, F + 9, 8, "pipe_engineering"); if (x % 6 == 2) for (int y = F + 6; y < F + 12; y++) if (v.free(x, y, 8) || y == F + 9) v.set(x, y, 8, y == F + 9 ? "greeble" : "titanium_rib"); }
-        for (int x = 18; x <= 41; x++) { if (v.free(x, F + 10, 23)) v.set(x, F + 10, 23, "pipe_alu"); if (x % 6 == 4 && x != 28) for (int y = F + 8; y < F + 12; y++) v.set(x, y, 23, y == F + 10 ? "greeble" : "titanium_rib"); }
-        for (int z = 18; z <= 28; z += 5) for (int y = F + 7; y < F + 12; y++) if (v.free(63, y, z)) v.set(63, y, z, "titanium_rib");
-        v.banner(22, F + 5, 8); v.banner(50, F + 5, 8); v.banner(36, F + 6, 23); v.banner(42, UP + 4, 23);
+        walls(v, F + 8, F + 11, "pipe_engineering");
+        straps(v, new int[]{31, 43, 48, 54}, 10, 14); straps2(v, new int[]{17}, 37, 38);
+        v.banner(22, F + 5, 8); v.banner(50, F + 5, 8); v.banner(36, F + 6, 23); v.banner(42, UP + 2, 26);
     }
 
     // ------------------------------------------------------------------------------------------------ Reactor
@@ -225,22 +237,22 @@ final class Works {
         v.machine(CX, F + 5, CZ + 2, "rings"); v.machine(CX, F + 14, CZ, "rods");
         v.hazard("vanes", Hazard.Kind.VANES, new double[]{CX + .5 - 4.4, F, CZ + .5 - 4.4, CX + .5 + 4.4, F + 2, CZ + .5 + 4.4}, new double[]{0, .3, .5}, 200, 0, 200, 0, 4);
 
-        // ---- ring gallery, entry deck from Engineering, supervisor's perch, two flights
+        // ---- ring gallery, entry deck from Engineering, supervisor's perch, two flights to the south
         v.walkway(16, 34, 30, 36, "catwalk"); v.walkway(16, 46, 30, 48, "catwalk"); v.walkway(16, 37, 18, 45, "catwalk"); v.walkway(28, 37, 30, 45, "catwalk");
-        v.walkway(29, 28, 33, 33, "titanium_tile"); v.walkway(18, 32, 22, 33, "titanium_tile");
-        v.flight(28, 30, "west", 2, "titanium", "titanium_panel"); v.flight(31, 46, "east", 2, "titanium", "titanium_panel");
+        v.walkway(29, 27, 33, 33, "catwalk"); v.walkway(18, 32, 22, 33, "catwalk");
+        v.flight(24, 49, "south", 2, "titanium", null); v.flight(31, 46, "east", 2, "titanium", "titanium_panel");
         for (int x : new int[]{CX - 5, CX + 5}) for (int z : new int[]{CZ - 5, CZ + 5}) pylon(v, x, z);
         rails(v);
 
         // ---- fixed work places
-        v.task("02/core", 26, 52, "north"); v.task("02/rack", 17, 33, "east"); v.task("02/valve1", 38, 42, "west"); v.task("02/valve2", 32, 29, "south"); v.task("02/valve3", 14, 37, "east"); v.area(14, 25, 48);
+        v.task("02/core", 27, 52, "north"); v.task("02/rack", 17, 33, "east"); v.task("02/valve1", 38, 42, "west"); v.task("02/valve2", 32, 29, "south"); v.task("02/valve3", 14, 37, "east"); v.area(14, 21, 29);
         v.put(38, 35, "greeble"); v.put(38, F + 1, 35, "pipe_reactor"); v.put(38, F + 2, 35, "greeble");
         v.hazard("steam", Hazard.Kind.STEAM, new double[]{34, F, 35, 38, F + 2.4, 36}, new double[]{-.34, .16, 0}, 160, 30, 34, 60, 2);
 
-        open(v, 28, 30, "west", "panel_reactor", "strip_reactor[axis=x]"); open(v, 31, 46, "east", "panel_reactor", "strip_reactor[axis=x]");
+        open(v, 24, 49, "south", "panel_reactor", "strip_reactor[axis=z]"); open(v, 31, 46, "east", "panel_reactor", "strip_reactor[axis=x]");
         pool(v); fuel(v); steam(v); coolant(v); control(v); upper(v);
         trench(v, 29, 42, 34, 43, "coolant", "coolant");
-        v.floors((x, z) -> { double e = off(x, z); int s = sq(x, z); return e < 4.4 ? "floor2_reactor" : e < 5.3 ? "hazard" : s == 6 ? "inlay_reactor" : null; });
+        v.floors((x, z) -> { double e = off(x, z); int s = sq(x, z); return e < 4.4 ? "floor2_reactor" : e < 5.3 ? "hazard" : s == 6 ? "inlay_reactor" : (x == 25 && z >= 29 && z < 35 || z == 44 && x > 13 && x < 17 || x == 26 && z > 47 && z < 52) ? "inlay_reactor" : x >= 19 && z >= 49 && x <= 25 ? "titanium_tile" : z >= 53 ? "rubber" : Math.floorMod(x * 3 + z * 5, 11) == 0 || Math.floorMod(x + z, 9) == 0 ? "floor2_reactor" : null; });
         v.ceiling(F + 18, (x, z) -> { int s = sq(x, z); return s < 2 ? "reactor_core" : s < 4 ? "titanium_panel" : s == 4 ? "inlay_reactor" : s == 5 ? "titanium_rib[axis=x]" : null; });
     }
     /** Buttress from the floor to the crown, carrying the gallery corner. */
@@ -255,19 +267,25 @@ final class Works {
 
     private static void fuel(View v) {
         // transport casks in the cut corner, the hoist track that takes them to the pool
-        for (int[] c : new int[][]{{20, 29}, {19, 30}, {18, 31}}) { v.put(c[0], c[1], "tank_cap"); v.put(c[0], F + 1, c[1], "tank_reactor"); v.put(c[0], F + 2, c[1], "tank_top"); }
-        v.put(21, 28, "crate"); v.weapon(21, F + 1, 28); v.put(15, 35, "locker_low[facing=east]"); v.weapon(15, F + 1, 35); v.put(16, 35, "barrel"); v.prop(16, F + 1, 35);
-        v.put(14, 40, "drawers[facing=east]"); v.prop(14, F + 1, 40); v.onWall(14, F + 2, 40, "monitor_reactor");
+        for (int[] c : new int[][]{{19, 32}, {20, 32}, {22, 32}}) { v.put(c[0], c[1], "tank_cap"); v.put(c[0], F + 1, c[1], "tank_reactor"); v.put(c[0], F + 2, c[1], "tank_top"); }
+        v.put(29, 28, "crate"); v.weapon(29, F + 1, 28); v.put(21, 32, "tank_cap"); v.put(21, F + 1, 32, "screen_reactor"); v.put(21, F + 2, 32, "titanium_panel"); v.put(15, 35, "locker_low[facing=east]"); v.weapon(15, F + 1, 35); v.put(16, 35, "barrel"); v.prop(16, F + 1, 35);
+        v.put(14, 41, "drawers[facing=east]"); v.prop(14, F + 1, 41); v.onWall(14, F + 2, 41, "monitor_reactor");
         v.put(14, 47, "crate"); v.put(14, F + 1, 47, "crate"); v.prop(14, F + 2, 47); v.put(15, 49, "locker_low[facing=north]"); v.prop(15, F + 1, 49); v.put(16, 50, "barrel"); v.put(17, 51, "crate"); v.weapon(17, F + 1, 51); v.put(18, 52, "barrel"); v.prop(18, F + 1, 52);
     }
     private static void steam(View v) {
+        // lead shields: one hides the header bay from the Engineering door, one stands inside the Life Support door
+        v.screen(30, 29, 30, 33, 3); v.screen(17, 42, 17, 45, 3); v.screen(14, 40, 15, 40, 3);
+        v.put(29, 32, "bench[facing=west]"); v.put(29, 31, "bench[facing=west]"); v.put(31, 33, "barrel"); v.prop(31, F + 1, 33);
         // header along the cut corner: risers into the ceiling, one manifold through all of them
         for (int i = 0; i < 4; i++) { int x = 34 + i, z = 30 + i; v.put(x, z, i % 2 == 0 ? "greeble" : "titanium_panel"); v.put(x, F + 1, z, i % 2 == 0 ? "screen_reactor" : "greeble"); for (int y = F + 2; y < F + 18 && v.free(x, y, z); y++) v.set(x, y, z, y % 6 == 4 ? "greeble" : "pipe_reactor"); }
         v.put(38, F + 3, 35, "pipe_reactor"); v.put(38, F + 4, 35, "pipe_reactor"); v.put(38, F + 5, 35, "greeble"); v.put(38, 34, "greeble"); v.put(38, F + 1, 34, "pipe_reactor"); v.put(38, F + 2, 34, "pipe_reactor");
         v.put(39, 36, "crate"); v.prop(39, F + 1, 36); for (int z = 37; z <= 39; z++) { v.put(39, z, "rack_reactor[facing=west]"); v.put(39, F + 1, z, z == 38 ? "screen_reactor" : "rack_reactor[facing=west]"); v.put(39, F + 2, z, "titanium_panel"); } v.put(39, 40, "locker_low[facing=west]"); v.weapon(39, F + 1, 40);
-        v.put(33, 28, "locker_low[facing=west]"); v.prop(33, F + 1, 28); v.put(31, 28, "crate"); v.prop(31, F + 1, 28);
+        v.put(31, 28, "crate"); v.prop(31, F + 1, 28);
     }
     private static void coolant(View v) {
+        // circulation pump at the end of the channel
+        for (int x = 33; x <= 34; x++) for (int z = 44; z <= 45; z++) { v.put(x, z, "titanium_panel"); v.put(x, F + 1, z, x == 33 ? z == 44 ? "screen_reactor" : "greeble" : "greeble"); v.put(x, F + 2, z, z == 44 ? "tank_cap" : "titanium_slab"); }
+        v.put(33, F + 3, 44, "pipe_reactor"); v.put(33, F + 4, 44, "pipe_reactor"); v.put(34, F + 3, 44, "pipe_alu"); v.put(34, F + 4, 44, "pipe_alu"); v.up(33, F + 5, 44, "pipe_reactor"); v.up(34, F + 5, 44, "pipe_alu");
         // exchangers behind the south-east flight, fed by the grated channel from the core
         for (int[] c : new int[][]{{34, 50}, {36, 50}, {38, 49}}) vessel(v, c[0], c[1], 6, "pipe_reactor");
         v.put(35, 50, "greeble"); v.put(35, F + 1, 50, "pipe_reactor"); v.put(35, F + 2, 50, "greeble"); v.put(37, 50, "titanium_panel"); v.put(37, F + 1, 50, "screen_reactor"); v.put(37, F + 2, 50, "greeble"); v.put(33, 50, "titanium_panel"); v.weapon(33, F + 1, 50);
@@ -276,23 +294,18 @@ final class Works {
     private static void control(View v) {
         // two rows of desks facing the core, record racks at their back
         v.counter(29, 54, 32, 54, "north", 2); v.put(30, F + 1, 54, "monitor_reactor[facing=south]"); v.put(32, F + 1, 54, "monitor_reactor[facing=south]"); v.put(30, 55, "chair[facing=north]"); v.put(32, 55, "chair[facing=north]"); v.put(28, 54, "drawers[facing=north]"); v.weapon(28, F + 1, 54); v.put(29, F + 1, 54, "lantern");
-        for (int x = 24; x <= 26; x++) { v.put(x, 56, "rack_reactor[facing=north]"); v.put(x, F + 1, 56, x == 25 ? "screen_reactor" : "rack_reactor[facing=north]"); v.put(x, F + 2, 56, "titanium_panel"); } v.put(23, 56, "locker_low[facing=north]"); v.prop(23, F + 1, 56);
-        for (int x = 28; x <= 31; x++) v.put(x, 56, x == 28 ? "locker_low[facing=north]" : "console_reactor[facing=north]"); v.prop(28, F + 1, 56);
+        for (int x = 26; x <= 28; x++) { v.put(x, 56, "rack_reactor[facing=north]"); v.put(x, F + 1, 56, x == 27 ? "screen_reactor" : "rack_reactor[facing=north]"); v.put(x, F + 2, 56, "titanium_panel"); } v.put(23, 56, "locker_low[facing=north]"); v.prop(23, F + 1, 56);
+        v.put(29, 56, "locker_low[facing=north]"); v.weapon(29, F + 1, 56); for (int x = 30; x <= 31; x++) v.put(x, 56, "console_reactor[facing=north]");
     }
     private static void upper(View v) {
         // status wall of the supervisor's perch
         for (int x = 18; x <= 22; x++) if (v.free(x, UP, 32) || rail(v, x, 32)) { v.set(x, UP, 32, x == 18 || x == 22 ? "titanium" : "console_reactor[facing=south]"); if (x == 18 || x == 22) { v.put(x, UP + 1, 32, "strip_reactor"); v.put(x, UP + 2, 32, "titanium_slab"); } }
-        v.set(20, UP, 33, "chair[facing=north]"); v.set(22, UP, 33, "drawers[facing=west]"); v.weapon(22, UP + 1, 33); v.set(20, UP - 1, 33, "inlay_reactor"); v.prop(19, UP + .7, 31.62); 
-        v.set(33, UP, 31, "rack_reactor[facing=west]"); v.set(33, UP + 1, 31, "rack_reactor[facing=west]"); v.set(33, UP, 32, "locker_low[facing=west]"); v.prop(33, UP + 1, 32); for (int[] c : new int[][]{{31, 29}, {31, 32}}) v.set(c[0], UP - 1, c[1], "inlay_reactor");
+        v.set(20, UP, 33, "chair[facing=north]"); v.set(22, UP, 33, "drawers[facing=west]"); v.weapon(22, UP + 1, 33); v.prop(19, UP + .7, 31.62); 
+        v.set(33, UP, 31, "rack_reactor[facing=west]"); v.set(33, UP + 1, 31, "rack_reactor[facing=west]"); v.set(33, UP, 32, "locker_low[facing=west]"); v.prop(33, UP + 1, 32);
         // crown: two square frames between the pylons
         for (int i = -4; i <= 4; i++) for (int s = -5; s <= 5; s += 10) for (int y : new int[]{F + 12, F + 16}) { String ax = y == F + 12 ? "strip_reactor" : "titanium_rib"; if (v.free(CX + i, y, CZ + s)) v.set(CX + i, y, CZ + s, ax + "[axis=x]"); if (v.free(CX + s, y, CZ + i)) v.set(CX + s, y, CZ + i, ax + "[axis=z]"); }
-        // ribs and pipe runs on the tall walls
-        v.cells((x, z) -> {
-            if (Frame.rim(x, z) != 1 || v.d.sealed(x, F + 9, z)) return null; int k = Math.floorMod(x + z, 6);
-            for (int y : new int[]{F + 9, F + 10}) if (v.free(x, y, z)) v.set(x, y, z, k == 0 ? "greeble" : y == F + 9 ? "pipe_reactor" : "cable");
-            if (k == 0) for (int y = F + 7; y < F + 17; y++) if (v.free(x, y, z)) v.set(x, y, z, "titanium_rib");
-            return null;
-        });
+        walls(v, F + 7, F + 16, "pipe_reactor");
+        straps(v, new int[]{18, 24, 33, 38}, 48, 52); straps2(v, new int[]{36, 42}, 34, 38);
         v.banner(14, F + 7, 41); v.banner(14, F + 7, 48); v.banner(39, F + 7, 42);
     }
 }
