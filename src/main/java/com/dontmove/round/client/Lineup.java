@@ -28,6 +28,8 @@ import java.util.UUID;
 final class Lineup {
     /** Ticks into the results at which the aliens start to change. */
     static final int CHANGE = 18;
+    /** Size of the creature relative to a person, so that it hides neither the title nor its neighbours. */
+    private static final float CREATURE = .5f;
 
     private static final class Actor extends RemotePlayer {
         final GameProfile original;
@@ -78,6 +80,10 @@ final class Lineup {
         if (index >= ACTORS.size()) return;
         Actor a = ACTORS.get(index);
         if (a.broken) return;
+        if (a.alien && ClientState.isStalker(a.getUUID())) { // the creature is far larger than its card: shrink while changing
+            float k = ClientState.morphProgress(a.getUUID());
+            size *= Mth.lerp(k < 0 ? 1 : Math.min(1, k * 2.5f), 1, CREATURE);
+        }
         float sway = Mth.sin(time * 0.07f + index * 1.7f) * 9;
         a.yBodyRot = a.yBodyRotO = 180 + sway;
         a.setYRot(180 + sway * 1.6f); a.yRotO = a.getYRot();
