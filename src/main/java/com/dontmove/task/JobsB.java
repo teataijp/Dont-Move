@@ -215,6 +215,8 @@ final class JobsB {
                 if (++hold % 20 == 0) sound(reader, "hum_up", 0.7f, 0.9f + hold / 200f);
             } else if (hold > 0) { hold = 0; sound(reader, "hum_down", 0.6f, 1); }
             reader.put("hold", hold * 6 / HOLD);
+            // Remote operators see the count running, never how near they are to a target.
+            for (Fix g : gauge) g.put("hold", hold * 6 / HOLD);
             if (hold >= HOLD) { for (Seat s : seats) contributors.add(s.who); complete(); }
         }
         @Override public CompoundTag clue(Fix f) {
@@ -504,7 +506,7 @@ final class JobsB {
             leavePad();
             complete();
         }
-        @Override public Vec3 screen(Fix f) { return f.at(0, 24, 5); }
+        @Override public Vec3 screen(Fix f) { return f.at(0, 34, 6); }
         /** The arrow list exists for exactly one person: whoever stands at the reader position in this attempt. */
         @Override public boolean reads(ServerPlayer p, Fix f) { return f == monitor && seq != null && p.getUUID().equals(reader) && !p.getUUID().equals(operator) && legitimate(p); }
         @Override public CompoundTag clue(Fix f) {

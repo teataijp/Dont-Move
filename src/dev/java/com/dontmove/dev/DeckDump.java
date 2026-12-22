@@ -56,7 +56,7 @@ public final class DeckDump {
                 free to at least 2.9 blocks up. `yaw` is the direction from the fixture towards its user: the user stands two blocks along yaw on another clear 2x2 area, looking back.
                 The floor carries thin decorative `station/outline` brackets (no collision, replace them freely).
                 Exceptions: `task/16/pad` is the top centre of the raised 3x3 pad (feet y=65; the pad blocks are already placed). `task/14/<room>` is the centre of an open 3x3 floor area.
-                `task/16/monitor` stands in front of a blank titanium panel 5 wide and 4 high (y=66..69) on the far side of the divider, facing away from the pad. Put the arrow display there and nowhere else:
+                `task/16/monitor` is centred on the titanium panel on the far side of the divider, one block out, facing away from the pad; `task/16/reader` is the standing mark three blocks further on the same axis. Put the arrow display there and nowhere else:
                 every camera within 1.8 blocks sideways and 4.5 up from the pad was ray tested against it.
 
                 | name | room | x | y | z | yaw |

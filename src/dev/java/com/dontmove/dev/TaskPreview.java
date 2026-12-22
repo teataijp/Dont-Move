@@ -99,7 +99,7 @@ public final class TaskPreview {
         shot("11 socket on", Kind.CELL_SOCKET, 0, LIFE, tag("m", 0, "on", 1), null);
         shot("12 reader", Kind.PRESS_READER, 0, LIFE, tag("occ", 3, "hold", 2), tag("t", a(64, 28), "g", a(64, 72), "occ", 3, "ok", 1));
         shot("12 reader idle", Kind.PRESS_READER, 0, LIFE, tag(), null);
-        shot("12 gauge", Kind.PRESS_GAUGE, 0, LIFE, tag("g", 640, "s", 64, "occ", 2), null);
+        shot("12 gauge", Kind.PRESS_GAUGE, 0, LIFE, tag("g", 640, "s", 64, "occ", 2, "hold", 3), null);
         shot("13 bench", Kind.BENCH, 0, ENG, tag("s", a(0, 5, 2)), null);
         shot("13 blueprint", Kind.BLUEPRINT, 0, ENG, tag(), tag("v", a(4, 2, 5, 3)));
         shot("14 stand", Kind.TOOL_STAND, 0, CAF, tag(), null);
