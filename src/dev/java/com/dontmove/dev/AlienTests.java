@@ -366,17 +366,19 @@ public final class AlienTests {
             t.run(() -> { r.place(c, 22.6, 64, 11.5); r.place(z, 2, 64, 2); });
             t.ticks(2);
             double y0 = t.get(() -> a.player.getY());
-            int[] held = {0};
-            t.run(() -> { r.probe = () -> { if (a.player.getY() > y0 - 0.01) held[0]++; }; a.send(new AskMsg(r.id, Ask.VENT, 0, 0)); });
+            int[] held = {0}; double[] last = {y0}, fall = {0}; StringBuilder trace = new StringBuilder();
+            // a real client leaves its body to the server on the way through a grate
+            t.run(() -> { a.physics = false; r.probe = () -> { if (Math.abs(a.player.getY() - y0) < 0.001) held[0]++; fall[0] = Math.max(fall[0], last[0] - a.player.getY()); last[0] = a.player.getY(); trace.append(String.format(" %.2f", last[0])); }; a.send(new AskMsg(r.id, Ask.VENT, 0, 0)); });
             t.ticks(12);
             t.near(t.get(() -> a.player.getY()), y0, 0.01, "body waits while the tail hangs out");
             t.check(t.get(() -> t.level().getBlockState(new BlockPos(22, 72, 11)).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)), "louvres open for the tail");
             t.until(30, "body released", () -> a.player.getY() < 72);
             t.check(held[0] == 19, "tail visible for exactly 20 ticks before the body moves: " + (held[0] + 1));
-            r.probe = () -> {};
             r.ask(a, Ask.GRAB);
             t.until(30, "caught in passing", () -> Services.alien.isCaptured(c.id()));
             t.until(30, "lands", () -> !Services.alien.isInVent(a.id()) && Math.abs(a.player.getY() - 64) < 0.05);
+            t.run(() -> { r.probe = () -> {}; a.physics = true; });
+            t.check(fall[0] < .9, "it slides out over the rim without a jump, fastest tick " + fall[0] + trace);
             t.check(!t.get(() -> t.level().getBlockState(new BlockPos(22, 72, 11)).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)), "louvres shut again");
             t.check(t.get(() -> Services.alien.isCaptured(c.id())), "still held after landing");
             r.ask(a, Ask.VENT);
@@ -391,7 +393,7 @@ public final class AlienTests {
             r.ask(a, Ask.VENT);
             t.until(30, "drop starts", () -> a.player.getY() < 72);
             r.ask(a, Ask.GRAB);
-            t.ticks(20);
+            t.ticks(36);
             t.check(!t.get(() -> Services.alien.isCaptured(c.id())) && Math.abs(t.get(() -> a.player.getY()) - 64) < 0.05, "a sidestep means a normal landing");
             r.ask(a, Ask.GRAB);
             t.ticks(14);

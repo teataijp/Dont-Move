@@ -8,6 +8,8 @@ public final class Curves {
     public static final double DAMAGE_PER_KG = 3.2;
     /** Momentum (kg x blocks/tick) that knocks a human over, and that knocks the held item loose. */
     public static final double KNOCKDOWN = 3.2, DISARM = 2.1;
+    /** Chance that something thrown at a head knocks its owner over. */
+    public static final float HEAD_KNOCKDOWN = .7f;
     public static final int CHARGE_MIN = 5, CHARGE_FULL = 20;
 
     /** Health lost to a free-flying object: mass x hardness x speed above the safe speed. */

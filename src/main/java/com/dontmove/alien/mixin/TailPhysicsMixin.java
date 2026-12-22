@@ -15,6 +15,5 @@ public abstract class TailPhysicsMixin {
     @Inject(method = "apply", at = @At("HEAD"), cancellable = true)
     private static void dontmove$who(GeoModel<?> model, Entity entity, float partialTick, CallbackInfo ci) {
         TailDrive.begin(entity);
-        if (ClapperRender.skipPhysics()) ci.cancel();
     }
 }

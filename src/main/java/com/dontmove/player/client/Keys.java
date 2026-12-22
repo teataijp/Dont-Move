@@ -22,9 +22,10 @@ public final class Keys {
     };
     private static final EnumMap<Action, KeyMapping> OWN = new EnumMap<>(Action.class);
     static {
-        own(Action.THROW, "throw", GLFW.GLFW_KEY_G); own(Action.RAGDOLL, "ragdoll", GLFW.GLFW_KEY_Z);
+        // "drop" and "settings" were "throw" (G) and "host" (Q) in 1.0.0; new names, so the new keys also reach saved options.
+        own(Action.THROW, "drop", GLFW.GLFW_KEY_Q); own(Action.RAGDOLL, "ragdoll", GLFW.GLFW_KEY_Z);
         own(Action.MORPH, "morph", GLFW.GLFW_KEY_V); own(Action.VENT, "vent", GLFW.GLFW_KEY_E);
-        own(Action.MAP, "map", GLFW.GLFW_KEY_TAB); own(Action.HOST, "host", GLFW.GLFW_KEY_Q);
+        own(Action.MAP, "map", GLFW.GLFW_KEY_TAB); own(Action.HOST, "settings", GLFW.GLFW_KEY_C);
         own(Action.LISTEN, "listen", GLFW.GLFW_KEY_F); own(Action.TAIL, "tail", GLFW.GLFW_KEY_R);
         own(Action.SWAP, "swap", InputConstants.UNKNOWN.getValue());
     }

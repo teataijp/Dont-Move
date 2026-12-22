@@ -45,7 +45,7 @@ public final class AnimDirector {
         AlienView v = view(s);
         if (v == null) return null;
         Player p = (Player) s.getData(DataTickets.ENTITY);
-        if (v.path != null) return play(s, v.path.kind() == VentPath.Kind.ENTER ? JUMP : DROP, 1);
+        if (v.path != null) return play(s, v.path.gripping(v.pathTick) ? IDLE : v.path.kind() == VentPath.Kind.ENTER ? JUMP : DROP, 1);
         if (v.transition() || v.tail >= 0) return play(s, IDLE, 1);
         if (v.listening) return play(s, LISTEN, 1);
         double speed = v.speed * 20;

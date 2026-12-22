@@ -178,14 +178,14 @@ public final class Tour {
         t.check(h.player.getUUID().equals(host), "one of the clients is the host");
         while (bots.size() < 3) bots.add(t.bot("Bot" + bots.size()));
         t.ticks(10);
-        h.op("key", "key.keyboard.q", "hold", 2); t.ticks(12);
-        t.check(h.state("screen").endsWith(".HostScreen"), "Q opens the host panel, but the screen is " + h.state("screen"));
+        h.op("key", "key.keyboard.c", "hold", 2); t.ticks(12);
+        t.check(h.state("screen").endsWith(".HostScreen"), "C opens the host panel, but the screen is " + h.state("screen"));
         shot(h, "host-panel");
         for (int i = 0; i < 6; i++) { h.op("cursor", .5, .6); h.op("scroll", -2); if (i == 2) { t.ticks(3); shot(h, "host-panel-middle"); } }
         t.ticks(3); shot(h, "host-panel-end");
         h.op("key", "key.keyboard.escape", "hold", 2); t.ticks(6);
         t.check(h.state("screen").equals("none"), "Escape closes the host panel, but " + h.state("screen") + " stays");
-        other.op("key", "key.keyboard.q", "hold", 2); t.ticks(12); shot(other, "host-panel-as-guest");
+        other.op("key", "key.keyboard.c", "hold", 2); t.ticks(12); shot(other, "host-panel-as-guest");
         if (!other.state("screen").equals("none")) other.op("close");
     }
 
@@ -226,6 +226,9 @@ public final class Tour {
     private void map() throws Exception {
         a.op("key", "key.keyboard.tab", "down"); t.ticks(12);
         shot(a, "tab-map");
+        float yaw = t.get(() -> a.player.getYRot()), pitch = t.get(() -> a.player.getXRot());
+        for (int s = 1; s <= 6; s++) { a.op("look", yaw + s * 15, pitch); t.ticks(2); } t.ticks(12); shot(a, "tab-map-turned-right");
+        for (int s = 5; s >= -6; s--) { a.op("look", yaw + s * 15, pitch + 20); t.ticks(2); } t.ticks(12); shot(a, "tab-map-turned-left");
         a.op("key", "key.keyboard.tab", "up"); t.ticks(4);
         shot(a, "tab-map-closed");
     }

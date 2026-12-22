@@ -40,7 +40,7 @@ final class MapRenderer {
     }
 
     /** Area in physical pixels with a top left origin. Returns false while the model is not available. */
-    static boolean draw(int px, int py, int pw, int ph, int windowH, Matrix4f view, float seconds) {
+    static boolean draw(int px, int py, int pw, int ph, int windowH, Matrix4f view, float turn, float seconds) {
         if (failed || pw < 8 || ph < 8) return false;
         prepare();
         if (mesh == null && !job.isDone()) return false;
@@ -53,7 +53,7 @@ final class MapRenderer {
             target.bind();
             GL11C.glDepthMask(true); GL11C.glClearColor(0, 0, 0, 0); GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT | GL11C.GL_DEPTH_BUFFER_BIT);
             GL11C.glEnable(GL11C.GL_DEPTH_TEST); GL11C.glDepthFunc(GL11C.GL_LESS);
-            surface.use().set("uMvp", view).set("uRot", new Matrix3f()).set("uTime", seconds).set("uOpen", 1f);
+            surface.use().set("uMvp", view).set("uRot", new Matrix3f().rotationY((float) Math.toRadians(turn))).set("uTime", seconds).set("uOpen", 1f);
             mesh.draw(0, faint);
             GL11C.glDepthMask(false); GL11C.glEnable(GL11C.GL_BLEND);
             GL14C.glBlendFuncSeparate(GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA, GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA);

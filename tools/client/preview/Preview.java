@@ -9,7 +9,7 @@ import net.minecraft.client.gui.Font; import com.dontmove.station.Canvas; import
 public class Preview {
     static sun.misc.Unsafe U;
     static Field field(Class<?> c, String n) throws Exception { for (; c != null; c = c.getSuperclass()) try { Field f = c.getDeclaredField(n); f.setAccessible(true); return f; } catch (NoSuchFieldException e) {} throw new NoSuchFieldException(n); }
-    static void put(Object o, String n, Object v) throws Exception { Field f = field(o.getClass(), n); long a = U.objectFieldOffset(f); if (f.getType() == int.class) U.putInt(o, a, (Integer) v); else if (f.getType() == double.class) U.putDouble(o, a, (Double) v); else if (f.getType() == boolean.class) U.putBoolean(o, a, (Boolean) v); else U.putObject(o, a, v); }
+    static void put(Object o, String n, Object v) throws Exception { Field f = field(o.getClass(), n); long a = U.objectFieldOffset(f); if (f.getType() == int.class) U.putInt(o, a, (Integer) v); else if (f.getType() == float.class) U.putFloat(o, a, ((Number) v).floatValue()); else if (f.getType() == double.class) U.putDouble(o, a, (Double) v); else if (f.getType() == boolean.class) U.putBoolean(o, a, (Boolean) v); else U.putObject(o, a, v); }
     static void stat(Class<?> c, String n, Object v) throws Exception { Field f = field(c, n); Object b = U.staticFieldBase(f); long a = U.staticFieldOffset(f); if (f.getType() == boolean.class) U.putBoolean(b, a, (Boolean) v); else U.putObject(b, a, v); }
     static int glyph(int c) { return switch (c) { case 'i', '.', ',', '!', ':', ';', '\'', '|' -> 2; case 'l' -> 3; case 't', 'I', ' ', '[', ']' -> 4; case 'f', 'k', '(', ')', '"', '<', '>', '*' -> 5; case '…' -> 8; default -> 6; }; }
 
@@ -159,6 +159,11 @@ public class Preview {
             GL30C.glBindFramebuffer(0x8D40, fbo); GL11C.glViewport(0, 0, W, H);
             for (int k = 0; k < 60 && k < 60; k++) { ov = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB); g = new G(ov, z[2]); String s0 = state(); d.invoke(hud, g, g.w, g.h, (double) z[2], 1f, lp, H); if (!s0.equals(state())) throw new IllegalStateException("map leaked GL state"); if (field(Class.forName("com.dontmove.client.ui.MapRenderer"), "mesh").get(null) != null) break; Thread.sleep(100); }
             BufferedImage im = grab(); im.createGraphics().drawImage(ov, 0, 0, null); save(im, "java_map_" + tag);
+            if (z[0] == 1280 && z[3] == 4) for (int dir = -1; dir <= 1; dir += 2) { // looking around turns the model
+                for (int k = 1; k <= 14; k++) { put(lp, "yRot", dir * Math.min(100f, k * 12f)); put(lp, "xRot", dir * -Math.min(30f, k * 4f)); GL30C.glBindFramebuffer(0x8D40, fbo); GL11C.glViewport(0, 0, W, H); ov = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB); g = new G(ov, z[2]); d.invoke(hud, g, g.w, g.h, (double) z[2], 1f, lp, H); Thread.sleep(60); }
+                target(z[0], z[1]); for (int i = 0; i < 2; i++) frame(180, 4, 0, true, true, 30); GL30C.glBindFramebuffer(0x8D40, fbo); GL11C.glViewport(0, 0, W, H);
+                ov = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB); g = new G(ov, z[2]); d.invoke(hud, g, g.w, g.h, (double) z[2], 1f, lp, H); im = grab(); im.createGraphics().drawImage(ov, 0, 0, null); save(im, "java_map_turned_" + (dir < 0 ? "left" : "right"));
+            }
             for (String sc : new String[]{"guide_controls", "guide_play", "visuals"}) {
                 if (z[3] == 16 && z[2] == 2) break;
                 Screen s = sc.equals("visuals") ? new VisualScreen(null) : new GuideScreen(null, sc.endsWith("controls")); put(s, "minecraft", mc); put(s, "font", mc.font); s.width = (int) Math.ceil((double) W / z[2]); s.height = (int) Math.ceil((double) H / z[2]);

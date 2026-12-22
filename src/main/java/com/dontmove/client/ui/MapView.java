@@ -7,13 +7,17 @@ import org.joml.Vector4f;
 
 import java.util.List;
 
-/** Camera, layout and label placement of the station map. North is up. Pure maths, GUI units, no Minecraft types. */
+/** Camera, layout and label placement of the station map. North is up, leaning a little towards where the player looks. Pure maths, GUI units, no Minecraft types. */
 public final class MapView {
-    static final float PITCH = 52, FOV = 24;
+    static final float PITCH = 47, FOV = 30;
+    /** Most the model turns and tips away from north-up, and how much taller than life it is drawn. */
+    public static final float TURN = 26, TIP = 9;
+    static final float TALL = 1.7f;
     /** Map area, checklist panel. */
     public int x, y, w, h, listX, listY, listW, listH;
     public float textScale;
     public final Matrix4f matrix = new Matrix4f();
+    private float distance = 200, turn, tip, wantTurn, wantTip;
     private final Vector4f tmp = new Vector4f();
 
     /** Lays everything out for a GUI of the given size; guiScale keeps text at a readable physical size. */
@@ -30,17 +34,30 @@ public final class MapView {
 
     private void fit() {
         float lo = 60, hi = 900;
-        for (int i = 0; i < 24; i++) { float d = (lo + hi) / 2; aim(d); if (inside()) hi = d; else lo = d; }
-        aim(hi);
+        for (int i = 0; i < 24; i++) { float d = (lo + hi) / 2; if (inside(d, -TIP) && inside(d, TIP)) hi = d; else lo = d; }
+        distance = hi; aim(distance, turn, tip);
     }
 
-    private void aim(float distance) {
-        double p = Math.toRadians(PITCH);
+    public float turn() { return turn; }
+
+    /** Feeds the change of view since the last frame, in degrees. The model answers at once whichever way the head turns, and stops at its limits. */
+    public void look(float yaw, float pitch, float dt) {
+        wantTurn = Math.max(-TURN, Math.min(TURN, wantTurn + yaw * .3f)); wantTip = Math.max(-TIP, Math.min(TIP, wantTip + pitch * .22f));
+        float k = 1 - (float) Math.exp(-Math.max(0, dt) * 11);
+        aim(distance, turn += (wantTurn - turn) * k, tip += (wantTip - tip) * k);
+    }
+    /** Back to north-up, for the moment the map is opened. */
+    public void straighten() { turn = tip = wantTurn = wantTip = 0; aim(distance, 0, 0); }
+
+    private void aim(float distance, float turn, float tip) {
+        double p = Math.toRadians(PITCH + tip);
         matrix.setPerspective((float) Math.toRadians(FOV), Math.max(.2f, (float) w / h), 10, 1500)
-                .lookAt(0, 64 + (float) Math.sin(p) * distance, 2 + (float) Math.cos(p) * distance, 0, 64, 2, 0, 1, 0);
+                .lookAt(0, 64 + (float) Math.sin(p) * distance, (float) Math.cos(p) * distance, 0, 64, 0, 0, 1, 0)
+                .rotateY((float) Math.toRadians(turn)).translate(0, 64, 0).scale(1, TALL, 1).translate(0, -64, 0);
     }
 
-    private boolean inside() {
+    private boolean inside(float d, float tip) {
+        aim(d, 0, tip);
         Vector3f v = new Vector3f();
         for (int a = 0; a < 360; a += 10) {
             project((float) Math.sin(Math.toRadians(a)) * 58, 64, (float) Math.cos(Math.toRadians(a)) * 58, v);
@@ -57,8 +74,16 @@ public final class MapView {
 
     public static final class Label {
         public final Room room;
+        public final float text;
         public float cx, cy, w, h, depth, scale, anchorX, anchorY;
-        public Label(Room r, float width) { room = r; w = width; h = 9; }
+        private float dx, dy; private boolean settled;
+        public Label(Room r, float width) { room = r; text = w = width; h = 9; }
+        /** Where to draw it: the free spot found this frame is approached, never jumped to. */
+        public void settle(float dt) {
+            float k = settled ? 1 - (float) Math.exp(-dt * 9) : 1; settled = true;
+            dx += (cx - anchorX - dx) * k; dy += (cy - anchorY - dy) * k;
+            cx = anchorX + dx; cy = anchorY + dy;
+        }
     }
 
     /** Positions labels at room centres, sizes them by depth, then separates overlaps with each other and with task pins. */
@@ -71,7 +96,7 @@ public final class MapView {
         }
         for (Label l : labels) {
             float t = far > near ? (l.depth - near) / (far - near) : 0;
-            l.scale = textScale * (1.08f - .20f * t); l.w = l.w * l.scale + 6; l.h = 9 * l.scale + 3;
+            l.scale = textScale * (1.08f - .20f * t); l.w = l.text * l.scale + 6; l.h = 9 * l.scale + 3;
         }
         for (int pass = 0; pass < 60; pass++) {
             boolean moved = false;

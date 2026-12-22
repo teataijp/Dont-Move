@@ -9,7 +9,7 @@ Citizens finish every shared job or eliminate every alien. Aliens look like ever
 | Mod | Version |
 |---|---|
 | Minecraft / NeoForge | 1.21.1 / 21.1.209 or newer (tested on 21.1.268) |
-| `dontmove-neoforge-1.21.1-1.0.0.jar` | this repository |
+| `dontmove-neoforge-1.21.1-1.1.0.jar` | this repository |
 | Stalker | 1.0.0, the build in `docs/design/Build-inputs.txt` |
 | Ragdollified | 1.2.2 |
 | Zarith | 0.4.0 |
@@ -25,7 +25,7 @@ The other mods are not bundled. Never install the `-dev` jar in a real game.
 ## Play
 
 1. Everyone arrives in the shuttle. In the shuttle, V opens the voice chat setup. The first person to join is the host.
-2. The host presses **Q** for settings, presets, the roster and **Start**.
+2. The host presses **C** for settings, presets, the roster and **Start**.
 3. Roles are revealed privately. The round starts in the Central Atrium.
 4. Hold **Tab** for the map, the jobs and the clock. At least one job always needs three living people.
 
@@ -35,7 +35,7 @@ The other mods are not bundled. Never install the `-dev` jar in a real game.
 | Left click | Use or fire the held item | Claw. Hold to lunge |
 | Right click | Pick up, operate, point. Hold with a gun to aim | Grab. Left click then throws |
 | Wheel | Switch between your two slots | |
-| G | Tap to drop, hold and release to throw | |
+| Q | Tap to drop, hold and release to throw | |
 | Z | Go limp. Space gets you up where you landed | |
 | V / E | Aliens only: transform / enter a ceiling vent | Change back / enter a vent |
 | F / R | | Listen / tail stab, hold to sweep |

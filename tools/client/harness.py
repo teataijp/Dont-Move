@@ -53,7 +53,7 @@ def bake(res):
     for i in range(6):
         t = T(res, res, dt='f1'); run(prog('skybake.fsh'), t, uFace=i, uRes=float(res)); cube.write(i, t.t.read())
 def sky(dst, P, V, time=30.0, baked=True):
-    inv = np.linalg.inv(P @ V).T; w, h = dst.w, dst.h; p = prog('sky.fsh', ['BAKED'] if baked else [], 'sky.vsh')
+    inv = np.eye(4); inv[:3, :3] = V[:3, :3].T @ np.diag([1 / P[0, 0], 1 / P[1, 1], -1.0]); inv = inv.T; w, h = dst.w, dst.h; p = prog('sky.fsh', ['BAKED'] if baked else [], 'sky.vsh')
     if baked:
         if cube is None: bake(1536)
         ctx.enable_direct(0x884F)

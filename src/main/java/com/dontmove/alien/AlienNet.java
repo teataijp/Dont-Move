@@ -61,8 +61,8 @@ public final class AlienNet {
     public record PathMsg(UUID id, VentPath path) implements CustomPacketPayload {
         static final Type<PathMsg> TYPE = msg("path");
         static final StreamCodec<RegistryFriendlyByteBuf, PathMsg> CODEC = CustomPacketPayload.codec((m, b) -> {
-            b.writeUUID(m.id); b.writeEnum(m.path.kind()); b.writeVarInt(m.path.vent()); b.writeVec3(m.path.from()); b.writeVec3(m.path.to()); b.writeVarInt(m.path.ticks());
-        }, b -> new PathMsg(b.readUUID(), new VentPath(b.readEnum(VentPath.Kind.class), b.readVarInt(), b.readVec3(), b.readVec3(), b.readVarInt())));
+            b.writeUUID(m.id); b.writeEnum(m.path.kind()); b.writeVarInt(m.path.vent()); b.writeVec3(m.path.from()); b.writeVec3(m.path.to()); b.writeVarInt(m.path.ticks()); b.writeVarInt(m.path.climb()); b.writeVec3(m.path.rim()); b.writeFloat(m.path.yaw()); b.writeFloat(m.path.hang());
+        }, b -> new PathMsg(b.readUUID(), new VentPath(b.readEnum(VentPath.Kind.class), b.readVarInt(), b.readVec3(), b.readVec3(), b.readVarInt(), b.readVarInt(), b.readVec3(), b.readFloat(), b.readFloat())));
         @Override public Type<PathMsg> type() { return TYPE; }
     }
 

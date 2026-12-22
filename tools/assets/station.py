@@ -708,8 +708,9 @@ def make_blocks():
     for n, o in (('pad_arrow', 'pad_arrow_e'), ('pad_corner', 'pad_corner_e'), ('pad_centre', 'pad_centre_e')):
         facing(n, box(0, 0, 0, 16, 16, 16, 'pad', ov={'u': o, '*': None}), light=10, render='cutout_mipped', solid=True)
     # vents: the centre block exists exactly 13 times; eight frame pieces follow its open state
+    # The plate is drawn for viewers below only. From inside the duct just two thin bars per block remain, so the room shows through.
     def vent(id, tex, y):
-        model(id, box(0, 0, 0, 16, 16, 16, {'d': tex, 'u': tex, '*': 'slat'})) if id not in MODELS else None
+        model(id, box(0, 0, 0, 16, 16, 16, {'d': tex, '*': 'slat'}, only='nsewd') + [e for x in (3, 11) for e in box(x, 15, 0, x + 1, 16, 16, 'slat', only='u', col=False)]) if id not in MODELS else None
     vent('vent_core', 'vent_core', 0); vent('vent_edge', 'vent_n', 0); vent('vent_corner', 'vent_nw', 0)
     slats = [e for x in range(1, 16, 5) for e in box(x, -6, 0, x + .6, 14, 16, 'slat', col=False)]
     slats = [{**e, 'from': [e['from'][0], max(-6, e['from'][1]), e['from'][2]]} for e in slats]

@@ -48,10 +48,6 @@ public final class ClapperRender {
         return drawing && frame != null ? frame : v.pose(p, partial, false);
     }
 
-    /** The hanging tail is posed by its clip; its ropes belong to the body still inside the duct. */
-    public static boolean skipPhysics() { return drawing && pass == Pass.TAIL && hanging; }
-    private static boolean hanging;
-
     /** Bone filter for the special passes. */
     public static void filter(BakedGeoModel model, boolean head) {
         if (drawing && pass != Pass.FULL) hide(model.topLevelBones(), head);
@@ -71,15 +67,27 @@ public final class ClapperRender {
     static void player(RenderPlayerEvent.Pre e) {
         if (!AlienViews.station || !(e.getEntity() instanceof AbstractClientPlayer p)) return;
         AlienView v = AlienViews.get(p.getUUID());
-        if (v == null || v.form == Form.HUMAN) { AlienVision.silhouette(e, p); return; }
+        if (v == null || v.form == Form.HUMAN) { AlienVision.silhouette(e, p); if (v != null && v.passage() != null) through(v, p, e.getPartialTick(), e.getPoseStack()); return; }
         float partial = e.getPartialTick();
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         if (p.isCrouching()) ps.translate(0, 2.0 * p.getScale() / 16.0, 0);
-        if (v.tail >= 0) hangingTail(v, p, partial, ps, e.getMultiBufferSource());
-        else if (v.form != Form.MORPHING || v.formTick >= 7) draw(v, p, partial, ps, e.getMultiBufferSource(), e.getPackedLight(), Pass.FULL);
+        if (v.form != Form.MORPHING || v.formTick >= 7) draw(v, p, partial, ps, e.getMultiBufferSource(), light(v, p, e.getPackedLight()), Pass.FULL);
         ps.popPose();
         if (!v.transition() || !Rig.showsHuman(v)) e.setCanceled(true);
+    }
+
+    /** Half out of the ceiling a body is lit by the room, not by the dark duct its feet were in. */
+    private static int light(AlienView v, Player p, int light) {
+        Vent w = v.passage() == null ? null : Vents.byIndex(v.passage().vent());
+        return w == null ? light : LevelRenderer.getLightColor(p.level(), w.grate().below());
+    }
+
+    /** The human figure bends over the rim like the creature does. The dispatcher drops this matrix right after the player is drawn. */
+    private static void through(AlienView v, Player p, float partial, PoseStack ps) {
+        AlienView.Pose at = v.passagePose(p, partial);
+        ps.translate(at.shift().x, at.shift().y, at.shift().z);
+        ps.mulPose(at.turn());
     }
 
     private static void draw(AlienView v, AbstractClientPlayer p, float partial, PoseStack ps, MultiBufferSource buffers, int light, Pass what) {
@@ -99,32 +107,6 @@ public final class ClapperRender {
         } finally { ps.popPose(); drawing = noArms = false; pass = Pass.FULL; frame = null; }
         // rope points are already in world space
         if (what == Pass.FULL && !v.transition()) TongueAccess.render(p, partial, ps, buffers, light);
-    }
-
-    /** The tail slides out of the grate and hangs into the room while the body is still in the duct. */
-    private static void hangingTail(AlienView v, AbstractClientPlayer p, float partial, PoseStack ps, MultiBufferSource buffers) {
-        ClapperPlayerRenderer r = StalkerClient.renderer();
-        Vent vent = Vents.byIndex(v.tailVent);
-        if (r == null || vent == null) return;
-        float out = Mth.clamp((v.tail + partial) / 7, 0, 1);
-        out = 1 - (1 - out) * (1 - out);
-        BlockPos g = vent.grate();
-        Vec3 at = new Vec3(Mth.lerp(partial, p.xo, p.getX()), Mth.lerp(partial, p.yo, p.getY()), Mth.lerp(partial, p.zo, p.getZ()));
-        float s = 0.62f;
-        Quaternionf down = SurfaceBasis.rotation(new Vector3d(0, 1, 0), new Vector3d(0, 0, 1));
-        down.rotateX(Mth.sin((v.tail + partial) * 0.35f) * 0.08f);
-        // pelvis in blocks: 0.92 up, 0.45 behind
-        Vector3f pelvis = down.transform(new Vector3f(0, 0.92f, 0.45f)).mul(s);
-        double x = g.getX() + .5 - at.x - pelvis.x, y = g.getY() + 0.5 + (1 - out) * 4.2 - at.y - pelvis.y, z = g.getZ() + .5 - at.z - pelvis.z;
-        ps.pushPose();
-        pass = Pass.TAIL;
-        drawing = hanging = true;
-        try {
-            ps.translate(x, y, z);
-            ps.mulPose(down.mul(SurfaceBasis.floor(AlienView.bodyYaw(p, partial)).rotation().conjugate()));
-            ps.scale(s, s, s);
-            r.render(p, p.getYRot(), partial, ps, buffers, LevelRenderer.getLightColor(p.level(), g.below()));
-        } finally { ps.popPose(); drawing = hanging = false; pass = Pass.FULL; }
     }
 
     /** First person: the creature's own claws, or its tail while striking with it. */
@@ -190,6 +172,12 @@ public final class ClapperRender {
 
     private static void hideArms(List<GeoBone> bones) { for (GeoBone b : bones) { if (arm(b.getName())) b.setHidden(true); b.setChildrenHidden(false); hideArms(b.getChildBones()); } }
 
+    /** Eyes of the local player in human form while climbing through a grate, or null. */
+    public static @Nullable Vec3 passageEyes(net.minecraft.world.entity.Entity e, float partial) {
+        AlienView v = AlienViews.station && e == Minecraft.getInstance().player ? AlienViews.me() : null;
+        return v == null || v.form != Form.HUMAN ? null : v.passageEyes((Player) e, partial);
+    }
+
     /** Keeps the head-height camera out of walls and ceilings: the head may lean through, the view never does. */
     public static Vec3 clipCamera(net.minecraft.world.entity.Entity e, float partial, Vec3 eyes) {
         if (!AlienViews.station) return eyes;
@@ -197,6 +185,11 @@ public final class ClapperRender {
         AlienView v = AlienViews.get(e.getUUID());
         if (v != null && v.surface != null) { Vector3d up = v.up(); eyes = eyes.add(up.x * 0.35, up.y * 0.35, up.z * 0.35); }
         Vec3 heart = new Vec3(Mth.lerp(partial, e.xo, e.getX()), Mth.lerp(partial, e.yo, e.getY()) + (h > 2 ? 1.6 : h / 2), Mth.lerp(partial, e.zo, e.getZ()));
+        if (v != null && v.passage() != null) { // the middle of the body, which is always over the opening or in the duct
+            AlienView.Pose at = v.pose((Player) e, partial, false);
+            Vector3f mid = new Quaternionf(at.turn()).transform(new Vector3f(0, 1, 0)).add(at.shift());
+            heart = new Vec3(Mth.lerp(partial, e.xo, e.getX()) + mid.x, Mth.lerp(partial, e.yo, e.getY()) + mid.y, Mth.lerp(partial, e.zo, e.getZ()) + mid.z);
+        }
         Vec3 d = eyes.subtract(heart);
         double len = d.length();
         if (len < 0.05) return eyes;

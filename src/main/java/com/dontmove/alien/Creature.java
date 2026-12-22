@@ -39,7 +39,9 @@ final class Creature {
     double stepBudget, driftBudget;
     int correction;
 
-    boolean inVent, forcedPose;
+    boolean inVent;
+    @Nullable net.minecraft.world.entity.Pose forcedPose;
+    float exitYaw;
     @Nullable VentPath path;
     int pathTick, tail, tailVent = -1, dropGrab;
 
@@ -55,6 +57,6 @@ final class Creature {
     boolean locked() { return surface != null || path != null || tail > 0; }
     AlienBody.Mode mode() {
         if (!form.creaturePool()) return AlienBody.Mode.NONE;
-        return surface != null ? AlienBody.Mode.SURFACE : inVent && path == null ? AlienBody.Mode.VENT : AlienBody.Mode.STAND;
+        return surface != null ? AlienBody.Mode.SURFACE : (path == null ? inVent : path.low(pathTick)) ? AlienBody.Mode.VENT : AlienBody.Mode.STAND;
     }
 }

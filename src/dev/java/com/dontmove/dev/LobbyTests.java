@@ -101,6 +101,10 @@ public final class LobbyTests {
         DevMod.add("lobby/basketball", t -> {
             Bot a = fresh(t, "Ada");
             Hoop h = m(t, Hoop.class); Vec3 rim = Shuttle.RIM;
+            for (LobbyItem.Kind k : new LobbyItem.Kind[]{BASKET, BOWL}) for (Vec3 spot : Shuttle.homes(k)) t.run(() -> {
+                BlockPos p = BlockPos.containing(spot); Vec3 c = Vec3.atCenterOf(p);
+                t.check(t.level().getBlockState(p).is(LobbyContent.BALL_RACK.get()) && Math.hypot(spot.x - c.x, spot.z - c.z) < .12, k + " sits in the middle of its cradle, " + spot);
+            });
             t.check(balls(t, BASKET).size() == Shuttle.homes(BASKET).size() && balls(t, BOWL).size() == Shuttle.homes(BOWL).size(), "cradles are stocked");
             LobbyBall b = shot(t, BASKET, rim.add(0, 1.2, 0), Vec3.ZERO); t.ticks(30);
             t.check(h.total() == 1, "dropped through the hoop scores once: " + h.total()); t.run(b::discard);

@@ -49,12 +49,35 @@ public final class Rig {
         }
         Player p = (Player) e;
         if (v.surface == null && ClapperRender.pass == ClapperRender.Pass.FULL) neck(model, p, partial);
-        if (v.holding != null && AlienViews.player(v.holding) instanceof Player held) {
+        if (v.passage() != null && v.passage().gripping(v.passed(partial))) climb(model, v, p, partial);
+        else if (v.holding != null && AlienViews.player(v.holding) instanceof Player held) {
             Vec3 at = new Vec3(Mth.lerp(partial, held.xo, held.getX()), Mth.lerp(partial, held.yo, held.getY()) + Grip.TORSO, Mth.lerp(partial, held.zo, held.getZ()));
             Vec3 side = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90).scale(0.24);
             reach(model, p, partial, "_r", at.add(side));
             reach(model, p, partial, "_l", at.subtract(side));
         }
+    }
+
+    /** Legs hang and search for a hold while both hands stay on the rim of the opening. */
+    private static void climb(GeoModel<?> model, AlienView v, Player p, float partial) {
+        com.dontmove.alien.VentPath w = v.passage();
+        double t = v.passed(partial), a = Math.toRadians(w.tilt(t));
+        float loose = w.kind() == com.dontmove.alien.VentPath.Kind.TAIL ? 0 : span((float) w.progress(t), .02f, .35f), kick = (float) (t * .62);
+        for (int i = 0; i < 2; i++) {
+            float swing = Mth.sin(kick + i * Mth.PI), bend = .5f + .5f * Mth.cos(kick + i * Mth.PI);
+            turn(model, "thigh_" + (i == 0 ? "l" : "r"), loose, -.12f + swing * .42f, (i == 0 ? -.05f : .05f));
+            turn(model, "shin_" + (i == 0 ? "l" : "r"), loose, .25f + bend * .55f, 0);
+        }
+        Vec3 d = Vec3.directionFromRotation(0, w.yaw()), side = Vec3.directionFromRotation(0, w.yaw() + 90);
+        // along the duct: hands stay under the shoulders until those reach the edge, then the edge is all there is to hold
+        double shoulders = (1.9 - w.hang() * w.progress(t)) * Math.cos(a), hold = Math.max(.76, shoulders);
+        for (int i = 0; i < 2; i++) {
+            Vec3 at = w.rim().add(d.scale(hold)).add(side.scale(i == 0 ? .55 : -.55)).add(0, .06, 0);
+            reach(model, p, partial, i == 0 ? "_r" : "_l", at);
+        }
+    }
+    private static void turn(GeoModel<?> model, String bone, float k, float x, float z) {
+        model.getBone(bone).ifPresent(b -> { if (k >= .999f) b.updateRotation(x, 0, z); else if (k > 0) b.updateRotation(Mth.lerp(k, b.getRotX(), x), Mth.lerp(k, b.getRotY(), 0), Mth.lerp(k, b.getRotZ(), z)); });
     }
 
     private static void grow(GeoModel<?> model, float spine, float arms, float bell, float tail) {

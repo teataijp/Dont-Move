@@ -61,8 +61,11 @@ public class ClientMathTest {
         int[][] sizes = {{1280, 720}, {1920, 1080}, {2560, 1080}, {3440, 1440}, {3840, 2160}, {5120, 1440}, {1024, 768}};
         for (int[] z : sizes) for (int s = 1; s <= 6; s++) {
             if (z[0] / s < 320 || z[1] / s < 240) continue; // vanilla never picks these
+            for (int turn = -1; turn <= 1; turn++) {
             int w = z[0] / s, h = z[1] / s; MapView m = new MapView(); m.layout(w, h, s);
-            String at = w + "x" + h + "@" + s;
+            for (int k = 0; k < 40; k++) m.look(turn * 20, turn * 20, .1f);
+            near(m.turn(), turn * MapView.TURN, .1, "the turn is limited");
+            String at = w + "x" + h + "@" + s + " turned " + turn;
             ok(m.x >= 0 && m.y >= 20 && m.listX + m.listW <= w && m.y + m.h <= h && m.x + m.w <= m.listX, "areas " + at);
             List<MapView.Label> l = new ArrayList<>(); for (Room r : Room.values()) l.add(new MapView.Label(r, r.title.length() * 5.7f));
             m.place(l, List.of());
@@ -73,6 +76,8 @@ public class ClientMathTest {
             }
             Vector3f n = m.project(0, 64, -55, new Vector3f()), c = m.project(0, 64, 0, new Vector3f()), e = m.project(55, 64, 0, new Vector3f());
             ok(n.y < c.y && e.x > c.x, "north up, east right " + at);
+            for (int a = 0; a < 360; a += 5) { Vector3f q = m.project((float) Math.sin(a) * 56, 64, (float) Math.cos(a) * 56, new Vector3f()); ok(q.x >= m.x && q.x <= m.x + m.w && q.y >= m.y && q.y <= m.y + m.h, "the deck stays in its area " + at); }
+            }
         }
     }
 
@@ -83,7 +88,7 @@ public class ClientMathTest {
         });
         ok(r.mesh().vertices() > 2000 && r.mesh().vertices() < 120_000, "size " + r.mesh().vertices()); ok(r.faint() < r.mesh().vertices(), "walkway layer found");
         int[] v = r.mesh().trimmed();
-        for (int i = 0; i < v.length; i += Mesh.STRIDE) { float y = Float.intBitsToFloat(v[i + 1]); ok(y >= 60 && y <= 72, "ceiling left out, y=" + y); }
+        for (int i = 0; i < v.length; i += Mesh.STRIDE) { float y = Float.intBitsToFloat(v[i + 1]); ok(y >= 57 && y <= 72, "ceiling left out, y=" + y); }
         ok(MapMesh.build((x, y, z) -> false).mesh().vertices() > 0, "empty deck still has outlines");
         // Outward winding.
         Mesh b = new Mesh(); b.box(-1, -1, -1, 1, 1, 1, 0, 0); int[] q = b.trimmed();

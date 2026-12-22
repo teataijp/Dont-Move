@@ -165,6 +165,7 @@ public final class LobbyBall extends Entity implements Interactive {
         if (loud > .05 && age > 1) Sfx.play(l, position(), heavy ? "lobby.bowl_thud" : "lobby.ball_bounce", (float) Math.min(1, loud * 1.8), 1);
     }
 
+    private int bonk;
     /** People shove balls about; a fast bowling ball takes their legs away. */
     private void touch(Lobby.Body b) {
         if (!b.inside || b.player.isSpectator() || Services.round.isGhost(b.player.getUUID()) || age < 6 && b.player.getUUID().equals(thrower)) return;
@@ -175,6 +176,10 @@ public final class LobbyBall extends Entity implements Interactive {
         double rel = b.vel.subtract(vel).dot(away);
         if (rel < .02) return;
         if (heavy && vel.horizontalDistance() > .45) Lobby.tumble(b, new Vec3(vel.x * .5, .28, vel.z * .5), thrower);
+        else if (thrower != null && !b.player.getUUID().equals(thrower) && vel.length() > .3 && centre().y > b.box().minY + b.box().getYsize() * .78 && age > bonk) {
+            bonk = age + 10;
+            if (random.nextFloat() < com.dontmove.item.Curves.HEAD_KNOCKDOWN) Lobby.tumble(b, new Vec3(vel.x * .5, .16, vel.z * .5), thrower);
+        }
         velocity(vel.add(away.scale(rel * (heavy ? 1 : 1.55))).add(0, heavy ? 0 : Math.min(.25, rel * .5), 0));
         if (thrower == null || rel > .1) { thrower = b.player.getUUID(); thrownFrom = b.pos; }
         if (rel > .08) Sfx.play(level(), position(), heavy ? "lobby.bowl_thud" : "lobby.ball_bounce", (float) Math.min(.8, rel * 1.6), 1.1f);

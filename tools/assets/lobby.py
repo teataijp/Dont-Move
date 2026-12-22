@@ -277,7 +277,8 @@ def models():
     shaped('plinth', M('ivory').box(0, 0, 0, 16, 14, 16, 'planter', ends='ivory').box(0, 14, 0, 16, 16, 16, 'black', up='light_cyan'))
     shaped('gutter', M('rubber').box(0, 0, 0, 16, 8, 16, 'rubber').box(0, 8, 0, 1.4, 15.9, 16, 'walnut').box(14.6, 8, 0, 16, 15.9, 16, 'walnut').box(1.4, 8, 0, 3, 10, 16, 'rubber').box(13, 8, 0, 14.6, 10, 16, 'rubber'))
     shaped('pit', M('rubber').box(0, 0, 0, 16, 8, 16, 'rubber'))
-    shaped('ball_rack', M('walnut').box(0, 0, 3, 16, 6, 16, 'walnut').box(0, 6, 2, 16, 7.4, 16, 'ivory').box(1, 7.4, 3, 15, 9, 4.6, 'brass').box(1, 7.4, 14.2, 15, 9, 15.8, 'brass').box(0, 2, 2.8, 16, 3, 3, 'light_cyan'))
+    shaped('ball_rack', M('walnut').box(0, 0, 3, 16, 6, 16, 'walnut').box(0, 6, 2, 16, 7.4, 16, 'ivory').box(1, 7.4, 3, 15, 9, 4.6, 'brass').box(1, 7.4, 14.2, 15, 9, 15.8, 'brass').box(0, 2, 2.8, 16, 3, 3, 'light_cyan')
+           .box(5, 7.4, 6.4, 11, 8.6, 12.4, 'black').box(5.6, 8.6, 7, 10.4, 9, 11.8, 'brass'))  # a cup under every ball
     shaped('counter', M('walnut').box(0, 0, 5, 16, 14, 11, 'walnut_frame', ends='walnut').box(0, 14, 4, 16, 16, 12, 'ivory').box(0, 13.4, 4.4, 16, 14, 11.6, 'brass'))
     m = M('walnut').box(0, 0, 14.5, 16, 16, 16, 'walnut_frame').box(1, 3, 13, 15, 4, 14.5, 'brass').box(1, 12, 13, 15, 13, 14.5, 'brass')
     for i in range(4): m.box(2.6 + i * 3.2, 0, 13.2, 3.4 + i * 3.2, 15.6, 14, 'cue'); m.box(2.5 + i * 3.2, 0, 13.1, 3.5 + i * 3.2, 5, 14.1, 'black')

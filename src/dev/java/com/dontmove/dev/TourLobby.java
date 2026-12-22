@@ -55,6 +55,7 @@ final class TourLobby {
     }
 
     private void basketball() throws Exception {
+        t.ticks(10); film(-1.6, 92, -138.4, -3.5, 90.6, -140.5); o.shot(b, "basketball-rack"); film(-15.4, 92, -118, -17.5, 90.6, -119.5); o.shot(b, "bowling-rack");
         Hoop hoop = machine(Hoop.class);
         int start = t.get(hoop::total);
         int[][] tries = {{9, -32}, {10, -38}, {9, -38}, {10, -32}, {8, -26}, {11, -45}};

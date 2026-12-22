@@ -29,7 +29,8 @@ public final class MapHud implements InputContext {
     private boolean open;
     private int idle;
     private final MapView view = new MapView();
-    private int laidW, laidH, laidDots; private double laidScale;
+    private int laidW, laidH; private double laidScale;
+    private long drawn; private float lookYaw, lookPitch;
     private final List<MapView.Label> labels = new ArrayList<>();
     private final Vector3f a = new Vector3f(), b = new Vector3f();
 
@@ -38,7 +39,7 @@ public final class MapHud implements InputContext {
     @Override public boolean active() {
         return Compat.onStation() && (ClientState.phase == RoundPhase.ACTIVE || ClientState.phase == RoundPhase.LOBBY) && Minecraft.getInstance().screen == null;
     }
-    @Override public boolean press(Action k) { if (k != Action.MAP) return false; open = true; idle = 0; return true; }
+    @Override public boolean press(Action k) { if (k != Action.MAP) return false; if (!open) { open = true; drawn = 0; } idle = 0; return true; }
     @Override public void hold(Action k, int ticks) { if (k == Action.MAP) idle = 0; }
     @Override public void release(Action k, int ticks) { if (k == Action.MAP) open = false; }
 
@@ -60,18 +61,27 @@ public final class MapHud implements InputContext {
     void draw(GuiGraphics g, int gw, int gh, double gs, float partial, LocalPlayer p, int windowH) {
         List<ClientState.TaskView> tasks = ClientState.tasks;
         List<ClientState.TaskView> pinned = new ArrayList<>(tasks); pinned.addAll(ClientState.taskMarks);
-        int dots = 1; for (ClientState.TaskView t : pinned) dots = dots * 31 + (t.done() ? 0 : Double.hashCode(t.x() * 97 + t.z()));
-        if (gw != laidW || gh != laidH || gs != laidScale || dots != laidDots) {
-            view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; laidDots = dots; labels.clear();
+        if (gw != laidW || gh != laidH || gs != laidScale) {
+            view.layout(gw, gh, gs); laidW = gw; laidH = gh; laidScale = gs; labels.clear();
             for (Room r : Room.values()) labels.add(new MapView.Label(r, Ui.font().width(r.title)));
+        }
+        long now = System.nanoTime(); float dt = drawn == 0 ? 0 : Math.min(.1f, (now - drawn) / 1e9f);
+        if (p != null) {
+            float yaw = p.getViewYRot(partial), pitch = p.getViewXRot(partial);
+            if (drawn == 0) view.straighten(); else view.look(Mth.wrapDegrees(yaw - lookYaw), pitch - lookPitch, dt);
+            lookYaw = yaw; lookPitch = pitch;
+        }
+        drawn = now;
+        {
             List<float[]> pins = new ArrayList<>(); float s = pinScale();
             for (ClientState.TaskView t : pinned) if (!t.done()) { view.project((float) t.x(), (float) t.y(), (float) t.z(), a); pins.add(new float[]{a.x, a.y - 7.5f * s, 11 * s, 17 * s}); }
-            view.place(labels, pins); labels.sort(Comparator.comparingDouble(l -> -l.depth));
+            view.place(labels, pins); for (MapView.Label l : labels) l.settle(dt);
+            labels.sort(Comparator.comparingDouble(l -> -l.depth));
         }
         float time = (System.nanoTime() / 1_000_000 % 600_000) / 1000f;
 
         g.flush();
-        boolean model = MapRenderer.draw((int) (view.x * gs), (int) (view.y * gs), (int) (view.w * gs), (int) (view.h * gs), windowH, view.matrix, time);
+        boolean model = MapRenderer.draw((int) (view.x * gs), (int) (view.y * gs), (int) (view.w * gs), (int) (view.h * gs), windowH, view.matrix, view.turn(), time);
         if (!model && MapRenderer.flat()) flat(g);
 
         double px = 0, pz = 0, py = 64; float yaw = 0; Room here = null;

@@ -100,6 +100,7 @@ public final class ItemTests {
         DevMod.add("item/T18-props", t -> { try (Rig g = new Rig(t)) { families(t, g); } });
         DevMod.add("item/T18-knife", t -> { try (Rig g = new Rig(t)) { knife(t, g); } });
         DevMod.add("item/T18-impacts", t -> { try (Rig g = new Rig(t)) { impacts(t, g); } });
+        DevMod.add("item/T18-heads", t -> { try (Rig g = new Rig(t)) { heads(t, g); } });
         DevMod.add("item/T18-uses", t -> { try (Rig g = new Rig(t)) { uses(t, g); } });
         DevMod.add("item/spam", t -> { try (Rig g = new Rig(t)) { spam(t, g); } });
         DevMod.add("item/load-300", t -> { try (Rig g = new Rig(t)) { load(t, g); } });
@@ -327,6 +328,27 @@ public final class ItemTests {
         t.run(() -> { for (PropEntity p : g.props()) t.log(p.def().id + " " + p.position() + " up " + p.rotation().transform(new org.joml.Vector3d(0, 1, 0)).y + " rest " + p.resting()); });
         t.check(t.get(() -> { int d = 0; for (PropEntity p : pins) if (Math.abs(p.rotation().transform(new org.joml.Vector3d(0, 1, 0)).y) < .7 || p.position().distanceTo(new Vec3(X, p.getY(), Z - 8)) > .8) d++; return d; }) >= 1, "pins go down");
         t.check(g.loud.stream().noneMatch(k -> k == NoiseKind.METAL || k == NoiseKind.DROP || k == NoiseKind.IMPACT), "impacts never name a player");
+    }
+
+    /** Something thrown at a head knocks its owner over about seven times in ten; the same throw at the body, or a head merely brushed, does not. */
+    static void heads(TestCtx t, Rig g) throws Exception {
+        Bot a = g.join("Ada", Role.CITIZEN, 0, 0), b = g.join("Ben", Role.CITIZEN, 0, -4), c = g.join("Cy", Role.ALIEN, 10, -4);
+        int[] fell = new int[3], struck = new int[1];
+        for (int kind = 0; kind < 3; kind++) for (int i = 0; i < (kind == 0 ? 160 : 25); i++) {
+            int k = kind; String id = i % 2 == 0 ? "mug" : "plush_toy";
+            t.run(() -> { g.heal(); Services.items.clearAll(t.level()); a.player.teleportTo(X + 6, Y, Z); b.player.teleportTo(X, Y, Z - 3.0);
+                Services.items.spawn(t.level(), new Vec3(X, Y + (k == 1 ? .85 : 1.68), Z - (k == 2 ? 2.4 : 1.6)), Services.items.stack(id), new Vec3(0, .03, k == 2 ? -.12 : -.75), a.player); });
+            t.ticks(4);
+            fell[kind] += t.get(() -> g.body.falls.size());
+            if (kind == 0 && t.get(() -> g.props().isEmpty() || g.props().get(0).position().z > Z - 3 + .1)) struck[0]++;
+        }
+        t.log("fell " + Arrays.toString(fell) + " of 160 at the head, 25 at the body, 25 brushed; bounced off " + struck[0]);
+        t.check(struck[0] > 150, "the throws arrive at the head: " + struck[0]);
+        t.check(fell[0] >= 95 && fell[0] <= 129, "about 70 % of head hits knock over: " + fell[0] + " of 160");
+        t.check(fell[1] == 0 && fell[2] == 0, "body hits and slow bumps of light things do not");
+        t.run(() -> { g.heal(); Services.items.clearAll(t.level()); g.round.ps.get(c.id()).form = Form.CREATURE; }); t.ticks(2);
+        for (int i = 0; i < 15; i++) { t.run(() -> Services.items.spawn(t.level(), new Vec3(X + 10, Y + 2.5, Z - 2), Services.items.stack("mug"), new Vec3(0, .03, -.9), a.player)); t.ticks(4); }
+        t.check(t.get(() -> g.body.falls.isEmpty()), "the creature stays on its feet");
     }
 
     static void uses(TestCtx t, Rig g) throws Exception {

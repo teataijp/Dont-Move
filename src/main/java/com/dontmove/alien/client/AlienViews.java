@@ -35,6 +35,7 @@ public final class AlienViews {
     private AlienViews() {}
 
     public static @Nullable AlienView get(UUID id) { return VIEWS.get(id); }
+    public static boolean passing(UUID id) { AlienView v = VIEWS.get(id); return v != null && v.passage() != null; }
     static AlienView of(UUID id) { return VIEWS.computeIfAbsent(id, AlienView::new); }
     static @Nullable AlienView me() { LocalPlayer p = Minecraft.getInstance().player; return p == null ? null : VIEWS.get(p.getUUID()); }
     static boolean local(UUID id) { LocalPlayer p = Minecraft.getInstance().player; return p != null && p.getUUID().equals(id); }
@@ -57,13 +58,13 @@ public final class AlienViews {
     static AlienBody.Mode mode(UUID id) {
         AlienView v = VIEWS.get(id);
         if (v == null || !v.creature()) return AlienBody.Mode.NONE;
-        return v.surface != null ? AlienBody.Mode.SURFACE : v.vent && v.path == null ? AlienBody.Mode.VENT : AlienBody.Mode.STAND;
+        return v.surface != null ? AlienBody.Mode.SURFACE : (v.path == null ? v.vent : v.path.low(v.pathTick)) ? AlienBody.Mode.VENT : AlienBody.Mode.STAND;
     }
 
     static void clear() {
         LocalPlayer p = Minecraft.getInstance().player;
         AlienView me = me();
-        if (p != null && me != null && me.forcedPose) p.setForcedPose(null);
+        if (p != null && me != null && me.forcedPose != null) p.setForcedPose(null);
         for (AlienView v : VIEWS.values()) if (p != null && p.level().getPlayerByUUID(v.id) instanceof Player q) q.noCulling = false;
         VIEWS.clear(); CARRIED.clear();
         Arrays.fill(timers, 0);
@@ -115,6 +116,7 @@ public final class AlienViews {
             }
             case PathMsg p -> {
                 AlienView v = of(p.id());
+                if (p.path().kind() == VentPath.Kind.TAIL) { v.leaving = p.path(); return; }
                 if (local(p.id())) AlienInput.leave();
                 v.surface = null;
                 v.path = p.path();
@@ -179,7 +181,7 @@ public final class AlienViews {
         for (AlienView v : VIEWS.values()) tick(mc, v);
         carry(mc);
         AlienVision.tick(mc);
-        VIEWS.values().removeIf(v -> v.form == Form.HUMAN && v.path == null && !v.vent && !v.forcedPose && v.holding == null && v.actTick > 40);
+        VIEWS.values().removeIf(v -> v.form == Form.HUMAN && v.path == null && !v.vent && v.forcedPose == null && v.holding == null && v.actTick > 40);
     }
 
     private static void tick(Minecraft mc, AlienView v) {
@@ -191,13 +193,14 @@ public final class AlienViews {
             Vec3 at = v.path.at(++v.pathTick);
             impose(p, v.placed == null ? p.position() : v.placed, at);
             v.placed = at;
-            if (v.pathTick >= v.path.ticks()) { v.vent = v.path.kind() == VentPath.Kind.ENTER; v.path = null; v.placed = null; resize(v); }
+            if (v.pathTick >= v.path.ticks()) { v.vent = v.path.kind() == VentPath.Kind.ENTER; v.path = null; v.placed = null; v.startTurn(); }
+            resize(v);
         }
         if (p == mc.player) {
-            boolean flat = v.vent && v.path == null && !v.creature();
-            if (flat != v.forcedPose) { v.forcedPose = flat; p.setForcedPose(flat ? Pose.SWIMMING : null); }
+            Pose want = v.creature() ? null : v.path != null ? Pose.STANDING : v.vent ? Pose.SWIMMING : null;
+            if (want != v.forcedPose) { v.forcedPose = want; p.setForcedPose(want); if (want != null) p.setPose(want); }
         }
-        boolean low = v.surface != null || v.vent || p.getPose() == Pose.CROUCHING || p.getPose() == Pose.SWIMMING;
+        boolean low = v.surface != null || v.vent && v.path == null || p.getPose() == Pose.CROUCHING || p.getPose() == Pose.SWIMMING;
         if (low != v.low) { v.low = low; v.lowChanged = 0; }
         Vec3 now = p.position();
         v.speed = v.last == null ? 0 : v.last.distanceTo(now);

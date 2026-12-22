@@ -1,6 +1,7 @@
 package com.dontmove.alien.client;
 
 import com.dontmove.alien.AlienNet.Act;
+import com.dontmove.alien.VentPath;
 import com.dontmove.api.Sfx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -32,6 +33,7 @@ public final class TailDrive {
     public static boolean drive(double[][] p, double[][] prev, double[][] target) {
         if (!AlienViews.station || !(current instanceof Player who)) return false;
         AlienView v = AlienViews.get(who.getUUID());
+        if (v != null && v.passage() != null && feed(v, p, prev, target)) return true;
         if (v == null || v.act != Act.STAB && v.act != Act.SWEEP) return false;
         float t = v.actTime(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         boolean stab = v.act == Act.STAB;
@@ -67,6 +69,38 @@ public final class TailDrive {
         for (int i = 0; i < 2; i++) { System.arraycopy(target[i], 0, p[i], 0, 3); System.arraycopy(target[i], 0, prev[i], 0, 3); }
         return true;
     }
+
+    /** The tail is paid out through the opening, tip first; what is still inside lies in folds on the duct floor. Once the body follows, gravity takes over. */
+    private static boolean feed(AlienView v, double[][] p, double[][] prev, double[][] target) {
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        double t = v.passed(partial);
+        VentPath way = v.passage();
+        double w = way.kind() == VentPath.Kind.TAIL ? Mth.clamp(t / 2, 0, 1) : way.kind() == VentPath.Kind.DROP ? Mth.clamp((8 - t) / 6, 0, 1) : 0;
+        if (w <= 0) return false;
+        double[] run = new double[POINTS];
+        for (int i = 2; i < POINTS; i++) run[i] = run[i - 1] + Math.sqrt(sq(target[i][0] - target[i - 1][0]) + sq(target[i][1] - target[i - 1][1]) + sq(target[i][2] - target[i - 1][2]));
+        double total = run[POINTS - 1], out = way.kind() == VentPath.Kind.TAIL ? Mth.clamp(t / 9, 0, 1) : 1;
+        out = 1 - (1 - out) * (1 - out);
+        Vec3 d = Vec3.directionFromRotation(0, way.yaw()), side = Vec3.directionFromRotation(0, way.yaw() + 90);
+        Vector3d root = new Vector3d(target[1][0], target[1][1], target[1][2]), edge = vec(way.rim().add(d.scale(-.95)).add(0, .1, 0));
+        double straight = root.distance(edge), below = Mth.clamp(total - straight, 0, 4.2) * out, inside = Math.max(straight, total - below);
+        double fold = Math.sqrt(Math.max(0, inside * inside - straight * straight)) / 8, sway = Math.sin(t * .35) * .16;
+        for (int i = 2; i < POINTS; i++) {
+            double x, y, z;
+            if (run[i] < inside) {
+                double u = run[i] / inside, s = Math.sin(u * 4 * Math.PI) * fold;
+                x = Mth.lerp(u, root.x, edge.x) + side.x * s; y = Mth.lerp(Math.min(1, u * 1.6), root.y, edge.y); z = Mth.lerp(u, root.z, edge.z) + side.z * s;
+            } else {
+                double down = run[i] - inside, s = sway * down * down / 6;
+                x = edge.x + side.x * s; y = edge.y - down; z = edge.z + side.z * s;
+            }
+            p[i][0] += (x - p[i][0]) * w; p[i][1] += (y - p[i][1]) * w; p[i][2] += (z - p[i][2]) * w;
+            System.arraycopy(p[i], 0, prev[i], 0, 3);
+        }
+        for (int i = 0; i < 2; i++) { System.arraycopy(target[i], 0, p[i], 0, 3); System.arraycopy(target[i], 0, prev[i], 0, 3); }
+        return true;
+    }
+    private static double sq(double x) { return x * x; }
 
     /** After the physics step: the blade dragging over something solid is heard exactly where it touches. */
     public static void contact(double[] tip, boolean grounded) {

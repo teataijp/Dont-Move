@@ -86,8 +86,8 @@ final class TourFight {
         t.check(t.get(() -> !a.player.getMainHandItem().isEmpty()), "right click picks the wrench up");
         o.place(a.player, PLAZA, PLAZA.add(d.scale(8)).add(0, 2.2, 0)); t.ticks(4);
         o.track(b, a.player, 3.6, 1.5, 50); t.ticks(3);
-        a.op("key", "key.keyboard.g", "down"); t.ticks(12); o.both("throw-charge-first-person", "throw-charge");
-        o.pace(5); var x = b.go("burst", "throw-item", "0,1,2,4,7"); a.op("key", "key.keyboard.g", "up"); x.done(); o.pace(20); t.ticks(10);
+        a.op("key", "key.keyboard.q", "down"); t.ticks(12); o.both("throw-charge-first-person", "throw-charge");
+        o.pace(5); var x = b.go("burst", "throw-item", "0,1,2,4,7"); a.op("key", "key.keyboard.q", "up"); x.done(); o.pace(20); t.ticks(10);
         t.check(t.get(() -> a.player.getMainHandItem().isEmpty()), "the wrench left the hand");
     }
 
@@ -187,7 +187,7 @@ final class TourFight {
         Vec3 look = v.exit().add(0, 2.4, 0), eye = t.get(() -> o.viewpoint(look, 5));
         b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 8000);
         o.shot(a, "vent-" + form + "-prompt");
-        o.pace(8); var film = b.go("burst", "vent-" + form + "-enter", "3,8,14,22,32");
+        o.pace(8); var film = b.go("burst", "vent-" + form + "-enter", "3,6,8,10,12,14,16,18,22");
         a.op("key", "key.keyboard.e", "hold", 2); film.done(); o.pace(20);
         t.until(80, "inside the vent", () -> Services.alien.isInVent(a.player.getUUID())); t.ticks(12);
         double yaw = Math.toDegrees(Math.atan2(-way.x, way.z));
@@ -198,9 +198,9 @@ final class TourFight {
         o.film(b, cam, at, "vent-" + form + "-duct");
         a.op("look", yaw + 180, 5); t.ticks(3); o.shot(a, "vent-" + form + "-duct-back");
         t.run(() -> DevRound.tp(a.player, g.x, me.y, g.z, (float) yaw + 180, 60)); t.ticks(8);
-        o.shot(a, "vent-" + form + "-exit-prompt");
+        o.shot(a, "vent-" + form + "-exit-prompt"); a.op("look", yaw + 180, 86); t.ticks(4); o.shot(a, "vent-" + form + "-through-the-grate"); a.op("look", yaw + 180, 30); t.ticks(3);
         b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 8000);
-        o.pace(8); film = b.go("burst", "vent-" + form + "-exit", "4,10,18,24,30,40");
+        o.pace(8); film = b.go("burst", "vent-" + form + "-exit", form.equals("human") ? "2,4,6,8,10,12,14,16,19,23,27" : "4,10,18,22,25,28,31,34,37,40,43,47,52");
         a.op("key", "key.keyboard.e", "hold", 2); film.done(); o.pace(20);
         t.until(100, "out of the vent", () -> !Services.alien.isInVent(a.player.getUUID()));
         t.ticks(14);
@@ -231,7 +231,7 @@ final class TourFight {
             t.check(b.state("ghost").equals("true"), "the dead client knows it is a ghost");
             o.shot(b, "ghost-sees-ghost"); b.op("view", "back"); t.ticks(4); o.shot(b, "ghost-third-person"); b.op("view", "first");
             o.place(a.player, HALL.subtract(d.scale(.8)), there.add(0, 1, 0)); t.ticks(12); a.op("settle", 8000); o.shot(a, "living-sees-no-ghost");
-            b.op("key", "key.keyboard.q", "hold", 2); t.ticks(8); o.shot(b, "ghost-menu"); if (!b.state("screen").equals("none")) b.op("close");
+            b.op("key", "key.keyboard.c", "hold", 2); t.ticks(8); o.shot(b, "ghost-menu"); if (!b.state("screen").equals("none")) b.op("close");
         });
     }
 

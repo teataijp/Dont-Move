@@ -344,6 +344,9 @@ public final class PropEntity extends Entity implements Interactive, PropBody.Li
         Sfx.play(l, at, HitShapes.creature(p) && !point ? "item.hit_creature" : momentum > Curves.KNOCKDOWN ? "item.hit_body_heavy" : point ? "weapon.knife_hit" : "item.hit_body", (float) Math.min(1, .25 + momentum * .3), .95f + random.nextFloat() * .1f);
         UUID by = thrower;
         Hands.strike(p, hp > 0 ? new Hit((float) hp, kind, by, push, point && head) : null, rel, momentum, by);
+        // A thrown object to the face takes the legs away more often than not. Really heavy ones already did above.
+        if (head && by != null && speed > .3 && !def.id.equals("foam_dart") && momentum < Curves.KNOCKDOWN && !HitShapes.creature(p) && random.nextFloat() < Curves.HEAD_KNOCKDOWN)
+            Services.body.ragdoll(p, RagdollCause.KNOCKDOWN, rel.normalize().scale(Math.min(.45, .16 + momentum * .1)).add(0, .1, 0), 0, by);
         if (isRemoved()) return;
         // rebound off the body
         Vec3 c = box.getCenter(); double dx = (at.x - c.x) / Math.max(.05, box.getXsize()), dy = (at.y - c.y) / Math.max(.05, box.getYsize()), dz = (at.z - c.z) / Math.max(.05, box.getZsize());

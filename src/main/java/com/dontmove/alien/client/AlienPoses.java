@@ -30,11 +30,12 @@ final class AlienPoses {
         if (v == null) return;
         float t = p.tickCount + partial;
         if (v.path != null && v.form == Form.HUMAN) {
-            float swing = Mth.sin(t * 0.9f) * 0.5f;
-            boolean up = v.path.kind() == VentPath.Kind.ENTER;
-            m.rightArm.xRot = up ? -2.9f : -2.6f + swing; m.leftArm.xRot = up ? -2.9f : -2.6f - swing;
-            m.rightArm.zRot = 0.12f; m.leftArm.zRot = -0.12f;
-            m.rightLeg.xRot = up ? 0.5f : swing * 0.8f; m.leftLeg.xRot = up ? 0.15f : -swing * 0.8f;
+            double at = v.passed(partial); boolean grip = v.path.gripping(at), up = v.path.kind() == VentPath.Kind.ENTER;
+            float swing = Mth.sin((float) at * 0.7f) * 0.55f, heave = grip ? Mth.sin((float) at * 0.45f) * 0.12f : 0;
+            m.rightArm.xRot = grip ? -2.95f + heave : up ? -2.9f : -2.2f; m.leftArm.xRot = grip ? -2.95f - heave : up ? -2.9f : -2.2f;
+            m.rightArm.yRot = m.leftArm.yRot = 0;
+            m.rightArm.zRot = grip ? 0.1f : 0.35f; m.leftArm.zRot = -m.rightArm.zRot;
+            m.rightLeg.xRot = grip ? swing : up ? 0.5f : 0.25f; m.leftLeg.xRot = grip ? -swing : up ? 0.15f : -0.2f;
             sync(m);
             return;
         }

@@ -24,9 +24,12 @@ public final class AlienView {
     int formTick, actTick = 1000, actSerial;
     @Nullable Act act;
     @Nullable SurfaceBasis surface;
-    boolean vent, listening, forcedPose;
+    boolean vent, listening;
+    @Nullable net.minecraft.world.entity.Pose forcedPose;
     @Nullable VentPath path;
     int pathTick;
+    /** Where the body lies while its tail hangs out of the grate. */
+    @Nullable VentPath leaving;
     /** Ticks since the tail came through the grate, or -1. */
     int tail = -1, tailVent = -1;
     @Nullable UUID holding;
@@ -68,10 +71,49 @@ public final class AlienView {
         return body;
     }
 
+    /** The passage through a grate that decides the pose right now, if any, and how far along it is. */
+    @Nullable VentPath passage() { return path != null ? path : tail >= 0 ? leaving : null; }
+    double passed(float partial) { return Math.max(0, (path != null ? pathTick : tail) - 1 + partial); }
+    /** Lying bodies need room between their middle and the duct floor. */
+    private static double lift(VentPath w, double t, double most) { return most * Math.cos(Math.toRadians(w.tilt(t))) * (1 - w.arrive(t)); }
+
+    /** The whole body on its way through a grate: bent over the rim, hanging, or in the air. The human figure uses the same path. */
+    @Nullable Pose passagePose(Player p, float partial) {
+        VentPath w = passage();
+        if (w == null) return null;
+        double t = passed(partial);
+        Vec3 here = new Vec3(Mth.lerp(partial, p.xo, p.getX()), Mth.lerp(partial, p.yo, p.getY()), Mth.lerp(partial, p.zo, p.getZ()));
+        Vec3 at = w.feet(t).add(0, lift(w, t, creature() ? .75 : .35), 0);
+        Quaternionf want = w.basis(t).rotation();
+        float scale = creature() ? 1 - .2f * (float) w.arrive(t) : 1;
+        if (w.kind() == VentPath.Kind.TAIL) { // shuffles backwards into place first
+            float k = (float) Mth.clamp(t / 13, 0, 1); k = k * k * (3 - 2 * k);
+            Quaternionf crawl = SurfaceBasis.floor(bodyYaw(p, partial)).rotation();
+            want = crawl.slerp(want, k); at = here.lerp(at, k); scale = Mth.lerp(k, .8f, 1);
+        } else if (w.kind() == VentPath.Kind.CLIMB && t < 4) want = turnTo(w.yaw(), p, partial, (float) t / 4).mul(want);
+        body.set(want); posed = turned = true; nanos = System.nanoTime();
+        Vector3f shift = new Vector3f((float) (at.x - here.x), (float) (at.y - here.y), (float) (at.z - here.z));
+        return new Pose(new Quaternionf(want).mul(SurfaceBasis.floor(bodyYaw(p, partial)).rotation().conjugate()), scale, shift);
+    }
+    /** Rotation about the vertical still missing towards the direction of the duct. */
+    private static Quaternionf turnTo(float yaw, Player p, float partial, float k) { return new Quaternionf().rotateY((float) Math.toRadians(-Mth.wrapDegrees(bodyYaw(p, partial) - yaw) * (1 - k))); }
+
+    /** Eyes of a human figure on its way through a grate. */
+    @Nullable Vec3 passageEyes(Player p, float partial) {
+        VentPath w = passage();
+        if (w == null || creature()) return null;
+        double t = passed(partial); var up = w.basis(t).up;
+        Vec3 eye = w.feet(t).add(up.x * 1.55, up.y * 1.55 + lift(w, t, .35), up.z * 1.55);
+        if (w.kind() == VentPath.Kind.CLIMB && t < 5) { double k = t / 5; eye = w.from().add(0, .4, 0).lerp(eye, k * k * (3 - 2 * k)); }
+        return eye.lerp(w.to().add(0, .4, 0), w.arrive(t));
+    }
+
     void startTurn() { turned = true; }
 
     /** spin adds the whole-body turn of a tail sweep, for everyone but the creature itself. */
     Pose pose(Player p, float partial, boolean spin) {
+        Pose through = passagePose(p, partial);
+        if (through != null) return through;
         Quaternionf b = new Quaternionf(body(p, partial));
         Vector3f up = b.transform(new Vector3f(0, 1, 0));
         Vector3f shift = new Vector3f(0, 0.6f, 0).fma(-0.6f, up);

@@ -60,7 +60,7 @@ public final class MapMesh {
                 if (top[b] != h || l2 != low || room[b] != room[a]) break;
                 e++;
             }
-            float at = line - R + (dir > 0 ? 1 : 0), y0 = low == 0 ? Math.max(60, 60 + h - 2) : 60 + low, y1 = 60 + h;
+            float at = line - R + (dir > 0 ? 1 : 0), y0 = low == 0 ? 57 : 60 + low, y1 = 60 + h;
             if (axis == 0) m.face(0, dir > 0, at, y0, k - R, y1, e - R, color(room[a]), kind(h));
             else m.face(2, dir > 0, at, k - R, y0, e - R, y1, color(room[a]), kind(h));
             k = e;

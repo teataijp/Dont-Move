@@ -99,7 +99,8 @@ public final class AlienServer implements AlienService {
         if (c.listen > 0 && --c.listen == 0) act(c, Act.LISTEN_END);
         if (c.stagger > 0) c.stagger--;
         if (c.recover > 0) c.recover--;
-        if (c.dropGrab > 0) c.dropGrab--;
+        // a grab begun on the rim stays ready into the fall
+        if (c.dropGrab > 0 && !(c.path != null && c.path.kind() == VentPath.Kind.DROP && c.pathTick < c.path.climb() + 4)) c.dropGrab--;
         if (c.correction > 0) c.correction--;
         c.stepBudget = Math.min(8, c.stepBudget + 1);
         c.driftBudget = Math.min(0.4, c.driftBudget + 0.04);
@@ -595,7 +596,7 @@ public final class AlienServer implements AlienService {
             if (c.surface != null) detach(c, p, true);
             Services.tasks.releaseAll(c.id);
             part.locomotion = Locomotion.VENT;
-            travel(c, p, new VentPath(VentPath.Kind.ENTER, v.index(), p.position(), to, Mth.clamp((int) Math.round((to.y - p.getY()) * 1.1), 8, 18)));
+            travel(c, p, VentPath.enter(v.index(), v.grate(), p.position(), to, Vents.heading(p, v), creature));
             sfx(p, "vent_enter", 1);
             return;
         }
@@ -606,12 +607,14 @@ public final class AlienServer implements AlienService {
             c.tail = TAIL_TICKS;
             c.tailVent = v.index();
             Vents.louvres(p.level(), v, true);
+            c.exitYaw = Vents.heading(p, v);
+            Net.level(p.serverLevel(), new PathMsg(c.id, VentPath.tail(v.index(), v.grate(), p.position(), c.exitYaw, TAIL_TICKS)));
             act(c, Act.TAIL_OUT);
             Sfx.play(p.level(), v.grate().getBottomCenter().add(0, -.2, 0), "alien.tail_drop", 1, 1);
         } else {
             Vec3 to = Vents.landing(p, v, 0.6, 1.8);
             if (to == null) to = v.exit();
-            travel(c, p, new VentPath(VentPath.Kind.CLIMB, v.index(), p.position(), to, Mth.clamp((int) Math.round((p.getY() - to.y) / 0.42), 10, 50)));
+            travel(c, p, VentPath.leave(v.index(), v.grate(), p.position(), to, Vents.heading(p, v), false));
             sfx(p, "vent_exit", 1);
         }
     }
@@ -631,6 +634,7 @@ public final class AlienServer implements AlienService {
         c.path = path;
         c.pathTick = 0;
         Vents.louvres(p.level(), Vents.byIndex(path.vent()), true);
+        pose(c, p);
         p.refreshDimensions();
         Net.level(p.serverLevel(), new PathMsg(c.id, path));
     }
@@ -642,8 +646,7 @@ public final class AlienServer implements AlienService {
         c.tailVent = -1;
         Vec3 to = v == null ? null : dropTo(p, v);
         if (to == null) { Vents.louvres(p.level(), v, false); act(c, Act.CANCEL); motion(c, true); return; }
-        Vec3 from = new Vec3(to.x, Math.max(to.y, v.grate().getY() - 2.92), to.z);
-        travel(c, p, new VentPath(VentPath.Kind.DROP, v.index(), from, to, Math.max(6, (int) Math.ceil(Math.sqrt((from.y - to.y) / 0.045)))));
+        travel(c, p, VentPath.leave(v.index(), v.grate(), p.position(), to, c.exitYaw, true));
         sfx(p, "vent_exit", 1);
     }
 
@@ -651,6 +654,7 @@ public final class AlienServer implements AlienService {
         VentPath path = c.path;
         AABB was = p.getBoundingBox();
         Vec3 at = path.at(++c.pathTick);
+        p.refreshDimensions();
         p.setPos(at);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
@@ -714,10 +718,10 @@ public final class AlienServer implements AlienService {
 
     // ---------------------------------------------------------------- upkeep
 
-    /** Human aliens lie flat in ducts. Only a pose this module forced is ever cleared. */
+    /** Human aliens lie flat in ducts and are upright on the way through a grate, whatever the space around them. Only a pose this module forced is ever cleared. */
     private void pose(Creature c, ServerPlayer p) {
-        boolean flat = c.inVent && c.path == null && !c.form.creaturePool();
-        if (flat != c.forcedPose) { c.forcedPose = flat; p.setForcedPose(flat ? Pose.SWIMMING : null); if (flat) p.setPose(Pose.SWIMMING); }
+        Pose want = c.form.creaturePool() ? null : c.path != null ? Pose.STANDING : c.inVent ? Pose.SWIMMING : null;
+        if (want != c.forcedPose) { c.forcedPose = want; p.setForcedPose(want); if (want != null) p.setPose(want); }
     }
 
     private void speed(Creature c, ServerPlayer p) {

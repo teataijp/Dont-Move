@@ -69,6 +69,18 @@ public final class Vents {
         return best;
     }
 
+    /** Which way a body lies in the duct while it goes through a grate: the straight stretch of duct closest to where the player faces. */
+    static float heading(Player p, Vent v) {
+        float best = 0; double score = -1e9;
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            int free = 0;
+            while (free < 3) { BlockPos b = v.grate().relative(d, 2 + free); if (!p.level().getBlockState(b.above()).getCollisionShape(p.level(), b.above()).isEmpty() || !p.level().getBlockState(b.above(2)).getCollisionShape(p.level(), b.above(2)).isEmpty()) break; free++; }
+            double s = free * 1000 - Math.abs(net.minecraft.util.Mth.wrapDegrees(d.toYRot() - p.getYRot()));
+            if (s > score) { score = s; best = d.toYRot(); }
+        }
+        return best;
+    }
+
     /** Swings the louvres of a grate that has them. */
     static void louvres(net.minecraft.world.level.Level level, @Nullable Vent v, boolean open) {
         if (v == null) return;

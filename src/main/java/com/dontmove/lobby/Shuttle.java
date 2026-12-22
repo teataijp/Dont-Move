@@ -106,8 +106,8 @@ public final class Shuttle {
 
     /** Cradles, as the bottom centre of a resting ball. */
     public static List<Vec3> homes(LobbyItem.Kind k) { return k == LobbyItem.Kind.BASKETBALL ? COURT_RACK : LANE_RACK; }
-    private static final List<Vec3> COURT_RACK = List.of(new Vec3(-5.5, 90.5625, -140.4), new Vec3(-4.5, 90.5625, -140.4), new Vec3(-3.5, 90.5625, -140.4)),
-            LANE_RACK = List.of(new Vec3(-17.6, 90.5625, -120.5), new Vec3(-17.6, 90.5625, -119.5), new Vec3(-17.6, 90.5625, -118.5));
+    private static final List<Vec3> COURT_RACK = List.of(new Vec3(-4.5, 90.5625, -140.5875), new Vec3(-3.5, 90.5625, -140.5875), new Vec3(-2.5, 90.5625, -140.5875)),
+            LANE_RACK = List.of(new Vec3(-17.5875, 90.5625, -120.5), new Vec3(-17.5875, 90.5625, -119.5), new Vec3(-17.5875, 90.5625, -118.5));
 
     /** Fell out of or off the shuttle rather than being somewhere on the station. */
     static boolean overboard(Vec3 p) { return Math.abs(p.x) < 60 && p.z < -62; }
