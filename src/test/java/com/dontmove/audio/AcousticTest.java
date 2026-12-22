@@ -1,6 +1,7 @@
 package com.dontmove.audio;
 
 import com.dontmove.audio.acoustic.*;
+import com.dontmove.core.Layout;
 import com.dontmove.core.Room;
 
 public final class AcousticTest {
@@ -21,7 +22,8 @@ public final class AcousticTest {
     }
 
     public static void main(String[] a) {
-        Acoustics clear = new Acoustics(Medium.EMPTY), deck = new Acoustics(AcousticTest::deck);
+        Acoustics clearShip = new Acoustics(Medium.EMPTY, Layout.SHIP);
+        Acoustics clear = new Acoustics(Medium.EMPTY, Layout.WHEEL), deck = new Acoustics(AcousticTest::deck, Layout.WHEEL);
         Point o = new Point(-15, 65.6, 0);
         for (double d : new double[]{9, 11, 29, 31}) {
             Route r = clear.route(o, o.plus(d, 0, 0));
@@ -79,10 +81,21 @@ public final class AcousticTest {
         check(deck.route(new Point(0, 91, -104), new Point(0, 65, -54)) == null, "shuttle isolation");
         check(deck.route(new Point(0, 91, -110), new Point(5, 91, -120)) != null, "shuttle inside");
         // machinery
-        Point re = polar(Room.REACTOR.bearing(), 43);
+        Point re = polar(150, 43);
         near(Hearing.machinery(re, polar(0, 0)), 1 - Room.REACTOR.masking, 1e-5, "reactor masks");
         near(Hearing.machinery(polar(0, 5), polar(0, 10)), 1, 1e-6, "no machine, no masking");
-        check(Hearing.machinery(polar(Room.REACTOR.bearing(), 33), polar(0, 0)) > .8, "fades out");
+        check(Hearing.machinery(polar(150, 33), polar(0, 0)) > .8, "fades out");
+
+        // the ship: a wall between Medical and the hall, a doorway in it, a walkway door above
+        Acoustics ship = new Acoustics((x, y, z) -> {
+            if (x >= 15 && x < 17) for (var k : Layout.SHIP.links) if (Math.abs(k.x() - 16) < 1.5 && Math.abs(z + .5 - k.z()) < k.half() && y >= 64 + k.y() && y < 68 + k.y()) return Medium.OPEN;
+            return x >= 15 && x < 17 ? Medium.WALL : Medium.OPEN;
+        }, Layout.SHIP);
+        Route door = ship.route(new Point(10, 65.6, 4), new Point(24, 65.6, 4));
+        check(door.bends() == 1 && Math.abs(door.arrival().z()) < 2.6, "through the doorway " + door);
+        Route upper = ship.route(new Point(12, 71.6, -16), new Point(20, 71.6, -16));
+        check(upper.bends() == 1 && upper.arrival().y() > 70, "the walkway door carries sound up there " + upper);
+        for (var a2 : Layout.SHIP.zones) for (var b2 : Layout.SHIP.zones) check(clearShip.route(new Point(a2.cx, 65.6, a2.cz), new Point(b2.cx, 65.6, b2.cz)) != null, a2.name + " to " + b2.name);
 
         // packet mix survives the float and stays far beyond the voice mod's own curve
         for (int e = 0; e < 16; e++) {

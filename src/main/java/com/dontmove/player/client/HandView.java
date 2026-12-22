@@ -37,8 +37,8 @@ final class HandView {
         if (up > 0.01f && e.getItemStack().isEmpty()) {
             float walk = Mth.sin((p.tickCount + pt) * 0.09f) * 0.012f;
             for (int s = -1; s <= 1; s += 2) {
-                Vector3f shoulder = new Vector3f(0.62f * s, -1.02f - 0.85f * (1 - up) + walk * s, -0.78f);
-                arm(p, ps, e, shoulder, new Vector3f(0.10f * s, 1, 0.10f).normalize(), 1.15f, s);
+                Vector3f shoulder = new Vector3f(0.66f * s, -0.66f - 0.95f * (1 - up) + walk * s, -0.95f);
+                arm(p, ps, e, shoulder, new Vector3f(0.12f * s, 1, 0.08f).normalize(), 1.2f, s);
             }
             e.setCanceled(true);
             return;

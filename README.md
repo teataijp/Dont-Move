@@ -1,8 +1,8 @@
 # Don't Move
 
-Social deduction and creature horror aboard **Asterion**, a luxury orbital station. NeoForge, Minecraft Java 1.21.1, best with 6 to 8 players, 12 maximum.
+Social deduction and creature horror aboard **Asterion**, a luxury orbital station. Two maps to choose from. NeoForge, Minecraft Java 1.21.1, best with 6 to 8 players, 12 maximum.
 
-Citizens finish every shared job or eliminate every alien. Aliens look like everyone else until they transform into **The Clapper**, which cannot see people who stay silent. They win by eliminating every citizen or running out the clock.
+Citizens finish every shared job before the clock runs out. Eliminating the aliens helps, but the jobs still have to be done. Aliens look like everyone else until they transform into **The Clapper**, which cannot see people who stay silent. They win by eliminating every citizen or running out the clock.
 
 ## Install (every player and the server)
 
@@ -25,7 +25,7 @@ The other mods are not bundled. Never install the `-dev` jar in a real game.
 ## Play
 
 1. Everyone arrives in the shuttle. In the shuttle, V opens the voice chat setup. The first person to join is the host.
-2. The host presses **C** for settings, presets, the roster and **Start**.
+2. The host presses **C** for settings, presets, the roster and **Start**. The first tab picks the map: **Asterion**, the wheel, or **Asterion II**, the long ship with corridors, walkways, a service tunnel and 20 vents. The station outside the windows is exchanged at once, no new world needed.
 3. Roles are revealed privately. The round starts in the Central Atrium.
 4. Hold **Tab** for the map, the jobs and the clock. At least one job always needs three living people.
 
@@ -36,6 +36,7 @@ The other mods are not bundled. Never install the `-dev` jar in a real game.
 | Right click | Pick up, operate, point. Hold with a gun to aim | Grab. Left click then throws |
 | Wheel | Switch between your two slots | |
 | Q | Tap to drop, hold and release to throw | |
+| H | Hands up. You drop what you hold; H again, or using your hands, lowers them | |
 | Z | Go limp. Space gets you up where you landed | |
 | V / E | Aliens only: transform / enter a ceiling vent | Change back / enter a vent |
 | F / R | | Listen / tail stab, hold to sweep |

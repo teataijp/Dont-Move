@@ -1,5 +1,6 @@
 package com.dontmove.audio.client;
 
+import com.dontmove.client.ClientState;
 import com.dontmove.api.Sfx;
 import com.dontmove.client.ui.Ui;
 import com.dontmove.core.Room;
@@ -54,7 +55,8 @@ final class AddressSystem {
     static void reset() { text = null; }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
-        if (text == null || age < CHIME / 2 || Minecraft.getInstance().options.hideGui) return;
+        if (text == null || age < CHIME / 2 || Minecraft.getInstance().options.hideGui
+                || ClientState.phase != com.dontmove.core.RoundPhase.ACTIVE && ClientState.phase != com.dontmove.core.RoundPhase.LOBBY) return; // the reveal and the winners have the screen to themselves
         List<FormattedCharSequence> lines = Ui.font().split(text, Math.max(120, Math.min(190, g.guiWidth() / 3)));
         String title = Component.translatable("dontmove.pa.title").getString();
         int w = Ui.font().width(title);

@@ -256,7 +256,7 @@ public final class AudioTests {
         add("machines-heard", (t, s) -> {
             Bot b = s.bot("Ann", Role.CITIZEN, 0, 5); Map<Room, Set<String>> heard = new EnumMap<>(Room.class);
             for (Room r : List.of(Room.ENGINEERING, Room.REACTOR, Room.LIFE_SUPPORT, Room.WASTE, Room.CARGO, Room.CAFETERIA, Room.HYDROPONICS)) {
-                t.run(() -> { move(b, Wheel.x(r, 40, 0), 64, Wheel.z(r, 40, 0)); b.clearInbox(); }); t.ticks(210);
+                t.run(() -> { move(b, Wheel.x(r, 40, 0), 64, Wheel.z(r, 40, 0)); b.clearInbox(); }); /* the crane sounds twice in 480 ticks */ t.ticks(250);
                 heard.put(r, t.get(() -> { Set<String> n = new TreeSet<>(); for (var p : b.received(ClientboundSoundPacket.class)) if (Math.hypot(p.getX() - b.player.getX(), p.getZ() - b.player.getZ()) < 26) n.add(p.getSound().value().getLocation().getPath()); return n; }));
             }
             t.log(heard.toString());

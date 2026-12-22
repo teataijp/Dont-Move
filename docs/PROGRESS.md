@@ -1,5 +1,11 @@
 # Progress and acceptance record
 
+## 1.2.0
+
+Second map Asterion II (`core/Plan`, `station/deck`), chosen in the lobby settings; the first map is block for block unchanged (`Wheel*` builders). `core/Layout` holds the floor plan of the map in play and everything that needs geometry asks it. A change of map, and every server start, compares the authored chunks with the template, so worlds from older versions are brought up to date.
+Owner's rule changes: eliminating every alien no longer ends a round (section 01 said it did), only finished jobs, no living citizen, or the clock; the end fades to black, names the winners, then shows the results. H raises the hands and drops the held item. The world itself no longer bobs with the walk, only the hand, so station and planet stand still together.
+Checks: layout audit 0 violations on both maps including an airtight test of the ship; server fixtures on both maps; client tour `tour/ship`.
+
 ## 1.1.0
 
 Turning 3D map, sky independent of view bobbing, ball racks aligned, 70 % knockdown for light objects thrown at a head (heavy ones always knock down), settings on C and drop/throw on Q (new binding ids, so saved options do not keep the old keys), vent passage reworked in `alien/VentPath` (both sides compute the same bend over the rim), grates drawn only from below.

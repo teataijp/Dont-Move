@@ -8,6 +8,8 @@ import com.dontmove.client.render.SpaceTraffic;
 import com.dontmove.client.ui.MapMesh;
 import com.dontmove.client.ui.MapView;
 import com.dontmove.client.ui.Ui;
+import com.dontmove.core.Layout;
+import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -58,6 +60,10 @@ public class ClientMathTest {
 
     /** Every supported window: labels, pins and panel stay on screen and labels never overlap each other. */
     static void layout() {
+        for (Layout map : Layout.ALL) { Layout.use(map); layout(map.title + " "); }
+        Layout.use(Layout.WHEEL);
+    }
+    static void layout(String map) {
         int[][] sizes = {{1280, 720}, {1920, 1080}, {2560, 1080}, {3440, 1440}, {3840, 2160}, {5120, 1440}, {1024, 768}};
         for (int[] z : sizes) for (int s = 1; s <= 6; s++) {
             if (z[0] / s < 320 || z[1] / s < 240) continue; // vanilla never picks these
@@ -65,7 +71,7 @@ public class ClientMathTest {
             int w = z[0] / s, h = z[1] / s; MapView m = new MapView(); m.layout(w, h, s);
             for (int k = 0; k < 40; k++) m.look(turn * 20, turn * 20, .1f);
             near(m.turn(), turn * MapView.TURN, .1, "the turn is limited");
-            String at = w + "x" + h + "@" + s + " turned " + turn;
+            String at = map + w + "x" + h + "@" + s + " turned " + turn;
             ok(m.x >= 0 && m.y >= 20 && m.listX + m.listW <= w && m.y + m.h <= h && m.x + m.w <= m.listX, "areas " + at);
             List<MapView.Label> l = new ArrayList<>(); for (Room r : Room.values()) l.add(new MapView.Label(r, r.title.length() * 5.7f));
             m.place(l, List.of());
@@ -76,20 +82,20 @@ public class ClientMathTest {
             }
             Vector3f n = m.project(0, 64, -55, new Vector3f()), c = m.project(0, 64, 0, new Vector3f()), e = m.project(55, 64, 0, new Vector3f());
             ok(n.y < c.y && e.x > c.x, "north up, east right " + at);
-            for (int a = 0; a < 360; a += 5) { Vector3f q = m.project((float) Math.sin(a) * 56, 64, (float) Math.cos(a) * 56, new Vector3f()); ok(q.x >= m.x && q.x <= m.x + m.w && q.y >= m.y && q.y <= m.y + m.h, "the deck stays in its area " + at); }
+            for (Plan.Zone z2 : Layout.now().zones) for (int a = 0; a < z2.outline.length; a += 2) { Vector3f q = m.project((float) z2.outline[a], 64, (float) z2.outline[a + 1], new Vector3f()); ok(q.x >= m.x && q.x <= m.x + m.w && q.y >= m.y && q.y <= m.y + m.h, "the deck stays in its area " + at); }
             }
         }
     }
 
     static void mesh() {
-        MapMesh.Result r = MapMesh.build((x, y, z) -> {
+        MapMesh.Result r = MapMesh.build(Layout.WHEEL, (x, y, z) -> {
             double d = Math.hypot(x, z);
             return d <= 56 && (y == 63 || y == 75 || d > 55 && y < 75 || y == 64 && x > 5 && x < 9 && z > 5 && z < 9 || y == 70 && d > 24 && d < 28);
         });
         ok(r.mesh().vertices() > 2000 && r.mesh().vertices() < 120_000, "size " + r.mesh().vertices()); ok(r.faint() < r.mesh().vertices(), "walkway layer found");
         int[] v = r.mesh().trimmed();
         for (int i = 0; i < v.length; i += Mesh.STRIDE) { float y = Float.intBitsToFloat(v[i + 1]); ok(y >= 57 && y <= 72, "ceiling left out, y=" + y); }
-        ok(MapMesh.build((x, y, z) -> false).mesh().vertices() > 0, "empty deck still has outlines");
+        ok(MapMesh.build(Layout.WHEEL, (x, y, z) -> false).mesh().vertices() > 0, "empty deck still has outlines");
         // Outward winding.
         Mesh b = new Mesh(); b.box(-1, -1, -1, 1, 1, 1, 0, 0); int[] q = b.trimmed();
         for (int i = 0; i < q.length; i += 15) {
