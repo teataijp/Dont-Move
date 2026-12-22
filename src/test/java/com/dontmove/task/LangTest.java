@@ -20,6 +20,8 @@ public final class LangTest {
         while (m.find()) { Matcher q = Pattern.compile("\"([a-z_]+)\"").matcher(m.group(1)); while (q.find()) { n++; if (!lang.contains("\"task.dontmove.do." + q.group(1) + "\"")) missing.add("do." + q.group(1)); } }
         m = Pattern.compile("(?:good|move)\\(p, \\w+, \"([a-z_]+)\"|sound\\([^,]*, \"([a-z_]+)\"").matcher(jobs);
         while (m.find()) { n++; String k = m.group(1) != null ? m.group(1) : m.group(2); if (!Pattern.compile("^task\\." + k + " \\|", Pattern.MULTILINE).matcher(sounds).find()) missing.add("sound " + k); }
+        m = Pattern.compile("\"(task\\.dontmove\\.[a-z_.]+[a-z_])\"").matcher(all);
+        while (m.find()) { n++; if (!lang.contains("\"" + m.group(1) + "\"")) missing.add(m.group(1)); }
         if (!missing.isEmpty()) throw new AssertionError(n + " keys checked, missing " + missing);
         if (n < 150) throw new AssertionError("scanner matched only " + n);
     }

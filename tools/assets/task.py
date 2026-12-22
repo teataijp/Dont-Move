@@ -171,6 +171,7 @@ class Model:
             e = dict([('from', [r3(lo[0] + 8), r3(lo[1] - dy), r3(lo[2] + 8)]), ('to', [r3(hi[0] + 8), r3(hi[1] - dy), r3(hi[2] + 8)])])
             for v in e['from'] + e['to']:
                 if v < -16 or v > 32: raise SystemExit(f'{self.name}: {v} outside model space')
+            if rot and rot[1] not in (-45, -22.5, 0, 22.5, 45): raise SystemExit(f'{self.name}: angle {rot[1]} is not allowed')
             if rot: e['rotation'] = dict(origin=[r3(rot[2][0] + 8), r3(rot[2][1] - dy), r3(rot[2][2] + 8)], axis=rot[0], angle=rot[1])
             e['faces'] = {}
             for k, (m, key) in fs.items():

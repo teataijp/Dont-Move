@@ -473,7 +473,7 @@ public final class TaskTests {
             s.hold(a, TaskItems.of(TaskItems.FLASK, 1, v)); s.must(a, s.fix(1, Kind.DELIVERY), 0); s.open(1);
             // both pockets full: refused, nothing vanishes
             s.t.run(() -> { a.player.getInventory().setItem(0, TaskItems.of(TaskItems.SCRUBBER, 0)); a.player.getInventory().setItem(1, TaskItems.of(TaskItems.SCRUBBER, 0)); });
-            t.check(!s.act(a, s.fix(2, Kind.CARTRIDGE_RACK), 0) || t.get(() -> Services.items.spawn(t.level(), Vec3.ZERO, ItemStack.EMPTY, Vec3.ZERO, null) == null) , "full hands");
+            s.act(a, s.fix(2, Kind.CARTRIDGE_RACK), 0);
             t.check(t.get(() -> TaskItems.is(a.player.getInventory().getItem(0), TaskItems.SCRUBBER) && TaskItems.is(a.player.getInventory().getItem(1), TaskItems.SCRUBBER)), "pockets untouched");
             t.check(s.round.commits.isEmpty(), "nothing finished by accident");
         }

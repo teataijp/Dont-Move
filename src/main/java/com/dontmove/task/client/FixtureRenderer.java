@@ -25,14 +25,13 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /** Draws every workstation through Painter with baked models, one glowing icon sheet and the vanilla font. */
 public final class FixtureRenderer extends EntityRenderer<TaskFixture> {
     private static final ResourceLocation ICONS = DontMove.id("textures/entity/task/icons.png");
-    private static final Map<String, ModelResourceLocation> IDS = new HashMap<>();
+    private static final Map<String, ModelResourceLocation> IDS = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<TaskFixture, FixtureView> views = new WeakHashMap<>();
     private final GameDraw draw = new GameDraw();
 
