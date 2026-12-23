@@ -56,7 +56,7 @@ final class PrimeBowComms {
         for (int x = 64; x <= 75; x++) for (int z = -65; z <= -53; z++) {
             double r = Math.hypot(x - 70, z + 59); if (r >= 4.6 && r < 5.6 && Frame.zone(x, z) != null) { v.put(x, C - 3, z, "titanium_rib"); if (v.free(x, C - 4, z)) v.put(x, C - 4, z, "strip_comms"); if ((x + z & 3) == 0 && x < 75) for (int y = C - 2; y < C; y++) v.put(x, y, z, "rod"); }
         }
-        v.task("08/dials", 74, -47, "west"); v.divider(71, -44, 72, -44);
+        v.task("08/dials", 74, -47, "west"); v.divider(73, -44, 74, -44);
         for (int z = -51; z <= -49; z++) { v.put(75, z, "rack_comms[facing=west]"); v.put(75, F + 1, z, z == -50 ? "screen_comms" : "rack_comms[facing=west]"); v.put(75, F + 2, z, "titanium_panel"); }
         v.put(75, -43, "counter_comms[facing=west]"); v.prop(75, F + 1, -43); v.put(75, -42, "counter_comms[facing=west]"); v.put(75, F + 1, -42, "monitor_comms[facing=west]"); v.shelf(75, F, -41, "west", true); v.shelf(75, F + 1, -41, "west", false); v.pot(75, -44, "leaves_magenta"); v.put(74, -42, "stool_dark");
         v.sofa(75, -57, 75, -55, "west"); v.pot(75, -54, "leaves_violet"); v.drawers(75, -60, "west", true);
@@ -84,7 +84,7 @@ final class PrimeBowComms {
 
     // ---- archive: monolith between twin stairs, loft over the receiver cellar
     private static void archive() {
-        v.walkway(40, -46, 46, -39, "titanium_tile"); for (int x = 40; x <= 46; x++) v.set(x, UP - 1, -46, "titanium_rib[axis=x]"); for (int z = -46; z <= -39; z++) v.set(46, UP - 1, z, "titanium_rib[axis=z]");
+        v.walkway(40, -46, 46, -39, "wood_dark"); for (int x = 40; x <= 46; x++) v.set(x, UP - 1, -46, "titanium_rib[axis=x]"); for (int z = -46; z <= -39; z++) v.set(46, UP - 1, z, "titanium_rib[axis=z]");
         v.flight(44, -47, "north", 2, "wall_comms", "panel_comms"); v.flight(40, -47, "north", 2, "wall_comms", "panel_comms");
         for (int x = 42; x <= 43; x++) for (int z = -52; z <= -47; z++) for (int y = 0; y < 16; y++) {
             boolean end = z == -52 || z == -47; String f = z == -52 ? "north" : z == -47 ? "south" : x == 42 ? "west" : "east";
@@ -101,7 +101,7 @@ final class PrimeBowComms {
         // loft: stacks up to the ceiling on the wall piers, reading table
         for (int z = -43; z <= -42; z++) for (int y = 0; y < 9; y++) v.put(40, UP + y, z, y % 4 == 3 ? "inlay_comms" : "bookcase[facing=east]");
         for (int x = 40; x <= 45; x++) for (int y = 0; y < (x == 43 || x == 44 ? 9 : 2); y++) v.put(x, UP + y, -39, y % 4 == 3 ? "inlay_comms" : x % 2 == 0 ? "rack_comms[facing=north]" : "bookcase[facing=north]"); v.prop(41, UP + 2, -39);
-        PrimeBow.top(v, 43, UP, -42, "table_wood", 1, false); PrimeBow.top(v, 43, UP, -43, "table_wood", 1, false); v.put(42, UP, -42, "chair[facing=east]"); v.put(44, UP, -43, "chair[facing=west]"); PrimeBow.top(v, 40, UP, -44, "drawers[facing=east]", 1, true); PrimeBow.top(v, 40, UP, -41, "locker_low[facing=east]", 1, false);
+        PrimeBow.top(v, 43, UP, -42, "table_wood", 1, false); PrimeBow.top(v, 43, UP, -43, "table_wood", 1, false); v.put(43, UP + 1, -42, "lantern"); for (int x = 42; x <= 44; x++) for (int z = -44; z <= -41; z++) if (v.free(x, UP, z)) v.set(x, UP, z, "rug_comms"); PrimeBow.top(v, 46, UP, -41, "console_comms[facing=west]", .72, false); PrimeBow.top(v, 46, UP, -42, "console_comms[facing=west]", .72, false); v.put(46, UP, -40, "planter_titanium"); v.put(46, UP + 1, -40, "leaves_magenta"); v.put(43, UP, -45, "bench[facing=north]"); v.put(42, UP, -45, "bench[facing=north]"); v.set(42, UP, -42, null); v.put(42, UP, -42, "chair[facing=east]"); v.set(44, UP, -43, null); v.put(44, UP, -43, "chair[facing=west]"); PrimeBow.top(v, 40, UP, -44, "drawers[facing=east]", 1, true); PrimeBow.top(v, 40, UP, -41, "locker_low[facing=east]", 1, false);
     }
 
     // ---- broadcast theatre: two banks of seats, speaker towers, light rig and the great screen over the stage
@@ -120,7 +120,7 @@ final class PrimeBowComms {
         // despatch desk between the hall and the reader
         for (int x = 53; x <= 54; x++) { v.put(x, -54, "counter_comms[facing=west]"); } v.prop(53, F + 1, -54); v.put(54, F + 1, -54, "lantern"); v.put(62, -53, "rack_comms[facing=west]"); v.put(62, F + 1, -53, "rack_comms[facing=west]"); PrimeBow.top(v, 62, F + 2, -53, "titanium_slab", .5, false);
         v.shelf(54, F, -53, "north", true); 
-        v.pot(52, -42, "leaves_magenta"); v.pot(52, -41, "leaves_deep"); v.pot(46, -54, "leaves_violet");
+        v.shelf(54, F + 1, -53, "north", false); v.drawers(61, -53, "north", false); v.drawers(64, -53, "north", true); v.pot(52, -42, "leaves_magenta"); v.pot(52, -41, "leaves_deep"); v.pot(46, -54, "leaves_violet");
     }
     private static void ceiling() {
         v.ceiling(C, (x, z) -> { int a = Math.floorMod(x - 1, 6), b = Math.floorMod(z, 6); return a == 0 || b == 0 ? "titanium_tile" : (a == 3 || a == 4) && (b == 3 || b == 2) ? "lamp_cool" : a == 1 || a == 5 || b == 1 || b == 5 ? "alu_panel" : "inlay_comms"; });

@@ -31,17 +31,17 @@ final class MeshPrimeBow {
         int brass = 0xFFD9A94A, pale = 0xFFF0D090, gold = 0xFFFFC040; double X = .5;
         p.at(X, 0, 0); p.box(-.09, 5.2, -.09, .09, 7, .09, brass, "alu", LIT); p.box(-.4, 6.1, -.4, .4, 6.35, .4, brass, "alu", LIT); p.box(-.12, -6.4, -.12, .12, -5.5, .12, brass, "alu", LIT); p.at(X, -6.5, 0).yaw(t * .02).pitch(.785).roll(.6); p.cube(0, 0, 0, .28, gold, null, GLOW);
         // meridian: double band with graduation lamps
-        for (int s = -1; s <= 1; s += 2) { p.at(X + s * .28, 0, 0).roll(Math.PI / 2); hoop(p, 5.6, .42, .12, 44, brass, "alu", LIT, 0); }
-        p.at(X, 0, 0).roll(Math.PI / 2); hoop(p, 5.62, .1, .3, 44, gold, null, GLOW, 2);
+        for (int s = -1; s <= 1; s += 2) { p.at(X + s * .28, 0, 0).roll(Math.PI / 2); hoop(p, 5.6, .42, .12, 30, brass, "alu", LIT, 0); }
+        p.at(X, 0, 0).roll(Math.PI / 2); hoop(p, 5.62, .1, .3, 30, gold, null, GLOW, 2);
         // horizon
-        p.at(X, 0, 0); hoop(p, 6.35, .55, .14, 48, pale, "alu", LIT, 0); p.at(X, .1, 0); hoop(p, 6.35, .08, .06, 48, gold, null, GLOW, 4);
+        p.at(X, 0, 0); hoop(p, 6.35, .55, .14, 36, pale, "alu", LIT, 0); p.at(X, .1, 0); hoop(p, 6.35, .08, .06, 36, gold, null, GLOW, 3);
         // zodiac: a wide tilted band carrying twelve signs
-        p.at(X, 0, 0).roll(.41).yaw(t * .004); hoop(p, 4.7, .1, .9, 40, 0xFF3A2C58, "titanium", LIT, 0);
-        for (int s = -1; s <= 1; s += 2) { p.at(X, 0, 0).roll(.41).yaw(t * .004); p.tx += p.m01 * .5 * s; p.ty += p.m11 * .5 * s; p.tz += p.m21 * .5 * s; hoop(p, 4.72, .16, .1, 40, brass, "alu", LIT, 0); }
-        for (int i = 0; i < 12; i++) { p.at(X, 0, 0).roll(.41).yaw(t * .004 + i * TAU / 12); for (int k = 0; k < 3; k++) { double a = (i * 7 + k * 5) % 9 / 9.0 - .5, b = (i * 5 + k * 4) % 7 / 7.0 - .5; p.box(a * .9 - .07, b * .5 - .07, 4.55, a * .9 + .07, b * .5 + .07, 4.85, gold, null, GLOW); } }
+        p.at(X, 0, 0).roll(.41).yaw(t * .004); hoop(p, 4.7, .1, .9, 28, 0xFF3A2C58, "titanium", LIT, 0);
+        for (int s = -1; s <= 1; s += 2) { p.at(X, 0, 0).roll(.41).yaw(t * .004); p.tx += p.m01 * .5 * s; p.ty += p.m11 * .5 * s; p.tz += p.m21 * .5 * s; hoop(p, 4.72, .16, .1, 28, brass, "alu", LIT, 0); }
+        for (int i = 0; i < 12; i++) { p.at(X, 0, 0).roll(.41).yaw(t * .004 + i * TAU / 12); for (int k = 0; k < 2; k++) { double a = (i * 7 + k * 5) % 9 / 9.0 - .5, b = (i * 5 + k * 4) % 7 / 7.0 - .5; p.box(a * .9 - .07, b * .5 - .07, 4.55, a * .9 + .07, b * .5 + .07, 4.85, gold, null, GLOW); } }
         // inner circles turn against each other
-        p.at(X, 0, 0).yaw(-t * .009).roll(1.05); hoop(p, 3.75, .2, .2, 36, pale, "alu", LIT, 0); p.cube(3.75, 0, 0, .38, 0xFF5AB4FF, "ivory", GLOW); p.cube(-3.75, 0, 0, .16, gold, null, GLOW);
-        p.at(X, 0, 0).yaw(t * .013).roll(-.7).pitch(.5); hoop(p, 2.9, .16, .16, 32, brass, "alu", LIT, 0); p.yaw(t * .017); p.cube(2.9, 0, 0, .3, 0xFFE07A4A, "ivory", GLOW); p.at(X, 0, 0).yaw(-t * .021).roll(.35); hoop(p, 2.1, .1, .1, 28, gold, null, GLOW, 0); p.cube(0, 0, 2.1, .22, 0xFFB98CFF, "ivory", GLOW);
+        p.at(X, 0, 0).yaw(-t * .009).roll(1.05); hoop(p, 3.75, .2, .2, 28, pale, "alu", LIT, 0); p.cube(3.75, 0, 0, .38, 0xFF5AB4FF, "ivory", GLOW); p.cube(-3.75, 0, 0, .16, gold, null, GLOW);
+        p.at(X, 0, 0).yaw(t * .013).roll(-.7).pitch(.5); hoop(p, 2.9, .16, .16, 24, brass, "alu", LIT, 0); p.yaw(t * .017); p.cube(2.9, 0, 0, .3, 0xFFE07A4A, "ivory", GLOW); p.at(X, 0, 0).yaw(-t * .021).roll(.35); hoop(p, 2.1, .1, .1, 20, gold, null, GLOW, 0); p.cube(0, 0, 2.1, .22, 0xFFB98CFF, "ivory", GLOW);
         // the sun
         p.at(X, 0, 0).yaw(t * .012); ball(p, 1.05, 6, 12, 0xFFFFD76A, 0xFFFFB93A, null, GLOW); for (int i = 0; i < 8; i++) { p.at(X, 0, 0).yaw(-t * .012 + i * TAU / 8).pitch(.3 * (i % 2 == 0 ? 1 : -1)); double l = 1.75 + .2 * Math.sin(t * .05 + i); p.quad(-.16, 0, 1.0, .32, 0, 0, -.16, 0, l - 1, Meshes.alpha(0xFFD060, .7), null, HOLO); }
         for (int i = 0; i < 4; i++) { p.at(X, 0, 0).yaw(i * TAU / 8 + t * .003); double g = 1.9 + .1 * Math.sin(t * .04); p.quad(-g, -g, 0, 2 * g, 0, 0, 0, 2 * g, 0, Meshes.alpha(0xFFB040, .07), null, HOLO); }

@@ -16,7 +16,7 @@ final class PrimeBowLounge {
         PrimeBow.casing(v, -50, -55, -50, -41, "panel_lounge", 5); PrimeBow.casing(v, -44, -55, -44, -41, "panel_lounge", 5);
         PrimeBow.casing(v, -73, -53, -51, -53, "panel_lounge", 5); PrimeBow.casing(v, -66, -47, -51, -47, "panel_lounge", 5); PrimeBow.casing(v, -67, -47, -67, -41, "panel_lounge", 5); PrimeBow.casing(v, -73, -52, -73, -41, "panel_lounge", 5);
         ballroom(); aquarium(); pit(); jelly(); bar(); garden(); library();
-        PrimeBow.niches(v); v.rails("rail_glass");
+        PrimeBow.niches(v); v.rails("rail_glass"); v.put(-41, UP, -68, "rail_glass");
         ceiling(); floor();
     }
 
@@ -72,7 +72,7 @@ final class PrimeBowLounge {
         for (int x = -61; x <= -60; x++) for (int z = -50; z <= -49; z++) v.set(x, F - 3, z, "lamp_warm");
         // hanging lights at three heights over the pit where the ceiling is free
         for (int[] c : new int[][]{{-62, 8, -45}, {-59, 10, -44}, {-60, 7, -43}, {-57, 9, -45}, {-61, 11, -42}, {-58, 7, -54}, {-61, 9, -55}}) { v.put(c[0], F + c[1], c[2], "chandelier"); for (int y = F + c[1] + 1; y < C && v.free(c[0], y, c[2]); y++) v.set(c[0], y, c[2], "rod"); }
-        v.sofa(-64, -41, -61, -41, "north"); v.put(-60, -41, "table_low"); v.prop(-60, F + .5, -41); v.sofa(-59, -41, -57, -41, "north"); v.pot(-56, -41, "leaves_violet");
+        v.sofa(-64, -41, -61, -41, "north"); v.put(-60, -41, "table_low"); v.prop(-60, F + .5, -41); v.sofa(-59, -41, -57, -41, "north"); for (int x = -60; x <= -56; x++) if (v.free(x, F, -43)) v.set(x, F, -43, "rug_lounge"); v.pot(-56, -41, "leaves_violet");
     }
 
     // ---- jelly column, twelve high
