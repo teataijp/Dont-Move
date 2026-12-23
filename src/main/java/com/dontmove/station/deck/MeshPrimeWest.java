@@ -9,7 +9,7 @@ final class MeshPrimeWest {
     private static final double TAU = Math.PI * 2;
     private MeshPrimeWest() {}
     /** Half extents of what is drawn around the host block: x/z, down, up. */
-    static double[] bounds(String kind) { return switch (kind) { case "bloom" -> new double[]{8, 2, 17}; case "sortwheel" -> new double[]{8, 8, 8}; default -> new double[]{6, 11, 8}; }; }
+    static double[] bounds(String kind) { return switch (kind) { case "bloom" -> new double[]{9, 3, 17}; case "sortwheel" -> new double[]{8, 8, 8}; default -> new double[]{6, 11, 8}; }; }
     static void build(String kind, Meshes.Pen p, double t) { switch (kind) { case "bloom" -> bloom(p, t); case "sortwheel" -> sortwheel(p, t); default -> grinder(p, t); } }
     /** Thin sheet along the local z axis, visible from both sides. */
     private static void leaf(Meshes.Pen p, double w, double z0, double z1, int c, String tex, int mode) { p.quad(-w, .025, z0, 2 * w, 0, 0, 0, 0, z1 - z0, c, tex, mode); p.quad(-w, -.025, z1, 2 * w, 0, 0, 0, 0, z0 - z1, c, tex, mode); }
