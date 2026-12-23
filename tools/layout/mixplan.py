@@ -34,12 +34,13 @@ DOORS = [(a, b, box(*r), False) for a, b, *r in D] + [(a, b, box(*r), True) for 
 for n, a in (('Command', 8), ('Cafeteria', 320), ('Hydroponics', 283), ('Lounge', 230)): DOORS.append(('Hall', n, LineString([P(a, 19.5), P(a, 22.6)]).buffer(2.8, cap_style=2), False))
 for x, y, a, r in (('Lounge', 'Hydroponics', 251, 33), ('Hydroponics', 'Cafeteria', 305, 36), ('Cafeteria', 'Command', 343, 31)): DOORS.append((x, y, LineString([P(a, r - 2.5), P(a, r + 2.5)]).buffer(1.3, cap_style=2), False))
 DOORS.append(('Hydroponics', 'Cafeteria', LineString([P(305, 26), P(305, 29)]).buffer(1.3, cap_style=2), True))
-DUCT = [[(-12, -46), (-12, -12), (52, -12)], [(-12, -34), (-38, -34), (-38, 15)], [(-38, -6), (-28, -6)], [(20, -12), (20, -51)], [(52, -36), (52, 6)], [(35, -12), (35, 44)], [(18, -12), (18, 28), (-14, 28)], [(2, 28), (2, 46)]]
-VENT = [(-12, -46), (-12, -25), (-28, -6), (0, -12), (-12, -34 + 0)][:4] + [(-34, -34), (-38, -20), (-38, 15), (20, -26), (20, -51), (29, -12), (35, 22), (35, 44), (52, -34), (52, -8), (52, 5), (18, 8), (13, 28), (-14, 28), (2, 46)]
+DUCT = [[(-12, -51), (20, -51), (20, -12)], [(-12, -51), (-12, -24)], [(-12, -34), (-38, -34), (-38, 21), (-14, 21)], [(-38, -6), (-28, -6)], [(-38, -12), (-56, -12)], [(-14, 5), (-14, 28), (18, 28)], [(0, -12), (52, -12)], [(20, -43), (52, -43), (52, 6)], [(52, -24), (61, -24)],
+        [(38, -12), (38, 38)], [(18, -12), (18, 28), (38, 28)], [(2, 28), (2, 46), (26, 46)]]
+VENT = [(-12, -44), (-12, -25), (-28, -6), (0, -12), (-14, 5), (-34, -34), (-38, -20), (-56, -12), (-38, 12), (-38, 21), (20, -26), (20, -46), (28, -12), (38, 18), (38, 38), (26, 46), (52, -38), (61, -24), (52, -8), (52, 5), (18, 8), (13, 28), (-14, 28), (2, 42), (8, -51), (38, -43), (17, 46), (25, 28), (-26, 21)]
 TUNNEL = [[(-6, 2), (-6, 46)], [(-6, 30), (26, 30), (26, 50), (30, 50)], [(-6, 45), (26, 45)], [(26, 30), (34, 30), (34, 14.5), (55, 14.5)]]
 STAIR = [(-6, 2, 'Hall'), (-16, 31, 'Cargo'), (-4, 46, 'Waste'), (32, 50, 'Reactor'), (56, 14.5, 'Laboratory')]
 TUNNEL.append([(-6, 31), (-16, 31)])
-TRAM = [(-3, -9), (35, -9), (35, 29)]; STOPS = [(-3, -9), (24, -9), (35, 29)]
+TRAM = [(-1.5, -7.5), (33.5, -7.5), (33.5, 28.5)]; STOPS = [(-1.5, -7.5), (22.5, -7.5), (33.5, 28.5)]
 # ---- checks
 bad = []; names = list(Z)
 for i, a in enumerate(names):
@@ -63,14 +64,24 @@ for n in names:
     if len(ways[n]) < 2: bad.append(n + ' is a dead end')
     if reach(n) != len(names) - 1: bad.append('everything hinges on ' + n)
 for x, z in VENT:
-    if not any(p.contains(Point(x, z).buffer(1.8)) for p in Z.values()): bad.append('vent outside a room %d,%d' % (x, z))
+    if not any(p.buffer(.01).contains(box(x - 1.5, z - 1.5, x + 1.5, z + 1.5)) for p in Z.values()): bad.append('vent outside a room %d,%d' % (x, z))
     if min(LineString(l).distance(Point(x, z)) for l in DUCT) > .1: bad.append('vent off the duct %d,%d' % (x, z))
 inside = unary_union([p.buffer(2.2) for p in Z.values()])
 for l in DUCT + TUNNEL + [TRAM]:
     if not inside.covers(LineString(l)): bad.append('runs through space %s %.0f' % (l, LineString(l).difference(inside).length))
 for x, z, n in STAIR:
     if not Z[n].contains(box(x - 3, z - 1, x + 3, z + 1)): bad.append('stair not in ' + n)
-has = {n for x, z in VENT for n in names if Z[n].contains(Point(x, z))}; bad += ['no vent in ' + n for n in names[:13] if n not in has]
+has = {n for x, z in VENT for n in names if Z[n].contains(Point(x, z))}; bad += ['no vent in ' + n for n in names if n not in has]
+import itertools
+link = {k: {k} for k in range(len(DUCT))}
+for a, b_ in itertools.product(range(len(DUCT)), repeat=2):
+    if LineString(DUCT[a]).distance(LineString(DUCT[b_])) < .1: link[a].add(b_)
+seen = {0}
+while True:
+    more = set().union(*(link[k] for k in seen))
+    if more == seen: break
+    seen = more
+if len(seen) < len(DUCT): bad.append('ducts in separate pieces')
 area = sum(p.area for p in Z.values()); b = unary_union(list(Z.values())).bounds
 print('floor %.0f, first map 9154; extent %.0f x %.0f; doors %d' % (area, b[2] - b[0], b[3] - b[1], len(DOORS))); print('\n'.join(bad) or 'all checks passed'); print({k: round(v.area) for k, v in Z.items()})
 # ---- picture
@@ -104,12 +115,12 @@ def text(X, Y, t, f, anchor=.5, bg=True, col=(255, 255, 255)):
     d.set_font_size(f); w = d.text_extents(t)[4]
     if bg: d.rectangle(X - w * anchor - 7, Y - f * .55 - 5, w + 14, f * 1.1 + 10); rgb((10, 13, 22), .86); d.fill()
     rgb(col); d.move_to(X - w * anchor, Y + f * .36); d.show_text(t); d.new_path(); return w
-AT = {'Round Hall': (-15, -16), 'Command': (-9, -52), 'Communications': (24, -45), 'Laboratory': (54, 7), 'Medical': (20, -20), 'Engineering': (54, -23), 'Reactor': (36, 55), 'Life Support': (18.5, 14), 'Waste': (3, 51), 'Cargo': (-10, 20), 'Cafeteria': (-33, -39), 'Hydroponics': (-50, -14), 'Lounge': (-39, 9)}
+AT = {'Round Hall': (-15, -16), 'Command': (-14, -38), 'Communications': (23, -55), 'Laboratory': (54, 10), 'Medical': (20, -20), 'Engineering': (54, -30), 'Reactor': (36, 55), 'Life Support': (18.5, 15), 'Waste': (3, 51), 'Cargo': (-10, 20), 'Cafeteria': (-33, -39), 'Hydroponics': (-49, -18), 'Lounge': (-37, 6)}
 for n, (x, z) in AT.items(): text(*Q(x, z), n, 21)
-for n, x, z in (('Boulevard', 22, -5.6), ("Captain's Bridge", 8, -57.6), ('Signal Bridge', 38, -48.4), ('Ember Bridge', 17.5, 51.5), ('Freight Passage', 25, 34), ('Harbour Bridge', -30, 27)): text(*Q(x, z), n, 13)
+for n, x, z in (('Boulevard', 35, 8), ("Captain's Bridge", 8, -57.6), ('Signal Bridge', 38, -48.4), ('Ember Bridge', 17.5, 51.5), ('Freight Passage', 25, 34), ('Harbour Bridge', -30, 27)): text(*Q(x, z), n, 13)
 text(OX, 38, 'MIXED MAP, FLOOR PLAN PROPOSAL', 34, 0, False); text(OX, 82, 'Floor: %s square blocks. The first Asterion has 9,150.' % format(round(area, -1), ',.0f'), 18, 0, False)
 x = OX; y = H - 180
-for f, t in ((lambda: vent(x + 10, y), 'Vent (%d)' % len(VENT)), (lambda: (d.move_to(x, y), d.line_to(x + 28, y), rgb((255, 240, 120)), d.set_line_width(4), d.stroke()), 'Duct'), (lambda: stair(x + 22, y), 'Tunnel stairs (%d)' % len(STAIR)), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((52, 56, 76)), d.fill()), 'Tunnel'), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((240, 214, 120)), d.fill()), 'Doorway'), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((120, 200, 230)), d.fill()), 'Upper door'), (lambda: stop(x + 12, y), 'Carriage stop')):
+for f, t in ((lambda: vent(x + 10, y), 'Vent (%d), one or more in every space' % len(VENT)), (lambda: (d.move_to(x, y), d.line_to(x + 28, y), rgb((255, 240, 120)), d.set_line_width(4), d.stroke()), 'Duct'), (lambda: stair(x + 22, y), 'Tunnel stairs (%d)' % len(STAIR)), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((52, 56, 76)), d.fill()), 'Tunnel'), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((240, 214, 120)), d.fill()), 'Doorway'), (lambda: (d.rectangle(x, y - 10, 28, 20), rgb((120, 200, 230)), d.fill()), 'Upper door'), (lambda: stop(x + 12, y), 'Carriage stop')):
     f(); x += 52 + text(x + 50, y, t, 16, 0, False) + 26
 for i, (h, t) in enumerate((('From Asterion', 'round hall, wedge rooms fanned around it, every wedge joined to its neighbours'), ('From Asterion II', 'service tunnel, upper walkways, straight rooms packed along a passage'), ('From Asterion Prime', 'boulevard with a carriage, glass bridges, octagon reactor, views across open space'))):
     text(OX, H - 125 + i * 36, h, 18, 0, False, (95, 232, 240)); text(OX + 235, H - 125 + i * 36, t, 17, 0, False, (220, 226, 238))
