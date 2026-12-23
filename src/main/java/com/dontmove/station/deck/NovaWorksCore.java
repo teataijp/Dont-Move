@@ -105,7 +105,7 @@ final class NovaWorksCore {
         stack(v, 49, 43, "greeble", "pipe_reactor", "greeble", "pipe_reactor", "pipe_reactor", "greeble"); stack(v, 49, 42, "titanium_panel", "screen_reactor", "greeble"); stack(v, 49, 44, "greeble", "pipe_reactor", "greeble");
         v.put(49, 45, at("drawers", "west")); v.weapon(49, F + 1, 45); v.put(49, 46, "barrel"); v.prop(49, F + 1, 46);
         vessel(v, 49, 50, 9, "pipe_reactor"); vessel(v, 49, 52, 6, "pipe_reactor"); vessel(v, 47, 54, 11, "pipe_reactor"); stack(v, 49, 51, "greeble", "pipe_reactor", "greeble"); unit(v, 49, 53, "west"); low(v, 49, 49, "west", false);
-        v.put(48, 54, "greeble"); v.put(48, F + 1, 54, "pipe_reactor"); v.put(48, F + 2, 54, "greeble"); barrel(v, 47, 53); crates(v, 44, 53, 1, true); v.put(45, 53, "crate"); v.put(45, F + 1, 53, "crate");
+        v.put(48, 54, "greeble"); v.put(48, F + 1, 54, "pipe_reactor"); v.put(48, F + 2, 54, "greeble"); barrel(v, 47, 53); crates(v, 44, 53, 1, true); v.put(45, 53, "crate"); v.put(45, F + 1, 53, "crate"); v.prop(45, F + 2, 53);
         stack(v, 32, 43, "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); low(v, 33, 43, "north", false);
         for (int x = 46; x <= 47; x++) v.put(x, 41, at("bench", "north")); low(v, 48, 41, "west", true); crates(v, 45, 39, 1, false);
         v.divider(43, 40, 43, 42);
@@ -123,7 +123,7 @@ final class NovaWorksCore {
     private static void yard(View v) {
         v.screen(29, 47, 29, 51, 4); for (int z = 48; z <= 50; z++) v.set(29, F + 1, z, z == 49 ? "greeble" : "screen_reactor"); v.put(30, 48, at("console_reactor", "east")); v.put(30, 49, at("console_reactor", "east")); v.prop(30.38, F + .7, 49); v.put(30, 50, at("drawers", "east")); v.weapon(30, F + 1, 50);
         v.put(28, 49, at("bench", "west")); v.put(28, 50, at("bench", "west"));
-        v.put(22, 49, at("rack_reactor", "east")); v.put(22, F + 1, 49, at("rack_reactor", "east")); v.put(22, F + 2, 49, "titanium_panel"); unit(v, 22, 52, "east"); low(v, 22, 53, "east", true);
+        v.shelf(22, F, 48, "east", true); v.shelf(22, F + 1, 48, "east", false); v.put(22, 49, at("rack_reactor", "east")); v.put(22, F + 1, 49, at("rack_reactor", "east")); v.put(22, F + 2, 49, "titanium_panel"); unit(v, 22, 52, "east"); low(v, 22, 53, "east", true);
         lockers(v, 23, 54, 23, 54, "east"); crates(v, 24, 55, 1, false); v.put(24, 54, "barrel"); v.prop(24, F + 1, 54); v.put(25, 56, "crate"); v.put(25, F + 1, 56, "crate"); v.prop(25, F + 2, 56); v.put(26, 57, "crate"); v.prop(26, F + 1, 57);
         for (int z = 51; z <= 53; z += 2) v.put(26, z, z == 51 ? "planter_titanium" : "greeble"); v.put(26, F + 1, 51, "leaves_magenta"); v.put(26, 52, at("counter_reactor", "north")); v.prop(26, F + 1, 52); v.put(26, F + 1, 53, "screen_reactor");
     }
