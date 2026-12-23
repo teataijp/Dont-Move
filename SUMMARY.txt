@@ -1,0 +1,55 @@
+commit 401f5786f89aa6ac3ad734b9de93f11c3227eaf5  tour tour/vents  2026-12-23T05:39:27Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/vents: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/vents: STEP OK arrival 5 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/vents: shot reveal-alien-actor brightness=18 varied=66%
+[DMTEST]   tour/vents: shot reveal-alien-camera brightness=26 varied=66%
+[DMTEST]   tour/vents: shot control-alien-actor brightness=109 varied=99%
+[DMTEST]   tour/vents: shot control-alien-camera brightness=108 varied=99%
+[DMTEST]   tour/vents: DECK Actor controlMs=8863 chunksMs=0 nearFloorMs=3147 allVisibleMs=11971 renderDistance=10
+[DMTEST]   tour/vents: DECK Camera controlMs=8994 chunksMs=0 nearFloorMs=5029 allVisibleMs=8994 renderDistance=10
+[DMTEST]   tour/vents: shot active-alien brightness=109 varied=99%
+[DMTEST]   tour/vents: STEP OK round-alien 22384 ms
+[DMTEST]   tour/vents: shot vent-human-prompt brightness=81 varied=99%
+[DMTEST]   tour/vents: shot vent-human-duct-first-person brightness=73 varied=99%
+[DMTEST]   tour/vents: crawled 5.5 blocks along the duct
+[DMTEST]   tour/vents: shot vent-human-duct brightness=63 varied=99%
+[DMTEST]   tour/vents: shot vent-human-duct-back brightness=70 varied=99%
+[DMTEST]   tour/vents: shot vent-human-exit-prompt brightness=92 varied=99%
+[DMTEST]   tour/vents: shot vent-human-through-the-grate brightness=113 varied=99%
+[DMTEST]   tour/vents: STEP OK vent-human 34125 ms
+[DMTEST]   tour/vents: shot morph-1 brightness=110 varied=99%
+[DMTEST]   tour/vents: shot morph-2 brightness=109 varied=99%
+[DMTEST]   tour/vents: shot morph-3 brightness=108 varied=99%
+[DMTEST]   tour/vents: shot morph-4 brightness=107 varied=99%
+[DMTEST]   tour/vents: shot morph-5 brightness=107 varied=99%
+[DMTEST]   tour/vents: shot creature-front brightness=104 varied=99%
+[DMTEST]   tour/vents: shot creature-back brightness=99 varied=99%
+[DMTEST]   tour/vents: shot creature-side brightness=112 varied=99%
+[DMTEST]   tour/vents: shot creature-claw brightness=112 varied=99%
+[DMTEST]   tour/vents: shot creature-tail brightness=114 varied=99%
+[DMTEST]   tour/vents: STEP OK morph 43818 ms
+[DMTEST]   tour/vents: shot vent-creature-prompt brightness=73 varied=99%
+[DMTEST]   tour/vents: shot vent-creature-duct-first-person brightness=54 varied=99%
+[DMTEST]   tour/vents: crawled 7.6 blocks along the duct
+[DMTEST]   tour/vents: shot vent-creature-duct brightness=63 varied=99%
+[DMTEST]   tour/vents: shot vent-creature-duct-back brightness=59 varied=99%
+[DMTEST]   tour/vents: shot vent-creature-exit-prompt brightness=69 varied=99%
+[DMTEST]   tour/vents: shot vent-creature-through-the-grate brightness=79 varied=99%
+[DMTEST]   tour/vents: STEP OK vent-creature 39734 ms
+[DMTEST]   tour/vents: Actor glErrors={} heapMb=507
+[DMTEST]   tour/vents: Camera glErrors={} heapMb=411
+[DMTEST]   tour/vents: STEP OK gl-errors 1521 ms
+[DMTEST]   tour/vents: TOUR ok=6 skipped=0 failed=[]
+[DMTEST] PASS tour/vents (208277 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+268:[05:36:37] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+268:[05:36:37] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
