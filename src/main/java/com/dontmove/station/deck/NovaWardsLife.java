@@ -47,7 +47,7 @@ final class NovaWardsLife {
         for (int x = GX - 4; x <= GX + 4; x++) for (int z = GZ - 4; z <= GZ + 4; z++) for (int y = GY - 4; y <= GY + 4; y++) {
             int a = x - GX, b = z - GZ, h = y - GY; double e = Math.sqrt(a * a + b * b + h * h); if (e > 3.75 || y < F + 3 || !v.free(x, y, z)) continue;
             boolean shell = Math.sqrt(Math.pow(Math.abs(a) + 1, 2) + b * b + h * h) > 3.75 || Math.sqrt(a * a + Math.pow(Math.abs(b) + 1, 2) + h * h) > 3.75 || Math.sqrt(a * a + b * b + Math.pow(Math.abs(h) + 1, 2)) > 3.75; String s = null;
-            if (shell) s = h == -3 ? "titanium_panel" : h == -2 ? "alu" : (a == 0 || b == 0) && h > 1 ? "ivory_rib" : h == 3 ? "ivory" : "glass_life";
+            if (shell) s = h == -3 ? "titanium_panel" : h == -2 && (a == 0 || b == 0) ? "alu" : (a == 0 || b == 0) && h > 1 ? "ivory_rib" : h == 3 ? "ivory" : "glass_life";
             else if (h == -2) s = "soil"; else if (h == -1) s = a == 0 && b == 0 ? "bark" : (a * 3 + b * 5 & 3) == 0 ? "moss" : a == 2 || b == -2 ? "fern" : (a + b & 1) == 0 ? "flower_white" : "leaves_green";
             else if (a == 0 && b == 0 && h < 2) s = "bark"; else if (h >= 0) { double c = Math.sqrt(a * a + b * b + (h - 1) * (h - 1) * 1.4); if (c < 2.5 && v.rnd.nextInt(5) > 0) s = v.rnd.nextInt(5) == 0 ? "leaves_deep" : v.rnd.nextInt(4) == 0 ? "leaves_amber" : "leaves_green"; }
             if (s != null) v.set(x, y, z, s);
@@ -85,6 +85,10 @@ final class NovaWardsLife {
     private static void suits(View v) {
         bank(v, 21, -2, "south", 3); bank(v, 22, -2, "south", 3); v.shelf(23, F, -2, "south", true); v.shelf(23, F + 1, -2, "south", false); v.put(24, -2, at("bench", "south")); v.put(25, -2, at("drawers", "south")); v.prop(25, F + 1, -2); bank(v, 26, -2, "south", 3); bank(v, 27, -2, "west", 3); v.put(27, -1, at("locker_low", "west")); v.weapon(27, F + 1, -1); v.put(27, 0, "barrel");
         v.put(27, 3, at("counter_life", "west")); v.prop(27, F + 1, 3); v.put(27, 4, at("rack_life", "west")); v.put(27, F + 1, 4, at("rack_life", "west")); stack(v, 25, 4, "planter_titanium", "leaves_deep", "fern"); stack(v, 26, 4, "planter_titanium", "leaves_green", "fern");
+        // the standpipe: two columns of water braided with two of light, floor to vault, between the suits and the open floor
+        for (int y = 0; y < 14; y++) for (int i = 0; i < 4; i++) { int x = 22 + (i & 1), z = (i >> 1); boolean wet = i == 0 || i == 3; soft(v, x, F + y, z, y == 0 ? "titanium" : y == 13 || y == 1 ? "panel_life" : y == 7 ? "titanium_panel" : wet ? "tank_life" : y % 6 == 4 ? "alu" : y < 7 ? "strip_life" : "titanium_rib"); }
+        // spare filter cartridges high on the wall, a few already gone
+        for (int x = 22; x <= 27; x++) for (int y = 8; y <= 12; y++) if ((x * 5 + y * 3) % 11 != 0) soft(v, x, F + y, -2, y == 8 || y == 12 ? "titanium_panel" : x % 3 == 0 ? "tank_life" : (x + y) % 4 == 0 ? "screen_life" : x % 3 == 1 ? "alu_panel" : "greeble");
         v.put(19, 3, at("drawers", "east")); v.prop(19, F + 1, 3); v.put(19, 2, at("counter_life", "east")); v.prop(19, F + 1, 2); v.shelf(24, F + 1, -2, "south", false); 
     }
     private static void west(View v) {
@@ -108,7 +112,7 @@ final class NovaWardsLife {
     }
 
     private static void surfaces(View v) {
-        lantern(v, 24, F + 8, 1, "tank_top", "tank_life", "tank_life", "titanium"); lantern(v, 23, F + 9, 7, "chandelier"); lantern(v, 13, F + 9, 2, "tank_top", "tank_life", "titanium"); lantern(v, 25, F + 9, -1, "chandelier"); lantern(v, 12, F + 8, 18, "chandelier");
+        lantern(v, 23, F + 9, 7, "chandelier"); lantern(v, 13, F + 9, 2, "tank_top", "tank_life", "titanium"); lantern(v, 25, F + 9, -1, "chandelier"); lantern(v, 12, F + 8, 18, "chandelier");
         for (int z = -2; z <= 19; z++) { soft(v, 23, F + 12, z, "pipe_life"); soft(v, 24, F + 12, z, z % 6 == 0 ? "titanium_rib[axis=x]" : "cable"); }
         skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 5 || y == 11 ? "panel_life" : y > 5 ? a == 3 ? "titanium_rib" : "alu_panel" : a == 3 ? "titanium_rib" : a == 2 && y == 3 ? "greeble" : null);
         v.floors((x, z) -> {

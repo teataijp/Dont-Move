@@ -97,7 +97,8 @@ final class NovaWardsMedical {
 
     // ---- centre: scanner island and the nurses' desk
     private static void scanner(View v) {
-        for (int x = 23; x <= 25; x++) for (int y = 0; y < 5; y++) v.put(x, F + y, -30, y == 0 ? "titanium" : y == 4 ? "panel_medical" : x == 24 ? y == 2 ? "screen_medical" : "ivory_panel" : "strip_medical");
+        for (int x = 23; x <= 25; x++) for (int y = 0; y < 5; y++) v.put(x, F + y, -30, y == 0 ? "titanium" : y == 4 ? "panel_medical" : y == 1 ? "ivory_panel" : "screen_medical");
+        v.put(23, F + 5, -30, "planter_ivory"); v.put(23, F + 6, -30, "leaves_deep"); v.put(24, F + 5, -30, "planter_ivory"); v.put(24, F + 6, -30, "fern"); v.put(25, F + 5, -30, "titanium_slab");
         v.put(24, -29, at("bed_head", "south")); v.put(24, -28, at("bed_foot", "south")); v.machine(24, F + 1, -27, "scanner"); v.prop(24, F + .7, -28);
         for (int x = 23; x <= 25; x++) { v.put(x, -24, at("counter_medical", "south")); if (x != 24) v.prop(x, F + 1, -24); } v.put(24, F + 1, -24, at("monitor_medical", "north")); v.put(24, -25, at("chair", "south")); v.put(23, -25, at("drawers", "east")); v.weapon(23, F + 1, -25); v.put(25, F + 1, -24, "lantern");
         // the other face of the island towards the court
@@ -155,6 +156,7 @@ final class NovaWardsMedical {
             if (e < 2.4) return "ivory_tile"; if (e < 3.3) return Math.abs(x - RX) == Math.abs(z - RZ) ? "ivory_tile" : "inlay_medical"; if (e < 4.4) return "floor2_medical";
             // a line of light from the street door to the plinth, and one that turns off towards the wards
             if (x == 15 && z > -24) return z % 2 == 0 ? "inlay_medical" : "ivory_tile"; if ((x == 14 || x == 16) && z > -24) return "ivory_tile";
+            if (x == 23 && z < -30) return z % 2 == 0 ? "inlay_medical" : "ivory_tile"; if (z == -31 && x > 18 && x < 26) return "ivory_tile"; if ((x == 22 || x == 24) && z < -30) return "ivory_tile";
             if (z == -22 && x > 23) return x % 2 == 0 ? "inlay_medical" : null; if (x >= 19 && x <= 21) return Math.floorMod(z, 3) == 0 ? "floor2_medical" : "ivory_tile"; if (x == 27 && z > -30) return z % 2 == 0 ? "inlay_medical" : "ivory_tile"; if (x > 28) return "floor2_medical";
             return null;
         });
