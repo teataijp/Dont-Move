@@ -51,7 +51,7 @@ final class NovaBowComms {
     private static void choir() {
         for (int x = 12; x <= 20; x++) { int a = Math.abs(x - 16); v.put(x, -58, "titanium"); v.put(x, F + 1, -58, a % 2 == 0 ? "panel_comms" : "inlay_comms"); if (a > 2) { v.put(x, -57, "titanium"); v.put(x, F + 1, -57, a == 4 ? "panel_comms" : "inlay_comms"); } }
         for (int x : new int[]{12, 20}) { v.put(x, -56, "titanium"); v.put(x, F + 1, -56, "panel_comms"); }
-        v.machine(16, F + 6, -57, "choir");
+        v.machine(16, F + 6, -57, "choir"); v.prop(12, F + 2, -56); v.prop(20, F + 2, -56); v.drawers(12, -54, "east", true);
         for (int x = 15; x <= 17; x++) v.put(x, -55, "console_comms[facing=north]"); v.prop(15, F + .72, -55); v.prop(17, F + .72, -55); v.weapon(16, F + .72, -55); v.put(16, -56, "stool_dark");
         v.area(14, 15, -51);
     }
@@ -60,6 +60,7 @@ final class NovaBowComms {
     private static void mast() {
         for (int x = 13; x <= 17; x++) for (int z = -46; z <= -42; z++) { int a = Math.abs(x - 15), b = Math.abs(z + 44); if (a + b == 4) continue; v.put(x, z, a < 2 && b < 2 ? a + b == 0 ? "inlay_comms" : "titanium_panel" : "wall_comms_slab"); }
         v.machine(15, F + 6, -44, "mast");
+        v.prop(13, F + .5, -44); v.prop(17, F + .5, -43); v.prop(15, F + .5, -46); v.prop(13, F + .5, -45); v.prop(17, F + .5, -45); v.weapon(15, F + .5, -42);
         v.task("08/screen", 12, -48, "east");
     }
     // ---- receiver behind the mast, back to the south wall
@@ -72,14 +73,14 @@ final class NovaBowComms {
         for (int y = 0; y < 3; y++) v.put(20, F + y, -39, y == 0 ? "titanium_panel" : "strip_comms");
         v.pot(12, -42, "leaves_magenta");
         // receiver bench: spares on the rack, crates by the partition
-        for (int z = -41; z <= -39; z++) PrimeBow.top(v, 12, F + 2, z, "titanium_slab", .5, false);
+        for (int z = -41; z <= -39; z++) v.put(12, F + 2, z, "titanium_slab"); v.prop(12, F + 2.5, -41);
     }
 
     // ---- dish at the slanted window behind the wall, seen from the east door along the outer aisle; a waiting corner beside it
     private static void dish() {
-        for (int x = 28; x <= 30; x++) for (int z = -55; z <= -53; z++) v.put(x, z, x == 29 && z == -54 ? "titanium_panel" : "wall_comms_slab");
-        v.machine(29, F + 4, -54, "dish");
-        v.sofa(33, -48, 33, -47, "west"); v.put(33, -49, "table_low"); v.prop(33, F + .5, -49); PrimeBow.top(v, 33, F, -50, "drawers[facing=west]", 1, true); v.put(33, -51, "planter_titanium"); v.put(33, F + 1, -51, "leaves_violet"); v.put(33, -52, "rack_comms[facing=west]"); v.put(33, F + 1, -52, "rack_comms[facing=west]"); v.put(33, F + 2, -52, "titanium_panel");
+        for (int x = 28; x <= 29; x++) for (int z = -55; z <= -53; z++) v.put(x, z, x == 28 && z == -54 ? "titanium_panel" : "wall_comms_slab");
+        v.machine(28, F + 4, -54, "dish");
+        v.sofa(33, -48, 33, -47, "west"); v.put(33, -49, "table_low"); v.prop(33, F + .5, -49); PrimeBow.top(v, 33, F, -50, "drawers[facing=west]", 1, true); v.put(33, -51, "planter_titanium"); v.put(33, F + 1, -51, "leaves_violet"); v.put(33, -52, "rack_comms[facing=west]"); v.put(33, F + 1, -52, "rack_comms[facing=west]"); v.drawers(33, -46, "west", false);
         v.divider(30, -47, 30, -45);
     }
 
@@ -97,7 +98,7 @@ final class NovaBowComms {
     }
     // ---- behind the wall: racks and a bench for the reader
     private static void reader() {
-        v.put(21, -58, "rack_comms[facing=south]"); v.put(21, F + 1, -58, "rack_comms[facing=south]"); v.shelf(22, F, -58, "south", true); v.shelf(22, F + 1, -58, "south", false);
+        v.counter(21, -57, 21, -57, "south", 1); v.put(21, -58, "rack_comms[facing=south]"); v.put(21, F + 1, -58, "rack_comms[facing=south]"); v.shelf(22, F, -58, "south", true); v.shelf(22, F + 1, -58, "south", false);
         PrimeBow.top(v, 28, F, -57, "drawers[facing=west]", 1, true); PrimeBow.top(v, 29, F, -56, "counter_comms[facing=south]", 1, false); v.put(31, -54, "planter_titanium"); v.put(31, F + 1, -54, "leaves_deep");
     }
 

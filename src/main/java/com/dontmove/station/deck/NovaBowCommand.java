@@ -65,7 +65,7 @@ final class NovaBowCommand {
     // ---- orrery on a round plinth in the east bay
     private static void orrery() {
         for (int x = -8; x <= -1; x++) for (int z = -48; z <= -41; z++) { double r = Math.hypot(x + 5, z + 45); if (r < 1.5) v.put(x, z, r < .5 ? "titanium_panel" : r < 1.1 ? "inlay_command" : "wall_command"); else if (r < 2.4) v.put(x, z, "wall_command_slab"); }
-        v.put(-5, F + 1, -45, "titanium_slab"); v.machine(-5, F + 4, -45, "orrery");
+        v.put(-5, F + 1, -45, "lantern"); v.machine(-5, F + 4, -45, "orrery");
         v.prop(-6, F + 1, -46); v.prop(-4, F + 1, -44);
     }
 
@@ -76,11 +76,11 @@ final class NovaBowCommand {
         for (int x = -20; x <= -16; x++) soft(x, F + 8, -31, "wood_dark"); for (int y = 0; y < 8; y++) soft(-20, F + y, -31, y == 1 ? "lamp_warm" : "wood_dark");
         v.put(-20, -32, "bed_head[facing=west]"); v.put(-19, -32, "bed_foot[facing=west]"); PrimeBow.top(v, -18, F, -32, "drawers[facing=north]", 1, true);
         for (int x = -17; x <= -16; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -32, "bookcase[facing=north]"); for (int x = -20; x <= -16; x++) soft(x, F + 4, -32, "wood_dark");
-        v.table(-20, -34, "table_wood"); v.put(-20, -33, "chair[facing=north]"); v.pendant(-18, F + 5, -33); v.rug(-19, -34, -17, -33);
+        v.table(-20, -34, "table_wood"); v.put(-20, -33, "chair[facing=north]"); v.pendant(-18, F + 5, -33); v.rug(-19, -34, -17, -33); v.put(-20, F + 2, -33, "sconce[facing=east]");
         // window bench on the cabin's outside
         v.put(-16, -36, "bench[facing=north]"); v.put(-17, -36, "bench[facing=north]"); v.put(-15, -36, "planter_wood"); v.put(-15, F + 1, -36, "leaves_amber");
     }
-    private static String wood(int y, int post) { return y == 0 || y > 5 ? "wood_dark" : y == 4 ? "wood" : post == 2 ? y == 5 ? "wood_dark" : "strip_command" : post == 1 || y == 5 ? "wood_dark" : "glass_frost"; }
+    private static String wood(int y, int post) { return y == 0 || y == 7 ? "wood_dark" : y == 4 ? "wood" : post == 2 ? y > 4 ? "wood_dark" : "strip_command" : y > 4 ? "glass_clear" : post == 1 ? "wood_dark" : "glass_frost"; }
 
     // ---- ring bench behind the star map, starboard aft
     private static void nook() {
