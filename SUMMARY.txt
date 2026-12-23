@@ -1,0 +1,129 @@
+commit fa53ea70e7441057a5028330d6f33a9eee828a14  tour tour/tasks  2026-12-23T22:54:52Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/tasks: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/tasks: STEP OK arrival 0 ms
+[DMTEST]   tour/tasks: STEP OK first map 12196 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/tasks: DECK Actor controlMs=5504 chunksMs=0 nearFloorMs=0 allVisibleMs=5231 renderDistance=10
+[DMTEST]   tour/tasks: DECK Camera controlMs=5235 chunksMs=0 nearFloorMs=0 allVisibleMs=1749 renderDistance=10
+[DMTEST]   tour/tasks: shot active-citizen brightness=109 varied=99%
+[DMTEST]   tour/tasks: STEP OK round 13407 ms
+[DMTEST]   tour/tasks: shot tasks-map-sixteen brightness=89 varied=99%
+[DMTEST]   tour/tasks: STEP OK all-sixteen 2371 ms
+[DMTEST]   tour/tasks: shot task-01-prompt brightness=84 varied=99%
+[DMTEST]   tour/tasks: shot task-01-wide brightness=96 varied=99%
+[DMTEST]   tour/tasks: shot task-01-use brightness=80 varied=99%
+[DMTEST]   tour/tasks: shot task-01-clue brightness=74 varied=99%
+[DMTEST]   tour/tasks: shot task-01-analyzer brightness=72 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-01 10872 ms
+[DMTEST]   tour/tasks: shot task-02-prompt brightness=76 varied=99%
+[DMTEST]   tour/tasks: shot task-02-wide brightness=60 varied=99%
+[DMTEST]   tour/tasks: shot task-02-cartridge brightness=53 varied=99%
+[DMTEST]   tour/tasks: shot task-02-core brightness=77 varied=99%
+[DMTEST]   tour/tasks: shot task-02-valve brightness=56 varied=99%
+[DMTEST]   tour/tasks: shot task-02-valve-wide brightness=57 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-02 11182 ms
+[DMTEST]   tour/tasks: shot task-03-prompt brightness=61 varied=99%
+[DMTEST]   tour/tasks: shot task-03-wide brightness=66 varied=99%
+[DMTEST]   tour/tasks: shot task-03-use brightness=47 varied=99%
+[DMTEST]   tour/tasks: shot task-03-wrong brightness=61 varied=99%
+[DMTEST]   tour/tasks: shot task-03-terminal brightness=62 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-03 11611 ms
+[DMTEST]   tour/tasks: shot task-04-prompt brightness=97 varied=99%
+[DMTEST]   tour/tasks: shot task-04-wide brightness=91 varied=99%
+[DMTEST]   tour/tasks: shot task-04-ingredient brightness=107 varied=99%
+[DMTEST]   tour/tasks: shot task-04-cooking brightness=98 varied=99%
+[DMTEST]   tour/tasks: shot task-04-order brightness=63 varied=99%
+[DMTEST]   tour/tasks: shot task-04-stack brightness=95 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-04 12638 ms
+[DMTEST]   tour/tasks: shot task-05-prompt brightness=72 varied=99%
+[DMTEST]   tour/tasks: shot task-05-wide brightness=71 varied=99%
+[DMTEST]   tour/tasks: shot task-05-manifest brightness=81 varied=99%
+[DMTEST]   tour/tasks: shot task-05-carry brightness=74 varied=99%
+[DMTEST]   tour/tasks: shot task-05-pad brightness=53 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-05 7801 ms
+[DMTEST]   tour/tasks: shot task-06-prompt brightness=99 varied=99%
+[DMTEST]   tour/tasks: shot task-06-wide brightness=95 varied=99%
+[DMTEST]   tour/tasks: shot task-06-sample brightness=88 varied=99%
+[DMTEST]   tour/tasks: shot task-06-centrifuge brightness=99 varied=99%
+[DMTEST]   tour/tasks: shot task-06-microscope brightness=94 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-06 10832 ms
+[DMTEST]   tour/tasks: shot task-07-prompt brightness=84 varied=99%
+[DMTEST]   tour/tasks: shot task-07-wide brightness=97 varied=99%
+[DMTEST]   tour/tasks: shot task-07-cards brightness=74 varied=99%
+[DMTEST]   tour/tasks: shot task-07-use brightness=98 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-07 8061 ms
+[DMTEST]   tour/tasks: shot task-08-prompt brightness=75 varied=99%
+[DMTEST]   tour/tasks: shot task-08-wide brightness=72 varied=99%
+[DMTEST]   tour/tasks: shot task-08-receiver brightness=53 varied=99%
+[DMTEST]   tour/tasks: shot task-08-use brightness=77 varied=99%
+[DMTEST]   tour/tasks: shot task-08-waves brightness=64 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-08 9345 ms
+[DMTEST]   tour/tasks: shot task-09-prompt brightness=59 varied=99%
+[DMTEST]   tour/tasks: shot task-09-wide brightness=68 varied=99%
+[DMTEST]   tour/tasks: shot task-09-item brightness=58 varied=99%
+[DMTEST]   tour/tasks: shot task-09-bin brightness=61 varied=99%
+[DMTEST]   tour/tasks: shot task-09-lever brightness=49 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-09 8579 ms
+[DMTEST]   tour/tasks: shot task-10-prompt brightness=68 varied=99%
+[DMTEST]   tour/tasks: shot task-10-wide brightness=69 varied=99%
+[DMTEST]   tour/tasks: shot task-10-use brightness=69 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-10 7441 ms
+[DMTEST]   tour/tasks: shot task-11-prompt brightness=78 varied=99%
+[DMTEST]   tour/tasks: shot task-11-wide brightness=93 varied=99%
+[DMTEST]   tour/tasks: shot task-11-cell brightness=75 varied=99%
+[DMTEST]   tour/tasks: shot task-11-charging brightness=77 varied=99%
+[DMTEST]   tour/tasks: shot task-11-socket brightness=86 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-11 11468 ms
+[DMTEST]   tour/tasks: shot task-12-prompt brightness=63 varied=99%
+[DMTEST]   tour/tasks: shot task-12-wide brightness=78 varied=99%
+[DMTEST]   tour/tasks: shot task-12-reader brightness=74 varied=99%
+[DMTEST]   tour/tasks: shot task-12-gauge-wide brightness=65 varied=99%
+[DMTEST]   tour/tasks: shot task-12-gauge brightness=70 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-12 10121 ms
+[DMTEST]   tour/tasks: shot task-13-prompt brightness=62 varied=99%
+[DMTEST]   tour/tasks: shot task-13-wide brightness=60 varied=99%
+[DMTEST]   tour/tasks: shot task-13-blueprint brightness=66 varied=99%
+[DMTEST]   tour/tasks: shot task-13-part brightness=62 varied=99%
+[DMTEST]   tour/tasks: shot task-13-assembled brightness=60 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-13 9721 ms
+[DMTEST]   tour/tasks: shot task-14-prompt brightness=74 varied=99%
+[DMTEST]   tour/tasks: shot task-14-wide brightness=84 varied=99%
+[DMTEST]   tour/tasks: shot task-14-tool brightness=96 varied=99%
+[DMTEST]   tour/tasks: shot task-14-scrub brightness=77 varied=99%
+[DMTEST]   tour/tasks: shot task-14-scrub-wide brightness=84 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-14 10281 ms
+[DMTEST]   tour/tasks: shot task-15-prompt brightness=64 varied=99%
+[DMTEST]   tour/tasks: shot task-15-wide brightness=60 varied=99%
+[DMTEST]   tour/tasks: shot task-15-card brightness=51 varied=99%
+[DMTEST]   tour/tasks: shot task-15-filter brightness=60 varied=99%
+[DMTEST]   tour/tasks: shot task-15-temperature brightness=64 varied=99%
+[DMTEST]   tour/tasks: shot task-15-feeder brightness=77 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-15 10019 ms
+[DMTEST]   tour/tasks: shot task-16-prompt brightness=66 varied=99%
+[DMTEST]   tour/tasks: shot task-16-wide brightness=60 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator brightness=61 varied=99%
+[DMTEST]   tour/tasks: shot task-16-reader brightness=62 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator-progress brightness=61 varied=99%
+[DMTEST]   tour/tasks: shot task-16-reader-progress brightness=65 varied=99%
+[DMTEST]   tour/tasks: shot task-16-both brightness=67 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator-turn-0 brightness=77 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator-turn-90 brightness=71 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator-turn-180 brightness=64 varied=99%
+[DMTEST]   tour/tasks: shot task-16-operator-turn-270 brightness=72 varied=99%
+[DMTEST]   tour/tasks: STEP OK task-16 16279 ms
+[DMTEST]   tour/tasks: Actor glErrors={} heapMb=704
+[DMTEST]   tour/tasks: Camera glErrors={} heapMb=503
+[DMTEST]   tour/tasks: STEP OK gl-errors 718 ms
+[DMTEST]   tour/tasks: TOUR ok=21 skipped=0 failed=[]
+[DMTEST] PASS tour/tasks (256401 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+268:[22:50:59] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+238:[22:51:02] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
