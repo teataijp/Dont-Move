@@ -29,7 +29,7 @@ public final class StationTests {
         DevMod.add("station/cost", StationTests::cost);
     }
 
-    private static void both(String n, DevMod.Test b) { DevMod.add("station/" + n, b); DevMod.add("ship/" + n, onShip(b)); DevMod.add("prime/" + n, onPrime(b)); }
+    private static void both(String n, DevMod.Test b) { DevMod.add("station/" + n, b); DevMod.add("ship/" + n, onShip(b)); DevMod.add("prime/" + n, onPrime(b)); DevMod.add("nova/" + n, on(Layout.NOVA, b)); }
     /** Runs a fixture on Asterion II and puts the first map back afterwards. */
     static DevMod.Test onShip(DevMod.Test b) { return on(Layout.SHIP, b); }
     static DevMod.Test onPrime(DevMod.Test b) { return on(Layout.PRIME, b); }
@@ -60,7 +60,9 @@ public final class StationTests {
         t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.RESET, "", 0))); t.ticks(2);
         t.check(t.get(() -> Layout.now() == Layout.SHIP), "default values do not swap the map");
         t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 0)));
-        t.until(1200, "wheel again", () -> !Services.station.rebuilding()); t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 2)));
+        t.until(1200, "wheel again", () -> !Services.station.rebuilding()); t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 3)));
+        t.until(1200, "the fourth map", () -> !Services.station.rebuilding()); t.check(t.get(() -> Layout.now() == Layout.NOVA && differences(t.level()) == 0 && leftovers(t.level()) == 0), "the fourth map stands complete");
+        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 2)));
         long t1 = System.nanoTime(); t.until(1200, "the third map", () -> !Services.station.rebuilding()); t.log("third map took " + (System.nanoTime() - t1) / 1_000_000 + " ms");
         t.check(t.get(() -> Layout.now() == Layout.PRIME && differences(t.level()) == 0 && leftovers(t.level()) == 0), "the third map stands complete");
         t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 0)));
@@ -74,7 +76,7 @@ public final class StationTests {
     }
 
     private static void loaded(TestCtx t) throws InterruptedException {
-        t.until(900, "deck chunks", () -> { int r = Layout.now() == Layout.PRIME ? 9 : 5; for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
+        t.until(900, "deck chunks", () -> { int r = Layout.now().index > 1 ? 8 : 5; for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
         t.ticks(40);
     }
     private static int block(ServerLevel l, int x, int y, int z) { return l.getBrightness(LightLayer.BLOCK, new BlockPos(x, y, z)); }
@@ -118,7 +120,7 @@ public final class StationTests {
         int ticks = 0; while (t.get(() -> differences(t.level())) > 0 && ticks < 200) { t.ticks(1); ticks++; }
         t.log("first slice " + worst[0] / 1000 + " us, complete after " + ticks + " ticks"); t.check(ticks < 200, "restored");
         t.run(() -> { long a = System.nanoTime(); Services.station.reset(t.level()); t.log("clean pass slice " + (System.nanoTime() - a) / 1000 + " us"); });
-        t.until(60, "crane present once", () -> t.level().getEntities(StationModule.CRANE.get(), e -> true).size() == (Layout.now() == Layout.PRIME ? 3 : 1));
+        t.until(60, "crane present once", () -> t.level().getEntities(StationModule.CRANE.get(), e -> true).size() == 1 + com.dontmove.station.deck.Tram.lines());
         t.check(t.get(() -> { StationTemplate w = StationTemplate.get(); for (long k : w.chunkKeys()) { BlockState[] c = w.chunk(ChunkPos.getX(k), ChunkPos.getZ(k)); int bx = ChunkPos.getX(k) << 4, bz = ChunkPos.getZ(k) << 4; for (int i = 0; i < c.length; i++) if (c[i] != null && c[i].hasBlockEntity() && t.level().getBlockEntity(new BlockPos(bx + (i & 15), i >> 8, bz + (i >> 4 & 15))) == null) return false; } return true; }), "machine hosts restored");
     }
 
@@ -158,11 +160,15 @@ public final class StationTests {
         // the same move-then-friction step a real client runs for its own player
         t.run(() -> { belt.physics = false; var p = belt.player; p.setDeltaMovement(Vec3.ZERO); for (int i = 0; i < 20; i++) { Vec3 v = p.getDeltaMovement(); p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(v.x, -.08, v.z)); p.setDeltaMovement(p.getDeltaMovement().multiply(.546, 0, .546)); } });
         double moved = t.get(() -> belt.player.position().distanceTo(a)); t.log("belt carried " + moved); t.check(moved > 1.5, "conveyor does not carry");
-        for (int line = -1; line < (Layout.now() == Layout.PRIME ? com.dontmove.station.deck.Tram.LINES : 0); line++) ride(t, line);
+        for (int line = -1; line < com.dontmove.station.deck.Tram.lines(); line++) ride(t, line);
     }
     /** The crane's load (-1) and the carriages carry whoever stands on them through a whole trip. */
     private static void ride(TestCtx t, int line) throws Exception {
         t.until(200, "crane", () -> t.level().getEntities(StationModule.CRANE.get(), e -> e.line() == line).size() == 1); var crane = t.get(() -> t.level().getEntities(StationModule.CRANE.get(), e -> e.line() == line).get(0));
+        if (line >= 0 && com.dontmove.station.deck.Tram.closed()) { // scenery: it moves, and its roof leaves no room to stand under the ducts
+            Vec3 a = t.get(crane::position); double most = 0; for (int i = 0; i < 95; i++) { t.ticks(10); most = Math.max(most, t.get(() -> crane.position().distanceTo(a))); }
+            t.log("closed carriage travelled " + most); t.check(most > 20 && t.get(() -> crane.getBoundingBox().getYsize()) > 3.9, "closed carriage"); return;
+        }
         // players are carried by their own client with this same code; a stand-in body exercises it on the server
         var rider = t.get(() -> { var a2 = new net.minecraft.world.entity.decoration.ArmorStand(t.level(), crane.getX(), 70.05, crane.getZ()); t.level().addFreshEntity(a2); return a2; }); t.ticks(3); Vec3 from = t.get(crane::position); double far = 0;
         for (int i = 0; i < (line < 0 ? 26 : 95); i++) { t.ticks(10); far = Math.max(far, t.get(() -> crane.position().distanceTo(from))); double off = t.get(() -> Math.hypot(rider.getX() - crane.getX(), rider.getZ() - crane.getZ())); t.check(off < .3 && t.get(() -> rider.getY()) > 69.9, "rider fell off by " + off); }

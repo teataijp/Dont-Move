@@ -701,7 +701,7 @@ def make_blocks():
     # catwalk deck: thin plate at the top of its block so its surface is flush with a full block
     static('catwalk', box(0, 14, 0, 16, 16, 16, {'u': 'catwalk', 'd': 'catwalk', '*': 'alu'}), render='cutout_mipped', shape=[[0, 14, 0, 16, 16, 16]])
     # workstation bracket painted on the floor, sits as a decal
-    static('outline', box(0, 0, 0, 16, .15, 16, 'outline', only='u', col=False), render='cutout', shape=[], decal=True)
+    static('outline', box(0, 0, 0, 16, .4, 16, 'outline', only='u', col=False), render='cutout', shape=[], decal=True)
     # calibration pad
     for n, o in (('pad_arrow', 'pad_arrow_e'), ('pad_corner', 'pad_corner_e'), ('pad_centre', 'pad_centre_e')):
         facing(n, box(0, 0, 0, 16, 16, 16, 'pad', ov={'u': o, '*': None}), light=10, render='cutout_mipped', solid=True)

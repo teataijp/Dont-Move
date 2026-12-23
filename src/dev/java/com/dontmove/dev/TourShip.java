@@ -22,7 +22,7 @@ final class TourShip {
             java.util.UUID host = t.get(() -> Services.round.host()); RealClient h = b.player.getUUID().equals(host) ? b : a, g = h == a ? b : a;
             h.op("key", "key.keyboard.c", "hold", 2); t.ticks(12); o.shot(h, "map-choice");
             var x = g.go("burst", "exchange", "1,6,12,20,40,70");
-            h.op("cursor", .66, .45); t.ticks(2); h.op("mouse", 0, "down"); h.op("mouse", 0, "up"); t.ticks(6);
+            h.op("cursor", .79, .33); t.ticks(2); h.op("mouse", 0, "down"); h.op("mouse", 0, "up"); t.ticks(6);
             t.check(t.get(() -> Layout.now()) == Layout.SHIP, "a click on the second card chooses the ship");
             o.shot(h, "map-choice-ship"); x.done(); h.op("key", "key.keyboard.escape", "hold", 2);
             t.until(600, "exchange", () -> !Services.station.rebuilding()); a.op("settle", 40000); b.op("settle", 40000);

@@ -16,7 +16,7 @@ final class TourPrime {
         RealClient a = o.a, b = o.b;
         o.step("choose", () -> {
             java.util.UUID host = t.get(() -> Services.round.host()); RealClient h = b.player.getUUID().equals(host) ? b : a;
-            h.op("key", "key.keyboard.c", "hold", 2); t.ticks(12); h.op("cursor", .87, .45); t.ticks(2); h.op("mouse", 0, "down"); h.op("mouse", 0, "up"); t.ticks(6);
+            h.op("key", "key.keyboard.c", "hold", 2); t.ticks(12); h.op("cursor", .47, .65); t.ticks(2); h.op("mouse", 0, "down"); h.op("mouse", 0, "up"); t.ticks(6);
             t.check(t.get(() -> Layout.now()) == Layout.PRIME, "a click on the third card chooses Asterion Prime"); o.shot(h, "prime-choice"); h.op("key", "key.keyboard.escape", "hold", 2);
             t.until(600, "exchange", () -> !Services.station.rebuilding()); a.op("settle", 40000); b.op("settle", 40000);
         });

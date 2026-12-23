@@ -34,7 +34,7 @@ public final class Tour {
     private Tour(TestCtx t) { this.t = t; }
 
     public static void register() {
-        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "ship", "prime", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
+        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "ship", "prime", "nova", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
     }
 
     void step(String name, Body body) throws InterruptedException {
@@ -68,6 +68,7 @@ public final class Tour {
                 }
                 case "ship" -> new TourShip(this).run();
                 case "prime" -> new TourPrime(this).run();
+                case "nova" -> new TourNova(this).run();
                 case "vents" -> { TourFight f = new TourFight(this); step("round-alien", () -> round(actor, "alien", true)); step("vent-human", () -> f.vent("human")); step("morph", this::morph); f.creature(); }
                 case "fight" -> {
                     TourFight f = new TourFight(this);
