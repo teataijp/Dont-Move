@@ -77,6 +77,7 @@ final class PrimeHullSpace extends PrimeHullPen {
     private void petals() {
         for (int s = -1; s <= 1; s += 2) {
             for (int i = 106; i < 139; i++) for (int a = -2; a <= 1; a++) for (int b = 0; b < 3; b++) { int x = mx(s, i), z = 18 + a; add(x, 57 + b, z, b == 1 && (a == -2 || a == 1) ? mod(i, 5) == 0 ? "strip_command[axis=x]" : "titanium_rib[axis=x]" : mod(i, 8) == 0 ? "hull_dark" : "hull"); }
+            for (int i = 102; i < 113; i++) for (int a = -3; a <= 2; a++) for (int y = 56; y < 63 - Math.max(0, i - 109); y++) add(mx(s, i), y, 18 + a, y == 62 || y == 56 ? "hull_dark" : mod(i, 4) == 0 ? "titanium" : "hull");
             drum(s * 124.5, 18, 6, 56, 60, (x, y, z, r) -> y == 58 && r > 5 ? "strip_command" : y == 60 && r > 4.4 || y == 56 && r > 4.4 ? null : y == 60 ? r < 2 ? "lamp_warm" : "titanium" : "hull");
             for (int e = -1; e <= 1; e += 2) {
                 double last = 60; for (int k = 0; k < 47; k++) {

@@ -43,7 +43,8 @@ final class PrimeHull extends PrimeHullPen {
             for (int i = 0; i < n; i++) {
                 int a = (i + n - 1) % n * 2, b = (i + 1) % n * 2; double X = o[i * 2], Z = o[i * 2 + 1], ax = X - o[a], az = Z - o[a + 1], bx = X - o[b], bz = Z - o[b + 1], la = Math.hypot(ax, az), lb = Math.hypot(bx, bz), ox = ax / la + bx / lb, oz = az / la + bz / lb, l = Math.hypot(ox, oz); ox /= l; oz /= l;
                 double px = X + ox * 3.6, pz = Z + oz * 3.6; if (Frame.map.zone(X + ox, Z + oz) == q || pz < -80 || Frame.map.away(X + ox * 5.5, Z + oz * 5.5) <= 2.1) continue;
-                spire(Math.round(px), Math.round(pz), 1.6, F - 12, t + 3, Math.min(TOP, t + 10), k);
+                boolean court = Frame.map.away(X + ox * 10, Z + oz * 10) < 9; // corbelled out below the cornice where a full turret would stand in a window
+                spire(Math.round(px), Math.round(pz), 1.6, court ? t - 8 : F - 12, t + 3, Math.min(TOP, t + 10), k);
             }
         }
     }
@@ -68,8 +69,8 @@ final class PrimeHull extends PrimeHullPen {
                     double t = Math.abs(j + .5 + (ax ? q.cz : q.cx) - c), h = 3.4 * Math.sqrt(Math.max(0, 1 - t * t / 42)); int x = ax ? i : c + j, z = ax ? c + j : i;
                     if (hoop) for (int k = 1; k <= h + 1; k++) if (k > h - .9 || t > 4.6) add(x, y + k, z, k > 3 ? "titanium" : "hull"); if (t < 1) { add(x, y + 1, z, hoop ? "titanium" : mod(i, 2) == 0 ? "strip_atrium" + (ax ? "[axis=x]" : "[axis=z]") : "titanium_rib" + (ax ? "[axis=x]" : "[axis=z]")); }
                     // spandrels: two ribs with verticals between a level chord and the arch
-                    if (t > 3 && t < 5.2) for (int k = 0; k <= drop; k++) if (k == drop || k == drop - 1 || k == 0 || mod(i - a0, 4) == 0) add(x, 61 - k, z, k == drop ? "hull_dark" : k == drop - 1 ? "hull" : "titanium");
-                    if (t < 3 && mod(i - a0, 4) == 0) add(x, 61 - drop, z, t < 1 ? "lamp_warm" : "titanium");
+                    if (t > 3 && t < 5.2) for (int k = 0; k <= drop; k++) if (k == drop || k == drop - 1 || k == 0 || mod(i - a0, 4) == 0 || i == a0 || i == a1 - 1) add(x, 61 - k, z, k == drop ? "hull_dark" : k == drop - 1 ? "hull" : "titanium");
+                    if (t <= 3 && mod(i - a0, 4) == 0) add(x, 61 - drop, z, t < 1 ? "lamp_warm" : "titanium");
                 }
             }
         }
