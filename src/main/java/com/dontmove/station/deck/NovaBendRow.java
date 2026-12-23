@@ -19,7 +19,7 @@ final class NovaBendRow {
         s.shop(8, 12, "hydro", "ivory", "wood_dark", "vSf", null); s.awning(9, 11, "hydro"); s.house(8, 12, "wall_hydro", "wood_dark", "hydro", F + 11, 3); s.balcony(9, 11, F + 9, "flower_magenta");
         s.house(13, 17, "wall_cafeteria", "wood", "cafeteria", F + 9, 5);
         s.shop(18, 22, "cafeteria", "wall_cafeteria", "wood_dark", "wCS", null); s.awning(19, 21, "cafeteria"); s.house(18, 22, "wall_medical", "wood_dark", "cafeteria", F + 12, 1);
-        s.shop(27, 30, "lounge", "wood", "wood_dark", "kD", null); s.house(26, 30, "wall_lounge", "wood_dark", "lounge", F + 10, 2);
+        s.shop(27, 30, "lounge", "wood", "wood_dark", "kD", null); s.house(26, 29, "wall_lounge", "wood_dark", "lounge", F + 10, 2); for (int y = F + 5; y < F + 9; y++) s.soft(30, y, 1, "wood_dark"); s.soft(30, F + 9, 1, "lantern"); // the corner post stays below the clock
         for (int x = 23; x <= 26; x++) for (int y = F + 1; y < F + 6; y++) s.paint(x, y, y < F + 3 && hash(x, y, 3) == 0 ? "moss" : "wood_dark");
         tree(v);
 

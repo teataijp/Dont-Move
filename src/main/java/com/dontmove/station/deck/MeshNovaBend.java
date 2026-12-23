@@ -43,6 +43,7 @@ final class MeshNovaBend {
         for (int s = -1; s <= 1; s += 2) { p.at(w[0], w[1], w[2]).pitch(w[3]).roll(w[4]).roll(-s * .4).pitch(-.75); p.box(s * .3 - .05, .3, -.45, s * .3 + .05, .41, .12, cream, "ivory", LIT); p.at(w[0], w[1], w[2]).pitch(w[3]).roll(w[4]).yaw(s * (.55 + .15 * Math.sin(t * .09))); p.box(s * .34 - .012, .02, .7, s * .34 + .012, .045, 1.35, gold, null, GLOW); }
         // the line: from the winch straight up to a sheave, from there to the harness behind the head
         double[] c = way(head - 2 * step, t); double sx = 2, sy = -2.6; p.at(0, 0, 0); p.box(sx - .012, -9.65, -.012, sx + .012, sy, .012, 0xFFF4EBD2, null, LIT);
+        p.quad(sx, sy - .025, 0, 0, .025, 0, 1.25 - sx, .3, 0, 0xFFF4EBD2, null, LIT); sx = 1.25; sy += .3; // clear of the house fronts
         double px = sx, py = sy, pz = 0; for (int i = 1; i <= 8; i++) { double k = i / 8.0, qx = sx + (c[0] - sx) * k, qy = sy + (c[1] - sy) * k - .5 * Math.sin(Math.PI * k), qz = c[2] * k; p.quad(px, py, pz, 0, .025, 0, qx - px, qy - py, qz - pz, 0xFFF4EBD2, null, LIT); px = qx; py = qy; pz = qz; }
         // drum on the winch, turning as the line runs out and in
         double out = Math.abs(way(head, t)[2]) * 1.2; p.at(2, -10, 0).pitch(out); for (int i = 0; i < 4; i++) { p.pitch(Math.PI / 4); p.box(-.33 - i * .024, -.3 - i * .003, -.13, .33 + i * .024, .3 + i * .003, .13, i % 2 == 0 ? 0xFFE9D9B0 : 0xFFCDB98A, "alu", LIT); }
