@@ -1,6 +1,7 @@
 package com.dontmove.audio.client;
 
 import com.dontmove.DontMove;
+import com.dontmove.audio.dynamic.Space;
 import org.lwjgl.openal.*;
 
 import static org.lwjgl.openal.EXTEfx.*;
@@ -14,7 +15,7 @@ final class Efx {
     private static volatile long context;
     private static volatile boolean broken;
     private static int slot, effect, filter;
-    private static float decay = -1;
+    private static Space loaded;
 
     private Efx() {}
 
@@ -22,7 +23,7 @@ final class Efx {
         long c = ALC10.alcGetCurrentContext();
         if (c == 0) return false;
         if (c == context) return !broken;
-        context = c; broken = true; decay = -1;   // first use, or the sound device was reopened: old handles died with their context
+        context = c; broken = true; loaded = null;   // first use, or the sound device was reopened: old handles died with their context
         try {
             if (!ALC10.alcIsExtensionPresent(ALC10.alcGetContextsDevice(c), "ALC_EXT_EFX")) return false;
             AL10.alGetError();
@@ -39,19 +40,22 @@ final class Efx {
     static String state() { return context == 0 ? "unused" : broken ? "off" : "on"; }
 
     /** gain and treble shape the direct sound, send is how much reaches the room reverb. */
-    static void apply(int source, float gain, float treble, float send, float decayTime) {
+    static void apply(int source, float gain, float treble, float send, Space space) {
         if (!ready()) return;
         try {
             AL10.alGetError();
-            if (Math.abs(decayTime - decay) > 0.05f) {
-                decay = decayTime;
-                alEffectf(effect, AL_REVERB_DECAY_TIME, Math.max(0.2f, decayTime));
+            if (space != loaded) {
+                loaded = space;
+                alEffectf(effect, AL_REVERB_DENSITY, space.density());
+                alEffectf(effect, AL_REVERB_DIFFUSION, space.diffusion());
                 alEffectf(effect, AL_REVERB_GAIN, 0.3f);
-                alEffectf(effect, AL_REVERB_GAINHF, 0.75f);
-                alEffectf(effect, AL_REVERB_DECAY_HFRATIO, 0.6f);
-                alEffectf(effect, AL_REVERB_REFLECTIONS_GAIN, 0.12f);
-                alEffectf(effect, AL_REVERB_LATE_REVERB_GAIN, 0.9f);
-                alEffectf(effect, AL_REVERB_LATE_REVERB_DELAY, Math.min(0.06f, 0.01f + decayTime * 0.012f));
+                alEffectf(effect, AL_REVERB_GAINHF, space.bright());
+                alEffectf(effect, AL_REVERB_DECAY_TIME, Math.max(0.2f, space.decay()));
+                alEffectf(effect, AL_REVERB_DECAY_HFRATIO, space.hf());
+                alEffectf(effect, AL_REVERB_REFLECTIONS_GAIN, space.early());
+                alEffectf(effect, AL_REVERB_REFLECTIONS_DELAY, space.earlyDelay());
+                alEffectf(effect, AL_REVERB_LATE_REVERB_GAIN, space.late());
+                alEffectf(effect, AL_REVERB_LATE_REVERB_DELAY, space.lateDelay());
                 alAuxiliaryEffectSloti(slot, AL_EFFECTSLOT_EFFECT, effect);
             }
             alFilterf(filter, AL_LOWPASS_GAIN, gain);

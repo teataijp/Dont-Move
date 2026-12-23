@@ -29,6 +29,8 @@ public final class VisualConfig {
     public boolean presetChosen;
     public boolean effects = true, aberration = true, flare = true, depthOfField = true;
     public float shake = 1, grain = 1, bloom = 1, brightness = 1;
+    /** Volume of the score, the private body sounds and the station's own noises, on top of the game's sliders. Edited in the file. */
+    public float atmosphere = 1;
     public boolean guideSeen;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -58,7 +60,7 @@ public final class VisualConfig {
 
     void sanitize() {
         if (preset == null) preset = Preset.BALANCED;
-        shake = clamp(shake, 0, 1); grain = clamp(grain, 0, 1.5f); bloom = clamp(bloom, 0, 1.5f); brightness = clamp(brightness, .8f, 1.3f);
+        shake = clamp(shake, 0, 1); grain = clamp(grain, 0, 1.5f); bloom = clamp(bloom, 0, 1.5f); brightness = clamp(brightness, .8f, 1.3f); atmosphere = clamp(atmosphere, 0, 1.5f);
         CameraFx.intensity = shake;
     }
 
