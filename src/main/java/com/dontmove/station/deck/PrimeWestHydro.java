@@ -77,12 +77,14 @@ final class PrimeWestHydro {
     private static void rocks(View v) {
         v.cells((x, z) -> {
             int h = rock(x, z); if (h == 0) return null; boolean w = fall(x, z); int low = 99; for (String f : Defs.DIRS) { int X = x + View.dx(f), Z = z + View.dz(f); if (Frame.zone(X, Z) != null) low = Math.min(low, rock(X, Z)); }
-            for (int y = 0; y < h; y++) { boolean skin = y >= low || y == h - 1; if (!skin && h > 3 && low < 90 && y < low - 1) continue; String s = w ? h == 15 && y == h - 1 ? "ivory_tile" : "water_block" : y == h - 1 ? "moss" : h > 3 ? Math.floorMod(x * 5 + y * 3 + z * 7, 11) < 2 ? "moss" : Math.floorMod(y + (x - z) / 4, 5) == 0 ? "hull_dark" : Math.floorMod(x * 3 + y * 5 + z, 7) < 3 ? "hull" : "titanium_tile" : low < h ? "planter_ivory" : "soil"; v.set(x, F + y, z, s); }
+            for (int y = 0; y < h; y++) { boolean skin = y >= low || y == h - 1 || Frame.rim(x, z) == 1; if (!skin && h > 3 && low < 90 && y < low - 1) continue; String s = w ? h == 15 && y == h - 1 ? "ivory_tile" : "water_block" : y == h - 1 ? "moss" : h > 3 ? Math.floorMod(x * 5 + y * 3 + z * 7, 11) < 2 ? "moss" : Math.floorMod(y + (x - z) / 4, 5) == 0 ? "hull_dark" : Math.floorMod(x * 3 + y * 5 + z, 7) < 3 ? "hull" : "titanium_tile" : low < h ? "planter_ivory" : "soil"; v.set(x, F + y, z, s); }
             if (w) { if (h == 15) { v.set(x, F + 15, z, "leaves_deep"); } else if (h > 3 && (x - z) % 3 == 0) v.set(x, F + h - 1, z, "ivory"); return null; }
             int c = v.rnd.nextInt(10); if (h > 3) { air(v, x, F + h, z, c < 5 ? "fern" : c < 7 ? "leaves_deep" : c < 9 ? "leaves_green" : "flower_white"); if (h == 7 && c > 5) air(v, x, F + h + 1, z, "leaves_green"); if (h == 15) { air(v, x, F + h, z, "leaves_green"); air(v, x, F + h + 1, z, c < 6 ? "leaves_green" : "leaves_deep"); } }
             else air(v, x, F + h, z, new String[]{"fern", "flower_violet", "fern", "flower_magenta", "leaves_deep", "fern", "flower_white", "fern", "crop", "fern"}[c]);
             return null;
         });
+        // backs of the rocks fill the lower window niches
+        for (int x = -108; x <= -82; x++) for (int z = -16; z <= 8; z++) { if (Frame.zone(x, z) != null || !Frame.inner(x, z)) continue; int h = 0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) h = Math.max(h, rock(x + i, z + j)); for (int y = F + 1; y < F + h; y++) if (v.get(x, y, z) == null) v.set(x, y, z, "hull"); }
         // growth hanging over the ledges
         v.cells((x, z) -> { int h = rock(x, z); if (h == 0 || fall(x, z)) return null; for (String f : Defs.DIRS) { int X = x + View.dx(f), Z = z + View.dz(f); if (rock(X, Z) + 3 < h && !fall(X, Z) && v.rnd.nextInt(4) == 0) vine(v, X, F + h - 1, Z, 1 + v.rnd.nextInt(3)); } return null; });
     }
@@ -152,9 +154,8 @@ final class PrimeWestHydro {
             if (w || n) for (int y = 0; y < top; y++) { if (door && y < 4) continue; boolean post = w && (n || (z - GZ) % 4 == 0) || n && (i == 3 && false); v.set(x, F + y, z, door && y == 4 ? "strip_hydro[axis=" + (w ? "z" : "x") + "]" : post ? "ivory" : y == 0 ? "planter_ivory" : y == 5 && n ? "alu" : "glass_clear"); }
             v.set(x, F + top, z, rib ? "ivory" : i == 4 ? "alu" : "glass_clear"); for (int y = i == 0 ? top : arc[i - 1]; y < top; y++) v.set(x, F + y, z, rib ? "ivory" : "glass_clear");
         }
-        // lantern along the ridge
-        for (int z = GZ + 1; z < HZ; z++) for (int x = -80; x <= -79; x++) { v.set(x, F + 9, z, null); v.set(x, F + 11, z, z % 4 == 0 ? "ivory" : "strip_hydro[axis=z]"); if (z == GZ + 1 || z == HZ - 1) v.set(x, F + 10, z, "ivory"); }
-        for (int z = GZ + 1; z < HZ; z++) for (int x : new int[]{-81, -78}) v.set(x, F + 10, z, z % 4 == 0 ? "ivory" : "glass_clear");
+        // lit ridge
+        for (int z = GZ + 1; z < HZ; z++) for (int x = -80; x <= -79; x++) { v.set(x, F + 9, z, null); v.set(x, F + 10, z, z % 4 == 0 ? "ivory" : "strip_hydro[axis=z]"); }
     }
     private static void rack(View v, int x, int z, String ax) {
         v.put(x, z, "planter_ivory"); v.put(x, F + 1, z, (x + z) % 3 == 0 ? "fern" : "crop"); v.put(x, F + 2, z, "strip_lab[axis=" + ax + "]"); v.put(x, F + 3, z, "planter_wood"); air(v, x, F + 4, z, (x + z) % 2 == 0 ? "crop" : "flower_violet");
@@ -235,8 +236,8 @@ final class PrimeWestHydro {
         int cx = -95, cz = 40; for (int i = 0; i < 8; i++) { double a = Math.PI / 8 + i * Math.PI / 4; int x = (int) Math.round(cx + Math.cos(a) * 3.9), z = (int) Math.round(cz + Math.sin(a) * 3.9); if (Frame.zone(x, z) == null) continue; for (int y = 0; y < 6; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 5 ? "ivory_panel" : "ivory"); }
         for (int x = cx - 5; x <= cx + 5; x++) for (int z = cz - 5; z <= cz + 5; z++) { if (Frame.zone(x, z) == null) continue; double r = Math.hypot(x - cx, z - cz); if (r < 4.6 && r > 3.2) air(v, x, F + 6, z, "ivory"); else if (r <= 3.2 && r > 2.2) air(v, x, F + 7, z, "ivory"); else if (r <= 2.2 && r > .5) air(v, x, F + 8, z, (x - cx) * (z - cz) == 0 ? "ivory" : "glass_hydro"); else if (r <= .5) { air(v, x, F + 8, z, "strip_hydro"); air(v, x, F + 9, z, "ivory"); air(v, x, F + 10, z, "lantern"); } }
         v.put(cx, F + 7, cz, "chandelier"); for (int[] q : new int[][]{{-98, 40}, {-98, 41}}) if (v.free(q[0], F, q[1])) v.put(q[0], q[1], "bench[facing=east]"); v.put(-97, 38, "table_low"); v.prop(-97, F + .5, 38); v.put(-93, 38, "planter_ivory"); v.put(-93, F + 1, 38, "leaves_magenta");
-        garden(v, -101, 37, 9, "leaves_magenta", 3.8, 1.5); garden(v, -90, 40, 8, "leaves_magenta", 3.2, 1.5); garden(v, -94, 48, 7, "leaves_violet", 3, 1.5);
-        v.put(-91, 45, "drawers[facing=north]"); v.weapon(-91, F + 1, 45); v.put(-91, 46, "crate"); v.prop(-91, F + 1, 46);
+        garden(v, -101, 37, 9, "leaves_magenta", 3.8, 1.5); garden(v, -90, 40, 8, "leaves_magenta", 3.2, 1.5); garden(v, -95, 46, 7, "leaves_violet", 3, 1.5);
+        v.put(-91, 45, "drawers[facing=north]"); v.weapon(-91, F + 1, 45); v.put(-94, 48, "crate"); v.prop(-94, F + 1, 48);
     }
     /** Trees, reeds and seats around the lake. */
     private static void banks(View v) {
