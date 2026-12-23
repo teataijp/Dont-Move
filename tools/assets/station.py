@@ -632,14 +632,14 @@ def make_blocks():
         model(id + '_post', post, render); model(id + '_side', side, render)
         STATES[id] = {'multipart': [{'apply': ref(id + '_post')}] + [{'when': {f: 'true'}, 'apply': ref(id + '_side', y=a)} for f, a in FACE]}
         reg(id, 'pane', 0, 'glass', solid=False, **kw)
-    pane('rail_glass', box(7, 0, 7, 9, 15, 9, 'alu') + box(6.5, 15, 6.5, 9.5, 16, 9.5, 'alu'), box(7.5, 2, 0, 8.5, 14, 7, 'glass_rail') + box(7, 14, 0, 9, 16, 7, 'alu') + box(7, 0, 0, 9, 2, 7, 'alu'), 'translucent')
+    pane('rail_glass', box(7, 0, 7, 9, 15, 9, 'alu') + box(6.5, 15, 6.5, 9.5, 16, 9.5, 'alu'), box(7.5, 2, 0, 8.5, 14, 7, 'glass_rail') + box(7, 14, 0, 9, 16, 6.5, 'alu') + box(7, 0, 0, 9, 2, 7, 'alu'), 'translucent')
     pane('rail_metal', box(7, 0, 7, 9, 16, 9, 'hazard'), box(7, 14, 0, 9, 16, 7, 'hazard') + box(7.4, 8, 0, 8.6, 9, 7, 'alu') + box(7, 0, 0, 9, 2, 7, 'titanium'), None)
     pane('partition', box(7, 0, 7, 9, 16, 9, 'titanium'), box(7.5, 0, 0, 8.5, 16, 7, 'glass_frost'), 'translucent')
     pane('shelfglass', box(7, 0, 7, 9, 16, 9, 'alu'), box(7.5, 0, 0, 8.5, 16, 7, 'glass_rail'), 'translucent')
     # six way pipes
     def pipe(id, tex, r=4, light=0, glow=False):
         a, b = 8 - r, 8 + r
-        model(id + '_core', box(a - .5, a - .5, a - .5, b + .5, b + .5, b + .5, 'alu' if not glow else tex, glow=glow)); model(id + '_arm', box(a, a, 0, b, b, a - .5, tex, only='nsewud', glow=glow) + ([] if glow else box(a - .5, a - .5, 0, b + .5, b + .5, 1.5, 'alu')))
+        model(id + '_core', box(a - .5, a - .5, a - .5, b + .5, b + .5, b + .5, 'alu' if not glow else tex, glow=glow)); model(id + '_arm', box(a, a, 0, b, b, a - .5, tex, only='ewud', glow=glow) + ([] if glow else box(a - .5, a - .5, 0, b + .5, b + .5, 1.5, 'alu', only='sewud')))
         STATES[id] = {'multipart': [{'apply': ref(id + '_core')}] + [{'when': {f: 'true'}, 'apply': ref(id + '_arm', x=x, y=y)} for f, x, y in (('north', 0, 0), ('east', 0, 90), ('south', 0, 180), ('west', 0, 270), ('up', 270, 0), ('down', 90, 0))]}
         reg(id, 'pipe', light, 'copper', solid=False, radius=r)
     pipe('pipe_alu', 'alu'); pipe('cable', 'rubber', 2)
@@ -651,11 +651,9 @@ def make_blocks():
         for ang in (45, -45): els += box(-1.5, 0, 8, 17.5, 16, 8, n, only='ns', fit='ns', rot=('y', ang, [8, 8, 8]), noshade=True)
         static(n, els, render='cutout', shape=[], sound='grass', plant=True)
     for n, tx in (('ivory', 'ivory'), ('titanium', 'titanium_panel'), ('wood', 'wood_dark')):
-        els = box(0, 0, 0, 16, 16, 16, {'u': 'soil', '*': tx}) + box(0, 12, -.01, 16, 14, 0, 'neon_atrium', only='n', glow=True, col=False)
-        els += box(0, 12, 16, 16, 14, 16.01, 'neon_atrium', only='s', glow=True, col=False) + box(-.01, 12, 0, 0, 14, 16, 'neon_atrium', only='w', glow=True, col=False) + box(16, 12, 0, 16.01, 14, 16, 'neon_atrium', only='e', glow=True, col=False)
-        for e in els[1:]: [q.pop('cullface', None) for q in e['faces'].values()]
-        els = els[:1] + [{**e, 'from': [max(-.02, v) for v in e['from']]} for e in els[1:]]
-        static('planter_' + n, els if n != 'wood' else els[:1], light=5 if n != 'wood' else 0, sound='stone', shape=[[0, 0, 0, 16, 16, 16]], full=True)
+        # the light band is its own strip of the side, never a second skin over it
+        els = box(0, 0, 0, 16, 16, 16, {'u': 'soil', '*': tx}) if n == 'wood' else box(0, 0, 0, 16, 12, 16, tx, only='nsewd') + box(0, 12, 0, 16, 14, 16, 'neon_atrium', only='nsew', glow=True, col=False) + box(0, 14, 0, 16, 16, 16, {'u': 'soil', '*': tx}, only='nsewu')
+        static('planter_' + n, els, light=5 if n != 'wood' else 0, sound='stone', shape=[[0, 0, 0, 16, 16, 16]], full=True)
     static('plant_pot', box(4, 0, 4, 12, 7, 12, 'ivory') + box(5, 6.5, 5, 11, 7.2, 11, 'soil', only='u') + [e for a in (45, -45) for e in box(1, 7, 8, 15, 16, 8, 'fern', only='ns', fit='ns', rot=('y', a, [8, 8, 8]), noshade=True)], render='cutout', sound='grass', shape=[[4, 0, 4, 12, 9, 12]])
 
     # furniture
@@ -675,7 +673,7 @@ def make_blocks():
     facing('shelf', box(0, 0, 13, 16, 16, 16, 'panel_atrium') + box(0, 0, 2, 1, 16, 13, 'alu') + box(15, 0, 2, 16, 16, 13, 'alu') + box(1, 0, 2, 15, 1.5, 13, 'ivory') + box(1, 8, 2, 15, 9, 13, 'ivory'), sound='metal')
     facing('shelf_dark', box(0, 0, 13, 16, 16, 16, 'titanium') + box(0, 0, 2, 1, 16, 13, 'alu') + box(15, 0, 2, 16, 16, 13, 'alu') + box(1, 0, 2, 15, 1.5, 13, 'alu') + box(1, 8, 2, 15, 9, 13, 'alu'), sound='metal')
     facing('bookcase', box(0, 0, 4, 16, 16, 16, {'n': 'books', '*': 'ivory'}), sound='wood'); facing('bottle_shelf', box(0, 0, 6, 16, 16, 16, {'n': 'bottles', '*': 'wood_dark'}), sound='glass')
-    facing('bed_head', box(1, 0, 3, 15, 5, 16, 'alu') + box(0, 5, 0, 16, 9, 16, {'u': 'ivory', '*': 'ivory'}) + box(2, 9, 6, 14, 11, 14, 'cushion_medical') + box(0, 5, 15, 16, 16, 16, 'wall_medical') + box(2, 13, 14.8, 14, 14, 15, 'neon_medical', glow=True, col=False), light=5, shape=[[0, 0, 0, 16, 9, 16], [0, 9, 15, 16, 16, 16]], sound='wool')
+    facing('bed_head', box(1, 0, 3, 15, 5, 16, 'alu') + box(0, 5, 0, 16, 9, 15, {'u': 'ivory', '*': 'ivory'}) + box(2, 9, 6, 14, 11, 14, 'cushion_medical') + box(0, 5, 15, 16, 16, 16, 'wall_medical') + box(2, 13, 14.8, 14, 14, 15, 'neon_medical', glow=True, col=False), light=5, shape=[[0, 0, 0, 16, 9, 16], [0, 9, 15, 16, 16, 16]], sound='wool')
     facing('bed_foot', box(1, 0, 0, 15, 5, 13, 'alu') + box(0, 5, 0, 16, 9, 16, 'ivory') + box(0, 9, 0, 16, 10, 16, {'*': 'cushion_medical'}), shape=[[0, 0, 0, 16, 10, 16]], sound='wool')
     facing('stove', box(0, 0, 0, 16, 16, 16, {'n': 'oven', 'u': 'stove_top', '*': 'ivory'}, ov={'u': 'stove_top_e', '*': None}, fit='u'), light=6, render='cutout_mipped', solid=True)
     facing('fridge', box(0, 0, 0, 16, 16, 16, {'n': 'fridge', '*': 'alu'}), solid=True); facing('sink', box(0, 0, 0, 16, 16, 16, {'u': 'basin', '*': 'ivory'}) + box(7, 16, 12, 9, 18, 14, 'alu', only='nsewu'), solid=True)

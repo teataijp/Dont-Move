@@ -65,6 +65,7 @@ public final class Deck {
         WheelAtrium.build(this);
         WheelRooms.build(this);
         WheelSigns.build(this);
+        Finish.fitSigns(this);
         Finish.connect(this);
         Finish.checkAnchors(this);
         WheelLights.solve(this);
@@ -80,6 +81,7 @@ public final class Deck {
         Works.build(this);
         Exterior.build(this);
         Signs.build(this);
+        Finish.fitSigns(this);
         Finish.connect(this);
         Finish.checkAnchors(this);
         Lights.solve(this);
@@ -99,6 +101,7 @@ public final class Deck {
         PrimeHull.build(this);
         Tram.check(this);
         Signs.build(this);
+        Finish.fitSigns(this);
         Finish.connect(this);
         Finish.checkAnchors(this);
         Lights.solve(this);

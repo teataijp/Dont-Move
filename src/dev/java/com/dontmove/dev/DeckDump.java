@@ -15,9 +15,13 @@ import java.util.Map;
 
 /** Writes the authored deck for tools/preview without starting the game: main(outDir). */
 public final class DeckDump {
+    /** Who drew the following quads, for the overlap checker. */
+    private static String src = "?";
+    /** TAGS=1 draws the small task plates below signs and clocks as they look during a round. */
+    private static final int TAGS = Integer.parseInt(System.getenv().getOrDefault("TAGS", "0"));
     private static Meshes.Sink sink(StringBuilder q, double ox, double oy, double oz) {
         return (px, py, pz, ux, uy, uz, vx, vy, vz, c, tex, mode) -> q.append((float) (px + ox)).append(' ').append((float) (py + oy)).append(' ').append((float) (pz + oz)).append(' ').append((float) ux).append(' ').append((float) uy).append(' ').append((float) uz)
-                .append(' ').append((float) vx).append(' ').append((float) vy).append(' ').append((float) vz).append(' ').append(c).append(' ').append(tex).append(' ').append(mode).append('\n');
+                .append(' ').append((float) vx).append(' ').append((float) vy).append(' ').append((float) vz).append(' ').append(c).append(' ').append(tex).append(' ').append(mode).append(' ').append(src).append('\n');
     }
     public static void main(String[] a) throws Exception {
         com.dontmove.core.Layout.use(com.dontmove.core.Layout.get(Integer.parseInt(System.getenv().getOrDefault("MAP", "1"))));
@@ -33,16 +37,16 @@ public final class DeckDump {
         }
         double t = a.length > 1 ? Double.parseDouble(a[1]) : 157; StringBuilder q = new StringBuilder();
         for (int y = Deck.Y0; y < Deck.Y0 + Deck.H; y++) for (int z = Deck.MIN; z < Deck.MIN + Deck.SIZE; z++) for (int x = Deck.MIN; x < Deck.MIN + Deck.SIZE; x++) {
-            Spec s = d.get(x, y, z); if (s == null || s.def == null) continue; Meshes.Sink k = sink(q, x + .5, y + .5, z + .5);
+            Spec s = d.get(x, y, z); if (s == null || s.def == null) continue; Meshes.Sink k = sink(q, x + .5, y + .5, z + .5); src = s.def.id + (s.def.kind.equals("machine") ? ":" + Meshes.kind(Integer.parseInt(s.get("kind"))) : "") + "@" + x + "," + y + "," + z;
             switch (s.def.kind) {
-                case "sign" -> Meshes.sign(Integer.parseInt(s.get("room")), Integer.parseInt(s.get("rot")), 0, 0, k);
-                case "clock" -> Meshes.clock(547, Integer.parseInt(s.get("rot")), 0, 0, k);
+                case "sign" -> Meshes.sign(Integer.parseInt(s.get("room")), Integer.parseInt(s.get("rot")), TAGS, 0, Integer.parseInt(s.get("fit")), k);
+                case "clock" -> Meshes.clock(547, Integer.parseInt(s.get("rot")), 0, TAGS * 4, Integer.parseInt(s.get("fit")), k);
                 case "machine" -> { String kind = Meshes.kind(Integer.parseInt(s.get("kind"))), h = Meshes.hazard(kind); Meshes.build(kind, com.dontmove.station.deck.Defs.dir(s.get("facing")), t, kind.equals("fire") ? 1 : kind.equals("crusher") ? .4 : 0, k); }
                 default -> {}
             }
         }
-        double ct = 170; Meshes.crane(ct, Crane.alongX(), sink(q, Crane.x(ct), Crane.BOTTOM, Crane.z(ct)));
-        if (com.dontmove.station.deck.Tram.runs()) for (int i = 0; i < 2; i++) { double tt = i == 0 ? 300 : 700; Meshes.tram(tt, true, sink(q, com.dontmove.station.deck.Tram.x(i, tt), 68, com.dontmove.station.deck.Tram.z(i, tt))); }
+        src = "crane"; double ct = 170; Meshes.crane(ct, Crane.alongX(), sink(q, Crane.x(ct), Crane.BOTTOM, Crane.z(ct)));
+        src = "carriage"; if (com.dontmove.station.deck.Tram.runs()) for (int i = 0; i < 2; i++) { double tt = i == 0 ? 300 : 700; Meshes.tram(tt, true, sink(q, com.dontmove.station.deck.Tram.x(i, tt), 68, com.dontmove.station.deck.Tram.z(i, tt))); }
         Files.writeString(out.resolve("extra.txt"), q);
         Files.write(out.resolve("palette.txt"), pal.keySet());
         com.dontmove.station.deck.Report.print(d);

@@ -19,6 +19,43 @@ final class Finish {
         }
     }
 
+    /** Every sign and clock gets as much width as is really free, so its plate never runs into a wall, a column or another sign. */
+    static void fitSigns(Deck d) {
+        java.util.List<int[]> all = new java.util.ArrayList<>();
+        for (int y = Deck.Y0; y < Deck.Y0 + Deck.H; y++) for (int z = Deck.MIN; z < Deck.MIN + Deck.SIZE; z++) for (int x = Deck.MIN; x < Deck.MIN + Deck.SIZE; x++) { Spec s = d.get(x, y, z); if (s != null && s.def != null && (s.def.kind.equals("sign") || s.def.kind.equals("clock"))) all.add(new int[]{x, y, z}); }
+        java.util.Set<Long> taken = new java.util.HashSet<>();
+        for (int[] p : all) {
+            Spec s = d.get(p[0], p[1], p[2]); boolean sign = s.def.kind.equals("sign"); double full = sign ? Meshes.signHalf(Integer.parseInt(s.get("room"))) : Meshes.CLOCK_HALF; int want = Math.min(7, (int) Math.ceil(full * 2)), best = 0, up = 0;
+            d.set(p[0], p[1], p[2], (Spec) null);
+            int rot = Integer.parseInt(s.get("rot")), ox = p[0], oz = p[2]; double a = Math.toRadians(rot * 15), rx = -Math.cos(a), rz = -Math.sin(a), nx = Math.sin(a), nz = -Math.cos(a);
+            for (int side = 0; side < (sign ? 5 : 21) && best < 2; side++) { // straight above the spot first, then along the same wall
+                int t = (side + 1) / 2 * ((side & 1) == 0 ? 1 : -1), X = (int) Math.round(ox + rx * t), Z = (int) Math.round(oz + rz * t);
+                if (t != 0) { Spec wall = d.get((int) Math.round(X - nx), p[1], (int) Math.round(Z - nz)); if (wall == null || !wall.opaque()) continue; }
+                for (int k : new int[]{0, 1, 2, 3, -1, 4, 5}) {
+                    if (d.get(X, p[1] + k, Z) != null) continue; int f = want; while (f > 0 && !plateFree(d, X, p[1] + k, Z, rot, Math.min(full, f * .5), Math.min(1, f * .5 / full), taken)) f--;
+                    if (f > best) { best = f; up = k; p[0] = X; p[2] = Z; } if (f == want) break;
+                }
+            }
+            if (best < 2) { d.problems.add("no room for " + s + " at " + p[0] + "," + p[1] + "," + p[2]); continue; }
+            double hw = Math.min(full, best * .5); plate(p[0], p[1] + up, p[2], Integer.parseInt(s.get("rot")), hw, Math.min(1, hw / full), (x, y, z) -> { taken.add(Deck.key(x, y, z)); return true; });
+            d.set(p[0], p[1] + up, p[2], s.with("fit", String.valueOf(best)));
+        }
+    }
+    interface Cells { boolean at(int x, int y, int z); }
+    /** Visits every cell the plate and the small one below it pass through; false as soon as one says no. */
+    static boolean plate(int x, int y, int z, int rot, double half, double scale, Cells c) {
+        double a = Math.toRadians(rot * 15), rx = -Math.cos(a), rz = -Math.sin(a), nx = Math.sin(a), nz = -Math.cos(a), low = .5 * scale + .04 + .5 * Math.max(.6, scale), tag = Math.max(half, .05 * 13 * 6 * Math.max(.6, scale) / 2 + .15);
+        for (double t : new double[]{-.11, .04}) for (double v = .5 * scale - .01; ; v = Math.max(v - .2, -low)) {
+            double w = v < -.5 * scale ? tag : half;
+            for (double u = -w; ; u = Math.min(w, u + .15)) { if (!c.at((int) Math.floor(x + .5 + rx * u + nx * t), (int) Math.floor(y + .5 + v), (int) Math.floor(z + .5 + rz * u + nz * t))) return false; if (u >= w) break; }
+            if (v <= -low) break;
+        }
+        return true;
+    }
+    private static boolean plateFree(Deck d, int x, int y, int z, int rot, double half, double scale, java.util.Set<Long> taken) {
+        return plate(x, y, z, rot, half, scale, (a, b, c) -> { Spec s = d.get(a, b, c); return !taken.contains(Deck.key(a, b, c)) && (s == null || s.def == null || s.def.decal); });
+    }
+
     private static final int[][] D6 = {{0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
     private static final String[] N6 = {"north", "east", "south", "west", "up", "down"};
     private static Spec pipe(Deck d, Spec s, int x, int y, int z) {

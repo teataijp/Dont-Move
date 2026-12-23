@@ -29,11 +29,11 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
         } else if (s.hasProperty(StationBlocks.ROOM)) {
             int room = s.getValue(StationBlocks.ROOM), open = 0, done = 0;
             for (var list : java.util.List.of(ClientState.tasks, ClientState.taskMarks)) for (ClientState.TaskView v : list) if (v.room() != null && v.room().ordinal() == room) { if (v.done()) done++; else open++; }
-            Meshes.sign(room, s.getValue(StationBlocks.ROT), open, done, out);
+            Meshes.sign(room, s.getValue(StationBlocks.ROT), open, done, s.getValue(StationBlocks.FIT), out);
         }
         else if (s.hasProperty(StationBlocks.ROT)) {
             int done = 0; for (ClientState.TaskView v : ClientState.tasks) if (v.done()) done++;
-            Meshes.clock(ClientState.phase == RoundPhase.ACTIVE ? (ClientState.remainingTicks + 19) / 20 : 0, s.getValue(StationBlocks.ROT), done, ClientState.tasks.size(), out);
+            Meshes.clock(ClientState.phase == RoundPhase.ACTIVE ? (ClientState.remainingTicks + 19) / 20 : 0, s.getValue(StationBlocks.ROT), done, ClientState.tasks.size(), s.getValue(StationBlocks.FIT), out);
         }
         ps.popPose();
     }

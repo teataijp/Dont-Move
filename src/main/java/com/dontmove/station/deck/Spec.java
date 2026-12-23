@@ -27,8 +27,8 @@ public final class Spec {
         switch (d.kind) {
             case "axis" -> p.put("axis", "y");
             case "facing" -> p.put("facing", "north");
-            case "clock" -> p.put("rot", "0");
-            case "sign" -> { p.put("rot", "0"); p.put("room", "0"); }
+            case "clock" -> { p.put("rot", "0"); p.put("fit", "7"); }
+            case "sign" -> { p.put("rot", "0"); p.put("room", "0"); p.put("fit", "7"); }
             case "neon" -> { p.put("facing", "north"); p.put("half", "bottom"); }
             case "stairs" -> { p.put("facing", "north"); p.put("half", "bottom"); p.put("shape", "straight"); }
             case "machine" -> { p.put("facing", "south"); p.put("kind", "0"); }

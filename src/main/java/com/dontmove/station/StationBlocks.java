@@ -131,16 +131,18 @@ public final class StationBlocks {
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new StationBlockEntity(pos, s); }
     }
     public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 47), ROT = IntegerProperty.create("rot", 0, 23), ROOM = IntegerProperty.create("room", 0, 12);
+    /** Free half width around a sign or clock in half blocks; the plate shrinks to it instead of running into a wall. */
+    public static final IntegerProperty FIT = IntegerProperty.create("fit", 1, 7);
     static final class Machine extends Host {
         Machine(Properties p) { super(p); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(KIND, Facing.FACING); }
     }
     static final class Sign extends Host {
         Sign(Properties p) { super(p); }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT, ROOM); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT, ROOM, FIT); }
     }
     static final class Clock extends Host {
         Clock(Properties p) { super(p); }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT, FIT); }
     }
 }

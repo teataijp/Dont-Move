@@ -236,24 +236,30 @@ public final class Meshes {
         double a = Math.toRadians(look), rx = -Math.cos(a), rz = -Math.sin(a), nx = Math.sin(a), nz = -Math.cos(a), k = .05;
         out.quad(-rx * w / 2, h / 2, -rz * w / 2, rx * w, 0, rz * w, 0, -h, 0, 0xFF0A0D18, null, GLOW); out.quad(rx * w / 2 - nx * .1, h / 2, rz * w / 2 - nz * .1, -rx * w, 0, -rz * w, 0, -h, 0, 0xFF161A26, "titanium", LIT);
         for (int s = -1; s <= 1; s += 2) out.quad(-rx * w / 2 + nx * .02, s * (h / 2 - k / 2) + k / 2, -rz * w / 2 + nz * .02, rx * w, 0, rz * w, 0, -k, 0, edge, null, GLOW);
-        for (int s = -1; s <= 1; s += 2) out.quad(rx * (s * (w / 2 - k / 2) - k / 2) + nx * .02, h / 2, rz * (s * (w / 2 - k / 2) - k / 2) + nz * .02, rx * k, 0, rz * k, 0, -h, 0, edge, null, GLOW);
+        for (int s = -1; s <= 1; s += 2) out.quad(rx * (s * (w / 2 - k / 2) - k / 2) + nx * .02, h / 2 - k, rz * (s * (w / 2 - k / 2) - k / 2) + nz * .02, rx * k, 0, rz * k, 0, 2 * k - h, 0, edge, null, GLOW);
     }
     private static int light(int rgb, double k) { int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255; return 0xFF000000 | (int) (r + (255 - r) * k) << 16 | (int) (g + (255 - g) * k) << 8 | (int) (b + (255 - b) * k); }
     /** open: unfinished tasks in that room, done: finished ones. Rooms without a task show their name only. */
-    public static void sign(int room, int rot, int open, int done, Sink out) {
-        Room r = Room.values()[Math.floorMod(room, Room.values().length)]; String s = r.title.toUpperCase(java.util.Locale.ROOT); double px = Math.min(.095, 6.0 / (s.length() * 6));
-        plate(s.length() * 6 * px + .5, .96, rot * 15, light(r.color, 0), out); text(s, px, rot * 15, .03, light(r.color, .45), out);
-        if (open + done > 0) tag(open > 0 ? "TASK OPEN" : "TASK DONE", .05, -.76, rot, open > 0 ? 0xFFFF4B62 : 0xFF52F08A, out);
+    public static void sign(int room, int rot, int open, int done, int fit, Sink out) {
+        Room r = Room.values()[Math.floorMod(room, Room.values().length)]; String s = r.title.toUpperCase(java.util.Locale.ROOT); double k = signScale(room, fit), px = signPixel(s) * k, h = .96 * k;
+        plate(s.length() * 6 * px + .5 * k, h, rot * 15, light(r.color, 0), out); text(s, px, rot * 15, .03, light(r.color, .45), out);
+        if (open + done > 0) tag(open > 0 ? "TASK OPEN" : "TASK DONE", h, k, rot, open > 0 ? 0xFFFF4B62 : 0xFF52F08A, out);
     }
-    /** A small plate hanging dy below a sign or clock. */
-    private static void tag(String s, double px, double dy, int rot, int color, Sink out) {
+    private static double signPixel(String s) { return Math.min(.095, 6.0 / (s.length() * 6)); }
+    /** Half width in blocks at full size. */
+    public static double signHalf(int room) { String s = Room.values()[Math.floorMod(room, Room.values().length)].title; return (s.length() * 6 * signPixel(s) + .5) / 2; }
+    public static final double CLOCK_HALF = 1.25;
+    private static double signScale(int room, int fit) { return Math.min(1, fit * .5 / signHalf(room)); }
+    /** A small plate hanging just below a sign or clock of height h. */
+    private static void tag(String s, double h, double k, int rot, int color, Sink out) {
+        double px = .05 * Math.max(.6, k), th = .5 * Math.max(.6, k), dy = -(h + th) / 2 - .02;
         Sink low = (x, y, z, ax, ay, az, bx, by, bz, c, tex, mode) -> out.quad(x, y + dy, z, ax, ay, az, bx, by, bz, c, tex, mode);
-        plate(s.length() * 6 * px + .3, .5, rot * 15, color, low); text(s, px, rot * 15, .03, color, low);
+        plate(s.length() * 6 * px + .3 * k, th, rot * 15, color, low); text(s, px, rot * 15, .03, color, low);
     }
     /** Time left, and how many of the shared tasks are finished when there are any. */
-    public static void clock(int seconds, int rot, int done, int total, Sink out) {
-        seconds = Math.max(0, seconds); String s = seconds < 0 ? "0:00" : seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
-        plate(2.5, 1, rot * 15, 0xFF4FE3F5, out); text(s, .1, rot * 15, .03, seconds <= 60 && seconds > 0 ? 0xFFFFB45A : 0xFFDDF8FF, out);
-        if (total > 0) tag("TASKS " + done + " OF " + total, .05, -.78, rot, done == total ? 0xFF52F08A : 0xFFDDF8FF, out);
+    public static void clock(int seconds, int rot, int done, int total, int fit, Sink out) {
+        seconds = Math.max(0, seconds); String s = seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60; double k = Math.min(1, fit * .5 / CLOCK_HALF);
+        plate(2.5 * k, k, rot * 15, 0xFF4FE3F5, out); text(s, .1 * k, rot * 15, .03, seconds <= 60 && seconds > 0 ? 0xFFFFB45A : 0xFFDDF8FF, out);
+        if (total > 0) tag("TASKS " + done + " OF " + total, k, k, rot, done == total ? 0xFF52F08A : 0xFFDDF8FF, out);
     }
 }
