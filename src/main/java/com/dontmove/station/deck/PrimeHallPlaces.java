@@ -24,6 +24,7 @@ final class PrimeHallPlaces {
         }
         if (a <= -10 && a >= -18 && b <= -10) return b == -10 ? "floor2_atrium" : west == north ? (z & 1) == 0 ? "wood" : "wood_dark" : north ? "floor2_comms" : (x + z & 1) == 0 ? "floor2_lounge" : "floor_lounge";
         if (a <= -26 && b >= 7 && b <= 10) return west && north ? "wood_dark" : west ? "floor2_cargo" : north ? "floor2_medical" : "floor2_life";
+        if (a >= -28 && a <= -19 && b >= 2 && b <= 6) return b == 2 || b == 6 ? "floor2_atrium" : (x + z & 1) == 0 ? "ivory_tile" : null; // carpets of stone to the side doors
         if (a >= -14 && a <= -8 && b >= -4 && b <= 4 && z > 18) return (x + z & 1) == 0 ? "floor2_atrium" : "ivory_tile"; // round the southern trees
         return null;
     }
@@ -151,6 +152,8 @@ final class PrimeHallPlaces {
         for (int z = 25; z <= 28; z++) if (z == 27) { stock(v, -30, F, z, "east", true); stock(v, -30, F + 1, z, "east", false); } else low(v, -30, z, "locker>east", "locker>east"); low(v, -26, 26, "bench>west"); low(v, -26, 27, "bench>west"); low(v, -26, 25, "crate"); v.prop(-26, F + 1, 25); low(v, -26, 28, "barrel");
         // aquarium wall
         for (int z = 25; z <= 28; z++) { low(v, 29, z, "titanium_panel", "water_block", "water_block", "titanium_panel"); } v.set(29, F + 1, 26, "tank_life"); v.set(29, F + 2, 26, "tank_life"); v.sofa(25, 25, 25, 27, "east"); chest(v, 25, F, 28, "east", true); table(v, 27, F, 26, "table_low");
+        // the backs of the stairs: timber, screens and a cabinet front instead of bare stone
+        for (int z = 7; z <= 9; z++) for (int y = F + 2; y <= F + 3; y++) { v.set(-25, y, z, y == F + 2 ? "wood" : "wood_dark"); v.set(24, y, z, z == 8 ? "screen_medical" : "panel_medical"); v.set(-25, y, z + 19, z == 8 ? "screen_cargo" : "panel_cargo"); v.set(24, y, z + 19, "screen_life"); }
     }
 
     // ------------------------------------------------------------------ balconies
@@ -170,6 +173,8 @@ final class PrimeHallPlaces {
         // aft: writing desks to the west, a tea corner to the east
         for (int x : new int[]{-16, -13}) { high(v, x, 48, "table_wood"); v.prop(x, UP + 1, 48); high(v, x - 1, 48, "chair>east"); } high(v, -11, 49, "bookcase>north", "bookcase>north"); high(v, -10, 49, "drawers>north"); v.weapon(-10, UP + 1, 49); high(v, -18, 49, "planter_ivory", "leaves_amber", "leaves_amber");
         for (int x = 10; x <= 13; x++) { high(v, x, 49, x == 11 ? "sink>north" : "counter_atrium>north"); if (x != 11) v.prop(x, UP + 1, 49); } high(v, 15, 48, "table_ivory"); v.prop(15, UP + 1, 48); high(v, 14, 48, "chair>east"); high(v, 16, 48, "chair>west"); high(v, 17, 49, "planter_ivory", "leaves_magenta", "leaves_magenta");
+        for (int z : new int[]{2, 6, 25, 29, 34}) for (int x : new int[]{-30, 29}) if (v.free(x, UP + 3, z) && !v.d.ducts.contains(Deck.key(x, 0, z)) && v.wall(x, UP + 3, z) != null) v.onWall(x, UP + 3, z, "sconce");
+        for (int z : new int[]{-14, 49}) for (int x : new int[]{-15, -9, 8, 14}) if (v.free(x, UP + 3, z) && v.wall(x, UP + 3, z) != null) v.onWall(x, UP + 3, z, "sconce");
         // greens trail from the edge beam
         for (int x = -29; x < 29; x++) for (int z = -13; z < 49; z++) if (PrimeHall.open(x, z) && !PrimeHall.swept(x, z) && !PrimeHall.shaft(x, z) && !v.d.stairs.contains(Deck.key(x, 0, z))) for (String f : Defs.DIRS) { int X = x + View.dx(f), Z = z + View.dz(f); if (!PrimeHall.gallery(X, Z) || PrimeHall.glass(X, Z)) continue; if (Math.floorMod(x * 7 + z * 11, 17) < 6 && v.free(x, UP - 1, z)) PrimeHall.vine(v, x, UP - 1, z, 1 + v.rnd.nextInt(3)); break; }
     }

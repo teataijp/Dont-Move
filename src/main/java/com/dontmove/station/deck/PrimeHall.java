@@ -80,7 +80,7 @@ final class PrimeHall {
     private static void cascade(View v, int side, int z) {
         for (int i = 0; i < 6; i++) {
             int x = side == 0 ? -25 + i : 24 - i, y = UP - 1 - i;
-            for (int h = F; h < y; h++) v.set(x, h, z, h == F ? "titanium" : h == y - 1 ? "ivory_panel" : i % 3 == 1 ? "moss" : h == F + 1 ? "strip_command[axis=x]" : i == 0 || i == 3 ? "ivory_rib" : "ivory");
+            for (int h = F; h < y; h++) v.set(x, h, z, h == F ? "titanium" : h == y - 1 ? "ivory_panel" : i % 3 == 1 ? "moss" : h == F + 1 && i > 0 && h < y - 2 ? "strip_command[axis=x]" : i == 0 || i == 3 ? "ivory_rib" : "ivory");
             v.set(x, y, z, "planter_ivory"); v.set(x, y + 1, z, new String[]{"leaves_deep", "fern", "leaves_green", "flower_magenta", "leaves_deep", "flower_white"}[i]);
         }
     }
