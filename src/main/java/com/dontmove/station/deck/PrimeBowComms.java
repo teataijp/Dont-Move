@@ -18,7 +18,7 @@ final class PrimeBowComms {
         PrimeBow.casing(v, 53, -53, 74, -53, "panel_comms", 5); PrimeBow.casing(v, 53, -47, 67, -47, "panel_comms", 5); PrimeBow.casing(v, 68, -47, 68, -39, "panel_comms", 5); PrimeBow.casing(v, 74, -52, 74, -39, "panel_comms", 5);
         for (int[] p : new int[][]{{44, -63}, {53, -63}, {62, -63}, {45, -56}, {52, -56}, {62, -56}, {52, -47}, {63, -48}}) PrimeBow.pier(v, p[0], p[1], 18, "alu_panel");
         calibration(); mast(); organ(); archive(); theatre(); desks();
-        v.rails("rail_glass");
+        PrimeBow.niches(v); v.rails("rail_glass");
         ceiling(); floor();
     }
 
@@ -54,7 +54,7 @@ final class PrimeBowComms {
         for (int[] c : new int[][]{{68, -61}, {72, -61}, {68, -57}, {72, -57}}) { v.put(c[0], F + 1, c[1], "planter_titanium"); v.put(c[0], F + 2, c[1], c[0] == 68 ? "leaves_deep" : "leaves_violet"); }
         // halo and guy lines under the ceiling
         for (int x = 64; x <= 75; x++) for (int z = -65; z <= -53; z++) {
-            double r = Math.hypot(x - 70, z + 59); if (r >= 4.6 && r < 5.6 && Frame.zone(x, z) != null) { v.put(x, C - 3, z, "titanium_rib"); if (v.free(x, C - 4, z)) v.put(x, C - 4, z, "strip_comms"); if ((x + z & 3) == 0) for (int y = C - 2; y < C; y++) v.put(x, y, z, "rod"); }
+            double r = Math.hypot(x - 70, z + 59); if (r >= 4.6 && r < 5.6 && Frame.zone(x, z) != null) { v.put(x, C - 3, z, "titanium_rib"); if (v.free(x, C - 4, z)) v.put(x, C - 4, z, "strip_comms"); if ((x + z & 3) == 0 && x < 75) for (int y = C - 2; y < C; y++) v.put(x, y, z, "rod"); }
         }
         v.task("08/dials", 74, -47, "west"); v.divider(71, -44, 72, -44);
         for (int z = -51; z <= -49; z++) { v.put(75, z, "rack_comms[facing=west]"); v.put(75, F + 1, z, z == -50 ? "screen_comms" : "rack_comms[facing=west]"); v.put(75, F + 2, z, "titanium_panel"); }
@@ -129,10 +129,10 @@ final class PrimeBowComms {
     private static void floor() {
         v.floors((x, z) -> {
             double m = Math.hypot(x - 70, z + 59), o = Math.hypot(x - 49, z + 69);
-            if (m < 6.6) return m > 5.6 ? "inlay_comms" : "titanium_tile"; if (z < -62 && o < 12) { int k = (int) o % 4; return k == 3 ? "inlay_comms" : k == 1 ? "titanium_tile" : "floor2_comms"; }
+            if (m < 6.6) return m > 5.6 ? "inlay_comms" : m > 4.6 ? "titanium_tile" : "ivory_tile"; if (z < -62 && o < 12) { int k = (int) o % 4; return k == 3 ? "inlay_comms" : k == 1 ? "ivory_tile" : "floor2_comms"; }
             if (z >= -61 && z <= -57 && x < 64) return z == -61 || z == -57 ? "titanium_tile" : z == -59 ? (x % 3 == 0 ? "inlay_comms" : "floor2_comms") : null;
             if (x >= 47 && x <= 51 && z > -57) return x == 47 || x == 51 ? "titanium_tile" : x == 49 ? (z % 3 == 0 ? "inlay_comms" : "floor2_comms") : null;
-            if (x >= 69 && x <= 73 && z > -53) return x == 69 || x == 73 ? "titanium_tile" : null; return x >= 52 && x <= 64 && z > -48 ? ((x + z & 1) == 0 ? "titanium_tile" : "floor2_comms") : null;
+            if (x >= 69 && x <= 73 && z > -53) return x == 69 || x == 73 ? "titanium_tile" : null; return x >= 52 && x <= 64 && z > -48 ? ((x + z & 1) == 0 ? "titanium_tile" : "ivory_tile") : null;
         });
     }
 }

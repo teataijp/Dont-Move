@@ -80,7 +80,7 @@ final class PrimeBowCommand {
         both(11, F + 1, -70, "rack_command[facing=east]"); both(11, F + 2, -70, "rack_command[facing=east]"); both(11, F + 1, -71, "rack_command[facing=east]"); both(11, F + 2, -71, "planter_titanium"); both(11, F + 3, -71, "leaves_amber");
 
         west(); east(); cabin(); court(); galleries();
-        v.rails("rail_glass");
+        PrimeBow.niches(v); v.rails("rail_glass");
         light(); floor();
     }
     private static void soft(int x, int y, int z, String s) { if (Frame.zone(x, z) != null && v.free(x, y, z)) v.set(x, y, z, s); }
@@ -153,10 +153,12 @@ final class PrimeBowCommand {
     }
     private static void floor() {
         v.floors((x, z) -> {
-            int i = x < 0 ? -1 - x : x;
-            if (i == 0 && z > -57) return "inlay_command"; if (i < 6 && i > 0 && z > -57) return i == 4 ? "floor2_command" : null;
-            if (z <= -57 && z >= -61) return z == -57 || z == -61 ? "floor2_command" : z == -59 && i % 3 == 0 ? "inlay_command" : null;
-            return null;
+            int i = x < 0 ? -1 - x : x; double c = Math.hypot(x + .5, z + 52.5), o = Math.hypot(x - 14, z + 53);
+            if (z <= -57 && z >= -61) return z == -57 || z == -61 ? "wall_command" : z == -59 ? (i % 3 == 0 ? "inlay_command" : "titanium_tile") : null;
+            if (o < 5.2 && x > 8) return o > 4.2 ? "wall_command" : "titanium_tile";
+            if (z > -57 && i < 6) { if (c < 4.6) return c > 3.6 ? "inlay_command" : i == 0 || z == -53 || Math.abs(i - Math.abs(z + 52.5)) < 1 ? "wall_command" : "titanium_tile"; return i == 0 ? "inlay_command" : i == 5 ? "wall_command" : null; }
+            if (z == -83) return i < 9 ? "wall_command" : null; if (z >= -73 && i == 12) return "wall_command"; if (z >= -63 && z <= -62) return i < 13 ? "titanium_tile" : null;
+            return i > 12 && (i + z & 3) == 0 ? "floor2_command" : null;
         });
     }
 }

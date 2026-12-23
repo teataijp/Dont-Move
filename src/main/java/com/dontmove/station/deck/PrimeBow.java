@@ -59,4 +59,16 @@ final class PrimeBow {
         for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { int a = Math.abs(i), b = Math.abs(j); if (a + b == 0 || a == 2 && b == 2 || a + b == 1 && false) continue; if (a == 2 || b == 2) v.put(x + i, y, z + j, a == 2 && b == 0 || a == 0 && b == 2 ? "chandelier" : "titanium_slab[type=top]"); else if (a == 0 || b == 0) v.put(x + i, y, z + j, "titanium_rib[axis=" + (b == 0 ? "x" : "z") + "]"); }
         v.put(x, y, z, "strip_" + v.k); v.put(x, y - 1, z, "chandelier"); for (int i = y + 1; i < roof && v.free(x, i, z); i++) v.set(x, i, z, "rod");
     }
+    /** Window recesses beside stairs and galleries: level with them, so that nobody steps off into a slot behind the furniture. */
+    static void niches(View v) {
+        v.cells((x, z) -> {
+            boolean stair = v.d.stairs.contains(Deck.key(x, 0, z)) && v.get(x, F, z) != null, deck = v.get(x, UP - 1, z) != null && Defs.boxes(v.get(x, UP - 1, z)).length > 0; if (!stair && !deck) return null;
+            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+                int a = x + i, b = z + j; if (Frame.zone(a, b) != null || !Frame.hull(a, b)) continue;
+                if (stair) { for (int y = F + 1; y < UP && v.get(x, y, z) != null; y++) if (v.get(a, y, b) == null) v.set(a, y, b, "panel_" + v.k); }
+                else if (v.get(a, UP - 1, b) == null) v.set(a, UP - 1, b, "titanium_tile");
+            }
+            return null;
+        });
+    }
 }
