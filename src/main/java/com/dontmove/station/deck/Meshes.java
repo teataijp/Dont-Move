@@ -187,7 +187,7 @@ public final class Meshes {
     private static void aquarium(Pen p, double t) {
         int[] c = {0xFFFF8A3C, 0xFF5AE6FF, 0xFFFFE06A, 0xFFFF5CC0, 0xFF8AFF9A};
         for (int i = 0; i < 12; i++) {
-            double w = t * (.012 + i % 4 * .003) + i * 1.9, x = 3.1 * Math.sin(w), y = -3 + 1.3 * Math.sin(w * .7 + i) + (i % 3 - 1) * .3, z = -2 + .25 * Math.sin(w * 1.7), s = .14 + i % 3 * .05;
+            double w = t * (.012 + i % 4 * .003) + i * 1.9, x = 3.1 * Math.sin(w), y = -2.75 + 1.15 * Math.sin(w * .7 + i) + (i % 3 - 1) * .3, z = -2 + .25 * Math.sin(w * 1.7), s = .14 + i % 3 * .05;
             p.at(x, y, z).yaw((Math.cos(w) > 0 ? 0 : Math.PI) + (i - 5.5) * .035).pitch((i * 5 % 12 - 5.5) * .035); p.box(-s * 1.6, -s * .7, -s * .4, s * 1.6, s * .7, s * .4, c[i % 5], "white", GLOW); p.box(-s * 2.5, -s * .8, -.02, -s * 1.6, s * .8, .02, c[(i + 2) % 5], "white", GLOW); p.box(-s * .4, s * .7, -.02, s * .6, s * 1.2, .02, c[(i + 2) % 5], "white", GLOW); p.box(s, s * .1, -s * .4 - .02, s * 1.3, s * .4, s * .4 + .02, 0xFF10142A, null, GLOW);
         }
         for (int i = 0; i < 18; i++) { double k = (t * .008 * (1 + i % 3 * .3) + i * .29) % 1; p.at(-3.2 + i * .38, -5 + k * 4.4, -2 + .4 * Math.sin(i * 2.2)); p.cube(.05 * Math.sin(t * .1 + i), 0, 0, .05, alpha(0xCFF4FF, .7), null, HOLO); }
