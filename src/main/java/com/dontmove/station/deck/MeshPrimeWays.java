@@ -48,16 +48,16 @@ final class MeshPrimeWays {
             double ex = (c1 - c0) * m, ey = (s1 - s0) * m, mx = (c0 + c1) / 2, my = (s0 + s1) / 2;
             p.quad(mx * R[i] - ex / 2, my * R[i] - ey / 2, L[i], ex, ey, 0, mx * (R[i + 1] - R[i]), my * (R[i + 1] - R[i]), L[i + 1] - L[i], c, "ivory", LIT);
         }
-        for (int i = 0; i < 4; i++) { p.at(ox + bx, y, oz + bz).yaw(yaw).roll(i * Math.PI / 2 + Math.PI / 4); p.box(-.04, .35, -4.5, .04, 1.35, -3.3, 0xFFD8603A, "ivory", LIT); p.box(-.05, 1.3, -4.5, .05, 1.38, -3.3, 0xFFFFC46A, null, GLOW); }
+        for (int i = 0; i < 4; i++) { p.at(ox + bx, y, oz + bz).yaw(yaw).roll(i * Math.PI / 2 + Math.PI / 4); p.box(-.04, .35, -4.5, .04, 1.35, -3.3, 0xFFD8603A, "ivory", LIT); p.box(-.06, 1.3, -4.52, .06, 1.38, -3.28, 0xFFFFC46A, null, GLOW); }
         // gondola with lit windows, two engines with turning blades
         p.at(ox + bx, y, oz + bz).yaw(yaw); p.box(-.38, -1.75, -.9, .38, -1.2, 1.3, 0xFFB98A4A, "wood", LIT); p.box(-.4, -1.55, -.7, .4, -1.36, 1.1, 0xFFFFE2A0, null, GLOW); p.box(-.3, -1.85, -.7, .3, -1.75, 1.1, 0xFF6A7080, "titanium", LIT);
         for (int s = -1; s <= 1; s += 2) {
             p.at(ox + bx, y, oz + bz).yaw(yaw); p.box(s * 1.35 - .16, -.95, -1.7, s * 1.35 + .16, -.63, -.9, 0xFFE8B04C, "alu", LIT); p.box(s > 0 ? .6 : -1.3, -.83, -1.4, s > 0 ? 1.3 : -.6, -.75, -1.2, 0xFF6A7080, "alu", LIT);
-            for (int i = 0; i < 3; i++) { p.at(ox + bx, y, oz + bz).yaw(yaw); double a = t * .5 + i * Math.PI / 3, c = Math.cos(a) * .42, q = Math.sin(a) * .42; p.quad(s * 1.35 - c - q * .12, -.79 - q + c * .12, -1.74, 2 * c, 2 * q, 0, q * .24, -c * .24, 0, 0xFFF4F1EA, "ivory", LIT); }
+            for (int i = 0; i < 3; i++) { p.at(ox + bx, y, oz + bz).yaw(yaw); double a = t * .5 + i * Math.PI / 3, c = Math.cos(a) * .42, q = Math.sin(a) * .42; p.quad(s * 1.35 - c - q * .12, -.79 - q + c * .12, -1.74 - i * .02, 2 * c, 2 * q, 0, q * .24, -c * .24, 0, 0xFFF4F1EA, "ivory", LIT); }
         }
         // a pennant of light trails behind on the same oval
         for (int i = 0; i < 26; i++) {
-            double u = w - .47 - i * .022, v = u - .024, x0 = 10.5 * Math.cos(u), z0 = 3.1 * Math.sin(u), x1 = 10.5 * Math.cos(v), z1 = 3.1 * Math.sin(v), y0 = -.4 + .14 * Math.sin(t * .1 - i * .5), y1 = -.4 + .14 * Math.sin(t * .1 - (i + 1) * .5), h = .5 * (1 - i / 34.0);
+            double u = w - .47 - i * .022, v = u - .022, x0 = 10.5 * Math.cos(u), z0 = 3.1 * Math.sin(u), x1 = 10.5 * Math.cos(v), z1 = 3.1 * Math.sin(v), y0 = -.4 + .14 * Math.sin(t * .1 - i * .5), y1 = -.4 + .14 * Math.sin(t * .1 - (i + 1) * .5), h = .5 * (1 - i / 34.0);
             p.at(ox, y, oz); p.quad(x0, y0, z0, x1 - x0, y1 - y0, z1 - z0, 0, h, 0, i % 6 < 3 ? 0xFFD8603A : 0xFFF4F1EA, "white", LIT); p.quad(x0, y0 - .05, z0, x1 - x0, y1 - y0, z1 - z0, 0, .05, 0, 0xFFFFC46A, null, GLOW);
         }
     }
@@ -70,11 +70,11 @@ final class MeshPrimeWays {
             double phase = k * 2 * Math.PI / 3; double[] o = null;
             for (int i = 0; i <= n; i++) {
                 double u = i / (double) n, a = u * 5.2 + phase - t * .006, r = 1.65 + .35 * Math.sin(u * 7 + t * .01 + k), x = r * Math.cos(a), y = .8 + r * .58 * Math.sin(a), tilt = a * .5 + t * .008, w = (k == 0 ? .7 : .5) * Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * 9 + .08) / 2);
-                double[] c = {x, y, z0 + l * u, Math.cos(tilt) * w, Math.sin(tilt) * w};
+                double[] c = {x, y, z0 + l * u, Math.cos(tilt) * w, Math.sin(tilt) * w, Math.cos(tilt), Math.sin(tilt)};
                 if (o != null) {
                     double shine = Math.pow(.5 + .5 * Math.sin(u * 40 - t * .09 + k * 2), 6); int gold = mix(k == 1 ? 0x2A5C86 : 0xB07A24, k == 1 ? 0x9FE4FF : 0xFFE9B0, .25 + .75 * shine); p.at(0, 0, 0);
                     p.quad(o[0] - o[3], o[1] - o[4], o[2], o[3] * 2, o[4] * 2, 0, c[0] - o[0] - (c[3] - o[3]), c[1] - o[1] - (c[4] - o[4]), c[2] - o[2], gold, "white", LIT);
-                    for (int s = -1; s <= 1; s += 2) p.quad(o[0] + s * o[3], o[1] + s * o[4], o[2], s * .05, .05, 0, c[0] - o[0], c[1] - o[1], c[2] - o[2], k == 1 ? 0xFF8FE9FF : 0xFFFFD98A, null, GLOW);
+                    for (int s = -1; s <= 1; s += 2) p.quad(o[0] + s * o[3], o[1] + s * o[4], o[2], s * .07 * o[5], s * .07 * o[6], 0, c[0] - o[0] - (c[3] - o[3]), c[1] - o[1] - (c[4] - o[4]), c[2] - o[2], k == 1 ? 0xFF8FE9FF : 0xFFFFD98A, null, GLOW);
                 }
                 o = c;
             }

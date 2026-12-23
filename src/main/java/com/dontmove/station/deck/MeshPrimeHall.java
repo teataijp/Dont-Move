@@ -42,9 +42,9 @@ final class MeshPrimeHall {
     /** A hoop in the local xz plane, four faces per part. */
     private static void hoop(Meshes.Pen p, double r, double w, double h, int n, int c, String tex, int mode) {
         for (int i = 0; i < n; i++) {
-            double a = i * 2 * Math.PI / n, b = (i + 1) * 2 * Math.PI / n, i0 = r - w / 2, o = r + w / 2, ca = Math.cos(a), sa = Math.sin(a), dc = Math.cos(b) - ca, ds = Math.sin(b) - sa;
-            p.quad(ca * o, h / 2, sa * o, dc * o, 0, ds * o, 0, -h, 0, c, tex, mode); p.quad(ca * i0, h / 2, sa * i0, dc * i0, 0, ds * i0, 0, -h, 0, c, tex, mode);
-            for (int s = -1; s <= 1; s += 2) p.quad(ca * i0, s * h / 2, sa * i0, dc * r, 0, ds * r, ca * w, 0, sa * w, c, tex, mode);
+            double a = i * 2 * Math.PI / n, b = (i + 1) * 2 * Math.PI / n, i0 = r - w / 2, o = r + w / 2, ca = Math.cos(a), sa = Math.sin(a), dc = Math.cos(b) - ca, ds = Math.sin(b) - sa, y = h / 2 - (tex == null ? 0 : (i & 1) * Math.min(.02, h * .15)); // every second part a touch thinner: they overlap at the joints
+            p.quad(ca * o, y, sa * o, dc * o, 0, ds * o, 0, -2 * y, 0, c, tex, mode); p.quad(ca * i0, y, sa * i0, dc * i0, 0, ds * i0, 0, -2 * y, 0, c, tex, mode);
+            for (int s = -1; s <= 1; s += 2) p.quad(ca * i0, s * y, sa * i0, dc * r, 0, ds * r, ca * w, 0, sa * w, c, tex, mode);
         }
     }
     private static void line(Meshes.Pen p, double[] a, double[] b, double w, int c, int mode) { p.quad(a[0], a[1] - w, a[2], b[0] - a[0], b[1] - a[1], b[2] - a[2], 0, 2 * w, 0, c, null, mode); p.quad(a[0] - w, a[1], a[2] - w, b[0] - a[0], b[1] - a[1], b[2] - a[2], 2 * w, 0, 2 * w, c, null, mode); }
@@ -72,7 +72,7 @@ final class MeshPrimeHall {
             limb(p, FRONT, 8, DARK, GOLD, el, wr, new double[]{-.1, .45, .5}, new double[]{.08, .64, .66}, new double[]{.32, .7, .72}, new double[]{.7, .48, .5}, new double[]{1, .36, .4});
             limb(p, FRONT, 8, 0x3A5F60, 0xA8E0D0, el, wr, new double[]{.76, .5, .54}, new double[]{.78, .56, .6}, new double[]{.95, .5, .54}, new double[]{.97, .42, .46}); // bracer
             // hand spread under the great circle
-            p.at(.5 + s * 5.9, -9.5 + 16.75, .5 - .2).roll(-s * .2); p.box(-.5, -.5, -.3, .5, .35, .3, mix(DARK, GOLD, .6), "white", LIT); for (int k = 0; k < 4; k++) p.box(-.5 + k * .26, .3, -.26, -.28 + k * .26, 1.0 - Math.abs(k - 1.5) * .12, .1, mix(DARK, GOLD, .5 + k * .1), "white", LIT); p.at(.5 + s * 5.9, -9.5 + 16.7, .5 - .2).roll(s * .9); p.box(-.13, .1, .0, .13, .9, .28, mix(DARK, GOLD, .7), "white", LIT); p.at(.5, -9.5, .5);
+            p.at(.5 + s * 5.9, -9.5 + 16.75, .5 - .2).roll(-s * .2); p.box(-.5, -.5, -.3, .5, .35, .3, mix(DARK, GOLD, .6), "white", LIT); for (int k = 0; k < 4; k++) p.box(-.5 + k * .26, .35, -.26, -.28 + k * .26, 1.0 - Math.abs(k - 1.5) * .12, .1, mix(DARK, GOLD, .5 + k * .1), "white", LIT); p.at(.5 + s * 5.9, -9.5 + 16.7, .5 - .2).roll(s * .9); p.box(-.13, .1, .0, .13, .9, .28, mix(DARK, GOLD, .7), "white", LIT); p.at(.5, -9.5, .5);
         }
         head(p); cloth(p, t); water(p, t);
     }
@@ -88,7 +88,10 @@ final class MeshPrimeHall {
         p.box(-.16, .72, .9, .16, 1.32, 1.24, f, "white", LIT); p.box(-.62, 1.28, .84, .62, 1.46, 1.1, f, "white", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .36 - .17, 1.05, .9, s * .36 + .17, 1.26, 1.0, sh, "white", LIT); p.box(s * .36 - .07, 1.1, .98, s * .36 + .07, 1.22, 1.03, 0xFFBFF6FF, null, GLOW); p.box(s * .88 - .1, .85, -.15, s * .88 + .1, 1.3, .2, f, "white", LIT); }
         // beard and curls
         loft(p, FRONT, 8, 0x3A2010, 0x9A6230, new double[]{0, .78, .55, .74, .62}, new double[]{0, .4, .6, .78, .68}, new double[]{0, -.15, .72, .6, .55}, new double[]{0, -.75, .85, .3, .3}, new double[]{0, -.95, .9, .08, .08});
-        for (int i = 0; i < 20; i++) { double a = Math.PI * (i % 10) / 9 + Math.PI, r = .92, y = 1.35 + (i / 10) * .5 - .25 * Math.abs(Math.cos(a)) * 0; if (i > 10) r = .72; double x = Math.cos(a) * r, z = Math.sin(a) * r * 1.05 + (i > 10 ? .05 : -.02); p.box(x - .24, y - .3, z - .24, x + .24, y + .26, z + .24, i % 3 == 0 ? h2 : hair, "white", LIT); }
+        for (int i = 0; i < 20; i++) { double a = Math.PI * (i % 10) / 9 + Math.PI, r = .92, y = 1.35 + (i / 10) * .5 - .25 * Math.abs(Math.cos(a)) * 0; if (i > 10) r = .72; double x = Math.cos(a) * r, z = Math.sin(a) * r * 1.05 + (i > 10 ? .05 : -.02); double e = i % 3 * .025;
+            // each curl is turned and set a little differently, so that no two share a plane
+            p.at(.5, -9.5 + 14.5, .5 + 1.55).pitch(.42); p.tx += p.m00 * x + p.m01 * y + p.m02 * z; p.ty += p.m10 * x + p.m11 * y + p.m12 * z; p.tz += p.m20 * x + p.m21 * y + p.m22 * z; p.yaw((i - 9.5) * .04); p.box(-.24, -.3 - e, -.24, .24, .23 - e, .24, i % 3 == 0 ? h2 : hair, "white", LIT); }
+        p.at(.5, -9.5 + 14.5, .5 + 1.55).pitch(.42);
         p.box(-.9, 1.6, -.95, .9, 1.76, .98, 0xFFFFD98A, "alu", LIT); p.box(-.14, 1.55, .96, .14, 1.95, 1.04, 0xFF8AF0FF, null, GLOW); p.at(.5, -9.5, .5);
     }
     /** A kilt and a long sash that stirs in the draught of the hall. */
@@ -139,12 +142,12 @@ final class MeshPrimeHall {
         for (int i = 0; i < 4; i++) { p.at(ox, cy, oz).yaw(t * .02 + i * .8).pitch(i * .9 + t * .013); double s = 1.15; p.box(-s, -s, -s, s, s, s, i % 2 == 0 ? 0xFFFFE9B0 : 0xFFFFC860, null, GLOW); }
         for (int i = 0; i < 3; i++) { p.at(ox, cy, oz).yaw(i * Math.PI / 3 + t * .004); for (int k = 0; k < 3; k++) { double s = 1.9 + k * .7; p.quad(-s, s, 0, 2 * s, 0, 0, 0, -2 * s, 0, Meshes.alpha(0xFFB850, .13), null, HOLO); } }
         double[][] w = {{2.7, .032, .3, 0x57D8EE}, {3.8, -.021, .42, 0xFF8A5C}, {4.9, .014, .5, 0xB98AFF}};
-        for (double[] q : w) { p.at(ox, cy, oz).roll(.2).yaw(t * q[1]); double s = q[2]; p.at(ox, cy, oz).roll(.2).yaw(t * q[1]); p.box(q[0] - s, -s, -s, q[0] + s, s, s, 0xFF000000 | (int) q[3], "ivory", LIT); p.box(q[0] - s * 1.5, -.03, -s * 1.5, q[0] + s * 1.5, .03, s * 1.5, brass, "alu", LIT); }
+        for (double[] q : w) { p.at(ox, cy, oz).roll(.2).yaw(t * q[1]); double s = q[2]; p.at(ox, cy, oz).roll(.2).yaw(t * q[1]); p.box(q[0] - s, -s, -s, q[0] + s, s, s, 0xFF000000 | (int) q[3], "ivory", LIT); double up = q == w[1] ? .08 : 0; p.box(q[0] - s * 1.5, up - .03, -s * 1.5, q[0] + s * 1.5, up + .03, s * 1.5, brass, "alu", LIT); }
     }
 
     /** Star lantern for the corners of the hall: a burst of brass points round a warm heart, slowly turning. */
     private static void star(Meshes.Pen p, double t) {
-        double a = t * .008; int brass = 0xFFE9BC66; p.at(0, 0, 0); p.box(-.06, 1, -.06, .06, 3.5, .06, brass, "alu", LIT);
+        double a = t * .008; int brass = 0xFFE9BC66; p.at(0, 0, 0); p.box(-.06, 1, -.06, .06, 2.5, .06, brass, "alu", LIT);
         for (int i = 0; i < 26; i++) {
             double y = 1 - (i + .5) * 2 / 26, r = Math.sqrt(1 - y * y), h = i * 2.39996 + a, l = i % 3 == 0 ? 3.4 : 2.3; double[] d = {r * Math.cos(h), y, r * Math.sin(h)};
             p.at(0, 0, 0).yaw(-h + Math.PI / 2).pitch(-Math.asin(y)); // local z now points outward
@@ -158,7 +161,7 @@ final class MeshPrimeHall {
     // ------------------------------------------------------------------ the hour pendulum. Host block at (0, F + 12, 0), wire from F + 24.
     private static void pendulum(Meshes.Pen p, double t) {
         double top = 11.5, len = 21.6, sw = .19 * Math.sin(t * .036), turn = t * .0009 + .5; int brass = 0xFFEBC06C, deep = 0xFFA87432;
-        p.at(-0 + .5, top, .5).yaw(turn).roll(sw); p.box(-.035, -len, -.035, .035, 0, .035, 0xFFD8DEE8, "alu", LIT); p.box(-.25, -.4, -.25, .25, 0, .25, brass, "alu", LIT);
+        p.at(-0 + .5, top, .5).yaw(turn).roll(sw); p.box(-.035, -len, -.035, .035, -.05, .035, 0xFFD8DEE8, "alu", LIT); p.box(-.25, -.4, -.25, .25, 0, .25, brass, "alu", LIT);
         loft(p, FRONT, 12, 0x8A5A22, 0xFFDC90, new double[]{0, -len + 2.0, 0, .12, .12}, new double[]{0, -len + 1.7, 0, .3, .3}, new double[]{0, -len + 1.4, 0, .75, .75}, new double[]{0, -len + .9, 0, 1.0, 1.0}, new double[]{0, -len + .5, 0, .95, .95}, new double[]{0, -len, 0, .6, .6}, new double[]{0, -len - .5, 0, .2, .2}, new double[]{0, -len - .9, 0, .03, .03});
         p.box(-.1, -len + .55, -1.06, .1, -len + .85, 1.06, 0xFF7FF0FF, null, GLOW); p.box(-1.06, -len + .55, -.1, 1.06, -len + .85, .1, 0xFF7FF0FF, null, GLOW);
         // its trail of light on the dial, and the ring of hours that wakes as it passes

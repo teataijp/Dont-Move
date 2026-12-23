@@ -49,10 +49,10 @@ final class MeshBow {
         p.at(bx, by + 1.44, bz + .05).roll(.32 * Math.sin(t * .011)).pitch(.25 * Math.cos(t * .009)).yaw(t * .01); p.ring(.62, .02, .02, 32, 0xFFFFD36B, null, GLOW, 4); p.at(bx, by + 1.44, bz + .05).pitch(1.5708).roll(-t * .008); p.ring(.72, .012, .012, 32, Meshes.alpha(0x9AF6FF, .7), null, HOLO, 2);
         // wheel on its post, facing the thrones
         double turn = .55 * Math.sin(t * .012) + .2 * Math.sin(t * .031), wz = bz + 1.42, wy = by + .62;
-        p.at(bx, by, wz); p.box(-.1, -1, -.2, .1, .5, -.06, -1, "titanium_rib", LIT); p.box(-.2, -1, -.3, .2, -.86, .1, brass, "alu", LIT); p.box(-.07, .52, -.34, .07, .7, 0, brass, "alu", LIT);
-        p.at(bx, wy, wz).roll(turn).pitch(1.5708); p.ring(.5, .07, .07, 24, 0xFFB9793A, "wood", LIT, 0); p.ring(.5, .025, .09, 24, brass, "alu", LIT, 0); p.ring(.16, .06, .1, 12, brass, "alu", LIT, 0);
-        for (int i = 0; i < 8; i++) { p.at(bx, wy, wz).roll(turn + i * Math.PI / 4); p.box(-.022, .1, -.022, .022, .48, .022, 0xFFB9793A, "wood", LIT); p.box(-.03, .52, -.03, .03, .7, .03, i == 0 ? 0xFFFFD36B : 0xFF8A5628, i == 0 ? null : "wood", i == 0 ? GLOW : LIT); }
-        p.at(bx, wy, wz); p.box(-.07, -.07, -.07, .07, .07, .08, gold, null, GLOW);
+        p.at(bx, by, wz); p.box(-.1, -.95, -.2, .1, .5, -.06, -1, "titanium_rib", LIT); p.box(-.2, -1, -.3, .2, -.86, .1, brass, "alu", LIT); p.box(-.07, .52, -.34, .07, .7, 0, brass, "alu", LIT);
+        p.at(bx, wy, wz).roll(turn).pitch(1.5708); p.ring(.5, .07, .06, 24, 0xFFB9793A, "wood", LIT, 0); p.ring(.5, .025, .12, 20, brass, "alu", LIT, 0); p.ring(.16, .06, .1, 12, brass, "alu", LIT, 0);
+        for (int i = 0; i < 8; i++) { p.at(bx, wy, wz).roll(turn + i * Math.PI / 4); p.box(-.022, .1, -.022, .022, .48, .022, 0xFFB9793A, "wood", LIT); p.box(-.03, .52, -.055, .03, .7, .055, i == 0 ? 0xFFFFD36B : 0xFF8A5628, i == 0 ? null : "wood", i == 0 ? GLOW : LIT); }
+        p.at(bx, wy, wz); p.box(-.09, -.09, -.07, .09, .09, .08, gold, null, GLOW);
     }
 
     // ---- mast: lattice transmitter with a turning head and pulses climbing the feed line
@@ -64,7 +64,7 @@ final class MeshBow {
             double a = w[i], b = w[i + 1]; int c = i % 2 == 0 ? 0xFFE8EEF8 : 0xFF2F7BFF;
             for (int s = 0; s < 4; s++) {
                 p.at(0, 0, 0).yaw(s * Math.PI / 2);
-                bar(p, a, y[i], a, b, y[i + 1], b, .13, c, "alu", LIT); bar(p, -b, y[i + 1], b, b, y[i + 1], b, .07, 0xFFC4CCDA, "alu", LIT);
+                bar(p, a, y[i], a, b, y[i + 1], b, .13, c, "alu", LIT); bar(p, -b, y[i + 1] + .03 + (s & 1) * .02, b, b, y[i + 1] + .03 + (s & 1) * .02, b, .07, 0xFFC4CCDA, "alu", LIT);
                 if ((i + s) % 2 == 0) bar(p, -a, y[i], a, b, y[i + 1], b, .05, 0xFFAAB4C6, "alu", LIT); else bar(p, a, y[i], a, -b, y[i + 1], b, .05, 0xFFAAB4C6, "alu", LIT);
             }
         }
@@ -78,8 +78,8 @@ final class MeshBow {
         }
         p.at(0, 1.1, 0).yaw(-t * .01); p.ring(1.55, .06, .06, 36, 0xFF2F7BFF, null, GLOW, 4); p.at(0, 1.75, 0).yaw(t * .013); p.ring(.62, .12, .12, 16, -1, "titanium_panel", LIT, 0);
         // microwave drums on the lower lattice, each trimmed by hand
-        double[][] d = {{-1.6, .5, .42}, {-2.5, 2.3, .34}, {-.9, 3.9, .3}, {-3.0, 4.6, .38}};
-        for (double[] q : d) { p.at(0, q[0], 0).yaw(q[1] + .08 * Math.sin(t * .01 + q[1])); p.box(-.05, -.05, .3, .05, .05, .85, -1, "titanium", LIT); p.at(0, q[0], 0).yaw(q[1] + .08 * Math.sin(t * .01 + q[1])); p.tx += p.m02 * .98; p.tz += p.m22 * .98; p.pitch(1.5708); p.ring(q[2] * .82, q[2] * .5, .3, 14, -1, "ivory", LIT, 0); p.ring(q[2] * .45, q[2] * .95, .06, 10, 0xFFCAD6E8, "ivory", LIT, 0); p.cube(0, .1, 0, .07, 0xFF5CD8FF, null, GLOW); }
+        double[][] d = {{-1.6, .5, .42}, {-2.53, 2.3, .34}, {-.9, 3.9, .3}, {-3.0, 4.6, .38}};
+        for (double[] q : d) { p.at(0, q[0], 0).yaw(q[1] + .08 * Math.sin(t * .01 + q[1])); p.box(-.05, -.05, .3, .05, .05, .85, -1, "titanium", LIT); p.at(0, q[0], 0).yaw(q[1] + .08 * Math.sin(t * .01 + q[1])); p.tx += p.m02 * .98; p.tz += p.m22 * .98; p.pitch(1.5708); p.ring(q[2] * .82, q[2] * .5, .3, 14, -1, "ivory", LIT, 0); p.box(-q[2] * .62, -.03, -q[2] * .62, q[2] * .62, .03, q[2] * .62, 0xFFCAD6E8, "ivory", LIT); p.cube(0, .1, 0, .07, 0xFF5CD8FF, null, GLOW); }
         // call going out: thin shells widening from the head
         for (int i = 0; i < 3; i++) { double k = (t * .009 + i / 3.0) % 1; p.at(0, 1.1, 0); p.ring(1.3 + 1.4 * k, .03, .5 * (1 - k) + .05, 36, Meshes.alpha(0x5CB4FF, .5 * (1 - k) * Math.min(1, k * 6)), null, HOLO, 0); }
         int red = t % 40 < 8 ? 0xFFFF5040 : 0xFF5A1A18; p.at(0, 3.2, 0); for (int s = -1; s <= 1; s += 2) p.box(s * .5 - .07, -.07, -.07, s * .5 + .07, .07, .07, red, null, GLOW);

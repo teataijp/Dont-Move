@@ -20,19 +20,19 @@ final class MeshPrimeEast {
         p.at(X, 0, 0).roll(a).pitch(Math.PI / 2); p.ring(6.6, 1, 1.5, n, 0xFFF0B45C, "alu", LIT, 0); p.ring(6.6, .34, 1.6, n, 0xFFFFA060, "panel_engineering", LIT, 0); p.ring(5.98, .16, 1.62, n, 0xFFFF9A3C, null, GLOW, 4); p.ring(5.6, .5, .9, n, BRASS, "alu", LIT, 0);
         for (int i = 0; i < 12; i++) { p.at(X, 0, 0).roll(a + i * Math.PI / 6); p.box(-.5, 6.35, -.86, .5, 7.18, .86, i % 3 == 0 ? 0xFFFFA060 : DARK, i % 3 == 0 ? "panel_engineering" : "titanium_panel", LIT); }
         for (int i = 0; i < 6; i++) { p.at(X, 0, 0).roll(a + i * Math.PI / 3); p.box(-.42, .9, -.32, .42, 3.4, .32, STEEL, "alu", LIT); p.box(-.3, 3.4, -.24, .3, 5.5, .24, STEEL, "alu", LIT); p.box(-.09, 1.3, -.36, .09, 5.2, .36, 0xFFFFA060, "panel_engineering", LIT); }
-        for (int i = 0; i < 2; i++) { p.at(X, 0, 0).roll(a + i * Math.PI / 4); p.box(-1.05, -1.05, -.95, 1.05, 1.05, .95, i == 0 ? DARK : BRASS, i == 0 ? "titanium_panel" : "alu", LIT); }
+        for (int i = 0; i < 2; i++) { p.at(X, 0, 0).roll(a + i * Math.PI / 4); p.box(-1.05, -1.05, -.95 + i * .02, 1.05, 1.05, .95 - i * .02, i == 0 ? DARK : BRASS, i == 0 ? "titanium_panel" : "alu", LIT); }
         // shaft to the bearings, crank webs in front of the wheel
         p.at(X, 0, 0).roll(a); p.box(-.45, -.45, -3.6, .45, .45, -.9, STEEL, "alu", LIT); p.box(-.45, -.45, 2.1, .45, .45, 3.6, STEEL, "alu", LIT); p.box(-.45, -.45, .9, .45, .45, 1.25, STEEL, "alu", LIT);
-        p.box(-.6, -1.5, .98, .6, CRANK + .5, 1.3, DARK, "titanium_panel", LIT); p.box(-.6, -1.5, 1.95, .6, CRANK + .5, 2.25, DARK, "titanium_panel", LIT); p.box(-.9, -2.1, .98, .9, -1.1, 1.3, 0xFFFFA060, "panel_engineering", LIT); p.box(-.9, -2.1, 1.95, .9, -1.1, 2.25, 0xFFFFA060, "panel_engineering", LIT);
+        p.box(-.6, -1.5, .98, .6, CRANK + .5, 1.3, DARK, "titanium_panel", LIT); p.box(-.6, -1.5, 1.95, .6, CRANK + .5, 2.25, DARK, "titanium_panel", LIT); p.box(-.9, -2.1, .96, .9, -1.1, 1.32, 0xFFFFA060, "panel_engineering", LIT); p.box(-.9, -2.1, 1.93, .9, -1.1, 2.27, 0xFFFFA060, "panel_engineering", LIT);
         p.box(-.28, CRANK - .28, 1.3, .28, CRANK + .28, 1.95, BRASS, "alu", LIT); p.box(-.14, CRANK - .14, 2.25, .14, CRANK + .14, 2.32, 0xFFFF9A3C, null, GLOW);
         // connecting rod, crosshead between its guides, piston rod into the cylinder
         double cx = -Math.sin(a) * CRANK, cy = Math.cos(a) * CRANK, hy = cy + Math.sqrt(ROD * ROD - cx * cx), z = 1.62;
         p.at(X + cx, cy, z).roll(Math.atan2(cx, hy - cy)); p.box(-.24, .3, -.2, .24, ROD - .3, .2, STEEL, "alu", LIT); p.box(-.1, .5, -.24, .1, ROD - .5, .24, 0xFFFFA060, "panel_engineering", LIT); p.box(-.46, -.46, -.28, .46, .46, .28, BRASS, "alu", LIT); p.box(-.38, ROD - .38, -.28, .38, ROD + .38, .28, BRASS, "alu", LIT);
         p.at(X, hy, z); p.box(-.95, -.4, -.36, .95, .4, .36, DARK, "titanium_panel", LIT); p.box(-.97, -.08, -.38, .97, .08, .38, 0xFFFF9A3C, null, GLOW); p.box(-.17, .4, -.17, .17, 5.2, .17, 0xFFE8EEF8, "alu", LIT);
-        p.at(X, 0, z); for (int s = -1; s <= 1; s += 2) p.box(s * 1.12 - .14, 3.1, -.3, s * 1.12 + .14, 9, .3, DARK, "titanium_rib", LIT); p.box(-1.26, 3, -.32, -.6, 3.3, .32, BRASS, "alu", LIT); p.box(.6, 3, -.32, 1.26, 3.3, .32, BRASS, "alu", LIT);
+        p.at(X, 0, z); for (int s = -1; s <= 1; s += 2) p.box(s * 1.12 - .14, 3.1, -.3, s * 1.12 + .14, 9, .3, DARK, "titanium_rib", LIT); p.box(-1.28, 3, -.32, -.6, 3.3, .32, BRASS, "alu", LIT); p.box(.6, 3, -.32, 1.28, 3.3, .32, BRASS, "alu", LIT);
         // governor on the front bearing: the balls fly out with the beat of the engine
         double b = a * 3, o = .75 + .2 * Math.sin(a * 2); p.at(X, 1.55, 3); p.box(-.07, -.6, -.07, .07, 1.3, .07, BRASS, "alu", LIT);
-        for (int i = 0; i < 2; i++) { p.at(X, 1.55, 3).yaw(b + i * Math.PI); p.quad(0, 1.2, -.05, o, -.75, 0, 0, 0, .1, BRASS, "alu", LIT); p.quad(0, 1.2, .05, o, -.75, 0, 0, 0, -.1, BRASS, "alu", LIT); p.cube(o, .38, 0, .19, 0xFFFFC040, "alu", LIT); }
+        for (int i = 0; i < 2; i++) { p.at(X, 1.55, 3).yaw(b + i * Math.PI); p.quad(0, 1.2, -.05, o, -.75, 0, 0, 0, .1, BRASS, "alu", LIT); p.quad(0, 1.17, .05, o, -.75, 0, 0, 0, -.1, BRASS, "alu", LIT); p.cube(o, .38, 0, .19, 0xFFFFC040, "alu", LIT); }
     }
 
     /** What burns inside the upper vessel of the reactor, radius up to 3.4, and the magnet carriage that runs around it outside. */

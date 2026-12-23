@@ -17,13 +17,13 @@ final class MeshPrimeWards {
         boolean flip = o == null ? false : o.length == 1 ? true : nx * (a[0] - o[0]) + ny * (a[1] - o[1]) + nz * (a[2] - o[2]) < 0; if (flip) { nx = -nx; ny = -ny; nz = -nz; } int col = s.at(nx, ny, nz, u, w);
         if (flip) p.quad(a[0], a[1], a[2], vx, vy, vz, ux, uy, uz, col, tex, mode); else p.quad(a[0], a[1], a[2], ux, uy, uz, vx, vy, vz, col, tex, mode);
     }
-    /** Bent tube through points with radii: {x, y, z, r}. */
+    /** Bent tube through points with radii: {x, y, z, r}. No side lies in the plane of a bend, where the parts would overlap. */
     private static void tube(Meshes.Pen p, double[][] q, int sides, Skin s, String tex, int mode) {
         double[][][] ring = new double[q.length][sides + 1][];
         for (int i = 0; i < q.length; i++) {
             double[] a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)]; double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.sqrt(dx * dx + dy * dy + dz * dz); dx /= l; dy /= l; dz /= l;
             double hx = Math.abs(dz) > .9 ? 1 : 0, hz = 1 - hx, ux = dy * hz, uy = dz * hx - dx * hz, uz = -dy * hx, m = Math.sqrt(ux * ux + uy * uy + uz * uz); ux /= m; uy /= m; uz /= m; double vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
-            for (int k = 0; k <= sides; k++) { double g = k * 2 * Math.PI / sides, c = Math.cos(g) * q[i][3], e = Math.sin(g) * q[i][3]; ring[i][k] = new double[]{q[i][0] + ux * c + vx * e, q[i][1] + uy * c + vy * e, q[i][2] + uz * c + vz * e}; }
+            for (int k = 0; k <= sides; k++) { double g = (k + (sides % 4 == 2 ? .5 : 0)) * 2 * Math.PI / sides, c = Math.cos(g) * q[i][3], e = Math.sin(g) * q[i][3]; ring[i][k] = new double[]{q[i][0] + ux * c + vx * e, q[i][1] + uy * c + vy * e, q[i][2] + uz * c + vz * e}; }
         }
         for (int i = 0; i + 1 < q.length; i++) for (int k = 0; k < sides; k++) patch(p, ring[i][k], ring[i][k + 1], ring[i + 1][k], q[i], s, i / (double) q.length, k / (double) sides, tex, mode);
     }
@@ -54,7 +54,7 @@ final class MeshPrimeWards {
         Skin red = (x, y, z, u, w) -> mix(0x7A1024, 0xFF5668, .5 + .5 * (y * .6 + z * .6 + x * .2)), blue = (x, y, z, u, w) -> mix(0x1B3C8C, 0x6FB8FF, .5 + .5 * (y * .6 + z * .6 + x * .2));
         tube(p, new double[][]{{.2, 1.2, 0, .72}, {.15, 2.3, .05, .7}, {-.1, 3.1, 0, .62}, {-.75, 3.65, -.15, .58}, {-1.45, 3.45, -.4, .54}, {-1.8, 2.7, -.65, .5}, {-1.85, 1.4, -.9, .46}}, 10, red, null, GLOW);
         for (int i = 0; i < 3; i++) tube(p, new double[][]{{-.15 - i * .5, 3.4 + (i == 1 ? .15 : 0), -.1 * i, .24}, {-.05 - i * .55, 4.1, -.1 * i, .2}, {.1 - i * .62, 4.7, -.12 * i, .17}}, 6, red, null, GLOW);
-        tube(p, new double[][]{{-.7, 1.1, .85, .62}, {-.45, 2.0, .9, .56}, {.35, 2.55, .55, .5}, {1.2, 2.7, .1, .42}, {1.95, 2.5, -.2, .34}}, 8, blue, null, GLOW); tube(p, new double[][]{{1.35, .9, -.2, .5}, {1.4, 2.4, -.25, .46}, {1.3, 4.3, -.3, .42}}, 8, blue, null, GLOW); tube(p, new double[][]{{1.35, .4, .5, .85}, {1.1, 1.35, .75, .62}, {.75, 1.6, 1.1, .28}}, 8, red, null, GLOW);
+        tube(p, new double[][]{{-.7, 1.1, .85, .62}, {-.45, 2.0, .9, .56}, {.35, 2.55, .55, .5}, {1.2, 2.7, .1, .42}, {1.95, 2.5, -.2, .34}}, 8, blue, null, GLOW); tube(p, new double[][]{{1.35, .9, -.2, .5}, {1.4, 2.4, -.25, .46}, {1.3, 4.3, -.3, .42}}, 8, blue, null, GLOW); tube(p, new double[][]{{1.4, .4, .55, .9}, {1.1, 1.35, .75, .62}, {.75, 1.6, 1.1, .28}}, 8, red, null, GLOW);
         // coronary arteries with sparks running down them
         for (int k = 0; k < 5; k++) for (int i = 2; i < 13; i++) {
             int j = Math.floorMod(2 + k * 5 + (int) Math.round(Math.sin(i * .6 + k) * 1.3 + i * .25), n), j2 = Math.floorMod(2 + k * 5 + (int) Math.round(Math.sin((i + 1) * .6 + k) * 1.3 + (i + 1) * .25), n); double[] a = g[i][j], c = g[i + 1][j2]; double run = (t * .5 + k * 3) % 22, near = Math.exp(-Math.pow((i - run) / 1.2, 2)), f = 1.025;
@@ -89,7 +89,7 @@ final class MeshPrimeWards {
         for (int i = 0; i < 46; i++) { double h = (t * .0035 * (1 + i % 4 * .3) + i * .271) % 1, a = i * 2.4 - t * (.05 + i % 3 * .012), r = wide(h, t) + .35 + i % 5 * .14; p.at(.5 + Math.sin(a) * r, lo + (hi - lo) * h, Math.cos(a) * r); p.cube(0, 0, 0, .035 + i % 3 * .02, i % 3 == 0 ? 0xFFFFFFFF : 0xFF9FFFF6, null, GLOW); }
         for (int i = 0; i < 3; i++) { double k = (t * .012 + i / 3.0) % 1; p.at(.5, -8.4, 0); p.ring(1.5 + k * 2.6, .1, .03, 16, Meshes.alpha(0xCFFFFF, .7 * (1 - k)), null, HOLO, 0); }
         for (int s = 0; s < 2; s++) { p.at(.5, s == 0 ? -7.2 : 6.7, 0).yaw(t * (s == 0 ? .02 : -.012)); p.ring(s == 0 ? 1.75 : 2.7, .3, .28, 16, -1, "titanium_panel", LIT, 0); p.ring(s == 0 ? 1.94 : 2.88, .06, .1, 16, 0xFF2EF2E0, null, GLOW, 4); }
-        for (int i = 0; i < 4; i++) { p.at(.5, -7.3, 0).yaw(i * Math.PI / 2 + Math.PI / 4); p.box(-.16, -.1, 1.7, .16, .22, 4.0, -1, "alu", LIT); p.box(-.24, -.2, 1.5, .24, .34, 1.9, -1, "titanium", LIT); }
+        for (int i = 0; i < 4; i++) { p.at(.5, -7.3, 0).yaw(i * Math.PI / 2 + Math.PI / 4); p.box(-.16, -.1, 1.7, .16, .19, 4.0, -1, "alu", LIT); p.box(-.24, -.2, 1.46, .24, .34, 1.94, -1, "titanium", LIT); }
     }
     private static double wide(double h, double t) { return 1.0 + 1.5 * Math.pow(h, 1.6) + .5 * Math.pow(1 - h, 9) + .1 * Math.sin(h * 11 - t * .09); }
     private static double drift(double h, double t) { return .22 * Math.sin(h * 4.2 - t * .031) * (1 - Math.abs(2 * Math.min(1, h % 1.7) - 1) * .6); }
@@ -102,12 +102,12 @@ final class MeshPrimeWards {
         lathe(p, new double[][]{{.7, .15}, {1.15, .3}, {1.5, .8}, {1.55, 1.5}, {1.35, 2.2}, {.95, 2.8}, {.55, 3.3}, {.42, 4.0}, {.62, 4.5}, {.7, 4.9}, {.5, 5.3}, {.26, 5.6}, {.2, 6.6}}, 16, cu, "alu", LIT);
         for (double[] r : new double[][]{{1.6, .85, .1}, {1.4, 2.2, .09}, {.5, 3.35, .09}, {.74, 4.75, .08}}) { p.at(0, base + r[1], -1); p.ring(r[0], r[2], r[2] * 1.6, 12, BRASS, "alu", LIT, 0); }
         // porthole with the brew turning over
-        p.at(0, base + 1.35, .5).pitch(Math.PI / 2 - .06); p.ring(.52, .14, .16, 14, BRASS, "alu", LIT, 0); p.at(0, base + 1.35, .5); p.box(-.42, -.42, -.05, .42, .42, .0, 0xFF3A1C0C, null, GLOW); for (int i = 0; i < 9; i++) { double a = t * .06 + i * .7, r = .1 + i % 4 * .09; p.cube(Math.cos(a) * r, Math.sin(a) * r, .02, .045, i % 3 == 0 ? 0xFFFFD9A0 : 0xFFC9742C, null, GLOW); }
+        p.at(0, base + 1.35, .5).pitch(Math.PI / 2 - .06); p.ring(.52, .14, .16, 14, BRASS, "alu", LIT, 0); p.at(0, base + 1.35, .5); p.box(-.44, -.44, -.05, .44, .44, .0, 0xFF3A1C0C, null, GLOW); for (int i = 0; i < 9; i++) { double a = t * .06 + i * .7, r = .1 + i % 4 * .09; p.cube(Math.cos(a) * r, Math.sin(a) * r, .02 + i % 3 * .02, .045, i % 3 == 0 ? 0xFFFFD9A0 : 0xFFC9742C, null, GLOW); }
         // percolators: coffee climbs the glass and drops again
         for (int s = -1; s <= 1; s += 2) {
             double x = s * 2.15, rise = .5 + .5 * Math.sin(t * .025 + s), h = .7 + 1.6 * rise; p.at(x, base, -1);
             lathe(p, new double[][]{{.3, .16}, {.5, .3}, {.55, .5}}, 12, br, "alu", LIT); lathe(p, new double[][]{{.5, .5}, {.5, 3.3}}, 12, (a, b, c, u, w) -> Meshes.alpha(0xFFD9A8, .26), null, HOLO); for (int i = 0; i < 4; i++) { double c = (i & 1) * .72 - .36, e = (i >> 1) * .72 - .36; p.box(c - .04, .45, e - .04, c + .04, 3.35, e + .04, BRASS, "alu", LIT); } p.box(-.33, .5, -.33, .33, .5 + h, .33, 0xFF6B3413, null, GLOW); p.box(-.35, .5 + h, -.35, .35, .58 + h, .35, 0xFFFFDCA6, null, GLOW);
-            for (int i = 0; i < 7; i++) { double k = (t * .02 + i * .37) % 1; p.at(x + .3 * Math.sin(i * 2.4), base + .6 + k * h, -.62); p.cube(0, 0, 0, .045, 0xFFFFC982, null, GLOW); }
+            for (int i = 0; i < 7; i++) { double k = (t * .02 + i * .37) % 1; p.at(x + .3 * Math.sin(i * 2.4), base + .6 + k * (h - .2), -.62); p.cube(0, 0, 0, .045, 0xFFFFC982, null, GLOW); }
             p.at(x, base, -1); lathe(p, new double[][]{{.56, 3.3}, {.5, 3.6}, {.2, 3.95}, {.12, 4.3}}, 12, cu, "alu", LIT);
             p.at(0, base, -1); tube(p, new double[][]{{s * 2.15, 4.2, 0, .1}, {s * 2.1, 4.9, 0, .1}, {s * 1.7, 5.3, 0, .1}, {s * 1.0, 5.1, 0, .1}, {s * .5, 4.8, 0, .1}}, 6, br, "alu", LIT);
             // taps over the counter
@@ -116,13 +116,14 @@ final class MeshPrimeWards {
         // spiral condenser around the neck
         double[][] coil = new double[26][]; for (int i = 0; i < 26; i++) coil[i] = new double[]{Math.sin(i * .7) * (.95 - i * .008), 2.75 + i * .07, Math.cos(i * .7) * (.95 - i * .008), .06}; p.at(0, base, -1); tube(p, coil, 4, br, "alu", LIT);
         // gear train on the front, a pressure gauge, a governor on top
-        gear(p, -.95, base + 3.6, .15, .62, 12, t * .03); gear(p, .1, base + 3.85, .15, .44, 9, -t * .04 + .2); gear(p, .92, base + 3.5, .15, .5, 10, t * .036);
+        gear(p, -.95, base + 3.6, .15, .62, 12, t * .03); gear(p, .1, base + 3.85, .195, .44, 9, -t * .04 + .2); gear(p, .92, base + 3.5, .15, .5, 10, t * .036);
         p.at(0, base + 6.7, -1).yaw(t * .09); double fly = .55 + .1 * Math.sin(t * .02); p.box(-.05, -.1, -.05, .05, .5, .05, BRASS, "alu", LIT); for (int s = -1; s <= 1; s += 2) { p.box(Math.min(0, s * fly), .2, -.03, Math.max(0, s * fly), .26, .03, BRASS, "alu", LIT); p.cube(s * fly, .12, 0, .13, COPPER, "alu", LIT); }
         // steam from the whistle and the taps
         for (int i = 0; i < 16; i++) { double k = (t * .012 + i / 16.0) % 1, r = .1 + k * .35; p.at(1.3 * Math.sin(i * 2.4 + k * 3) * k, base + 7.1 + k * .8, -1 + 1.3 * Math.cos(i * 2.4 + k * 2) * k).yaw(i + t * .01).pitch(i * .7); p.quad(-r, -r, 0, 2 * r, 0, 0, 0, 2 * r, 0, Meshes.alpha(0xFFE9D0, .13 * (1 - k)), null, HOLO); }
     }
     private static void gear(Meshes.Pen p, double x, double y, double z, double r, int teeth, double a) {
-        p.at(x, y, z).pitch(Math.PI / 2).yaw(a); p.ring(r * .8, r * .3, .12, 8, BRASS, "alu", LIT, 0); for (int i = 0; i < teeth; i++) { p.at(x, y, z).roll(a + i * 2 * Math.PI / teeth); p.box(-.055, r * .9, -.06, .055, r * 1.12, .06, BRASS, "alu", LIT); }
-        for (int i = 0; i < 3; i++) { p.at(x, y, z).roll(a + i * Math.PI / 3); p.box(-.05, -r * .72, -.04, .05, r * .72, .04, COPPER, "alu", LIT); }
+        p.at(x, y, z).pitch(Math.PI / 2).yaw(a); p.ring(r * .8, r * .3, .12, 8, BRASS, "alu", LIT, 0); for (int i = 0; i < teeth; i++) { p.at(x, y, z).roll(a + i * 2 * Math.PI / teeth); p.box(-.055, r * .9, -.075, .055, r * 1.12, .075, BRASS, "alu", LIT); }
+        for (int i = 0; i < 3; i++) { p.at(x, y, z).roll(a + i * Math.PI / 3); double h = .032 - .011 * i; p.box(-.05, -r * .72, -h, .05, r * .72, h, COPPER, "alu", LIT); }
+        p.at(x, y, z).roll(a); p.box(-.1, -.1, -.055, .1, .1, .055, COPPER, "alu", LIT);
     }
 }

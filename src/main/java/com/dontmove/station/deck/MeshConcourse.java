@@ -28,7 +28,7 @@ final class MeshConcourse {
                 // scales of brass and sea blue, each with a spark that brightens on the crest of the wave
                 boolean brass = (i * 5 + k * 3) % 11 < 4; p.yaw(yaw).pitch(-Math.cos(w) * .55).roll(.55 * Math.sin(w + 1) * Math.signum(u)).yaw(Math.PI / 4);
                 p.box(-size, -.02, -size, size, .02, size, mix(brass ? 0xC98A2E : 0x1B5F86, brass ? 0xFFDF9A : 0x57D8EE, crest), "white", LIT);
-                for (int s = -1; s <= 1; s += 2) p.quad(-size * .45, s * .028, size * .45 * s, size * .9, 0, 0, 0, 0, -size * .9 * s, mix(brass ? 0xFFB040 : 0x2FC4E8, 0xFFFFFF, crest * .9), null, GLOW);
+                for (int s = -1; s <= 1; s += 2) p.quad(-size * .45, s * .042, size * .45 * s, size * .9, 0, 0, 0, 0, -size * .9 * s, mix(brass ? 0xFFB040 : 0x2FC4E8, 0xFFFFFF, crest * .9), null, GLOW);
             }
         }
     }
@@ -49,9 +49,11 @@ final class MeshConcourse {
     }
 
     /** A neon tube between two points of the sign's face, with a soft halo. */
-    private static void tube(Meshes.Pen p, double x0, double y0, double x1, double y1, double w, int rgb, double lit) {
+    private static void tube(Meshes.Pen p, double x0, double y0, double x1, double y1, double w, int rgb, double lit) { tube(p, .05, x0, y0, x1, y1, w, rgb, lit); }
+    /** depth is how far the two cores stand off the middle of the sign; tubes that cross need different ones. */
+    private static void tube(Meshes.Pen p, double depth, double x0, double y0, double x1, double y1, double w, int rgb, double lit) {
         double dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); if (l < 1e-6) return; double nx = -dy / l, ny = dx / l; int core = mix(mix(0x30303A, rgb, .25) & 0xFFFFFF, mix(rgb, 0xFFFFFF, .35) & 0xFFFFFF, lit);
-        for (int s = -1; s <= 1; s += 2) p.quad(x0 + nx * w * s, y0 + ny * w * s, s * .05, dx, dy, 0, -2 * nx * w * s, -2 * ny * w * s, 0, core, null, GLOW);
+        for (int s = -1; s <= 1; s += 2) p.quad(x0 + nx * w * s, y0 + ny * w * s, s * depth, dx, dy, 0, -2 * nx * w * s, -2 * ny * w * s, 0, core, null, GLOW);
         if (lit > .1) p.quad(x0 + nx * w * 3.4, y0 + ny * w * 3.4, 0, dx, dy, 0, -2 * nx * w * 3.4, -2 * ny * w * 3.4, 0, Meshes.alpha(rgb, .2 * lit), null, HOLO);
     }
     private static final double[][][] LETTER = {
@@ -66,9 +68,9 @@ final class MeshConcourse {
         // noodles
         for (int k = 0; k < 3; k++) for (int i = 0; i < 14; i++) { double x = -1.4 + i * .2, f = t * .05 + k * 2.1; tube(p, x, -.12 + k * .15 + .09 * Math.sin(x * 4 + f), x + .2, -.12 + k * .15 + .09 * Math.sin((x + .2) * 4 + f), .028, y, .85); }
         // chopsticks dip and lift
-        double dip = .35 * Math.max(0, Math.sin(t * .04)); tube(p, .35, .1 + dip, 1.75, 1.25 + dip, .04, pink, 1); tube(p, .75, .05 + dip, 1.95, 1.0 + dip, .04, pink, 1); for (int i = 0; i < 3; i++) tube(p, .4 + i * .13, .1 + dip, .4 + i * .13 + .05 * Math.sin(t * .1 + i), -.2, .024, y, .9);
+        double dip = .35 * Math.max(0, Math.sin(t * .04)); tube(p, .09, .35, .1 + dip, 1.75, 1.25 + dip, .04, pink, 1); tube(p, .09, .75, .05 + dip, 1.95, 1.0 + dip, .04, pink, 1); for (int i = 0; i < 3; i++) tube(p, .07, .4 + i * .13, .1 + dip, .4 + i * .13 + .05 * Math.sin(t * .1 + i), -.2, .024, y, .9);
         // steam
-        for (int k = 0; k < 3; k++) for (int i = 0; i < 7; i++) { double q = i / 7.0, x = -1.15 + k * .55, a = .13 * Math.sin(i * .9 - t * .07 + k), c = .13 * Math.sin((i + 1) * .9 - t * .07 + k); tube(p, x + a, .45 + i * .13, x + c, .58 + i * .13, .03, cy, .5 + .5 * Math.sin(i - t * .12 + k * 2)); }
+        for (int k = 0; k < 3; k++) for (int i = 0; i < 7; i++) { double q = i / 7.0, x = -1.15 + k * .55, a = .13 * Math.sin(i * .9 - t * .07 + k), c = .13 * Math.sin((i + 1) * .9 - t * .07 + k); tube(p, i % 2 == 0 ? .05 : .07, x + a, .45 + i * .13, x + c, .58 + i * .13, .03, cy, .5 + .5 * Math.sin(i - t * .12 + k * 2)); }
         // lettering lights up one by one, then holds
         int beat = (int) Math.floorMod((long) (t / 7), 26L); for (int i = 0; i < 6; i++) { double on = beat > i || beat == 0 ? 1 : 0; if (i == 4 && Math.floorMod((long) (t / 3), 61L) < 2) on = 0; for (double[] l : LETTER[i]) { double x = -2.05 + i * .72; tube(p, x + l[0] * .5, -2.75 + l[1] * .72, x + l[2] * .5, -2.75 + l[3] * .72, .042, i % 2 == 0 ? pink : cy, on); } }
     }
