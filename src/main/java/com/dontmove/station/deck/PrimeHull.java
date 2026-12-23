@@ -29,8 +29,9 @@ final class PrimeHull extends PrimeHullPen {
             if (slant || along != 0 && along != 11 && along != 5 && along != 6) continue;
             // two thick fins sit exactly on the dark piers between the windows
             boolean bow = q.room == Room.COMMAND && z < -88, big = (along == 0 || along == 11) && !q.corridor() && !bow; int up = t + (big ? 5 : bow ? 0 : 1), low = F - (big ? 7 : 3);
-            for (int y = low; y <= up; y++) set(x, y, z, y == up ? big ? "strip_" + k : "hull_dark" : y == t || y == F - 1 ? "hull_dark" : y > F + 4 && y < F + 7 ? "strip_" + k : y == t - 3 ? "panel_" + k : "hull");
-            if (big && !Frame.hull(x - wx * 2, z - wz * 2)) for (int y = low + 2; y <= t + 1; y++) add(x - wx, y, z - wz, y > t - 4 ? y == t + 1 ? "hull_stairs[facing=" + face(wx, wz) + "]" : "hull" : y == F - 1 ? "hull_dark" : y < F + 4 ? "hull" : y == F + 4 ? "hull_stairs[facing=" + face(wx, wz) + "]" : null);
+            // bridges keep their panes open to the sides
+            for (int y = low; y <= up; y++) if (!q.corridor() || y < F || y > t - 4) set(x, y, z, y == up ? big ? "strip_" + k : "hull_dark" : y == t || y == F - 1 ? "hull_dark" : y > F + 4 && y < F + 7 ? "strip_" + k : y == t - 3 ? "panel_" + k : "hull");
+            if (big && !Frame.hull(x - wx * 2, z - wz * 2)) for (int y = low + 2; y <= t + 1; y++) add(x - wx, y, z - wz, y > t - 4 ? y == t + 1 ? "hull_stairs[facing=" + face(wx, wz) + "]" : "hull" : y < F - 1 ? "hull" : y == F - 1 ? "hull_stairs[facing=" + face(wx, wz) + "]" : null);
         }
     }
     static String face(int dx, int dz) { return dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north"; }

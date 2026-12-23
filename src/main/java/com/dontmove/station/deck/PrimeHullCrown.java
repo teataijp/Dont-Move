@@ -57,7 +57,7 @@ final class PrimeHullCrown extends PrimeHullPen {
         int z = -16; box(-18, 103, z, 17, 109, z, "hull_dark"); box(-18, 103, z, 17, 103, z, "titanium"); box(-18, TOP, z, 17, TOP, z, "titanium_slab"); for (int x : new int[]{-19, 18}) box(x, 103, z, x, TOP, z, "strip_atrium");
         write(NAME, 16, 108, z, "lamp_cool"); for (int x = -15; x < 16; x += 5) for (int i = 0; i < 5; i++) add(x, 108 - i, z + 1 + i, "titanium_stairs[facing=north]");
         for (int s = -1; s <= 1; s += 2) for (int i : new int[]{5, 6}) for (int y = 85; y <= 102; y++) add(mx(s, i), y, -17, y == 102 ? "lamp_warm" : y > 92 && y < 99 ? "strip_atrium" : "hull");
-        drum(0, -11, 3.2, 103, 105, (x, y, zz, r) -> y == 105 ? r < 2.4 ? "titanium" : null : r > 2.2 && y == 104 ? "strip_atrium" : "hull_dark"); set(0, 106, -11, "machine[facing=south,kind=" + Meshes.index("beacon") + "]"); set(-1, 106, -11, "titanium_slab"); set(-1, 106, -12, "titanium_slab"); set(0, 106, -12, "titanium_slab");
+        drum(0, -11, 3.2, 103, 109, (x, y, zz, r) -> y > 104 ? r < 2.4 ? "titanium" : null : r > 2.2 && y == 104 ? "strip_atrium" : "hull_dark"); set(0, 110, -11, "machine[facing=south,kind=" + Meshes.index("beacon") + "]"); set(-1, 110, -11, "titanium_slab"); set(-1, 110, -12, "titanium_slab"); set(0, 110, -12, "titanium_slab");
         for (int x = -16; x < 18; x += 8) { light(x, 106, z - 3); light(x, 98, -20); light(x, 90, -20); }
     }
     /** PRIME, in gold, on the gable of the fore boulevard. */
@@ -70,7 +70,7 @@ final class PrimeHullCrown extends PrimeHullPen {
     private void avenue() {
         for (int z = -86; z <= -49; z++) for (int x = -8; x < 8; x++) {
             double t = side(x), half = Math.min(4.6, 1.6 + (z + 86) * .55); int m = mod(z, 5); boolean rib = m == 0 || z == -86 || z == -49;
-            if (t < half) { double h = 2.6 * Math.sqrt(Math.max(0, 1 - t * t / half / half)), in = t + 1 > half ? 0 : 2.6 * Math.sqrt(1 - (t + 1) * (t + 1) / half / half); roof(x, z, t < 1 ? "lamp_warm" : "inlay_command"); for (int k = 1; k <= Math.round(h) + 1; k++) if (k > Math.round(in) || z == -86) set(x, 86 + k, z, rib ? "ivory" : t < 1 ? "titanium_rib[axis=z]" : "glass_clear"); }
+            if (t < half) { roof(x, z, t < 1 ? "lamp_warm" : m == 0 ? "titanium" : "inlay_command"); add(x, 87, z, z == -86 ? "ivory_stairs[facing=south]" : rib ? "ivory" : "glass_clear"); if (mod(z, 10) == 0 && t < half - 1) add(x, 88, z, t < 1 ? "lamp_warm" : "ivory_slab"); }
             else if (t < half + 1) add(x, 87, z, rib ? "hull" : "strip_command[axis=z]"); else if (t < half + 2) roof(x, z, "titanium");
         }
         double[][] p = {{13, -79, 93}, {17, -72, 98}, {18.5, -65, 103}, {18.5, -58, 108}, {15.5, -51, 110}};

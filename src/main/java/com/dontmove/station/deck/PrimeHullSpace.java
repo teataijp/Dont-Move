@@ -16,7 +16,7 @@ final class PrimeHullSpace extends PrimeHullPen {
     private void garden() {
         double cx = -24, cz = -41.5; int y0 = 61;
         for (int y = 48; y <= y0; y++) { double w = 8.6 * Math.pow((y - 46.5) / 14.5, .62); int Y = y; drum(cx, cz, w + .8, y, y, (x, yy, z, r) -> { double e = w + .9 * Math.sin(x * 1.3 + Y * .9) * Math.cos(z * 1.1 - Y * .7) - .4; if (Y == y0) return r > 9 ? null : r > 7.8 ? "hull_dark" : r > 6.6 ? "strip_atrium" : "moss"; return r > e || r < e - 2.4 && Y > 49 ? null : mod(x * 5 + Y * 3 + z * 7, 13) == 0 ? "inlay_lounge" : mod(x * 3 + Y * 5 + z, 7) < 2 ? "greeble" : "soil"; }); }
-        shell(cx, y0 + 1, cz, 8.6, 10.5, 8.6, 1.15, y0 + 1, (x, y, z, r) -> y == y0 + 1 ? "titanium" : rib(x + .5 - cx, z + .5 - cz, 8, 0) < .5 ? "ivory" : y == y0 + 11 ? "ivory" : "glass_clear");
+        shell(cx, y0 + 1, cz, 8.6, 10.5, 8.6, 1.15, y0 + 1, (x, y, z, r) -> y == y0 + 1 ? "titanium" : rib(x + .5 - cx, z + .5 - cz, 4, Math.PI / 4) < .7 ? "alu" : y == y0 + 11 || y == y0 + 5 && rib(x + .5 - cx, z + .5 - cz, 4, Math.PI / 4) < 2 ? "alu" : "glass_clear");
         drum(cx, cz, 5.8, y0 + 1, y0 + 1, (x, y, z, r) -> r < 1 ? null : Math.abs(x + .5 - cx - Math.sin(z * .6) * 1.4) < 1 ? null : mod(x * 7 + z * 5 + x * z, 9) < 5 ? mod(x + z, 4) == 0 ? "flower_white" : "fern" : mod(x + z, 3) == 0 ? "flower_magenta" : null);
         for (int y = 1; y < 6; y++) set(-24, y0 + y, -42, "bark"); for (double[] l : new double[][]{{0, 7, 0, 3}, {-2.4, 6, 1.6, 2.2}, {2.4, 6, -1.4, 2.4}, {1, 5.4, 2.6, 1.8}, {-1.4, 5.6, -2.6, 1.8}}) shell(cx + l[0], y0 + l[1], cz + l[2], l[3], l[3] * .75, l[3], 9, y0 + 4, (x, y, z, r) -> empty(x, y, z) ? mod(x * 3 + y * 5 + z * 7, 11) == 0 ? "leaves_violet" : "leaves_magenta" : null);
         light(cx + 3, y0 + 2, cz + 3); light(cx - 3, y0 + 2, cz - 3); light(cx + 4, y0 + 5, cz); light(cx - 4, y0 + 5, cz + 1); light(cx, y0 + 3, cz - 4);
@@ -47,10 +47,10 @@ final class PrimeHullSpace extends PrimeHullPen {
     private void freighter() {
         double cx = -24, cy = 62; int z0 = 67, z1 = 93;
         tube(false, cx, cy, 4.6, z0, z1, (x, y, z, r) -> { double nose = z - z0, w = nose < 7 ? 1.6 + 3 * Math.sin(nose / 7 * Math.PI / 2) : z > z1 - 3 ? 3.6 : 4.6; if (r > w || r < w - 1.3 && z > z0 + 1 && z < z1 - 1) return null; double a = Math.abs(x + .5 - cx);
-            if (z >= z1 - 1) return r > w - 1.2 ? "hull_dark" : r < 1.6 ? "lamp_cool" : "strip_atrium"; if (nose >= 3 && nose < 7 && y > cy + .6) return a < .9 && nose > 5 ? "hull_dark" : "glass_clear"; return y == 62 && a > 3 ? mod(z, 4) == 0 ? "strip_cargo[axis=z]" : "panel_cargo" : mod(z, 6) == 0 ? "hull_dark" : y < 60 ? "titanium_panel" : "hull"; });
-        light(cx, 63, 71); light(cx, 64, 72.5);
+            if (z >= z1 - 1) return r > w - 1.2 ? "hull_dark" : r < 1.6 ? "lamp_cool" : "strip_atrium"; if (nose >= 2 && nose < 9 && y > cy + .6) return a < .9 || nose > 7 ? "titanium" : "glass_clear"; return y == 62 && a > 3 ? mod(z, 4) == 0 ? "strip_cargo[axis=z]" : "panel_cargo" : mod(z, 6) == 0 ? "hull_dark" : y < 60 ? "titanium_panel" : "hull"; });
+        for (int x = -26; x < -22; x++) { set(x, 62, 72, "console_cargo[facing=north]"); set(x, 61, 72, "titanium"); set(x, 63, 75, x % 2 == 0 ? "screen_cargo" : "lamp_warm"); } light(cx, 63, 71); light(cx, 64, 73.5);
         // deck cargo, engine pods, tail
-        String[] c = {"teal", "rust", "yellow", "white"}; for (int i = 0; i < 4; i++) { int z = 75 + i * 4; for (int x = 0; x < 6; x++) for (int w = 0; w < 3; w++) for (int h = 0; h < 2; h++) set(-27 + x, 67 + h, z + w, "container_" + c[i] + (x == 0 ? "_door" : "") + (h == 0 ? "_b" : "_t") + (x == 0 ? "[facing=west]" : "")); box(-27, 66, z, -22, 66, z + 2, "titanium"); }
+        String[] c = {"teal", "rust", "yellow", "white"}; for (int i = 0; i < 3; i++) { int z = 78 + i * 4; for (int x = 0; x < 6; x++) for (int w = 0; w < 3; w++) for (int h = 0; h < 2; h++) set(-27 + x, 67 + h, z + w, "container_" + c[i] + (x == 0 ? "_door" : "") + (h == 0 ? "_b" : "_t") + (x == 0 ? "[facing=west]" : "")); box(-27, 66, z, -22, 66, z + 2, "titanium"); }
         for (int s = -1; s <= 1; s += 2) { tube(false, cx + s * 6.4, 60.5, 2.2, 80, 93, (x, y, z, r) -> z == 80 || z == 92 ? "hull_dark" : z == 93 ? r < 1.4 ? "lamp_cool" : "strip_atrium" : r < 1 ? null : mod(z, 5) == 0 ? "strip_cargo[axis=z]" : "hull"); box((int) (cx + s * 5) - (s < 0 ? 1 : 0), 60, 84, (int) (cx + s * 5) - (s < 0 ? 1 : 0), 61, 90, "titanium_panel"); }
         for (int y = 66; y < 73; y++) for (int z = 90 - (y - 66) / 2; z < 94; z++) for (int x = -25; x < -23; x++) set(x, y, z, y == 72 ? "strip_reactor[axis=z]" : z == 93 ? "hull_dark" : "panel_cargo");
         // mooring: boarding tube to the boulevard side, clamps to Cargo
@@ -63,7 +63,7 @@ final class PrimeHullSpace extends PrimeHullPen {
         double cx = 23.5, cy = 63, cz = 80;
         for (int x = 14; x < 34; x++) for (int y = 50; y < 76; y++) for (int z = 69; z < 91; z++) {
             double a = x + .5 - cx, b = y + .5 - cy, c = z + .5 - cz, q = Math.sqrt(a * a * 1.15 + b * b * .95 + c * c * .72), e = 7.2 + 1.1 * Math.sin(a * .9 + 1) * Math.cos(c * .7) + .9 * Math.sin(b * .8 + c * .5) + .5 * Math.sin(a * 2.1 - b * 1.7);
-            if (q > e || q < e - 2.2) continue; int m = mod(x * 7 + y * 11 + z * 5, 17); set(x, y, z, a < -2 && b > 1 && c < 0 && q < e - .8 ? "coolant" : m < 2 ? "lamp_cool" : m < 6 ? "wall_life" : m < 11 ? "wall_medical" : m < 13 ? "coolant" : "ivory");
+            if (q > e || q < e - 2.2) continue; int m = mod(x * 7 + y * 11 + z * 5, 17); set(x, y, z, a < -2 && b > 1 && c < 0 && q < e - .8 ? "coolant" : m < 2 ? "lamp_cool" : m < 11 ? "alu" : m < 15 ? "coolant" : "ivory");
         }
         // cradle: two hoops and four clamps
         for (int h = 0; h < 2; h++) { int z = h == 0 ? 75 : 84; for (int x = 11; x < 36; x++) for (int y = 50; y < 77; y++) { double r = Math.hypot(x + .5 - cx, y + .5 - cy); if (r < 11.4 && r > 10) for (int k = 0; k < 2; k++) set(x, y, z + k, k == 0 && rib(x + .5 - cx, y + .5 - cy, 16, 0) < 1 ? "strip_life" : r > 10.8 ? "hull" : "titanium"); }
