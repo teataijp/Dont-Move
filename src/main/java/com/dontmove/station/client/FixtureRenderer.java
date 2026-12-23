@@ -42,7 +42,7 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
         for (Hazard h : d.hazards) if (h.name.equals(n)) return h.kind == Hazard.Kind.CRUSHER ? h.plate(t) : h.level(t);
         return 0;
     }
-    @Override public int getViewDistance() { return 110; }
+    @Override public int getViewDistance() { return 170; }
     @Override public boolean shouldRender(StationBlockEntity be, Vec3 cam) {
         double d = be.getBlockPos().getCenter().distanceToSqr(cam); BlockState s = be.getBlockState();
         return d < (s.hasProperty(StationBlocks.KIND) && (s.getValue(StationBlocks.KIND) == 0 || s.getValue(StationBlocks.KIND) >= 25) ? 170 * 170 : s.hasProperty(StationBlocks.KIND) ? 90 * 90 : 60 * 60);

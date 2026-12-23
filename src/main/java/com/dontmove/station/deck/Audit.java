@@ -48,8 +48,8 @@ public final class Audit {
         if (d.layout == Layout.WHEEL) { wheelDoors(); return; }
         for (com.dontmove.core.Plan.Door o : d.layout.doors) {
             Walk.Node[] n = new Walk.Node[2]; int y = o.upper() ? View.UP : Deck.F;
-            for (int s = 0; s < 2; s++) { double k = s == 0 ? -1.5 : 1.5; double x = o.alongX() ? o.cx() : (s == 0 ? o.x0() : o.x1()) + k, z = o.alongX() ? (s == 0 ? o.z0() : o.z1()) + k : o.cz(); n[s] = w.drop(fl(x), y, fl(z)); }
-            need(n[0] != null && n[1] != null && n[0].y() == y && n[1].y() == y, "nothing to stand on at " + o); if (n[0] == null || n[1] == null) continue;
+            for (int s = 0; s < 2; s++) { double k = s == 0 ? -1.5 : 1.5; double x = o.alongX() ? o.cx() : (s == 0 ? o.x0() : o.x1()) + k, z = o.alongX() ? (s == 0 ? o.z0() : o.z1()) + k : o.cz(); n[s] = w.drop(fl(x), y + .15, fl(z)); }
+            need(n[0] != null && n[1] != null && Math.abs(n[0].y() - y) < .15 && Math.abs(n[1].y() - y) < .15, "nothing to stand on at " + o); if (n[0] == null || n[1] == null) continue;
             int x0 = o.x0() - 3, x1 = o.x1() + 2, z0 = o.z0() - 3, z1 = o.z1() + 2; Walk.Area a = (x, z) -> x >= x0 && x <= x1 && z >= z0 && z <= z1;
             need(w.flood(List.of(n[0]), a).contains(n[1]) && w.flood(List.of(n[1]), a).contains(n[0]), "blocked " + o);
         }

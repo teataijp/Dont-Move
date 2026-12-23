@@ -212,9 +212,9 @@ public final class Meshes {
         p.box(-h, 1.55, -h, h, 2, h, -1, "ivory", LIT); p.box(-h + .15, 2.001, -h + .15, h - .15, 2.012, h - .15, -1, "rug_atrium", LIT); p.box(-h - .02, 1.4, -h - .02, h + .02, 1.55, h + .02, brass, "alu", LIT); p.box(-1.2, .55, -1.2, 1.2, 1.4, 1.2, dark, "titanium_panel", LIT); p.box(-1.22, .9, -1.22, 1.22, 1.0, 1.22, moving ? 0xFF5FE8F0 : 0xFFFFC46A, null, GLOW);
         p.box(-.8, 0, -.8, .8, .55, .8, dark, "greeble", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .72 - .1, -.75, -.7, s * .72 + .1, .3, .7, dark, "alu", LIT); p.box(-.7, -.75, s * .72 - .1, .7, .3, s * .72 + .1, dark, "alu", LIT); }
         // corner posts and a slim canopy ring; all four sides stay open for boarding
-        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2, b * 1.36 - .07, a * 1.36 + .07, 4.5, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
-        for (int s = -1; s <= 1; s += 2) { p.box(-h, 4.5, s * 1.3 - .15, h, 4.68, s * 1.3 + .15, brass, "alu", LIT); p.box(s * 1.3 - .15, 4.5, -h, s * 1.3 + .15, 4.68, h, brass, "alu", LIT); p.box(-1.1, 4.44, s * 1.3 - .05, 1.1, 4.5, s * 1.3 + .05, 0xFFFFF0D0, null, GLOW); p.box(s * 1.3 - .05, 4.44, -1.1, s * 1.3 + .05, 4.5, 1.1, 0xFFFFF0D0, null, GLOW); }
-        double pulse = .5 + .5 * Math.sin(t * .1); int lamp = 0xFF000000 | (int) (120 + 135 * pulse) << 16 | (int) (90 + 90 * pulse) << 8 | 60; p.box(-.12, 4.68, -.12, .12, 4.9, .12, moving ? lamp : 0xFF66E08A, null, GLOW);
+        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2, b * 1.36 - .07, a * 1.36 + .07, 3.72, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
+        for (int s = -1; s <= 1; s += 2) { p.box(-h, 3.72, s * 1.36 - .09, h, 3.9, s * 1.36 + .09, brass, "alu", LIT); p.box(s * 1.36 - .09, 3.72, -h, s * 1.36 + .09, 3.9, h, brass, "alu", LIT); p.box(-1.1, 3.67, s * 1.36 - .04, 1.1, 3.72, s * 1.36 + .04, 0xFFFFF0D0, null, GLOW); p.box(s * 1.36 - .04, 3.67, -1.1, s * 1.36 + .04, 3.72, 1.1, 0xFFFFF0D0, null, GLOW); }
+        double pulse = .5 + .5 * Math.sin(t * .1); int lamp = 0xFF000000 | (int) (120 + 135 * pulse) << 16 | (int) (90 + 90 * pulse) << 8 | 60; p.box(-.5, 1.2, -h - .03, .5, 1.32, h + .03, moving ? lamp : 0xFF66E08A, null, GLOW);
     }
 
     private static final String GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:";

@@ -236,7 +236,7 @@ final class PrimeWestHydro {
         int cx = -95, cz = 40; for (int i = 0; i < 8; i++) { double a = Math.PI / 8 + i * Math.PI / 4; int x = (int) Math.round(cx + Math.cos(a) * 3.9), z = (int) Math.round(cz + Math.sin(a) * 3.9); if (Frame.zone(x, z) == null) continue; for (int y = 0; y < 6; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 5 ? "ivory_panel" : "ivory"); }
         for (int x = cx - 5; x <= cx + 5; x++) for (int z = cz - 5; z <= cz + 5; z++) { if (Frame.zone(x, z) == null) continue; double r = Math.hypot(x - cx, z - cz); if (r < 4.6 && r > 3.2) air(v, x, F + 6, z, "ivory"); else if (r <= 3.2 && r > 2.2) air(v, x, F + 7, z, "ivory"); else if (r <= 2.2 && r > .5) air(v, x, F + 8, z, (x - cx) * (z - cz) == 0 ? "ivory" : "glass_hydro"); else if (r <= .5) { air(v, x, F + 8, z, "strip_hydro"); air(v, x, F + 9, z, "ivory"); air(v, x, F + 10, z, "lantern"); } }
         v.put(cx, F + 7, cz, "chandelier"); for (int[] q : new int[][]{{-98, 40}, {-98, 41}}) if (v.free(q[0], F, q[1])) v.put(q[0], q[1], "bench[facing=east]"); v.put(-97, 38, "table_low"); v.prop(-97, F + .5, 38); v.put(-93, 38, "planter_ivory"); v.put(-93, F + 1, 38, "leaves_magenta");
-        garden(v, -101, 37, 9, "leaves_magenta", 3.8, 1.5); garden(v, -90, 40, 8, "leaves_magenta", 3.2, 1.5); garden(v, -95, 46, 7, "leaves_violet", 3, 1.5);
+        garden(v, -101, 37, 9, "leaves_magenta", 3.8, 1.5); garden(v, -90, 40, 7, "leaves_magenta", 3.2, 1.5); garden(v, -95, 46, 7, "leaves_violet", 3, 1.5);
         v.put(-91, 45, "drawers[facing=north]"); v.weapon(-91, F + 1, 45); v.put(-94, 48, "crate"); v.prop(-94, F + 1, 48);
     }
     /** Trees, reeds and seats around the lake. */

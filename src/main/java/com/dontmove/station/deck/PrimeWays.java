@@ -32,6 +32,7 @@ final class PrimeWays {
         String back() { return fore ? "north" : "south"; }
         String zone() { return fore ? "Fore Boulevard" : "Aft Boulevard"; }
         void put(int s, int i, int y, int a, String b) { v.put(x(s, i), y, z(a), b); }
+        void rail(int s, int i, int y, int a, String b) { if (v.free(x(s, i), y, z(a))) put(s, i, y, a, b); }
         void set(int s, int i, int y, int a, String b) { v.set(x(s, i), y, z(a), b); }
         /** Furniture along the wall or gallery, first letter at a, towards the hall. */
         void row(int s, int i, int y, int a, String f, String items) { PrimeWaysKit.row(v, x(s, i), y, z(a), 0, fore ? 1 : -1, f, k, items); }
@@ -51,7 +52,7 @@ final class PrimeWays {
             // gallery
             for (int a = 0; a < n + 2; a++) for (int i = 6; i < (a < n ? 9 : 8); i++) if (v.free(w.x(s, i), UP - 1, w.z(a))) w.set(s, i, UP - 1, a, i == 7 && a % 6 == 0 ? "lamp_warm" : i == 6 && a < 7 ? "inlay_" + k : i == 7 ? deck : "ivory_tile");
             v.flight(s < 0 ? -9 : 7, w.z(7), w.on(), 2, "ivory", "ivory_panel");
-            for (int a = 0; a < n + 2; a++) if (a == 0 || a > 11) w.put(s, 6, UP, a, "rail_glass"); w.put(s, 7, UP, 11, "rail_glass"); w.put(s, 8, UP, 11, "rail_glass");
+            for (int a = 0; a < n + 2; a++) if (a == 0 || a > 11) w.rail(s, 6, UP, a, "rail_glass"); w.rail(s, 7, UP, 11, "rail_glass"); w.rail(s, 8, UP, 11, "rail_glass");
             for (int a = 0; a < n; a++) if (v.free(w.x(s, 6), UP - 2, w.z(a))) w.set(s, 6, UP - 2, a, w.ribAt(a) ? "ivory" : "strip_" + k + "[axis=z]");
             // paired columns carry it, clear of the bridge doors
             for (int a = 0; a < n; a++) if (w.ribAt(a) && (a < w.door() - 1 || a > w.door() + 5) && a < n - 2 && (w.fore || a != 13 && a != 14)) for (int y = F; y < UP - 2; y++) w.put(s, 6, y, a, y == F ? "titanium" : y == F + 3 ? "ivory_panel" : "ivory_rib[axis=y]");
