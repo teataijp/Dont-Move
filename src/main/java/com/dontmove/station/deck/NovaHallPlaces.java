@@ -15,7 +15,7 @@ final class NovaHallPlaces {
     private NovaHallPlaces() {}
 
     static void build(View v) {
-        stop(v); maple(v); lounge(v); bar(v); purser(v); post(v); reading(v); green(v); night(v); foot(v); lamps(v); walls(v);
+        stop(v); maple(v); lounge(v); bar(v); purser(v); post(v); reading(v); green(v); night(v); passage(v); foot(v); lamps(v); walls(v);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -31,7 +31,7 @@ final class NovaHallPlaces {
     private static double pit(int x, int z) { return sq((x - PX) / 4.35) + sq((z - PZ) / 3.35); }
     private static double sq(double a) { return a * a; }
     /** Cells of a counter: the inner edge of a band round the hall. */
-    private static boolean arc(int x, int z, double r) { if (!NovaHall.hall(x, z) || NovaHall.rad(x, z) < r) return false; for (String f : Defs.DIRS) if (NovaHall.rad(x + View.dx(f), z + View.dz(f)) < r) return true; return false; }
+    private static boolean arc(int x, int z, double r) { if (!NovaHall.hall(x, z) || NovaHall.rad(x, z) < r) return false; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) if (NovaHall.rad(x + i, z + j) < r) return true; return false; }
 
     // ------------------------------------------------------------------ floor
     static String ground(int x, int z) {
@@ -63,23 +63,25 @@ final class NovaHallPlaces {
             double a = l * 2.4 + 1, q = l == 0 ? 0 : l < 6 ? 3 : 1.5, cx = x + Math.cos(a) * q, cz = z + Math.sin(a) * q, cy = top + (l == 0 ? 2.4 : l < 6 ? l * 3 % 4 * .6 : 2.2), w = 2.3;
             for (int X = (int) (cx - w - 1); X <= cx + w + 1; X++) for (int Z = (int) (cz - w - 1); Z <= cz + w + 1; Z++) for (int Y = (int) cy - 2; Y <= cy + 2; Y++) { double e = sq((X - cx) / w) + sq((Z - cz) / w) + sq((Y - cy) / 1.6); if (e < 1 && (e < .6 || v.rnd.nextInt(4) > 0)) leaf(v, X, Y, Z, "leaves_amber"); }
         }
+        // tufts: nowhere on the crown is there a level patch to stand on
+        for (int X = x - 7; X <= x + 7; X++) for (int Z = z - 7; Z <= z + 7; Z++) if (Math.floorMod(X, 2) == 0 && Math.floorMod(Z, 2) == 0) for (int Y = 84; Y > 72; Y--) if (v.get(X, Y - 1, Z) != null && v.get(X, Y - 1, Z).def != null && v.get(X, Y - 1, Z).def.leaves) { leaf(v, X, Y, Z, "leaves_amber"); break; }
     }
     private static void leaf(View v, int x, int y, int z, String s) { if (y < 72 || v.get(x, y, z) != null || NovaHall.shaft(x, z)) return; NovaHall.fit(v, x, y, z, s); }
 
     // ------------------------------------------------------------------ the sunken lounge below the star window
     private static void lounge(View v) {
-        for (int x = PX - 5; x <= PX + 5; x++) for (int z = PZ - 4; z <= PZ + 4; z++) if (pit(x, z) <= 1) { v.set(x, F - 1, z, null); v.set(x, F - 2, z, (x + z & 1) == 0 ? "wood" : "wood_dark"); }
+        for (int x = PX - 5; x <= PX + 5; x++) for (int z = PZ - 4; z <= PZ + 4; z++) if (pit(x, z) <= 1 && v.free(x, F, z)) { v.set(x, F - 1, z, null); v.set(x, F - 2, z, (x + z & 1) == 0 ? "wood" : "wood_dark"); }
         // seats with their backs to the hall
         for (int x = PX - 2; x <= PX + 1; x++) if (pit(x, PZ + 3) <= 1) v.put(x, F - 1, PZ + 3, "sofa_atrium" + (x == PX - 1 || x == PX + 1 ? "_arm" : "") + "[facing=north]");
         for (int z = PZ - 1; z <= PZ + 1; z++) v.put(PX - 4, F - 1, z, "sofa_atrium" + (z == PZ ? "" : "_arm") + "[facing=east]");
         for (int x = PX - 1; x <= PX + 1; x++) for (int z = PZ - 1; z <= PZ + 1; z++) v.put(x, F - 1, z, x == PX && z == PZ ? "hotplate" : x == PX || z == PZ ? "table_low" : "rug_atrium");
         v.put(PX, F, PZ, "lantern"); v.prop(PX - 1, F - .5, PZ); v.prop(PX + 1, F - .5, PZ); v.prop(PX, F - .5, PZ + 1);
-        v.put(PX + 4, F - 1, PZ, "wood_stairs[facing=east]"); v.put(PX + 4, F - 1, PZ + 1, "wood_stairs[facing=east]"); v.put(PX + 3, F - 1, PZ - 2, "drawers[facing=west]"); v.weapon(PX + 3, F, PZ - 2);
+        v.put(PX + 4, F - 1, PZ, "wood_stairs[facing=east]"); v.put(PX + 4, F - 1, PZ + 1, "wood_stairs[facing=east]"); v.put(PX + 1, F - 1, PZ - 2, "drawers[facing=south]"); v.weapon(PX + 1, F, PZ - 2); v.put(PX - 2, F - 1, PZ - 2, "shelf[facing=south]"); v.prop(PX - 2, F - .9, PZ - 1.9); v.prop(PX - 2, F - .43, PZ - 1.9);
         // a hedge closes the hall side, low flowers the window side
         hedge(v, "leaves_magenta", PX - 5, PZ - 1, PX - 5, PZ, PX - 5, PZ + 1, PX - 5, PZ + 2, PX - 4, PZ + 3, PX - 3, PZ + 4, PX - 2, PZ + 4, PX - 1, PZ + 4); hedge(v, "leaves_deep", PX, PZ + 4, PX + 1, PZ + 4, PX + 2, PZ + 4);
         for (int[] p : new int[][]{{PX - 1, PZ - 4}, {PX, PZ - 4}, {PX + 1, PZ - 4}}) soft(v, p[0], p[1], "planter_ivory", p[0] == PX ? "flower_magenta" : "fern");
         // bench under the panes, and a telescope
-        int i = 0; for (int[] c : NovaHall.rim(302, 334)) { i++; if (i % 7 == 0) soft(v, c[0], c[1], "planter_ivory", "leaves_deep"); else if (i % 7 != 3) soft(v, c[0], c[1], "bench>" + NovaHall.inward(c[0], c[1])); }
+        int i = 0; for (int[] c : NovaHall.rim(302, 334)) { i++; if (pit(c[0], c[1]) <= 1) continue; if (i % 7 == 0) soft(v, c[0], c[1], "planter_ivory", "leaves_deep"); else if (i % 7 != 3) soft(v, c[0], c[1], "bench>" + NovaHall.inward(c[0], c[1])); }
         low(v, 2, -18, "titanium", "titanium_rib"); v.put(2, F + 2, -18, "alu"); v.put(3, F + 2, -18, "pipe_alu"); low(v, 0, -16, "console_atrium>east"); chest(v, 0, -17, "east", false);
     }
 
@@ -88,8 +90,8 @@ final class NovaHallPlaces {
         int n = 0;
         for (int[] c : NovaHall.rim(50, 71)) { String f = NovaHall.inward(c[0], c[1]); n++; if (!open(v, c[0], c[1])) continue; if (n % 5 == 0) stock(v, c[0], c[1], f, n % 2 == 0); else if (n % 5 == 3) low(v, c[0], c[1], n < 6 ? "stove>" + f : "fridge>" + f, n < 6 ? "ivory_slab" : "fridge>" + f); else low(v, c[0], c[1], "bottle_shelf>" + f, "bottle_shelf>" + f); }
         n = 0;
-        for (int x = -12; x < 5; x++) for (int z = -4; z < 11; z++) { double b = NovaHall.bearing(x, z); if (b < 47 || b > 65 || !arc(x, z, 15.4)) continue; low(v, x, z, "counter_cafeteria>" + NovaHall.inward(x, z)); if (n % 5 == 4) v.put(x, F + 1, z, "lantern"); else if (n % 2 == 0) v.prop(x, F + 1, z); if (n == 3) v.weapon(x, F + 1, z); v.put(x, F + 4, z, "wood[axis=x]".substring(0, 4)); if (n % 3 == 1) { v.put(x, F + 3, z, "lightline"); } if (n % 3 == 0) v.up(x, F + 5, z, "rod"); n++; }
-        for (int x = -12; x < 5; x++) for (int z = -4; z < 11; z++) { double b = NovaHall.bearing(x, z); if (b > 48 && b < 63 && arc(x, z, 14.2) && (x + z & 1) == 0) soft(v, x, z, "stool"); }
+        for (int x = -12; x < 5; x++) for (int z = -4; z < 11; z++) { double b = NovaHall.bearing(x, z); if (b < 48 || b > 74 || !arc(x, z, 15.4)) continue; low(v, x, z, "counter_cafeteria>" + NovaHall.inward(x, z)); if (n % 5 == 4) v.put(x, F + 1, z, "lantern"); else if (n % 2 == 0) v.prop(x, F + 1, z); if (n == 3) v.weapon(x, F + 1, z); v.put(x, F + 4, z, n % 4 == 1 ? "lamp_warm" : "wood"); if (n % 5 == 0) v.up(x, F + 5, z, "rod"); n++; }
+        for (int x = -12; x < 5; x++) for (int z = -4; z < 11; z++) { double b = NovaHall.bearing(x, z); if (b > 49 && b < 73 && arc(x, z, 14.2) && (x + z & 1) == 0) soft(v, x, z, "stool"); }
         pair(v, 1, 0, false); pair(v, 0, 3, true); hedge(v, "leaves_green", 1, -4, 2, -4, 0, -4);
         for (int[] c : NovaHall.rim(26, 46)) if (v.free(c[0], F, c[1]) && v.rnd.nextInt(3) > 0) soft(v, c[0], c[1], "planter_ivory", v.rnd.nextBoolean() ? "leaves_amber" : "fern"); else soft(v, c[0], c[1], "bench>" + NovaHall.inward(c[0], c[1]));
     }
@@ -100,7 +102,7 @@ final class NovaHallPlaces {
         n = 0; for (int x = -28; x < -12; x++) for (int z = -29; z < -18; z++) { double b = NovaHall.bearing(x, z); if (b < 238 || b > 256 || !arc(x, z, 15.6)) continue; low(v, x, z, "counter_atrium>" + NovaHall.inward(x, z)); if (n % 4 == 3) v.put(x, F + 1, z, "monitor_atrium[facing=" + View.opp(NovaHall.inward(x, z)) + "]"); else if (n % 2 == 0) v.prop(x, F + 1, z); if (n == 1) v.weapon(x, F + 1, z); n++; }
     }
     private static void post(View v) {
-        int n = 0; for (int[] c : NovaHall.rim(101, 121)) { String f = NovaHall.inward(c[0], c[1]); n++; if (!open(v, c[0], c[1])) continue; if (n % 3 == 0) stock(v, c[0], c[1], f, n == 6); else if (n % 3 == 1) low(v, c[0], c[1], "crate", n % 2 == 0 ? "crate" : "barrel"); else low(v, c[0], c[1], "locker>" + f, "locker>" + f); }
+        int n = 0; for (int[] c : NovaHall.rim(101, 117)) { String f = NovaHall.inward(c[0], c[1]); n++; if (!open(v, c[0], c[1])) continue; if (n % 3 == 0) stock(v, c[0], c[1], f, n == 6); else if (n % 3 == 1) low(v, c[0], c[1], "crate", n % 2 == 0 ? "crate" : "barrel"); else low(v, c[0], c[1], "locker>" + f, "locker>" + f); }
         n = 0; for (int x = -27; x < -15; x++) for (int z = 2; z < 11; z++) { double b = NovaHall.bearing(x, z); if (b < 106 || b > 118 || !arc(x, z, 15.8)) continue; low(v, x, z, "counter_cargo>" + NovaHall.inward(x, z)); if (n == 2) v.weapon(x, F + 1, z); else v.prop(x, F + 1, z); n++; }
     }
     private static void reading(View v) {
@@ -110,7 +112,7 @@ final class NovaHallPlaces {
     /** Living wall between the garden door and the lounge. */
     private static void green(View v) {
         for (int[] c : NovaHall.rim(147, 167)) { if (!open(v, c[0], c[1])) continue; low(v, c[0], c[1], "planter_ivory", "leaves_deep", (c[0] + c[1]) % 3 == 0 ? "leaves_magenta" : "leaves_green"); for (int y = 3; y < 7; y++) if (v.rnd.nextInt(7) > y - 2) NovaHall.fit(v, c[0], F + y, c[1], y % 2 == 0 ? "leaves_deep" : "leaves_green"); else break; }
-        soft(v, -30, -1, "bench>east"); soft(v, -30, 0, "bench>east"); chest(v, -30, -2, "east", true);
+        soft(v, -30, -1, "bench>east"); soft(v, -30, 0, "bench>east"); if (soft(v, -28, 0, "table_low")) v.prop(-28, F + .5, 0); chest(v, -30, -2, "east", true);
     }
 
     // ------------------------------------------------------------------ inside the shell, and round its foot
@@ -118,11 +120,17 @@ final class NovaHallPlaces {
         for (double p = 212; p < 318; p += 6) { double a = Math.toRadians(p), r = NovaHallShell.radius(p) - 1.25; int x = (int) Math.round(NovaHallShell.X + Math.cos(a) * r), z = (int) Math.round(NovaHallShell.Z + Math.sin(a) * r); String f = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? Math.cos(a) > 0 ? "west" : "east" : Math.sin(a) > 0 ? "north" : "south";
             if (!v.free(x, F, z) || NovaHallShell.rad(x, z) < 4.3) continue; int k = (int) ((p - 212) / 6) % 6; if (k == 3) chest(v, x, z, f, true); else if (k == 5) low(v, x, z, "planter_ivory", "flower_violet"); else low(v, x, z, "bench>" + f); }
     }
+    /** The blind end of the curl: a quiet passage with a bench, a chest and something forgotten. */
+    private static void passage(View v) {
+        String[] s = {"planter_ivory", "bench", "bench", "chest", "planter_ivory", "bench", "shelf"}; int i = 0;
+        for (double p = 30; p < 118; p += 13) { double a = Math.toRadians(p), r = NovaHallShell.radius(p) + 1.45; int x = (int) Math.round(NovaHallShell.X + Math.cos(a) * r), z = (int) Math.round(NovaHallShell.Z + Math.sin(a) * r); String f = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? "east" : "south", k = s[i++]; if (!open(v, x, z)) continue;
+            if (k.equals("chest")) chest(v, x, z, f, true); else if (k.equals("shelf")) stock(v, x, z, f, false); else if (k.equals("bench")) low(v, x, z, "bench>" + f); else low(v, x, z, k, i < 3 ? "leaves_violet" : "fern"); }
+    }
     /** Beds between the buttresses. */
     private static void foot(View v) {
         for (int x = -32; x < -5; x++) for (int z = -24; z < 5; z++) { double[] w = NovaHallShell.wall(x, z, .95, 1.75); if (w == null || w[1] < 128 || w[1] > 440 || Math.abs(w[1] - 337) < 22 || Math.abs(w[1] - 196) < 27 || Math.abs(w[1] - 428) < 16) continue; int c = Math.floorMod(x * 7 + z * 5, 9); soft(v, x, z, "planter_ivory", c < 3 ? "fern" : c < 5 ? "leaves_deep" : c == 5 ? "flower_white" : c == 6 ? "flower_violet" : "leaves_green"); }
     }
-    private static void lamps(View v) { for (int[] p : new int[][]{{-8, -17}, {-8, 2}, {-27, -2}, {-26, -17}, {-20, 4}}) soft(v, p[0], p[1], "titanium", "ivory_rib", "ivory_rib", "lantern"); }
+    private static void lamps(View v) { for (int[] p : new int[][]{{-8, -17}, {-8, 2}, {-27, -2}, {-26, -17}, {-20, 4}}) soft(v, p[0], p[1], "rod", "rod", "rod", "lantern"); }
     /** Timber along the foot of the walls, and the colours of each department beside its door. */
     private static void walls(View v) {
         for (int x = -37; x < 9; x++) for (int z = -32; z < 14; z++) { if (Frame.zone(x, z) != null) continue; boolean by = false; for (String f : Defs.DIRS) by |= NovaHall.hall(x + View.dx(f), z + View.dz(f)); if (!by) continue;

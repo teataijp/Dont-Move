@@ -24,7 +24,7 @@ final class NovaHall {
     static void build(Deck d) {
         View v = new View(d, Room.ATRIUM, "dressing");
         NovaHallShell.build(v);
-        storeys(v); piers(v); cornice(v); portals(v); ducts(v); vault(v);
+        glaze(v); storeys(v); piers(v); cornice(v); portals(v); ducts(v); vault(v);
         NovaHallPlaces.build(v);
         floor(v); NovaHallPlaces.spawns(v);
     }
@@ -64,9 +64,9 @@ final class NovaHall {
             if (!flat(q, x, z)) return; int y0 = (int) q[3], h = (int) q[4], top = y0 + h + 1; boolean front = false, end = false, back = false; double b = bearing(x, z), r = rad(x, z);
             for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (!flat(q, x + i, z + j)) { if (!hall(x + i, z + j)) back |= i == 0 || j == 0; else if (rad(x + i, z + j) <= q[2]) front = true; else end = true; }
             int n = (int) Math.floor(b * r * Math.PI / 180); boolean bar = front && Math.floorMod(n, 5) == 0;
-            v.set(x, y0, z, front ? "ivory_panel" : q[5] == 0 ? "wood" : q[5] == 1 ? "wood_dark" : "ivory_tile"); if (front) fit(v, x, y0 - 1, z, "ivory"); else fit(v, x, y0 - 1, z, Math.floorMod(n, 6) == 2 ? "lamp_warm" : "ivory_tile");
-            for (int y = y0 + 1; y < top; y++) if (end && !front || end && y == top - 1) v.set(x, y, z, "ivory_rib"); else if (front) v.set(x, y, z, bar || end ? "titanium" : "glass_clear");
-            v.set(x, top, z, front || end ? "ivory_panel" : Math.floorMod(n, 4) == 1 ? "lamp_warm" : "ivory_tile");
+            v.set(x, y0, z, front ? "ivory" : q[5] == 0 ? "wood" : q[5] == 1 ? "wood_dark" : "ivory_tile"); if (front) fit(v, x, y0 - 1, z, "ivory"); else fit(v, x, y0 - 1, z, Math.floorMod(n, 6) == 2 ? "lamp_warm" : "ivory_tile");
+            for (int y = y0 + 1; y < top; y++) if (end && !front || end && y == top - 1) v.set(x, y, z, "ivory_rib"); else if (front) v.set(x, y, z, bar || end ? "ivory_rib" : "glass_clear");
+            v.set(x, top, z, front || end ? "ivory" : Math.floorMod(n, 4) == 1 ? "lamp_warm" : q[5] == 2 ? "ivory_tile" : "wood");
             if (!front && !end) scene(v, x, y0 + 1, z, h, n, back, (int) q[5]);
             // the roof steps back towards the wall, one block deep at a time
             if (top < C - 4) for (int k = 1; k <= 3 && r > q[2] + .1 + k; k++) fit(v, x, top + k, z, k == 1 ? "ivory" : k == 2 ? Math.floorMod(n, 5) == 0 ? "panel_" + key(b) : "strip_command" + along(x, z) : "planter_ivory");
@@ -91,11 +91,16 @@ final class NovaHall {
     }
 
     // ------------------------------------------------------------------ wall order
+    /** Clerestory openings that would look straight out over the roof of a lower neighbour get their pane here. */
+    private static void glaze(View v) {
+        for (int x = -38; x < 10; x++) for (int z = -33; z < 15; z++) { if (Frame.zone(x, z) != null) continue; for (int y = F + 13; y < C + 1; y++) { if (v.get(x, y, z) != null) continue;
+            for (String f : Defs.DIRS) { int a = x + View.dx(f), b = z + View.dz(f); var q = Frame.zone(a, b); if (q != null && !hall(a, b) && y > Frame.roof(q)) { v.set(x, y, z, "glass_clear"); break; } } } }
+    }
     private static void piers(View v) {
         cells((x, z) -> {
             double r = rad(x, z), b = bearing(x, z); if (r < 17.9) return;
             for (double p : PIER) { double w = Math.sin(Math.toRadians(turn(p, b))) * r; if (turn(p, b) > 20 || w > 1.15) continue; boolean face = r < 18.9;
-                for (int y = F; y < C; y++) { int h = y - F; if (gate(x, z) && h < 17) continue; fit(v, x, y, z, h == 0 ? "titanium" : h == 1 || h == 7 ? "ivory_panel" : h == 17 ? "panel_" + key(p) : "ivory_rib"); }
+                for (int y = F; y < C; y++) { int h = y - F; if (gate(x, z) && h < 17) continue; fit(v, x, y, z, h == 0 ? "titanium" : h == 1 || h == 7 ? "ivory_panel" : h == 17 ? "panel_" + key(p) : face && w < .6 ? h < 7 ? h == 5 ? "lamp_warm" : "wood_dark" : h < 25 && h % 9 != 0 ? "ivory_rib" : "ivory" : "ivory"); }
                 return; }
         });
     }
@@ -114,7 +119,7 @@ final class NovaHall {
         for (Object[] o : door) cells((x, z) -> {
             if (rad(x, z) < 17.6 || turn((Integer) o[0], bearing(x, z)) > 24 || v.d.reserved.contains(Deck.key(x, 0, z))) return; boolean by = false;
             for (String f : Defs.DIRS) { int i = x + View.dx(f), j = z + View.dz(f); by |= v.d.reserved.contains(Deck.key(i, 0, j)) && hall(i, j); } if (!by || shaft(x, z)) return;
-            for (int y = F; y < 72; y++) fit(v, x, y, z, y == F ? "titanium" : y == F + 1 || y == F + 6 ? "ivory_panel" : y > F + 6 ? "panel_" + o[1] : "ivory_rib");
+            for (int y = F; y < 72; y++) fit(v, x, y, z, y == F ? "titanium" : y == F + 1 || y == F + 6 ? "ivory_panel" : y > F + 6 || y == F + 2 ? "panel_" + o[1] : y > F + 2 && y < F + 6 ? "ivory_rib" : "ivory");
         });
         // the gate towards the Bend reaches higher than all others
         for (int z = -15; z <= -4; z++) for (int y = 76; y < 81; y++) for (int x = 4; x <= 5; x++) fit(v, x, y, z, y == 76 ? "strip_atrium[axis=z]" : y == 80 ? "ivory_panel" : z < -13 || z > -6 ? "ivory_rib" : y == 78 && x == 4 ? "screen_atrium" : "ivory");
@@ -134,12 +139,14 @@ final class NovaHall {
     static double[] curl(int x, int z, int n) { double r = Math.max(1, NovaHallShell.rad(x, z)), u = n * (NovaHallShell.angle(x, z) / 360 - Math.log(r / NovaHallShell.R0) * LEAN / 2 / Math.PI), k = Math.round(u); return new double[]{Math.floorMod((int) Math.floor(u), n), Math.abs(u - k) * 2 * Math.PI * r / n / Math.sqrt(1 + LEAN * LEAN)}; }
     private static final double LEAN = 1.15;
     private static void vault(View v) {
+        // lamps let down along one of the curls
+        for (int[] p : new int[][]{{-8, -14, 85}, {-3, -13, 84}, {1, -7, 86}, {-8, 2, 84}, {-10, 6, 85}, {-22, 6, 84}, {-28, -1, 86}, {-7, -24, 84}, {-19, -25, 86}}) v.pendant(p[0], p[2], p[1]);
         cells((x, z) -> {
-            double r = NovaHallShell.rad(x, z), e = 20 - rad(x, z); Spec low = v.get(x, C - 1, z); if (low != null && e > 1.3 && low.def != null && !low.def.id.startsWith("ivory")) v.set(x, C - 1, z, null);
+            double r = NovaHallShell.rad(x, z), e = 20 - rad(x, z); Spec low = v.get(x, C - 1, z); if (low != null && e > 1.3 && low.def != null && !low.def.id.startsWith("ivory")) v.set(x, C - 1, z, v.get(x, C - 2, z) != null && v.get(x, C - 2, z).def.id.equals("rod") ? "rod" : null);
             if (r < 5.7) { boolean ring = r > 4.6; v.set(x, C, z, ring ? "ivory" : null); if (ring) { v.set(x, C + 1, z, "titanium"); fit(v, x, C - 1, z, "strip_command" + (Math.abs(x + 17.5) > Math.abs(z + 10.5) ? "[axis=z]" : "[axis=x]")); } else { v.set(x, C + 1, z, null); v.set(x, C + 2, z, "glass_clear"); } return; }
             double w = curl(x, z, 11)[1]; int h = Math.floorMod(x * 31 + z * 57 + x * z * 7, 29);
             v.set(x, C, z, h == 0 ? "lamp_cool" : "floor2_comms");
-            if (w < .8) { int deep = 1 + (int) Math.max(r > 10 ? 1 : 0, e < 5 ? (5 - e) * 1.1 : 0); for (int k = 1; k <= deep; k++) fit(v, x, C - k, z, "ivory"); v.set(x, C, z, "ivory"); }
+            if (w < .8) { int deep = 1 + (int) Math.max(r > 10 ? 1 : 0, e < 3 ? 2 : 0); for (int k = 1; k <= deep; k++) fit(v, x, C - k, z, "ivory"); v.set(x, C, z, "ivory"); }
         });
     }
 

@@ -43,10 +43,12 @@ final class NovaHallShell {
         for (int y = 0; y < h; y++) {
             if (arch(p, y, 0)) continue; boolean trim = arch(p, y, 1); String s; int k = Math.floorMod(x * 13 + z * 29 + y * 17 + x * y, 23);
             if (y == 0) s = out ? "ivory_panel" : "titanium"; else if (y == h - 1) s = "ivory"; else if (y == h - 2) s = out || p < 360 ? "strip_command" + along : "ivory"; else if (trim) s = "ivory_rib";
-            else if (out) s = p < 130 && p > 8 ? "ivory_tile" : q < .6 ? "ivory_rib" : (m > 21 || m < 2) && y > 1 && y < h - 3 && p > 128 ? "screen_atrium" : "ivory";
+            else if (out && p > 354 && p < 376 && y > 0 && y < 3) s = "screen_atrium"; else if (out) s = p < 130 && p > 8 ? p < 40 && Math.abs(z - Z) < 1 && y % 3 == 1 ? "screen_command" : "ivory_tile" : q < .6 ? "ivory_rib" : (m > 21 || m < 2) && y > 1 && y < h - 3 && p > 128 ? "screen_atrium" : "ivory";
             else s = y < 2 ? "panel_comms" : k == 0 ? "lamp_cool" : k == 7 ? "strip_comms" : y < h / 2 ? "floor2_comms" : "wall_comms";
             v.set(x, F + y, z, s);
         }
+        // creepers let down from the edge
+        if (out && p > 128) for (String f : Defs.DIRS) { int a = x + View.dx(f), b = z + View.dz(f), k = Math.floorMod(a * 7 + b * 11, 13); if (k > 4 || wall(a, b, -.65, .95) != null || rad(a, b) < rad(x, z)) continue; int n = 2 + Math.min(h / 2, k + 1); for (int i = 0; i < n; i++) if (!arch(p, h - 3 - i, 1)) NovaHall.fit(v, a, F + h - 3 - i, b, i == n - 1 ? "vine_low" : "vine"); }
     }
     private static void pool(View v) {
         for (int x = X - 3; x <= X + 3; x++) for (int z = Z - 3; z <= Z + 3; z++) if (pool(x, z)) { v.set(x, F - 1, z, null); v.set(x, F - 2, z, "floor2_life"); }
