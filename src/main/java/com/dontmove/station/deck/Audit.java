@@ -26,7 +26,7 @@ public final class Audit {
     public Audit run() {
         bad.addAll(d.problems);
         List<Walk.Node> starts = new ArrayList<>(); need(d.spawns.size() >= 12, "spawns " + d.spawns.size());
-        for (Deck.Mark m : d.spawns) { Walk.Node n = w.drop(fl(m.x()), m.y(), fl(m.z())); need(n != null && n.y() == m.y(), "spawn not standing " + m); starts.add(n); }
+        for (Deck.Mark m : d.spawns) { Walk.Node n = w.drop(fl(m.x()), m.y(), fl(m.z())); need(n != null && n.y() == m.y(), "spawn not standing " + m); starts.add(n); } for (Deck.Mark a : d.spawns) for (Deck.Mark b : d.spawns) need(a == b || Math.hypot(a.x() - b.x(), a.z() - b.z()) > 1.4, "spawns too close " + a + " " + b);
         if (starts.isEmpty()) starts.add(w.drop(6, Deck.F, 20)); // an unfinished deck still gets its other checks
         Set<Walk.Node> all = w.flood(starts.subList(0, 1), (x, z) -> true); for (Walk.Node n : starts) need(all.contains(n), "spawn cut off " + n);
         Set<Walk.Node> trapped = w.trapped(all, starts); trapped.stream().limit(12).forEach(n -> bad.add("no way back from " + n + " " + d.layout.room(n.x() + .5, n.z() + .5)));

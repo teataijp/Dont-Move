@@ -140,7 +140,7 @@ final class NovaHallPlaces {
     }
 
     static void spawns(View v) {
-        int[][] p = {{-7, -14}, {-5, -14}, {-3, -14}, {-6, -12}, {-4, -12}, {-2, -14}, {-7, -10}, {-3, -10}, {-5, -11}, {-6, -5}, {-7, -7}, {0, -9}, {1, -14}, {0, -15}, {-7, 1}, {-8, -3}};
+        int[][] p = {{-7, -14}, {-5, -14}, {-3, -14}, {-6, -12}, {-4, -12}, {-1, -12}, {-7, -10}, {-3, -10}, {-5, -11}, {-6, -5}, {-7, -7}, {0, -9}, {1, -14}, {0, -15}, {-7, 1}, {-8, -3}};
         for (int i = 0; i < p.length; i++) { int x = p[i][0], z = p[i][1]; v.d.spawns.add(new Deck.Mark("spawn" + i, Room.ATRIUM, x + .5, F, z + .5, (float) Math.toDegrees(Math.atan2(x - NovaHallShell.X, NovaHallShell.Z - z)))); v.d.reserved.add(Deck.key(x, 0, z)); }
     }
 }

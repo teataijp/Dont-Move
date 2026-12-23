@@ -155,7 +155,7 @@ public final class ScenarioTests {
         t.run(() -> {
             int aliens = DevCommands.living(Role.ALIEN).size();
             t.check(aliens == Math.max(1, n / 6), n + " players give " + Math.max(1, n / 6) + " aliens, got " + aliens);
-            for (int i = 0; i < n; i++) for (int j = 0; j < i; j++) t.check(bots.get(i).player.distanceTo(bots.get(j).player) > 1, "separate start anchors");
+            for (int i = 0; i < n; i++) for (int j = 0; j < i; j++) t.check(bots.get(i).player.distanceTo(bots.get(j).player) > 1, "separate start anchors: " + bots.get(i).player.position() + " " + bots.get(j).player.position());
             for (Bot b : bots) {
                 t.check(Room.at(b.player.getX(), b.player.getZ()) == Room.ATRIUM && b.player.getY() < 80, "starts in the Atrium, at " + b.player.position());
                 t.check(Services.round.isLiving(b.player), "alive at tick zero");
