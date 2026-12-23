@@ -33,18 +33,21 @@ public final class Impostor {
         y0 &= ~1;
         int nx = (x1 - x0 + 1) * 16 / CELL, nz = (z1 - z0 + 1) * 16 / CELL, ny = (y1 - y0) / CELL + 1, wx = nx + 2, wy = ny + 2, wz = nz + 2;
         int[] cell = new int[wx * wy * wz]; // one cell of margin all around; 0 = empty
+        int[] red = new int[cell.length], green = new int[cell.length], blue = new int[cell.length]; short[] glow = new short[cell.length]; byte[] count = new byte[cell.length];
+        java.util.Map<BlockState, Integer> known = new java.util.IdentityHashMap<>();
         for (long k : t.chunkKeys()) {
             int cx = ChunkPos.getX(k), cz = ChunkPos.getZ(k);
             BlockState[] d = t.chunk(cx, cz);
             for (int i = 0; i < d.length; i++) {
                 BlockState s = d[i];
-                if (s == null || s.isAir()) continue;
+                if (s == null || s.isAir() || s.getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE) continue;
                 int at = ((cx - x0) * 16 + (i & 15)) / CELL + 1 + wx * (((i >> 8) - y0) / CELL + 1 + wy * (((cz - z0) * 16 + (i >> 4 & 15)) / CELL + 1));
-                int c = shade(s);
-                // Prefer lights, then keep the first colour, so small lamps still read from far away.
-                if (cell[at] == 0 || (c >>> 24) > (cell[at] >>> 24)) cell[at] = c;
+                int c = known.computeIfAbsent(s, Impostor::shade);
+                red[at] += c >> 16 & 255; green[at] += c >> 8 & 255; blue[at] += c & 255; glow[at] += (short) (c >>> 24); count[at]++;
             }
         }
+        // the mean of a cell's blocks, in coarse steps so equal neighbours still merge
+        for (int i = 0; i < cell.length; i++) if (count[i] > 0) { int n = count[i]; cell[i] = Mesh.color(step(red[i] / n) << 16 | step(green[i] / n) << 8 | step(blue[i] / n), Math.max(1, step(glow[i] / n))); }
         boolean[] open = flood(cell, wx, wy, wz);
         Mesh m = new Mesh(); List<Range> ranges = new ArrayList<>();
         for (int cz = z0; cz <= z1; cz++) for (int cx = x0; cx <= x1; cx++) {
@@ -94,13 +97,23 @@ public final class Impostor {
     }
     private static void visit(int[] cell, boolean[] open, ArrayDeque<Integer> q, int at) { if (cell[at] == 0 && !open[at]) { open[at] = true; q.add(at); } }
 
-    /** Colour in the mesh format; alpha is emission. Never 0. */
+    private static int step(int v) { return Math.min(255, (v + 8) / 16 * 16); }
+
+    /** Colour as 0xERRGGBB, E being emission. Never 0. */
     private static int shade(BlockState s) {
         int rgb = 0, light = 0;
-        try { rgb = s.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col; light = s.getLightEmission(); } catch (RuntimeException ignored) {}
+        try { light = s.getLightEmission(); rgb = texture(s); } catch (RuntimeException | LinkageError ignored) {}
+        if (rgb == 0) try { rgb = s.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col; } catch (RuntimeException ignored) {}
         if (rgb == 0) rgb = 0xB8B4B0;
-        if (light >= 8) return Mesh.color(rgb, 110);
-        if (!s.canOcclude()) return Mesh.color(0xE8C48C, 58); // windows glow with the interior behind them
-        return Mesh.color(rgb, 1);
+        if (light >= 8) return rgb | 110 << 24;
+        if (!s.canOcclude()) return s.getBlock().getDescriptionId().contains("glass") ? 0xE8C48C | 58 << 24 : rgb | 8 << 24; // windows glow with the interior behind them
+        return rgb | 1 << 24;
+    }
+    /** Mean colour of the block's particle texture, which is its main one. */
+    private static int texture(BlockState s) {
+        var t = net.minecraft.client.Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(s);
+        int w = t.contents().width(), h = t.contents().height(), n = 0; long r = 0, g = 0, b = 0;
+        for (int y = 0; y < h; y += 1 + h / 24) for (int x = 0; x < w; x += 1 + w / 24) { int c = t.getPixelRGBA(0, x, y); if ((c >>> 24) < 128) continue; r += c & 255; g += c >> 8 & 255; b += c >> 16 & 255; n++; }
+        return n == 0 ? 0 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 }

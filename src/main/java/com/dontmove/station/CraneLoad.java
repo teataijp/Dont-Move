@@ -29,7 +29,7 @@ public final class CraneLoad extends Entity {
     @Override public void tick() {
         xo = getX(); yo = getY(); zo = getZ(); xOld = xo; yOld = yo; zOld = zo; Vec3 before = position(); AABB roof = getBoundingBox();
         place(MachineClock.now(level()));
-        Vec3 d = position().subtract(before); if (d.lengthSqr() < 1e-8 || d.lengthSqr() > 1) return;
+        Vec3 d = position().subtract(before); if (d.lengthSqr() < 1e-8 || d.lengthSqr() > 36) return; // a late client catches up in one go, a restarted clock does not count as a ride
         AABB top = new AABB(roof.minX, roof.maxY - .1, roof.minZ, roof.maxX, roof.maxY + .35, roof.maxZ);
         for (Entity e : level().getEntities(this, top, e -> !e.isSpectator() && !e.isPassenger())) {
             if (e.getY() < roof.maxY - .05 || e instanceof CraneLoad || !carries(e)) continue;

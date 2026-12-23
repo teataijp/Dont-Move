@@ -48,6 +48,10 @@ final class TourPrime {
             }
             b.op("fov", 70);
         });
+        o.step("still-aboard", () -> {
+            double off = t.get(() -> { long c = com.dontmove.station.MachineClock.now(t.level()); return Math.hypot(a.player.getX() - Tram.x(0, c), a.player.getZ() - Tram.z(0, c)); });
+            t.log("after the long ride " + off + " at " + a.player.position()); t.check(off < 2.2 && t.get(() -> a.player.getY()) > 69.9, "fell off during the long ride: " + off);
+        });
         o.step("map", () -> {
             o.place(a.player, new Vec3(-20, 64, 18), new Vec3(0, 66, 18)); a.op("settle", 15000);
             a.op("key", "key.keyboard.tab", "down"); t.ticks(14); o.shot(a, "prime-map"); a.op("key", "key.keyboard.tab", "up"); t.ticks(4);
