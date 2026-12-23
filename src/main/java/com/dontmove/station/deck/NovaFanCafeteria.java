@@ -41,10 +41,10 @@ final class NovaFanCafeteria {
         v.put(-44, -39, at("fridge", "south")); v.put(-44, F + 1, -39, at("fridge", "south")); v.shelf(-43, F, -40, "south", false); v.shelf(-43, F + 1, -40, "south", false); top(v, -42, -41, at("drawers", "south"), true);
         // the pass: piers, a lit head beam, two doors
         for (int z : new int[]{-39, -36, -33}) for (int y = 0; y < 4; y++) v.put(-40, F + y, z, y == 0 ? "titanium" : z == -36 && y == 1 ? "panel_cafeteria" : y == 3 ? "wood_dark" : "strip_cafeteria");
-        for (int z = -41; z <= -33; z++) v.put(-40, F + 4, z, z % 3 == 0 ? "wood_dark" : z == -38 || z == -37 ? "lamp_warm" : "wood"); for (int z = -41; z <= -33; z++) v.put(-40, F + 5, z, z % 3 == 0 ? "wood_dark" : "planter_wood"); for (int z = -41; z <= -33; z++) if (z % 3 != 0) v.put(-40, F + 6, z, (z & 1) == 0 ? "leaves_green" : "fern");
+        for (int z = -41; z <= -33; z++) v.put(-40, F + 4, z, z % 3 == 0 ? "wood_dark" : z == -38 || z == -37 ? "lamp_warm" : "wood"); for (int z = -41; z <= -33; z++) v.put(-40, F + 5, z, z % 3 == 0 ? "wood_dark" : "planter_wood"); for (int z = -41; z <= -33; z++) if (z % 3 != 0 && z != -38) v.put(-40, F + 6, z, (z & 1) == 0 ? "leaves_green" : "fern");
         for (int z : new int[]{-39}) for (int y = 6; y < 13; y++) soft(v, -40, F + y, z, "rod");
         top(v, -41, -39, at("drawers", "west"), false); top(v, -41, -36, at("counter_cafeteria", "west"), false); top(v, -41, -33, at("counter_cafeteria", "north"), true);
-        v.machine(-43, F + 9, -38, "neon", "south");
+        v.machine(-40, F + 9, -38, "neon", "south");
         for (int x = -46; x <= -44; x++) { soft(v, x, F + 5, -37, "wood_dark"); if (x != -45) soft(v, x, F + 4, -37, "lantern"); } for (int y = 6; y < 13; y++) soft(v, -45, F + y, -37, "rod");
         // herbs on the other side of the tiled wall, seen from the Hydroponics door
         bed(v, -43, -31, "leaves_amber", "planter_wood"); bed(v, -42, -31, "fern", "planter_wood");
@@ -91,7 +91,7 @@ final class NovaFanCafeteria {
         skin(v, (a, h, x, z) -> {
             int m = Math.floorMod(a, 5); boolean galley = x < -40;
             if (h < 3) return galley ? "ivory_tile" : "wood"; if (h == 7) return "wood_dark"; if (h == 12) return "wood_dark"; if (galley && h < 7) return "ivory_tile"; if (h < 7) return m == 0 ? "wood_dark" : x > -24 && z < -30 && z > -36 && h < 6 ? "screen_cafeteria" : null;
-            if (m == 0) return "wood"; int id = Math.floorMod(Math.floorDiv(a, 5) * 7 + (h > 9 ? 3 : 0), 5); if (h == 8 || h == 11) return m == 4 ? "wood" : null; return m == 1 || m == 4 ? id % 2 == 0 ? "panel_cafeteria" : "wood_dark" : id == 0 ? "bookcase" + "[facing=" + face(x, z) + "]" : id == 3 ? "leaves_amber" : "lamp_warm";
+            if (m == 0) return "wood"; int id = Math.floorMod(Math.floorDiv(a, 5) * 7 + (h > 9 ? 3 : 0), 5); if (h == 8 || h == 11) return m == 4 ? "wood" : h == 8 && m > 1 ? id % 2 == 0 ? "leaves_amber" : "leaves_green" : null; return m == 1 || m == 4 ? id % 2 == 0 ? "panel_cafeteria" : "wood_dark" : id == 0 ? "bookcase" + "[facing=" + face(x, z) + "]" : "lamp_warm";
         });
     }
     private static String face(int x, int z) { for (String f : Defs.DIRS) if (Frame.zone(x + View.dx(f), z + View.dz(f)) != null) return f; return "south"; }

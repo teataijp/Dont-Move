@@ -41,9 +41,10 @@ final class NovaFanLounge {
     private static void aquarium(View v) {
         for (int x = -35; x <= -33; x++) for (int z = 9; z <= 17; z++) for (int y = 0; y < 11; y++) {
             boolean end = z == 9 || z == 17, mid = x == -34; int h = Math.floorMod(z * 7, 5);
-            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "strip_lounge" : end || !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h < 3 ? "moss" : "leaves_deep" : y == 2 && h == 0 || y == 3 && z == 12 || y == 2 && z == 12 ? "leaves_violet" : "water_block");
+            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "strip_lounge" : end || !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h == 3 ? "leaves_violet" : h < 3 ? "moss" : "leaves_deep" : "water_block");
         }
-        v.machine(-36, F + 5, 13, "aquarium", "west"); v.machine(-32, F + 10, 13, "aquarium", "east");
+        // the fish stay above the plants: two shoals, one over the other
+        v.machine(-36, F + 7, 13, "aquarium", "west"); v.machine(-32, F + 10, 13, "aquarium", "east");
         for (int z : new int[]{10, 13, 16}) for (int y = 11; y < 13; y++) soft(v, -34, F + y, z, "pipe_alu");
         v.put(-36, F, 14, at("rack_lounge", "west"));
         // windows of the alley onto the little court of open space, deep sills to put a glass on
@@ -69,10 +70,10 @@ final class NovaFanLounge {
     }
 
     private static void library(View v) {
-        for (int x = -40; x <= -34; x++) for (int y = 0; y < 6; y++) { boolean post = x == -40 || x == -37 || x == -34; v.put(x, F + y, 24, y == 0 ? "wood_dark" : y == 5 ? "planter_titanium" : post ? y == 4 ? "wood_dark" : "strip_lounge" : y == 4 ? "wood_dark" : at("bookcase", x < -37 ? "north" : "south")); }
-        for (int x = -40; x <= -34; x++) v.put(x, F + 6, 24, (x & 1) == 0 ? "leaves_violet" : "leaves_deep");
+        for (int x = -39; x <= -34; x++) for (int y = 0; y < 6; y++) { boolean post = x == -39 || x == -34; v.put(x, F + y, 24, y == 0 ? "wood_dark" : y == 5 ? "planter_titanium" : post ? y == 4 ? "wood_dark" : "strip_lounge" : y == 4 ? "wood_dark" : at("bookcase", x < -37 ? "north" : "south")); }
+        for (int x = -39; x <= -34; x++) v.put(x, F + 6, 24, (x & 1) == 0 ? "leaves_violet" : "leaves_deep");
         for (int[] c : new int[][]{{-40, 26}, {-39, 27}, {-37, 28}}) for (int y = 0; y < 3; y++) v.put(c[0], F + y, c[1], y == 1 && c[0] == -39 ? at("monitor_lounge", "east") : at("bookcase", "east"));
-        v.shelf(-41, F, 25, "east", true); v.shelf(-41, F + 1, 25, "east", false); v.prop(-40, F + 3, 26); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
+        v.shelf(-36, F, 25, "south", true); v.shelf(-36, F + 1, 25, "south", false); v.prop(-40, F + 3, 26); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
         v.sofa(-32, 24, -32, 25, "west"); hang(v, -37, F + 5, 26, "chandelier"); v.pot(-32, 26, "leaves_magenta");
     }
 
