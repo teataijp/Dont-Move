@@ -124,7 +124,7 @@ final class PrimeWaysBridges {
                 ".........W....",
                 ".........W....",
                 "#pbbf##Srdb##.");
-        for (int[] o : new int[][]{{5, 3}, {7, 3}, {6, 2}, {6, 4}}) { s.put(o[0], F + 4, o[1], "alu_slab"); s.put(o[0], F, o[1], "titanium_slab"); }
+        for (int[] o : new int[][]{{5, 3}, {7, 3}, {6, 2}, {6, 4}}) { s.put(o[0], F + 4, o[1], "alu_slab"); }
         s.bones("titanium_tile", "panel_comms", "comms");
         s.floor((a, b) -> b == 0 || b == 6 ? "floor2_comms" : s.pier(a) ? "titanium_tile" : b == 1 || b == 5 ? "inlay_comms" : "floor_comms"); for (int a = 2; a < 12; a++) if (!s.pier(a)) for (int b = 2; b < 5; b++) if (a != 6) s.glass(a, b);
     }
@@ -221,7 +221,7 @@ final class PrimeWaysBridges {
                 ".......11111.X.....",
                 "#XSCc##.....##BlbX#");
         v.container(s.x(7, 0), F, s.z(7, 0), s.x(10, 1), s.z(10, 1), "teal", "west"); v.container(s.x(8, 0), F + 2, s.z(8, 0), s.x(10, 0), s.z(10, 0), "yellow", "west");
-        s.put(8, F + 1, 5, "crate"); s.put(10, F + 1, 5, "crate"); v.prop(s.x(7, 5), F + .82, s.z(7, 5));
+        s.put(8, F + 1, 5, "crate"); s.put(10, F + 1, 5, "crate"); v.prop(s.x(7, 5), F + .82, s.z(7, 5)); for (int b = 1; b < 7; b++) if (s.free(9, F + 6, b)) s.put(9, F + 6, b, b == 5 ? "greeble" : "titanium_rib[axis=" + s.across() + "]"); s.put(9, F + 5, 5, "rod"); s.put(9, F + 4, 5, "rod"); s.put(9, F + 3, 5, "crate");
         s.bones("titanium_tile", "panel_cargo", "cargo"); s.floor((a, b) -> b == 0 || b == 6 ? "titanium_tile" : b == 1 || b == 5 ? (a & 1) == 0 ? "hazard" : "floor2_cargo" : b == 3 && a % 4 == 2 ? "inlay_cargo" : "floor_cargo");
     }
     /** Standing columns of water and a stream under glass. */

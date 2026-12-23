@@ -54,7 +54,7 @@ final class PrimeWays {
             for (int a = 0; a < n + 2; a++) if (a == 0 || a > 11) w.put(s, 6, UP, a, "rail_glass"); w.put(s, 7, UP, 11, "rail_glass"); w.put(s, 8, UP, 11, "rail_glass");
             for (int a = 0; a < n; a++) if (v.free(w.x(s, 6), UP - 2, w.z(a))) w.set(s, 6, UP - 2, a, w.ribAt(a) ? "ivory" : "strip_" + k + "[axis=z]");
             // paired columns carry it, clear of the bridge doors
-            for (int a = 0; a < n; a++) if (w.ribAt(a) && (a < w.door() - 1 || a > w.door() + 5) && a < n - 2) for (int y = F; y < UP - 2; y++) w.put(s, 6, y, a, y == F ? "titanium" : y == F + 3 ? "ivory_panel" : "ivory_rib[axis=y]");
+            for (int a = 0; a < n; a++) if (w.ribAt(a) && (a < w.door() - 1 || a > w.door() + 5) && a < n - 2 && (w.fore || a != 13 && a != 14)) for (int y = F; y < UP - 2; y++) w.put(s, 6, y, a, y == F ? "titanium" : y == F + 3 ? "ivory_panel" : "ivory_rib[axis=y]");
         }
         ends(w);
         ducts(v, w.zone(), w.fore ? "leaves_amber" : "leaves_magenta", "ivory_tile", "ivory_panel", k);

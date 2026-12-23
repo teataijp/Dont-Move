@@ -148,8 +148,8 @@ final class PrimeWaysStreets {
     private static void engine(Street t, int a, int b) {
         plinth(t, a - 2, b - 1, a + 2, b + 1);
         for (int i = -2; i <= 2; i++) for (int j = -1; j <= 1; j++) for (int y = 1; y < 4; y++) {
-            boolean edge = Math.abs(j) == 1 || y != 2; if (i == -2 && !edge) { t.put(a + i, F + y, b + j, "strip_engineering[axis=x]"); continue; } if (i > 0 && edge && (Math.abs(j) == 1 && y != 2)) continue; if (i == 2 && edge) continue;
-            t.put(a + i, F + y, b + j, i == -2 ? "titanium_rib[axis=x]" : i == -1 ? "panel_engineering" : i == 2 ? "greeble" : "alu_panel");
+            boolean edge = Math.abs(j) == 1 || y != 2; if (i == -2 && j != 0 && y == 3) continue; if (i == -2 && !edge) { t.put(a + i, F + y, b + j, "strip_engineering[axis=x]"); continue; } if (i > 0 && edge && (Math.abs(j) == 1 && y != 2)) continue; if (i == 2 && edge) continue;
+            t.put(a + i, F + y, b + j, i == -2 ? j == 0 ? "alu_panel" : "panel_engineering" : i == -1 ? "panel_engineering" : i == 2 ? "greeble" : "alu_panel");
         }
     }
     /** A landing capsule under a small canopy of light. */
