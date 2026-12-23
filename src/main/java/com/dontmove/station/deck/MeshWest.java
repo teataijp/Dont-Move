@@ -16,8 +16,8 @@ final class MeshWest {
         double a = t * .022; int n = 12;
         for (int s = -1; s <= 1; s += 2) { p.at(0, 0, s * .72).roll(a).pitch(Math.PI / 2); p.ring(2.2, .22, .12, n, -1, "wood_dark", LIT, 0); p.ring(1.2, .14, .1, n, -1, "alu", LIT, 0); }
         for (int i = 0; i < n; i++) {
-            double b = i * TAU / n; p.at(0, 0, 0).roll(a + b); p.box(-.05, .3, -.76, .05, 2.2, -.66, -1, "wood", LIT); p.box(-.05, .3, .66, .05, 2.2, .76, -1, "wood", LIT);
-            p.box(-.04, 1.75, -.66, .04, 2.42, .66, -1, "wood", LIT); p.box(-.45, 1.72, -.66, .04, 1.8, .66, -1, "wood_dark", LIT);
+            double b = i * TAU / n; p.at(0, 0, 0).roll(a + b); p.box(-.05, .3, -.8, .05, 2.2, -.64, -1, "wood", LIT); p.box(-.05, .3, .64, .05, 2.2, .8, -1, "wood", LIT);
+            p.box(-.04, 1.75, -.66, .04, 2.42, .66, -1, "wood", LIT); p.box(-.45, 1.72, -.63, .02, 1.8, .63, -1, "wood_dark", LIT);
             double up = Math.floorMod((long) Math.floor((a + b) / TAU * 1000), 1000L) / 1000.0; if (up > .02 && up < .36) p.box(-.4, 1.8, -.6, -.04, 2.1, .6, Meshes.alpha(0x6FE8FF, .55), null, HOLO);
         }
         p.at(0, 0, 0).roll(a); p.box(-.34, -.34, -.9, .34, .34, .9, -1, "titanium_panel", LIT); p.box(-.13, -.13, -3.6, .13, .13, 2.9, -1, "alu", LIT); p.box(-.4, -.05, .9, .4, .05, .98, 0xFF35E878, null, GLOW); p.box(-.05, -.4, .9, .05, .4, .98, 0xFF35E878, null, GLOW);
@@ -45,10 +45,10 @@ final class MeshWest {
         p.at(0, 0, 0); p.box(-.5, -.5, -.5, .5, -.2, .5, -1, "hazard", LIT); p.yaw(Math.PI + turn);
         p.box(-.42, -.2, -.42, .42, .3, .42, -1, "titanium_panel", LIT); for (int s = -1; s <= 1; s += 2) p.box(s * .36 - .1, .3, -.25, s * .36 + .1, 1.02, .25, -1, "container_yellow_t", LIT); p.box(-.43, .02, -.43, .43, .08, .43, 0xFFFFD21C, null, GLOW);
         double ez = Math.cos(e) * a, ey = sy + Math.sin(e) * a, g = e + f - Math.PI;
-        p.at(0, sy, 0).yaw(Math.PI + turn).pitch(-e); p.box(-.2, -.2, -.3, .2, .2, a + .2, -1, "container_yellow_t", LIT); p.box(-.24, -.05, .3, .24, .05, a - .4, -1, "titanium", LIT); p.box(-.46, -.16, -.16, .46, .16, .16, -1, "titanium", LIT);
+        p.at(0, sy, 0).yaw(Math.PI + turn).pitch(-e); p.box(-.2, -.2, -.3, .2, .2, a + .2, -1, "container_yellow_t", LIT); p.box(-.24, -.05, .3, .24, .05, a - .4, -1, "titanium", LIT); p.box(-.49, -.16, -.16, .49, .16, .16, -1, "titanium", LIT);
         arm(p, turn, ey, ez).pitch(-g); p.box(-.15, -.15, 0, .15, .15, b, -1, "ivory_panel", LIT); p.box(-.3, -.2, -.2, .3, .2, .2, -1, "titanium_panel", LIT); p.box(-.31, -.06, -.06, .31, .06, .06, 0xFFFFD21C, null, GLOW);
         double wz = ez + Math.cos(g) * b, wy = ey + Math.sin(g) * b;
-        arm(p, turn, wy, wz); p.box(-.16, -.4, -.16, .16, .16, .16, -1, "titanium", LIT); p.box(-.42, -.52, -.12, .42, -.4, .12, -1, "alu", LIT); double c = held ? .38 : .5; for (int s = -1; s <= 1; s += 2) p.box(s * c - .04, -.95, -.2, s * c + .04, -.45, .2, -1, "hazard", LIT);
+        arm(p, turn, wy, wz); p.box(-.16, -.4, -.16, .16, .16, .16, -1, "titanium", LIT); p.box(-.44, -.52, -.12, .44, -.4, .12, -1, "alu", LIT); double c = held ? .38 : .5; for (int s = -1; s <= 1; s += 2) p.box(s * c - .04, -.95, -.2, s * c + .04, -.45, .2, -1, "hazard", LIT);
         p.cube(0, -.44, .14, .06, held ? 0xFF52F08A : 0xFFFF8A1E, null, GLOW);
         if (held) { arm(p, turn, wy - 1.17, wz); parcel(p, n); }
     }
@@ -61,7 +61,7 @@ final class MeshWest {
         p.at(x, .5, 0); p.box(-.7, -.5, -.75, .7, .1, .75, -1, "greeble", LIT); p.box(-.72, -.3, -.77, .72, -.2, .77, 0xFFAEFF32, null, GLOW); for (int s = -1; s <= 1; s += 2) for (int r = -1; r <= 1; r += 2) p.box(s * .5 - .16, .02, r * .6 - .1, s * .5 + .16, .34, r * .6 + .1, -1, "titanium", LIT);
         for (int s = -1; s <= 1; s += 2) { double y = down + .5; p.at(x + s * .28, 0, 0).roll(sway); p.box(-.025, y, -.025, .025, 0, .025, 0xFF9098A8, "alu", LIT); }
         double hx = x + sway * -down * .9; p.at(hx, down, 0); p.box(-.5, .1, -.5, .5, .6, .5, -1, "hazard", LIT); p.box(-.3, -.25, -.3, .3, .1, .3, -1, "titanium_panel", LIT); p.cube(0, .36, .52, .07, held ? 0xFFFF4B32 : 0xFFAEFF32, null, GLOW);
-        for (int i = 0; i < 4; i++) { p.at(hx, down, 0).yaw(i * Math.PI / 2 + Math.PI / 4).pitch(-.25 - open * .55); p.box(-.13, -1, .22, .13, 0, .36, -1, "alu", LIT); p.pitch(0); p.box(-.13, -1.12, -.12, .13, -.98, .36, -1, "titanium", LIT); }
+        for (int i = 0; i < 4; i++) { p.at(hx, down, 0).yaw(i * Math.PI / 2 + Math.PI / 4).pitch(-.25 - open * .55); p.box(-.13, -1, .22, .13, 0, .36, -1, "alu", LIT); p.pitch(0); p.box(-.15, -1.12, -.12, .15, -.98, .38, -1, "titanium", LIT); }
         if (held) scrap(p.at(hx, down - .72, 0), n);
         else if (k >= .56) { double e = (k - .56) * T, fall = Math.max(-9.3, down - .72 - .02 * e * e), ride = Math.max(0, e - 13) * .055; if (ride < 5.6) scrap(p.at(belt, fall, ride), n); }
         double e = (k + .44) * T - 13; if (e * .055 < 5.6) scrap(p.at(belt, -9.3, e * .055), n - 1);

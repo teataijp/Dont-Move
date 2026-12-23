@@ -29,7 +29,7 @@ final class MeshPrimeWest {
             }
         }
         // seed head and stamens
-        p.at(0, .9, 0).yaw(t * .004); p.ring(.75, .5, 1.1, 12, 0xFFFFD98A, "ivory", LIT, 0); p.ring(.5, .5, 1.2, 8, 0xFFFFE9A8, null, GLOW, 0);
+        p.at(0, .9, 0).yaw(t * .004); p.ring(.75, .5, 1.1, 12, 0xFFFFD98A, "ivory", LIT, 0); p.ring(.5, .5, 1.2, 10, 0xFFFFE9A8, null, GLOW, 0);
         for (int i = 0; i < 16; i++) { double a = i * TAU / 16 + t * .004, h = 1.5 + .25 * Math.sin(t * .03 + i * 2.3) + (i & 1) * .5; p.at(0, 1.2, 0).yaw(a).pitch(-1.05 + .2 * (1 - open)); p.box(-.025, -.025, .5, .025, .025, .5 + h, 0xFFFFE27A, null, GLOW); p.cube(0, 0, .55 + h, .1, 0xFFFFF4C0, null, GLOW); }
         // a double helix of pollen climbs out of the flower while it is open
         for (int i = 0; i < 72; i++) { double k = (t * .0022 + i / 72.0) % 1, a = k * 11 + (i & 1) * Math.PI + t * .006, r = .5 + 2.6 * Math.sin(k * Math.PI) * (.35 + .65 * open); p.at(Math.cos(a) * r, 2 + k * 14, Math.sin(a) * r).yaw(a); double q = .07 + .07 * (1 - k); int hue = Meshes.alpha(i % 3 == 0 ? 0xFFB0E8 : 0xFFF0A0, (.35 + .65 * open) * Math.min(1, 5 * (1 - k))); p.quad(-q, q, 0, 2 * q, 0, 0, 0, -2 * q, 0, hue, null, HOLO); p.quad(0, q, -q, 0, 0, 2 * q, 0, -2 * q, 0, hue, null, HOLO); }
@@ -44,7 +44,7 @@ final class MeshPrimeWest {
         for (int s = -1; s <= 1; s += 2) { p.at(-.5, 0, s * 1.22).roll(a).pitch(Math.PI / 2); p.ring(6.28, 1.1, .2, 28, -1, "titanium_panel", LIT, 0); p.ring(6.8, .16, .34, 28, -1, "hazard", LIT, 2); p.ring(5.72, .1, .3, 28, 0xFFFFD21C, null, GLOW, 2); }
         for (int i = 0; i < n; i++) { double b = i * TAU / n; p.at(-.5, 0, 0).roll(a + b); if (i % 5 != 3) p.box(-1.02, 5.76, -1.08, 1.02, 6.74, 1.08, -1, BOX[(i * 7 + i / 3) % 4], LIT); p.roll(TAU / n / 2); p.box(-.12, 5.7, -1.2, .12, 6.86, 1.2, -1, "alu", LIT); }
         // drive rollers and running lights
-        for (int s = -1; s <= 1; s += 2) for (int r = -1; r <= 1; r += 2) { p.at(-.5 + s * 1.9, -6.95, r * 1.22).roll(-a * 14); p.box(-.3, -.3, -.24, .3, .3, .24, -1, "rubber", LIT); p.roll(Math.PI / 4); p.box(-.3, -.3, -.24, .3, .3, .24, -1, "rubber", LIT); }
+        for (int s = -1; s <= 1; s += 2) for (int r = -1; r <= 1; r += 2) { p.at(-.5 + s * 1.9, -6.95, r * 1.22).roll(-a * 14); p.box(-.3, -.3, -.24, .3, .3, .24, -1, "rubber", LIT); p.roll(Math.PI / 4); p.box(-.3, -.3, -.22, .3, .3, .22, -1, "rubber", LIT); }
         boolean run = (k - i0) * 1.7 < 1; for (int i = 0; i < 28; i++) { double b = i * TAU / 28; boolean on = run ? ((i + (long) Math.floor(t / 4)) % 7) == 0 : i % 7 == 0; p.at(-.5, 0, 1.36).roll(b); p.quad(-.12, 6.42, .02, .24, 0, 0, 0, -.24, 0, on ? run ? 0xFFFF9A2C : 0xFF52F08A : 0xFF4A4030, null, GLOW); }
     }
     /** Twin toothed drums, 8 long, eating what falls through the hopper; shreds rain into the bunker below. */
@@ -53,7 +53,7 @@ final class MeshPrimeWest {
         for (int s = -1; s <= 1; s += 2) {
             double a = -s * w + (s > 0 ? .16 : 0);
             p.at(s * 1.95, 0, 0).roll(a).pitch(Math.PI / 2); p.ring(1.25, .3, 6.6, m, -1, "alu_panel", LIT, 0); for (int e = 0; e < 2; e++) { p.at(s * 1.95, 0, -1.63 + e * 3.26).roll(a).pitch(Math.PI / 2); p.ring(1.36, .2, .16, m, 0xFFAEFF32, null, GLOW, 2); } for (int e = -1; e <= 1; e += 2) { p.at(s * 1.95, 0, e * 3.45).roll(a).pitch(Math.PI / 2); p.ring(1.45, .5, .3, m, -1, "hazard", LIT, 0); p.box(-.7, -.25, -.7, .7, .25, .7, -1, "greeble", LIT); }
-            for (int i = 0; i < m; i++) for (int j = 0; j < 4; j++) { double z = -2.8 + j * 1.6 + (i % 2) * .8; p.at(s * 1.95, 0, z).roll(a + (i + j * .37) * TAU / m); p.box(-.22, 1.3, -.24, .22, 1.7, .24, -1, "container_rust_t", LIT); if ((i + j) % 2 == 0) p.box(-.3 * s - .16, 1.6, -.17, -.3 * s + .16, 1.98, .17, -1, "ivory", LIT); }
+            for (int i = 0; i < m; i++) for (int j = 0; j < 4; j++) { double z = -2.8 + j * 1.6 + (i % 2) * .8; p.at(s * 1.95, 0, z).roll(a + (i + j * .37) * TAU / m); p.box(-.22, 1.3, -.24, .22, 1.7, .24, -1, "container_rust_t", LIT); if ((i + j) % 2 == 0) p.box(-.3 * s - .16, 1.6, -.17 + s * .012, -.3 * s + .16, 1.98, .17 + s * .012, -1, "ivory", LIT); }
             p.at(s * 1.95, 0, 3.78).roll(a); for (int i = 0; i < 3; i++) { p.roll(TAU / 3); p.box(-.08, .3, 0, .08, 1.2, .06, 0xFFAEFF32, null, GLOW); }
         }
         // scrap tumbling in, slowed and shaken by the teeth

@@ -36,7 +36,7 @@ final class Frame {
             keel(d, x, z);
         }
         // a cut cell on the very edge of the hull is glazed itself
-        for (long k : CUT) { int x = (int) (k << 4 >> 44), y = (int) (k & 0xFFF), z = (int) (k << 32 >> 44); for (String f : Defs.DIRS) { int a = x + View.dx(f), b = z + View.dz(f); if (zone(a, b) == null && d.get(a, y, b) == null && !CUT.contains(Deck.key(a, y, b))) { d.set(x, y, z, "glass_clear"); break; } } }
+        for (long k : CUT) { int x = (int) (k << 4 >> 44), y = (int) (k & 0xFFF), z = (int) (k << 32 >> 44); for (String f : Defs.DIRS) { int a = x + View.dx(f), b = z + View.dz(f); Plan.Zone o = zone(a, b); if ((o == null || map == Layout.NOVA && y > roof(o)) && d.get(a, y, b) == null && !CUT.contains(Deck.key(a, y, b))) { d.set(x, y, z, "glass_clear"); break; } } }
         for (Plan.Door o : map.doors) doorway(d, o);
     }
 

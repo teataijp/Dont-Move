@@ -49,10 +49,10 @@ final class PrimeBowLounge {
         for (int z = -56; z <= -41; z++) for (int x = -53; x <= -51; x++) for (int y = 0; y < 8; y++) {
             boolean tunnel = z >= -52 && z <= -50, end = z == -56 || z == -41, jamb = z == -53 || z == -49, mid = x == -52; if (tunnel && y < 3) continue; String s;
             if (y == 7) s = mid ? "titanium_panel" : "strip_lounge[axis=z]"; else if (tunnel && y == 3) s = "glass_clear"; else if (y == 0) s = "titanium_panel"; else if (end) s = mid ? "panel_lounge" : "titanium_rib"; else if (jamb && y < 4) s = "glass_clear"; else if (!mid) s = "glass_clear";
-            else s = y == 1 ? (PrimeBow.hash(z, 5) % 3 == 0 ? "leaves_magenta" : PrimeBow.hash(z, 5) % 3 == 1 ? "moss" : "leaves_deep") : y == 2 && z % 4 == 0 ? "leaves_violet" : "water_block";
+            else s = y == 1 ? (z % 4 == 0 ? "leaves_violet" : PrimeBow.hash(z, 5) % 3 == 0 ? "leaves_magenta" : PrimeBow.hash(z, 5) % 3 == 1 ? "moss" : "leaves_deep") : "water_block"; // the fish keep above the weed
             v.put(x, F + y, z, s);
         }
-        v.machine(-50, F + 5, -45, "aquarium", "east"); v.machine(-50, F + 8, -46, "aquarium", "east"); v.machine(-50, F + 7, -53, "aquarium", "east");
+        v.machine(-50, F + 6, -45, "aquarium", "east"); v.machine(-50, F + 7, -46, "aquarium", "east"); v.machine(-50, F + 7, -53, "aquarium", "east");
         for (int z = -46; z <= -41; z++) { v.put(-52, F + 8, z, "planter_titanium"); v.put(-52, F + 9, z, z % 3 == 0 ? "leaves_magenta" : "leaves_violet"); } for (int z = -55; z <= -54; z++) { v.put(-52, F + 8, z, "planter_titanium"); v.put(-52, F + 9, z, "leaves_violet"); }
         v.task("15/filter", -55, -46, "west"); v.task("15/feeder", -50, -46, "east"); v.task("15/temperature", -50, -55, "east");
         v.put(-54, -42, "drawers[facing=west]"); v.weapon(-54, F + 1, -42); v.put(-54, -41, "planter_titanium"); v.put(-54, F + 1, -41, "leaves_magenta"); v.put(-54, -43, "greeble"); v.put(-54, F + 1, -43, "greeble"); v.put(-54, F + 2, -43, "titanium_slab");

@@ -69,12 +69,12 @@ public final class Meshes {
             quad(x1, y1, z1, 0, 0, -l, 0, -h, 0, c, tex, mode); quad(x0, y1, z0, w, 0, 0, 0, 0, l, c, tex, mode); quad(x0, y0, z1, w, 0, 0, 0, 0, -l, c, tex, mode);
         }
         void cube(double x, double y, double z, double s, int c, String tex, int mode) { box(x - s, y - s, z - s, x + s, y + s, z + s, c, tex, mode); }
-        /** Flat ring in the local xz plane made of n straight boxes. */
+        /** Flat ring in the local xz plane made of n straight boxes. Neighbours overlap at the joints, so every second textured one is a touch thinner: their flat sides never share a plane. */
         void ring(double r, double w, double h, int n, int c, String tex, int mode, int skip) {
-            double sm00 = m00, sm01 = m01, sm02 = m02, sm10 = m10, sm11 = m11, sm12 = m12, sm20 = m20, sm21 = m21, sm22 = m22, l = r * Math.tan(Math.PI / n) + w * .05;
+            double sm00 = m00, sm01 = m01, sm02 = m02, sm10 = m10, sm11 = m11, sm12 = m12, sm20 = m20, sm21 = m21, sm22 = m22, l = r * Math.tan(Math.PI / n) * (1 + (tex == null && mode == GLOW ? Math.min(.15, .06 / (r * Math.tan(Math.PI / n))) : 0)) + w * .05, thin = tex != null && mode != HOLO ? Math.min(.02, h * .15) : 0;
             for (int i = 0; i < n; i++) {
                 if (skip > 0 && i % skip == 0) continue;
-                yaw(i * 2 * Math.PI / n); box(-l, -h / 2, r - w / 2, l, h / 2, r + w / 2, c, tex, mode);
+                yaw(i * 2 * Math.PI / n); double y = h / 2 - (i & 1) * thin; box(-l, -y, r - w / 2, l, y, r + w / 2, c, tex, mode);
                 m00 = sm00; m01 = sm01; m02 = sm02; m10 = sm10; m11 = sm11; m12 = sm12; m20 = sm20; m21 = sm21; m22 = sm22;
             }
         }
@@ -134,7 +134,7 @@ public final class Meshes {
     }
     private static void orrery(Pen p, double t) {
         int gold = 0xFFFFC040; p.at(0, 0, 0).yaw(t * .02); p.cube(0, 0, 0, .55, 0xFFFFE08A, null, GLOW); p.yaw(.785).pitch(.785); p.cube(0, 0, 0, .55, 0xFFFFD36B, null, GLOW);
-        p.at(0, -1.6, 0); p.box(-.08, -1.6, -.08, .08, 1.2, .08, 0xFFD9A94A, "alu", LIT); p.box(-.5, -1.6, -.5, .5, -1.45, .5, 0xFFD9A94A, "alu", LIT);
+        p.at(0, -1.6, 0); p.box(-.08, -1.5, -.08, .08, 1.2, .08, 0xFFD9A94A, "alu", LIT); p.box(-.47, -1.6, -.47, .47, -1.45, .47, 0xFFD9A94A, "alu", LIT);
         double[][] o = {{1.25, .10, .05, .18}, {1.9, -.16, .032, .26}, {2.6, .2, .021, .34}, {3.3, -.09, .013, .22}}; int[] c = {0xFFE8A04A, 0xFF5AB4FF, 0xFFE0C9A0, 0xFFB05CFF};
         for (int i = 0; i < 4; i++) {
             p.at(0, 0, 0).roll(o[i][1]).pitch(o[i][1] * .7); p.ring(o[i][0], .05, .05, 40, gold, null, GLOW, 0); p.yaw(t * o[i][2] + i * 2); p.cube(o[i][0], 0, 0, o[i][3], c[i], "ivory", LIT);
@@ -171,7 +171,7 @@ public final class Meshes {
         for (int i = 0; i < 4; i++) { p.at(((i & 1) * 2 - 1) * 2, .1 + .5 * Math.sin(t * .03 + i * 1.7), ((i >> 1) * 2 - 1) * 2).yaw(t * .02 + i).pitch(.6); p.cube(0, 0, 0, .28, 0xFFF3E2FF, null, GLOW); }
     }
     private static void scanner(Pen p, double t) {
-        double z = -.9 + 1.1 * Math.sin(t * .03); p.at(0, 0, z).pitch(1.5708); p.ring(1.25, .22, .45, 20, -1, "ivory", LIT, 0); p.ring(1.12, .06, .12, 20, 0xFF63FFD1, null, GLOW, 0);
+        double z = -.9 + 1.1 * Math.sin(t * .03); p.at(0, 0, z).pitch(1.5708); p.ring(1.25, .22, .45, 20, -1, "ivory", LIT, 0); p.ring(1.12, .06, .12, 22, 0xFF63FFD1, null, GLOW, 0);
         p.at(0, 0, z); p.box(-1.5, -1.45, -.3, -1.15, -.2, .3, -1, "titanium_panel", LIT); p.box(1.15, -1.45, -.3, 1.5, -.2, .3, -1, "titanium_panel", LIT);
         p.quad(-1.05, 0, 0, 2.1, 0, 0, 0, -.85, 0, alpha(0x63FFD1, .28), null, HOLO);
         // holographic body chart above the bed
@@ -207,21 +207,22 @@ public final class Meshes {
     private static void aquarium(Pen p, double t) {
         int[] c = {0xFFFF8A3C, 0xFF5AE6FF, 0xFFFFE06A, 0xFFFF5CC0, 0xFF8AFF9A};
         for (int i = 0; i < 12; i++) {
-            double w = t * (.012 + i % 4 * .003) + i * 1.9, x = 3.1 * Math.sin(w), y = -3 + 1.3 * Math.sin(w * .7 + i) + (i % 3 - 1) * .3, z = -2 + .25 * Math.sin(w * 1.7), s = .14 + i % 3 * .05;
-            p.at(x, y, z).yaw(Math.cos(w) > 0 ? 0 : Math.PI); p.box(-s * 1.6, -s * .7, -s * .4, s * 1.6, s * .7, s * .4, c[i % 5], "white", GLOW); p.box(-s * 2.5, -s * .8, -.02, -s * 1.6, s * .8, .02, c[(i + 2) % 5], "white", GLOW); p.box(-s * .4, s * .7, -.02, s * .6, s * 1.2, .02, c[(i + 2) % 5], "white", GLOW); p.box(s, s * .1, -s * .42, s * 1.3, s * .4, s * .42, 0xFF10142A, null, GLOW);
+            double w = t * (.012 + i % 4 * .003) + i * 1.9, x = 3.1 * Math.sin(w), y = -2.75 + 1.15 * Math.sin(w * .7 + i) + (i % 3 - 1) * .3, z = -2 + .25 * Math.sin(w * 1.7), s = .14 + i % 3 * .05;
+            p.at(x, y, z).yaw((Math.cos(w) > 0 ? 0 : Math.PI) + (i - 5.5) * .035).pitch((i * 5 % 12 - 5.5) * .035); p.box(-s * 1.6, -s * .7, -s * .4, s * 1.6, s * .7, s * .4, c[i % 5], "white", GLOW); p.box(-s * 2.5, -s * .8, -.02, -s * 1.6, s * .8, .02, c[(i + 2) % 5], "white", GLOW); p.box(-s * .4, s * .7, -.02, s * .6, s * 1.2, .02, c[(i + 2) % 5], "white", GLOW); p.box(s, s * .1, -s * .4 - .02, s * 1.3, s * .4, s * .4 + .02, 0xFF10142A, null, GLOW);
         }
         for (int i = 0; i < 18; i++) { double k = (t * .008 * (1 + i % 3 * .3) + i * .29) % 1; p.at(-3.2 + i * .38, -5 + k * 4.4, -2 + .4 * Math.sin(i * 2.2)); p.cube(.05 * Math.sin(t * .1 + i), 0, 0, .05, alpha(0xCFF4FF, .7), null, HOLO); }
     }
     private static void disco(Pen p, double t) {
         p.at(0, 0, 0); p.box(-.04, .4, -.04, .04, 3, .04, -1, "alu", LIT); p.yaw(t * .02);
-        for (int i = 0; i < 6; i++) for (int j = 0; j < 12; j++) { double b = (i + .5) * Math.PI / 6, a = j * Math.PI / 6, r = .55; p.cube(Math.sin(b) * Math.cos(a) * r, Math.cos(b) * r, Math.sin(b) * Math.sin(a) * r, .1, (i + j + (int) (t / 8)) % 4 == 0 ? 0xFFFFFFFF : 0xFF9A8CFF, null, GLOW); }
+        // four tiles at each pole, twelve on the other rows, every second one lower: neighbours overlap but never in one plane
+        for (int i = 0; i < 6; i++) for (int j = 0; j < 12; j++) { boolean pole = i == 0 || i == 5; if (pole && j % 3 != 0) continue; double b = (i + .5) * Math.PI / 6, a = j * Math.PI / 6 + (pole ? Math.PI / 4 : 0), r = .55, q = pole ? .16 : Math.sin(b) * r, x = Math.cos(a) * q, y = Math.cos(b) * r, z = Math.sin(a) * q, h = pole || j % 2 == 0 ? .1 : .08; p.box(x - .1, y - h, z - .1, x + .1, y + h, z + .1, (i + j + (int) (t / 8)) % 4 == 0 ? 0xFFFFFFFF : 0xFF9A8CFF, null, GLOW); }
         int[] c = {0x7A66FF, 0xFF4FC8, 0x35E6FF, 0xAE5CFF}; for (int i = 0; i < 8; i++) { p.at(0, 0, 0).yaw(i * Math.PI / 4 + t * .012); p.quad(-.05, -.4, .3, .1, 0, 0, i % 2 == 0 ? .3 : -.3, -5.5, 2.2 + i % 3 * .6, alpha(c[i % 4], .22), null, HOLO); }
     }
 
     /** Crane trolley, cables and the ridden container, relative to the centre of the load's underside. */
     public static void crane(double t, boolean alongX, Sink out) {
         Pen p = new Pen(out, alongX ? 0 : 1); p.at(0, 0, 0); p.box(-1.5, 0, -1, 1.5, 2, 1, -1, "container_yellow_t", LIT);
-        for (int s = -1; s <= 1; s += 2) { p.box(-1.52, s > 0 ? 1.9 : 0, -1.02, 1.52, s > 0 ? 2.0 : .1, 1.02, -1, "hazard", LIT); for (int r = -1; r <= 1; r += 2) p.box(s * 1.3 - .03, 2, r * .8 - .03, s * 1.3 + .03, 8.1, r * .8 + .03, 0xFF9098A8, "alu", LIT); }
+        for (int s = -1; s <= 1; s += 2) { p.box(-1.52, s > 0 ? 1.88 : .02, -1.02, 1.52, s > 0 ? 1.98 : .12, 1.02, -1, "hazard", LIT); for (int r = -1; r <= 1; r += 2) p.box(s * 1.3 - .03, 2, r * .8 - .03, s * 1.3 + .03, 8.1, r * .8 + .03, 0xFF9098A8, "alu", LIT); }
         p.box(-1.5, 8.1, -1.9, 1.5, 8.7, 1.9, -1, "greeble", LIT); p.box(-1.52, 8.3, -1.92, 1.52, 8.4, 1.92, 0xFFFFD21C, null, GLOW);
         int lamp = Crane.moving((long) t) && ((long) t / 8 & 1) == 0 ? 0xFFFF8A1E : 0xFF5A3010; for (int s = -1; s <= 1; s += 2) p.box(s * 1.35 - .12, -.12, -.12, s * 1.35 + .12, 0, .12, lamp, null, GLOW);
     }
@@ -229,11 +230,11 @@ public final class Meshes {
     /** An open carriage of the promenade line, 2.9 square; its deck is level with the galleries. */
     public static void tram(double t, boolean moving, boolean closed, Sink out) {
         Pen p = new Pen(out, 0); if (closed) { p.at(0, 0, 0); for (int s = -1; s <= 1; s += 2) { p.box(-1.27, 2.02, s * 1.34 - .03, 1.27, 2.7, s * 1.34 + .03, -1, "panel_atrium", LIT); p.box(s * 1.34 - .03, 2.02, -1.27, s * 1.34 + .03, 2.7, 1.27, -1, "panel_atrium", LIT); } p.box(-1.25, 3.76, -1.25, 1.25, 3.86, 1.25, -1, "ivory", LIT); p.box(-.5, 2.05, -.5, .5, 2.5, .5, -1, "cushion_medical", LIT); } p.at(0, 0, 0); double h = Tram.HALF; int brass = 0xFFE6B765, dark = 0xFF6A7080;
-        p.box(-h, 1.55, -h, h, 2, h, -1, "ivory", LIT); p.box(-h + .15, 2.001, -h + .15, h - .15, 2.012, h - .15, -1, "rug_atrium", LIT); p.box(-h - .02, 1.4, -h - .02, h + .02, 1.55, h + .02, brass, "alu", LIT); p.box(-1.2, .55, -1.2, 1.2, 1.4, 1.2, dark, "titanium_panel", LIT); p.box(-1.22, .9, -1.22, 1.22, 1.0, 1.22, moving ? 0xFF5FE8F0 : 0xFFFFC46A, null, GLOW);
-        p.box(-.8, 0, -.8, .8, .55, .8, dark, "greeble", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .72 - .1, -.75, -.7, s * .72 + .1, .3, .7, dark, "alu", LIT); p.box(-.7, -.75, s * .72 - .1, .7, .3, s * .72 + .1, dark, "alu", LIT); }
+        p.box(-h, 1.55, -h, h, 2, h, -1, "ivory", LIT); p.box(-h + .15, 1.99, -h + .15, h - .15, 2.02, h - .15, -1, "rug_atrium", LIT); p.box(-h - .02, 1.4, -h - .02, h + .02, 1.55, h + .02, brass, "alu", LIT); p.box(-1.2, .55, -1.2, 1.2, 1.4, 1.2, dark, "titanium_panel", LIT); p.box(-1.22, .9, -1.22, 1.22, 1.0, 1.22, moving ? 0xFF5FE8F0 : 0xFFFFC46A, null, GLOW);
+        p.box(-.8, 0, -.8, .8, .55, .8, dark, "greeble", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .72 - .1, -.75, -.7, s * .72 + .1, .3, .7, dark, "alu", LIT); p.box(-.7, -.73, s * .72 - .1, .7, .28, s * .72 + .1, dark, "alu", LIT); }
         // corner posts and a slim canopy ring; all four sides stay open for boarding
-        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2, b * 1.36 - .07, a * 1.36 + .07, 3.72, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
-        for (int s = -1; s <= 1; s += 2) { p.box(-h, 3.72, s * 1.36 - .09, h, 3.9, s * 1.36 + .09, brass, "alu", LIT); p.box(s * 1.36 - .09, 3.72, -h, s * 1.36 + .09, 3.9, h, brass, "alu", LIT); p.box(-1.1, 3.67, s * 1.36 - .04, 1.1, 3.72, s * 1.36 + .04, 0xFFFFF0D0, null, GLOW); p.box(s * 1.36 - .04, 3.67, -1.1, s * 1.36 + .04, 3.72, 1.1, 0xFFFFF0D0, null, GLOW); }
+        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2.1, b * 1.36 - .07, a * 1.36 + .07, 3.72, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
+        for (int s = -1; s <= 1; s += 2) { p.box(-h + .02, 3.72, s * 1.36 - .09, h - .02, 3.9, s * 1.36 + .09, brass, "alu", LIT); p.box(s * 1.36 - .09, 3.74, -h + .02, s * 1.36 + .09, 3.88, h - .02, brass, "alu", LIT); p.box(-1.1, 3.67, s * 1.36 - .04, 1.1, 3.72, s * 1.36 + .04, 0xFFFFF0D0, null, GLOW); p.box(s * 1.36 - .04, 3.67, -1.1, s * 1.36 + .04, 3.74, 1.1, 0xFFFFF0D0, null, GLOW); }
         double pulse = .5 + .5 * Math.sin(t * .1); int lamp = 0xFF000000 | (int) (120 + 135 * pulse) << 16 | (int) (90 + 90 * pulse) << 8 | 60; p.box(-.5, 1.2, -h - .03, .5, 1.32, h + .03, moving ? lamp : 0xFF66E08A, null, GLOW);
     }
 

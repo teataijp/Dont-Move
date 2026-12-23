@@ -18,7 +18,7 @@ final class MeshWards {
     /** Ceiling-hung surgical robot over the table: a carriage on rails, a lamp and four arms at work on whoever lies there. Origin 7.5 above the floor. */
     private static void surgeon(Meshes.Pen p, double t) {
         double cz = -.6 + .45 * Math.sin(t * .011), hub = -2.1;
-        p.at(0, 0, 0); for (int s = -1; s <= 1; s += 2) { p.box(s * .8 - .12, 2.05, -2.9, s * .8 + .12, 2.5, 2.4, -1, "titanium_panel", LIT); p.box(s * .8 - .05, 2.0, -2.8, s * .8 + .05, 2.05, 2.3, MINT, null, GLOW); }
+        p.at(0, 0, 0); for (int s = -1; s <= 1; s += 2) { p.box(s * .8 - .12, 2.05, -2.9, s * .8 + .12, 2.5, 2.4, -1, "titanium_panel", LIT); p.box(s * .8 - .05, 2.0, -2.8, s * .8 + .05, 2.08, 2.3, MINT, null, GLOW); }
         p.at(0, 0, cz); p.box(-1.05, 1.65, -.5, 1.05, 2.05, .5, -1, "greeble", LIT); p.box(-.2, hub, -.2, .2, 1.65, .2, -1, "alu", LIT); p.box(-.28, .3, -.28, .28, .9, .28, -1, "titanium", LIT);
         p.at(0, hub, cz).yaw(t * .006); p.box(-.55, -.25, -.55, .55, .3, .55, -1, "ivory_panel", LIT); p.box(-.57, -.02, -.57, .57, .06, .57, MINT, null, GLOW);
         p.at(0, hub - .3, cz); p.ring(1.0, .34, .16, 12, -1, "ivory", LIT, 0); for (int i = 0; i < 12; i += 2) { p.at(0, hub - .4, cz).yaw(i * Math.PI / 6); p.box(-.13, -.02, .87, .13, .0, 1.13, 0xFFF4FFFC, null, GLOW); }
@@ -33,14 +33,14 @@ final class MeshWards {
             p.at(sx * tr, ty, cz + c * tr).yaw(f);
             switch ((int) a[3]) {
                 case 0 -> { p.box(-.05, -.5, -.05, .05, 0, .05, 0xFFFF4B62, null, GLOW); if (Math.sin(t * .09) > .1) p.box(-.015, -.95, -.015, .015, -.5, .015, 0xC0FF4B62, null, HOLO); }
-                case 1 -> { p.at(sx * tr, ty - .25, cz + c * tr).yaw(f).pitch(t * .9); p.box(-.03, -.3, -.3, .03, .3, .3, -1, "alu", LIT); p.pitch(.785); p.box(-.03, -.3, -.3, .03, .3, .3, 0xFFD8DEE8, "alu", LIT); }
+                case 1 -> { p.at(sx * tr, ty - .25, cz + c * tr).yaw(f).pitch(t * .9); p.box(-.03, -.3, -.3, .03, .3, .3, -1, "alu", LIT); p.pitch(.785); p.box(-.05, -.3, -.3, .05, .3, .3, 0xFFD8DEE8, "alu", LIT); }
                 case 2 -> { double g = .05 + .1 * Math.abs(Math.sin(t * .05)); for (int s = -1; s <= 1; s += 2) p.box(s * g - .03, -.45, -.05, s * g + .03, 0, .05, -1, "titanium_panel", LIT); }
                 default -> { p.box(-.09, -.3, -.09, .09, 0, .09, 0xD063FFD1, null, HOLO); p.box(-.015, -.7, -.015, .015, -.3, .015, -1, "alu", LIT); }
             }
         }
         // the patient, under a sheet; now and then a hand moves
         double b = .02 * Math.sin(t * .05), j = pulse(t, 700, 0, 14) * .22; int sheet = 0xFFE6F4EF;
-        p.at(0, -6.9, 0); p.box(-.26, 0, -1.38, .26, .36, -.98, 0xFFC9B7A6, "ivory", LIT); p.box(-.4, 0, -.95, .4, .34 + b, -.1, sheet, "white", LIT); p.box(-.33, 0, -.1, .33, .26, .45, sheet, "white", LIT);
+        p.at(0, -6.9, 0); p.box(-.26, 0, -1.35, .26, .36, -.98, 0xFFC9B7A6, "ivory", LIT); p.box(-.4, 0, -.95, .4, .34 + b, -.1, sheet, "white", LIT); p.box(-.33, 0, -.1, .33, .26, .45, sheet, "white", LIT);
         p.box(-.44, -.02, -.9, .44, .1, .48, sheet, "white", LIT); p.box(-.12, .33 + b, -.72, .12, .36 + b, -.36, 0xFFB01E2E, null, LIT);
         p.at(.5, -6.85, -.5).roll(-.5 + j).pitch(j); p.box(-.07, -.55, -.08, .07, .1, .08, 0xFFC9B7A6, "ivory", LIT); p.box(-.08, -.72, -.09, .08, -.55, .09, 0xFFC9B7A6, "ivory", LIT);
         // vital signs floating beside the lamp, for the gallery
@@ -79,10 +79,11 @@ final class MeshWards {
         for (int s = -1; s <= 1; s += 2) {
             p.at(s * 2.36, 0, 0); p.box(-.13, -2.5, -.45, .13, cy - .2, .45, -1, "titanium_panel", LIT); p.box(-.17, cy - .3, -.32, .17, cy + .3, .32, -1, "titanium", LIT);
             p.at(s * 2.72, cy, 0).roll(Math.PI / 2).yaw(0); p.ring(1.05, .24, .2, 16, -1, "panel_life", LIT, 0); p.ring(1.18, .05, .22, 16, TEAL, null, GLOW, 2);
-            for (int i = 0; i < 3; i++) { p.at(s * 2.72, cy, 0).pitch(w + i * Math.PI / 3); p.box(-.05, -.98, -.07, .05, .98, .07, -1, "alu", LIT); }
-            p.at(s * 2.72, cy, 0).pitch(w); p.box(-.14, .6, -.2, .14, 1.0, .2, TEAL, null, GLOW);
+            for (int i = 0; i < 3; i++) { p.at(s * 2.72, cy, 0).pitch(w + i * Math.PI / 3); double h = .02 + .02 * i; p.box(-h, -.98, -.07, h, .98, .07, -1, "alu", LIT); }
+            p.at(s * 2.72, cy, 0).pitch(w); p.box(-.14, .6, -.17, .14, 1.0, .17, TEAL, null, GLOW);
         }
-        p.at(0, cy, 0).pitch(w); p.box(-2.8, -.09, -.09, 2.8, .09, .09, -1, "alu", LIT);
+        // the shaft is open at every throw, so the rods swing past it
+        p.at(0, cy, 0).pitch(w); for (int i = 0; i < 5; i++) p.box(i == 0 ? -2.8 : -2.51 + i * 1.1, -.09, -.09, i == 4 ? 2.8 : -1.89 + i * 1.1, .09, .09, -1, "alu", LIT);
         for (int i = 0; i < 4; i++) {
             double x = -1.65 + i * 1.1, a = w + (i == 0 ? 0 : i == 1 ? Math.PI : i == 2 ? Math.PI * .5 : Math.PI * 1.5), py = cy + r * Math.cos(a), pz = r * Math.sin(a), hy = py - Math.sqrt(l * l - pz * pz);
             for (int s = -1; s <= 1; s += 2) { p.at(x + s * .24, cy, 0).pitch(a); p.box(-.06, -.32, -.2, .06, r + .16, .2, -1, "titanium", LIT); }
@@ -91,7 +92,7 @@ final class MeshWards {
             // piston crown and the open-fronted cylinder it runs in
             p.at(x, 0, 0); p.box(-.3, hy - .5, -.3, .3, hy, .3, -1, "alu", LIT); p.box(-.31, hy - .2, -.31, .31, hy - .12, .31, TEAL, null, GLOW);
             p.box(-.44, -2.5, -.44, -.32, -.75, .44, -1, "titanium_panel", LIT); p.box(.32, -2.5, -.44, .44, -.75, .44, -1, "titanium_panel", LIT);
-            for (int k = 0; k < 3; k++) for (int s = -1; s <= 1; s += 2) p.box(-.44, -2.3 + k * .62, s * .4 - .04, .44, -2.15 + k * .62, s * .4 + .04, -1, "alu", LIT);
+            for (int k = 0; k < 3; k++) for (int s = -1; s <= 1; s += 2) p.box(-.46, -2.3 + k * .62, s * .41 - .05, .46, -2.15 + k * .62, s * .41 + .05, -1, "alu", LIT);
             double fill = Math.max(.05, hy - .5 + 2.45); p.box(-.3, -2.46, -.28, .3, -2.46 + fill, .28, Meshes.alpha(0x2EF2E0, .12 + .22 * Math.max(0, Math.sin(a))), null, HOLO);
         }
     }

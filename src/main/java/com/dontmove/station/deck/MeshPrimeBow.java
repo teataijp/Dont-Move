@@ -70,12 +70,12 @@ final class MeshPrimeBow {
         // canopy: striped cone, valance with lamps
         for (int i = 0; i < n; i++) {
             double u = i * TAU / n, q = u + TAU / n, c0 = Math.cos(u), s0 = Math.sin(u), c1 = Math.cos(q), s1 = Math.sin(q), r = 4.7, r2 = .7; int c = i % 2 == 0 ? violet : cream;
-            p.quad(c0 * r, 1.7, s0 * r, (c1 - c0) * r, 0, (s1 - s0) * r, c0 * (r2 - r), 1.6, s0 * (r2 - r), c, "white", LIT); p.quad(c1 * r, 1.68, s1 * r, (c0 - c1) * r, 0, (s0 - s1) * r, c1 * (r2 - r), 1.6, s1 * (r2 - r), i % 2 == 0 ? 0xFF4A3CB0 : 0xFFD8C8F0, "white", GLOW);
-            double drop = i % 2 == 0 ? .62 : .42; p.quad(c0 * r, 1.72, s0 * r, (c1 - c0) * r, 0, (s1 - s0) * r, 0, -drop, 0, c, "white", LIT); p.quad(c1 * r, 1.72, s1 * r, (c0 - c1) * r, 0, (s0 - s1) * r, 0, -drop, 0, c, "white", LIT);
+            p.quad(c0 * r, 1.7, s0 * r, (c1 - c0) * r, 0, (s1 - s0) * r, c0 * (r2 - r), 1.6, s0 * (r2 - r), c, "white", LIT); p.quad(c1 * r, 1.67, s1 * r, (c0 - c1) * r, 0, (s0 - s1) * r, c1 * (r2 - r), 1.6, s1 * (r2 - r), i % 2 == 0 ? 0xFF4A3CB0 : 0xFFD8C8F0, "white", GLOW);
+            double drop = i % 2 == 0 ? .62 : .42, ri = r - .03; p.quad(c0 * ri, 1.72, s0 * ri, (c1 - c0) * ri, 0, (s1 - s0) * ri, 0, -drop, 0, c, "white", LIT); p.quad(c1 * r, 1.72, s1 * r, (c0 - c1) * r, 0, (s0 - s1) * r, 0, -drop, 0, c, "white", LIT);
             p.cube(c0 * 4.78, 1.72, s0 * 4.78, .09, (i + (int) (t / 10)) % 3 == 0 ? 0xFFFFFFFF : gold, null, GLOW);
         }
         hoop(p, 4.72, .16, .12, 24, brass, "alu", LIT, 0); hoop(p, 2.4, .1, .1, 20, gold, null, GLOW, 0); p.box(-.7, 1.3, -.7, .7, 3.35, .7, brass, "alu", LIT); p.box(-.45, -1.6, -.45, .45, 1.3, .45, violet, null, GLOW);
-        for (int s = 0; s < 4; s++) { p.at(0, 0, 0).yaw(a + s * TAU / 4); p.box(-.5, -1.7, .44, -.3, 1.3, .56, brass, "alu", LIT); p.box(-.62, -1.9, -.62, .62, -1.65, .62, brass, "alu", LIT); }
+        for (int s = 0; s < 4; s++) { p.at(0, 0, 0).yaw(a + s * TAU / 4); p.box(-.5, -1.7, .44, -.3, 1.3, .56, brass, "alu", LIT); if (s == 0) p.box(-.62, -1.9, -.62, .62, -1.65, .62, brass, "alu", LIT); }
         // riders: outer ring of eight, inner ring of four
         for (int i = 0; i < 12; i++) {
             boolean in = i >= 8; double b = a + (in ? (i - 8) * TAU / 4 + .4 : i * TAU / 8), r = in ? 2.3 : 3.95, bob = .42 * Math.sin(t * .045 + i * 2.4), y = -1.2 + bob; int c = new int[]{0xFF8FA8FF, 0xFFFF8FD8, 0xFF7FE8FF, 0xFFFFD07A}[i % 4];
@@ -84,15 +84,15 @@ final class MeshPrimeBow {
             switch (i % 4) {
                 case 0 -> { // whale
                     p.box(-.3 * k, -.25 * k, -.6 * k, .3 * k, .28 * k, .5 * k, c, "white", LIT); p.box(-.22 * k, -.3 * k, -.5 * k, .22 * k, -.24 * k, .4 * k, cream, "white", LIT); p.box(-.17 * k, -.14 * k, -1.0 * k, .17 * k, .16 * k, -.6 * k, c, "white", LIT);
-                    p.box(-.5 * k, .05 * k + .06 * f, -1.35 * k, .5 * k, .12 * k + .06 * f, -1.0 * k, c, "white", LIT); p.box(-.75 * k, -.2 * k, 0, -.3 * k, -.12 * k, .28 * k, c, "white", LIT); p.box(.3 * k, -.2 * k, 0, .75 * k, -.12 * k, .28 * k, c, "white", LIT); p.box(-.32 * k, 0, .3 * k, .32 * k, .1 * k, .38 * k, 0xFF141830, null, GLOW);
+                    p.box(-.5 * k, .05 * k + .06 * f, -1.35 * k, .5 * k, .12 * k + .06 * f, -1.0 * k, c, "white", LIT); p.box(-.75 * k, -.2 * k, 0, -.3 * k, -.12 * k, .28 * k, c, "white", LIT); p.box(.3 * k, -.2 * k, 0, .75 * k, -.12 * k, .28 * k, c, "white", LIT); p.box(-.33 * k, 0, .3 * k, .33 * k, .1 * k, .38 * k, 0xFF141830, null, GLOW);
                 }
                 case 1 -> { // manta
                     p.box(-.28 * k, -.09 * k, -.45 * k, .28 * k, .12 * k, .45 * k, c, "white", LIT);
-                    for (int s = -1; s <= 1; s += 2) { p.quad(s * .28 * k, .04, -.4 * k, s * .85 * k, .3 * f * k, .12 * k, 0, 0, .75 * k, c, "white", LIT); p.quad(s * .28 * k, .03, .35 * k, s * .85 * k, .3 * f * k, .12 * k, 0, 0, -.75 * k, cream, "white", LIT); p.box(s * .2 * k - .04, -.05, .45 * k, s * .2 * k + .04, .05, .72 * k, c, "white", LIT); } p.box(-.03, -.02, -1.35 * k, .03, .04, -.45 * k, c, "white", LIT);
+                    for (int s = -1; s <= 1; s += 2) { p.quad(s * .28 * k, .04, -.4 * k, s * .85 * k, .3 * f * k, .12 * k, 0, 0, .75 * k, c, "white", LIT); p.quad(s * .28 * k, .015, .35 * k, s * .85 * k, .3 * f * k, .12 * k, 0, 0, -.75 * k, cream, "white", LIT); p.box(s * .2 * k - .04, -.05, .45 * k, s * .2 * k + .04, .05, .72 * k, c, "white", LIT); } p.box(-.03, -.02, -1.35 * k, .03, .04, -.45 * k, c, "white", LIT);
                 }
                 case 2 -> { // sea horse
                     p.box(-.17 * k, -.3 * k, -.2 * k, .17 * k, .42 * k, .2 * k, c, "white", LIT); p.box(-.14 * k, .42 * k, -.12 * k, .14 * k, .78 * k, .22 * k, c, "white", LIT); p.box(-.07 * k, .5 * k, .22 * k, .07 * k, .63 * k, .55 * k, c, "white", LIT); p.box(-.04, .3 * k, -.36 * k, .04, .95 * k, -.12 * k, gold, null, GLOW);
-                    p.box(-.12 * k, -.65 * k, -.12 * k, .12 * k, -.3 * k, .14 * k, c, "white", LIT); p.box(-.09 * k, -.85 * k, -.02, .09 * k, -.62 * k, .34 * k, c, "white", LIT); p.box(-.15 * k, .62 * k, .08 * k, .15 * k, .7 * k, .16 * k, 0xFF141830, null, GLOW);
+                    p.box(-.12 * k, -.65 * k, -.12 * k, .12 * k, -.3 * k, .14 * k, c, "white", LIT); p.box(-.09 * k, -.85 * k, -.02, .09 * k, -.62 * k, .34 * k, c, "white", LIT); p.box(-.14 * k - .02, .62 * k, .08 * k, .14 * k + .02, .7 * k, .16 * k, 0xFF141830, null, GLOW);
                 }
                 default -> { // comet
                     p.cube(0, 0, .15, .3 * k, gold, null, GLOW); p.box(-.36 * k, -.12 * k, -.05, .36 * k, .12 * k, .35, 0xFFFFE9B0, null, GLOW); p.box(-.12 * k, -.36 * k, -.05, .12 * k, .36 * k, .35, 0xFFFFE9B0, null, GLOW);
