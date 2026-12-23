@@ -81,10 +81,10 @@ final class PrimeEastCore {
     // ------------------------------------------------------------------ places round the ring
     /** North-east: risers along the cut corner, the leaking valve on the pier, a lead screen that hides the bay from the entrance. */
     private static void header(View v) {
-        for (int i = 0; i < 5; i++) { int x = 12 + i, z = 84 + i; if (!room(v, x, z) || !v.free(x, F, z) || v.d.reserved.contains(Deck.key(x, 0, z))) continue; v.put(x, z, i % 2 == 0 ? "greeble" : "titanium_panel"); v.put(x, F + 1, z, i % 2 == 0 ? "screen_reactor" : "greeble"); for (int y = 2; y < 16; y++) air(v, x, F + y, z, y % 6 == 4 ? "greeble" : "pipe_reactor"); }
+        for (int i = 0; i < 6; i++) { int x = 11 + i, z = 84 + i; if (!room(v, x, z) || !v.free(x, F, z) || v.d.reserved.contains(Deck.key(x, 0, z))) continue; v.put(x, z, i % 2 == 0 ? "greeble" : "titanium_panel"); v.put(x, F + 1, z, i % 2 == 0 ? "screen_reactor" : "greeble"); for (int y = 2; y < 16; y++) air(v, x, F + y, z, y % 6 == 4 ? "greeble" : "pipe_reactor"); }
         stack(v, 16, 93, "greeble", "pipe_reactor", "greeble", "pipe_reactor", "pipe_reactor", "greeble"); stack(v, 17, 93, "titanium_panel", "screen_reactor", "greeble"); stack(v, 18, 93, "greeble", "pipe_reactor", "greeble");
         v.screen(10, 87, 10, 90, 3); v.set(10, F + 1, 88, "screen_reactor"); v.set(10, F + 1, 89, "screen_reactor");
-        v.put(15, 88, at("locker_low", "west")); v.weapon(15, F + 1, 88); v.put(16, 89, "crate"); v.prop(16, F + 1, 89); v.put(17, 90, "barrel"); v.prop(17, F + 1, 90); v.put(16, 90, "crate"); v.put(16, F + 1, 90, "crate");
+        v.put(15, 91, at("locker_low", "west")); v.weapon(15, F + 1, 91); v.put(15, 90, "crate"); v.prop(15, F + 1, 90); v.put(17, 90, "barrel"); v.prop(17, F + 1, 90); v.put(16, 90, "crate"); v.put(16, F + 1, 90, "crate");
         for (int z = 101; z <= 103; z++) { v.put(21, z, at("rack_reactor", "west")); v.put(21, F + 1, z, z == 102 ? "screen_reactor" : at("rack_reactor", "west")); v.put(21, F + 2, z, "titanium_panel"); } v.put(21, 104, at("drawers", "west")); v.weapon(21, F + 1, 104); v.put(21, 105, at("drawers", "west")); v.prop(21, F + 1, 105);
         for (int s = -1; s <= 1; s += 2) for (int z : new int[]{86, 92}) { stack(v, s * 5, z, "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); v.put(s * 5, z + 1, "planter_titanium"); v.put(s * 5, F + 1, z + 1, "leaves_magenta"); }
         v.divider(16, 101, 16, 105); for (int z = 102; z <= 104; z++) v.put(17, z, at("bench", "east"));

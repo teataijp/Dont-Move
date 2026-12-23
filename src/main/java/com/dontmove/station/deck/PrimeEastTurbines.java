@@ -192,10 +192,14 @@ final class PrimeEastTurbines {
         v.put(75, 47, "crate"); v.prop(75, F + 1, 47); v.put(75, 48, "crate"); v.put(75, F + 1, 48, "crate"); v.put(76, 48, "barrel"); v.prop(76, F + 1, 48);
         for (int[] c : new int[][]{{75, 44}, {76, -1}, {91, 46}, {91, 44}, {76, -3}, {91, -3}}) if (v.free(c[0], F, c[1])) { stack(v, c[0], c[1], "titanium", "titanium_rib", "titanium_rib", "strip_engineering"); v.set(c[0], F + 4, c[1], "titanium_panel"); }
     }
-    /** An old rotor standing on its cradle, a disc five across. */
+    /** Test stand: a spare rotor turning in a frame that hangs in the hoops of the duct above it. */
     private static void rotor(View v, int x, int z) {
-        for (int i = -2; i <= 2; i++) v.put(x + i, z, i % 2 == 0 ? "titanium" : "titanium_panel");
-        for (int i = -2; i <= 2; i++) for (int y = 1; y <= 5; y++) { int j = y - 3; if (Math.abs(i) == 2 && Math.abs(j) == 2) continue; v.put(x + i, F + y, z, i == 0 && j == 0 ? "lamp_warm" : Math.abs(i) + Math.abs(j) == 1 ? "titanium_panel" : Math.abs(i) == 2 || Math.abs(j) == 2 ? "panel_engineering" : "alu"); }
+        for (int i = -2; i <= 2; i++) for (int y = 0; y < 6; y++) {
+            int a = Math.abs(i); if (a < 2 && y > 0 && y < 4) { if (i != 0 || y != 2) v.put(x + i, F + y, z, "barrier"); continue; } if (y == 5 && a == 2) continue;
+            v.put(x + i, F + y, z, y == 0 ? "titanium" : a == 2 ? y == 4 ? "panel_engineering" : "strip_engineering" : y == 4 ? "titanium_panel" : i == 0 ? "lamp_warm" : "panel_engineering");
+        }
+        v.machine(x, F + 2, z, "turbine", "north"); for (int i = -2; i <= 2; i += 4) { v.put(x + i, z + 1, "titanium_stairs[facing=north]"); v.put(x + i, z - 1, "titanium_stairs[facing=south]"); }
+        for (int i = -1; i <= 1; i += 2) air(v, x + i, F + 6, z, "rod");
     }
     private static void court(View v) {
         // desks where one watches the wheel; the nave keeps its open floor
