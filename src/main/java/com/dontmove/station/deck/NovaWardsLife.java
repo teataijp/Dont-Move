@@ -107,6 +107,8 @@ final class NovaWardsLife {
         v.put(24, 11, at("counter_life", "north")); v.prop(24, F + 1, 11); v.put(25, 11, at("drawers", "north")); v.prop(25, F + 1, 11);
     }
     private static void south(View v) {
+        // a hedge on the cargo door's axis: from there one sees the globe, not the street
+        stack(v, 14, 16, "planter_titanium", "leaves_green", "fern"); stack(v, 15, 16, "planter_titanium", "leaves_deep", "leaves_green");
         v.put(15, 19, "planter_titanium"); v.put(15, F + 1, 19, "leaves_green"); v.put(15, F + 2, 19, "fern"); v.put(16, 19, at("drawers", "north")); v.prop(16, F + 1, 19); v.put(19, 19, at("counter_life", "north")); v.prop(19, F + 1, 19); v.put(20, 19, at("counter_life", "north")); v.weapon(20, F + 1, 19); v.put(21, 19, at("rack_life", "north")); v.put(21, F + 1, 19, at("rack_life", "north")); v.put(22, 19, "barrel"); v.put(23, 19, "crate"); v.prop(23, F + 1, 19); v.put(20, F + 2, 19, at("monitor_life", "north")); v.put(19, F + 2, 19, at("monitor_life", "north"));
         for (int x = 18; x <= 24; x++) for (int y = 7; y < 13; y++) soft(v, x, F + y, 19, y == 7 ? "titanium_panel" : x % 2 == 0 ? "pipe_life" : "pipe_alu");
     }

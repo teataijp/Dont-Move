@@ -101,7 +101,7 @@ final class NovaWardsLab {
     private static void gowning(View v) {
         v.put(42, 0, at("locker_low", "east")); v.put(42, F + 1, 0, at("locker", "east")); v.put(42, 1, at("locker_low", "east")); v.put(42, F + 1, 1, at("locker", "east")); v.put(42, 2, at("drawers", "east")); v.weapon(42, F + 1, 2); v.put(43, 0, at("bench", "south")); v.put(44, 0, at("bench", "south"));
         // specimen wall between the north door and the cold store
-        String[][] w = {{"titanium_panel", "partition", "partition", "titanium_slab"}, {"tank_cap", "tank_lab", "tank_lab", "tank_top"}, {"planter_ivory", "leaves_violet", "leaves_magenta", null}, {"tank_cap", "tank_lab", "tank_lab", "tank_top"}};
+        String[][] w = {{"titanium", "strip_lab", "strip_lab", "titanium_slab"}, {"tank_cap", "tank_lab", "tank_lab", "tank_top"}, {"planter_ivory", "leaves_violet", "leaves_magenta", null}, {"tank_cap", "tank_lab", "tank_lab", "tank_top"}};
         for (int i = 0; i < 4; i++) stack(v, 50 + i, 3, w[i]); 
         v.shelf(53, F, 0, "south", false); v.shelf(53, F + 1, 0, "south", false); v.put(54, 0, at("bookcase", "south")); v.put(54, F + 1, 0, at("bookcase", "south")); v.put(55, 0, at("drawers", "south")); v.prop(55, F + 1, 0); v.shelf(56, F, 0, "south", true); v.shelf(56, F + 1, 0, "south", false);
         v.put(56, 2, at("counter_lab", "west")); v.prop(56, F + 1, 2); v.put(56, 3, at("counter_lab", "west")); v.weapon(56, F + 1, 3); v.put(56, 4, at("rack_lab", "west")); v.put(56, 8, "planter_ivory"); v.put(56, F + 1, 8, "leaves_violet"); v.put(56, F + 2, 8, "fern");

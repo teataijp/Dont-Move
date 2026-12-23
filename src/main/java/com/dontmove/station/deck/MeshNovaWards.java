@@ -70,7 +70,7 @@ final class MeshNovaWards {
         }
         p.at(0, 0, 0).yaw(-turn * 2.3); p.cube(0, .9 * Math.sin(t * .02), 0, .13, 0xFFFFFFFF, null, GLOW); p.yaw(.785).roll(.785); p.cube(0, 0, 0, .34, 0x50E6D8FF, null, HOLO);
         // gimbal
-        p.at(0, 0, 0).yaw(t * .005).roll(.42); p.ring(2.55, .16, .12, 24, -1, "alu", LIT, 0); p.yaw(.13); p.ring(2.55, .06, .17, 24, 0xFFB05CFF, null, GLOW, 2); p.at(0, 0, 0).yaw(-t * .007 + 1).roll(-.75); p.ring(2.15, .1, .1, 20, -1, "titanium_panel", LIT, 0);
+        p.at(0, 0, 0).yaw(t * .005).roll(.42); p.ring(2.55, .16, .12, 24, 0xFFC9CEDC, null, LIT, 0); p.yaw(.13); p.ring(2.55, .06, .17, 24, 0xFFB05CFF, null, GLOW, 2); p.at(0, 0, 0).yaw(-t * .007 + 1).roll(-.75); p.ring(2.15, .1, .1, 20, 0xFF3B4152, null, LIT, 0);
         for (int i = 0; i < 9; i++) { double a = i * .698 + t * .005 * (1 + i % 3 * .4), q = 1.75 + .25 * Math.sin(i * 2.3); p.at(Math.sin(a) * q, 1.5 * Math.sin(t * .011 + i * 1.9), Math.cos(a) * q).yaw(t * .03 + i).pitch(.7); p.cube(0, 0, 0, .045 + i % 3 * .025, 0xFF000000 | HUE[i % 7], null, GLOW); }
         // white in, from the collimator over the wet laboratory
         strut(p, -8.45, .02, -2, -.45, 0, -.1, .06, 0xFFFFFFFF, null, GLOW); strut(p, -8.45, .02, -2, -.45, 0, -.1, .17 + .02 * Math.sin(t * .4), 0x40D8CCFF, null, HOLO);
