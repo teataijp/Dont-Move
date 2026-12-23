@@ -60,6 +60,5 @@ final class NovaBendWalk {
         for (int z = 21; z <= 23; z++) for (int y = 1; y < 3; y++) if (z != 22) v.put(35, F + y, z, "alu_panel"); for (int y = 1; y < 6; y++) v.put(35, F + y, 22, "alu_panel");
         v.put(35, F + 2, 20, "alu"); v.put(35, F + 2, 24, "alu"); v.put(35, F + 3, 20, face("alu_stairs", "north")); v.put(35, F + 3, 24, face("alu_stairs", "south"));
         v.put(35, F + 5, 21, "wood_dark"); v.put(35, F + 5, 23, "wood_dark"); v.put(35, F + 6, 22, "lantern");
-        v.put(34, F + 1, 21, "planter_titanium"); v.put(34, F + 2, 21, "fern");
     }
 }
