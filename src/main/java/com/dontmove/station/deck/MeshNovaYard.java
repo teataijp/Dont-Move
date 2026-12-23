@@ -67,12 +67,12 @@ final class MeshNovaYard {
         // scrap riding up between the flights, then over the lip
         double adv = turn / TAU * lead, gap = lead;
         for (int i = 0; i < 7; i++) {
-            double s = (adv + i * gap) % (7 * gap); long id = (long) Math.floor((adv + i * gap) / (7 * gap)) * 7 + i; if (s < .7 || s > L - .2) continue; double z = .3 + (id % 3) * .05;
+            double s = (adv + i * gap) % (7 * gap); long id = (long) Math.floor((adv + i * gap) / (7 * gap)) * 7 + i; if (s < .7 || s > L - .2) continue; double z = .26 + (id % 3) * .04;
             p.at((id % 2 == 0 ? .42 : -.42), SY + UY * s - .28, SZ + UZ * s + .37).pitch(TILT).yaw(id * 1.3).roll(id + .06 * Math.sin(t * .4 + i)); p.box(-z, -z * .8, -z * .7, z, z * .8, z * .7, -1, SCRAP[(int) Math.floorMod(id, 6L)], LIT);
         }
         for (int i = 0; i < 3; i++) { double k = (t / 42 + i / 3.0) % 1; long id = (long) Math.floor(t / 42 + i / 3.0) * 3 + i; p.at(Math.sin(id * 2.4) * .7, SY + UY * L - .1 + .6 * k - 2.9 * k * k, SZ + UZ * L + .5 + 1.2 * k).yaw(id + k * 3).pitch(id * .7 + k * 5); double z = .3 * (1 - .3 * k); p.box(-z, -z * .7, -z * .8, z, z * .7, z * .8, -1, SCRAP[(int) Math.floorMod(id, 6L)], LIT); }
         // drum
-        double w = t * .09; int m = 10; p.at(0, DY, DZ).roll(Math.PI / 2).yaw(w); p.ring(1.02, .3, 2.7, m, -1, "titanium_panel", LIT, 0);
+        double w = t * .09; int m = 10; for (int i = 0; i < m; i++) { p.at(0, DY, DZ).roll(Math.PI / 2).yaw(w + i * TAU / m); double h = i % 2 == 0 ? 1.35 : 1.3, o = i % 2 == 0 ? 0 : .02; p.box(-.36 + o, -h, .87, .36 - o, h, 1.17 - o, -1, "titanium_panel", LIT); }
         for (int e = -1; e <= 1; e += 2) { p.at(e * 1.41, DY, DZ).roll(Math.PI / 2).yaw(w); p.ring(1.1, .18, .1, m, 0xFFAEFF32, null, GLOW, 2); }
         for (int i = 0; i < m; i++) for (int j = 0; j < 3; j++) { p.at(-.95 + j * .8 + (i % 2) * .3, DY, DZ).pitch(w + (i + j * .33) * TAU / m); p.box(-.17, 1, -.2, .17, 1.42, .2, -1, "container_rust_t", LIT); p.box(-.1, 1.3, -.02, .1, 1.62, .3, -1, "ivory", LIT); }
         for (int i = 0; i < 16; i++) { double k = (t * .024 + i * .618) % 1; p.at(Math.sin(i * 7.1) * 1.15, DY - 1.6 - 4.6 * k * k, DZ - .3 + Math.cos(i * 4.3) * .7).yaw(i + t * .1).pitch(i + t * .13); double q = .07 + i % 4 * .035; p.box(-q, -q * .5, -q, q, q * .5, q, -1, SCRAP[i % 6], LIT); }

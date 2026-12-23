@@ -25,7 +25,7 @@ final class NovaYardWaste {
             boolean post = ex && ez && !(x == -5 && z == 38); // the screw passes low over the south side
             for (int y = 0; y < (z == 43 && !ex ? 3 : 4); y++) v.put(x, F + y, z, y == 0 ? "hazard" : post ? y == 3 ? "titanium_panel" : "strip_waste" : "glass_waste");
         }
-        for (int x : new int[]{-9, -5}) for (int z = 46; z <= 49; z++) if (Frame.zone(x, z) != null) for (int y = 0; y < 11; y++) { boolean hub = y == 7 && (z == 47 || z == 48); v.put(x, F + y, z, y == 0 ? "titanium" : hub ? "hazard" : y == 10 ? "panel_waste" : z == 46 || z == 49 ? y % 4 == 2 ? "strip_waste" : "titanium_rib" : y == 4 ? "hazard" : "titanium_panel"); }
+        for (int x : new int[]{-9, -5}) for (int z = 46; z <= 49; z++) if (Frame.zone(x, z) != null) for (int y = 0; y < 11; y++) { boolean mid = z == 47 || z == 48; v.put(x, F + y, z, y == 0 ? "titanium" : mid && y > 4 && y < 10 ? "glass_waste" : y == 10 ? "panel_waste" : z == 46 || z == 49 ? y % 4 == 2 ? "strip_waste" : "titanium_rib" : y == 4 ? "hazard" : "titanium_panel"); }
         for (int x = -8; x <= -6; x++) for (int z = 46; z <= 49; z++) { boolean w = z == 46 || z == 49; if (!w) { v.set(x, F, z, JUNK[Math.floorMod(x * 3 + z, 8)]); if ((x + z & 1) == 0) v.set(x, F + 1, z, JUNK[Math.floorMod(x * 5 + z, 8)]); continue; } for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 3 ? "hazard" : "glass_waste"); }
         // the slide over which shreds reach the heap
         v.machine(-7, F + 9, 45, "shredder");
