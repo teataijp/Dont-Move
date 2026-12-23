@@ -57,10 +57,11 @@ final class NovaWorksCore {
     }
     /** One arch across the whole room on the diagonal; the core hangs near its southern shoulder. */
     private static void span(View v) {
-        double s = Math.sqrt(.5); for (double t = -17.6; t <= 9.9; t += .25) for (double w = -.7; w <= .71; w += .7) {
-            double u = Math.abs(t + 3.85) / 13.8, top = 27.4 * Math.pow(Math.max(0, 1 - Math.pow(u, 4)), .25); int thick = u > .93 ? 30 : u > .8 ? 7 : u > .6 ? 4 : 3;
+        double s = Math.sqrt(.5); for (double t = -17.6; t <= 10.7; t += .25) for (double w = -.7; w <= .71; w += .7) {
+            double u = Math.abs(t + 3.45) / 14.2, top = 27.4 * Math.pow(Math.max(0, 1 - Math.pow(u, 4)), .25); int thick = u > .93 ? 30 : u > .8 ? 7 : u > .6 ? 4 : 3;
             int x = (int) Math.floor(CX + .5 + t * s - w * s), z = (int) Math.floor(CZ + .5 + t * s + w * s), h = (int) Math.round(top); if (u > .93) h = 21;
-            for (int k = 0; k < thick; k++) { int y = h - k; if (y < 0) break; boolean mid = w > -.1 && w < .1, foot = u > .93; air(v, x, F + y, z, foot ? y == 0 ? "titanium" : y % 7 == 6 ? "panel_reactor" : mid && y < 15 ? "strip_reactor" : "titanium_rib" : k == thick - 1 ? mid ? Math.floorMod((int) Math.floor(t * 2), 9) < 3 ? "lamp_warm" : "strip_reactor" : "panel_reactor" : k == 0 ? "titanium_panel" : "titanium_tile"); }
+            double near = Math.hypot(Math.max(0, Math.abs(x - CX) - .5), Math.max(0, Math.abs(z - CZ) - .5)); // the ring and the rods below need their room
+            for (int k = 0; k < thick; k++) { int y = h - k; if (y < 0) break; if (t > 0 && y < 18 && near < 8.65 || near < 2.2 && y < 26) continue; boolean mid = w > -.1 && w < .1, foot = u > .93; air(v, x, F + y, z, foot ? y == 0 ? "titanium" : y % 7 == 6 ? "panel_reactor" : mid && y < 15 ? "strip_reactor" : "titanium_rib" : k == thick - 1 ? mid ? Math.floorMod((int) Math.floor(t * 2), 9) < 3 ? "lamp_warm" : "strip_reactor" : "panel_reactor" : k == 0 ? "titanium_panel" : "titanium_tile"); }
         }
     }
     /** Steam header along the cut corner: seven risers, each taller than the one before, all fed from one lit chest. */
@@ -90,8 +91,8 @@ final class NovaWorksCore {
     /** Between the Bend's door and the core: lead screens on both sides and lamps that frame the first sight of it. */
     private static void entrance(View v) {
         v.screen(31, 34, 31, 37, 4); v.set(31, F + 1, 35, "screen_reactor"); v.set(31, F + 1, 36, "screen_reactor"); v.screen(40, 34, 40, 36, 4); v.set(40, F + 1, 35, "screen_reactor");
-        for (int[] c : new int[][]{{33, 39}, {36, 42}}) { stack(v, c[0], c[1], "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); }
-        v.put(34, 39, "planter_titanium"); v.put(34, F + 1, 39, "leaves_magenta"); v.put(35, 42, "planter_titanium"); v.put(35, F + 1, 42, "leaves_magenta"); v.put(34, 42, at("bench", "north"));
+        for (int[] c : new int[][]{{33, 39}, {41, 40}}) { stack(v, c[0], c[1], "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); }
+        v.put(34, 39, "planter_titanium"); v.put(34, F + 1, 39, "leaves_magenta"); v.put(42, 40, "planter_titanium"); v.put(42, F + 1, 40, "leaves_magenta"); v.put(33, 40, at("bench", "south"));
         v.put(28, 36, at("drawers", "south")); 
     }
     /** North-west: transport casks between the foot of the Span and the yard. */
@@ -146,7 +147,8 @@ final class NovaWorksCore {
             if (in(x, z, 45, 43, 48, 43)) return "titanium_tile"; if (in(x, z, 44, 42, 48, 44)) return "hazard"; if (z > 56) return (x + z) % 2 == 0 ? "rubber" : "titanium_tile"; if (x > 45) return (x + z) % 2 == 0 ? "titanium_tile" : "floor2_reactor";
             // the way in bends towards the core
             double way = 34.5 + Math.max(0, z - 37) * .35; if (z < 46 && Math.abs(Math.abs(x - way) - 2.5) < .5) return "inlay_reactor"; if (z < 46 && Math.abs(x - way) < 2) return Math.floorMod(z, 4) < 2 ? "titanium_tile" : "floor2_reactor";
-            double g = Math.hypot(x - 26, z - 46); if (g > 3.4 && g < 4.4) return "inlay_reactor"; return Math.abs(r - 11.5) < .5 ? "inlay_reactor" : Math.floorMod(x * 3 + z * 5, 11) == 0 || Math.floorMod(x + z, 9) == 0 ? "floor2_reactor" : null;
+            // a second lit way from Ember Bridge, broken by the lead wall
+            if (x < 32 && (z == 43 || z == 47)) return x % 2 == 0 ? "inlay_reactor" : "titanium_tile"; if (x < 32 && z > 43 && z < 47) return x % 4 < 2 ? "titanium_tile" : "floor2_reactor"; return Math.floorMod(x * 3 + z * 5, 11) == 0 || Math.floorMod(x + z, 9) == 0 ? "floor2_reactor" : null;
         });
     }
 }
