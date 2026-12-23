@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 import numpy as np
 from dsp import *
 import human, machines, creature, lobby
+import hd_creature, hd_ship, hd_foley, hd_console, hd_score   # the studio versions replace the first ones by name
 from human import R
 OUT = os.path.join(ROOT, 'src/main/resources/assets/dontmove'); SND = os.path.join(OUT, 'sounds')
 LINES = [l.strip() for l in open(os.path.join(HERE, 'pa_lines.txt'), encoding='utf8') if l.strip()]
@@ -55,24 +56,26 @@ def catalogue(q):
     for n, (text, dur, var, src) in q.items():
         known = n in R; o = dict(R[n] if known else guess(n, text)); c[n] = o
         if o.get('loop'): o['dur'] = max(dur or 0, 3.0)   # short loops sound like loops
+        elif o.get('hd'): pass   # a studio recipe knows its own length and number of takes
         elif dur: o['dur'] = max(dur, o.get('min', 0))   # retriggered machines must overlap
-        if var and not o.get('loop'): o['var'] = max(var, 1)
+        if var and not o.get('loop') and not o.get('hd'): o['var'] = max(var, 1)
         if not known: o['composed'] = True; o['sub'] = text[:1].upper() + text[1:38].split(',')[0] if o.get('sub') else None
     return c
 
 def path(n, i): return n.replace('.', '/') + (f'_{i}' if i else '')
 def seed(n, i): return int.from_bytes(hashlib.sha256(f'{n}#{i}'.encode()).digest()[:8], 'little')
 def encode(x, file, rate=44100, q=2.5):
+    ch = str(x.shape[1]) if x.ndim == 2 else '1'
     os.makedirs(os.path.dirname(file), exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', '-', '-ar', str(rate), '-c:a', 'libvorbis', '-q:a', str(q), '-map_metadata', '-1', '-flags:a', '+bitexact',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '44100', '-ac', ch, '-i', '-', '-ar', str(rate), '-c:a', 'libvorbis', '-q:a', str(q), '-map_metadata', '-1', '-flags:a', '+bitexact',
                     '-fflags', '+bitexact', '-serial_offset', '1', file], input=x.astype('<f4').tobytes(), check=True)
 def decode(file): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', file, '-f', 'f32le', '-ar', '44100', '-ac', '1', '-'], capture_output=True, check=True).stdout, '<f4').astype(float)
 
 def render(job):
     n, i, dur, db, loop, pk = job; from human import R as rr
-    o = CAT[n]; r = np.random.default_rng(seed(n, i)); x = finish(o['fn'](r, dur), -6 + (db + 6) * .72, loop, pk)   # recipes give musical distances; the game mix is tighter
-    encode(x, os.path.join(SND, path(n, i) + '.ogg'), q=1.5 if loop else 2.5)
-    return n, i, len(x) / FS, float(np.max(np.abs(x))), loud(x)
+    o = CAT[n]; r = np.random.default_rng(seed(n, i)); x = finish(o['fn'](r, dur), -6 + (db + 6) * .72, loop, pk, o.get('trim', True))   # recipes give musical distances; the game mix is tighter
+    encode(x, os.path.join(SND, path(n, i) + '.ogg'), q=o.get('q', 2.0 if loop else 3.0))
+    return n, i, len(x) / FS, float(np.max(np.abs(x))), loud(x if x.ndim == 1 else x.mean(1))
 
 # ---- the address system: a synthetic voice squeezed through a cheap ceiling speaker ----
 def speak(lines):

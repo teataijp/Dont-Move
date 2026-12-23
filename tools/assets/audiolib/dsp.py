@@ -176,9 +176,11 @@ def loud(x):
     y = hp(x, 90, 1); y = y + .6 * hp(y, 1800, 1); w = N(.06)
     if len(y) < w: y = np.pad(y, (0, w - len(y)))
     p = np.convolve(y * y, np.ones(w) / w, 'valid')[::64]; return 10 * np.log10(p.max() + 1e-12)
-def finish(x, db, loop=False, peak=.84):
-    x = np.nan_to_num(np.asarray(x, float)); x = x - x.mean()
-    if not loop:
+def finish(x, db, loop=False, peak=.84, trim=True):
+    x = np.nan_to_num(np.asarray(x, float)); x = x - x.mean(0)
+    if x.ndim == 2:   # stereo, never trimmed: loops and long stings
+        g = 10 ** ((db - loud(x.mean(1))) / 20); x = x * g; m = np.max(np.abs(x)); return x * min(1, peak / m) if m else x
+    if not loop and trim:
         x = np.concatenate([x, np.zeros(N(.01))]); x = hp(x, 24, 1); m = np.max(np.abs(x)) + 1e-12
         on = np.nonzero(np.abs(x) > m * .0018)[0]; x = x[max(0, on[0] - N(.001)):min(len(x), on[-1] + N(.012))]
         a = min(len(x), N(.0008)); x[:a] *= np.linspace(0, 1, a); b = min(len(x), max(N(.012), int(len(x) * .1))); x[-b:] *= np.cos(np.linspace(0, np.pi / 2, b)) ** 2
