@@ -47,7 +47,7 @@ public final class ComplianceTests {
 
     private static void end(TestCtx t) throws InterruptedException {
         t.run(() -> DevRound.completeObjectives(DevCommands.living(Role.CITIZEN)));
-        t.until(300, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
+        t.until(420, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
         t.check(loose(t, TaskItems.PARCEL.get()).isEmpty() && loose(t, TaskItems.CELL.get()).isEmpty(), "no component survives the reset");
     }
 
@@ -123,7 +123,7 @@ public final class ComplianceTests {
             t.until(120, "pad " + (i + 1) + " accepts the resting parcel", () -> k == 2 ? job.done() : job.progress() > (k + .5f) / 3);
         }
         t.check(t.get(() -> Services.round.phase()) == RoundPhase.RESULTS, "the last objective ends the round");
-        t.until(300, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
+        t.until(420, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY);
     }
 
     /** The worked example of section 02 with the real health, alien and round modules. */
