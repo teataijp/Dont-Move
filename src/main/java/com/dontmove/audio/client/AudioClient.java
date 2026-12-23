@@ -14,11 +14,13 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.glfw.GLFW;
 
 /** Client side of this module. */
 public final class AudioClient {
@@ -30,8 +32,8 @@ public final class AudioClient {
     /** Safe from any thread. */
     static boolean station() { return station; }
 
-    /** For diagnostics: ambience really playing and whether room acoustics run on this sound device. */
-    public static String status() { return "beds [" + Ambience.playing() + "] acoustics " + Efx.state(); }
+    /** For diagnostics, one line: tension, streams really playing with their levels, last events, room acoustics on this device. */
+    public static String status() { return Director.status() + " acoustics " + SoundShaper.space() + " " + Efx.state(); }
 
     public static void init(IEventBus modBus) {
         AudioPayloads.client = AudioClient::receive;
@@ -39,7 +41,8 @@ public final class AudioClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, SoundShaper::onPlay);
         NeoForge.EVENT_BUS.addListener((PlaySoundSourceEvent e) -> SoundShaper.onSource(e));
-        NeoForge.EVENT_BUS.addListener((PlayStreamingSourceEvent e) -> SoundShaper.onSource(e));
+        NeoForge.EVENT_BUS.addListener((PlayStreamingSourceEvent e) -> { SoundShaper.onSource(e); Score.onSource(e); });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ScreenEvent.KeyPressed.Pre e) -> { if (station && e.getKeyCode() == GLFW.GLFW_KEY_ESCAPE && e.getScreen().shouldCloseOnEsc()) SoundShaper.back(); });
         NeoForge.EVENT_BUS.addListener((SelectMusicEvent e) -> { if (station) e.overrideMusic(null); });
     }
 
@@ -48,14 +51,15 @@ public final class AudioClient {
         if (mc.level != level) {
             level = mc.level;
             station = level != null && Services.station.isStation(level);
-            SoundShaper.reset(); Ambience.reset(); AddressSystem.reset(); ClientVoice.reset();
+            SoundShaper.reset(); Director.reset(); AddressSystem.reset(); ClientVoice.reset();
             if (station) SoundShaper.acoustics = new StationAcoustics(level);
         }
+        Grid.pause(mc.isPaused());
         if (!station || mc.player == null || mc.isPaused()) return;
         SoundShaper.acoustics.tick(ClientState.roundId);
         SoundShaper.tick();
-        Ambience.tick(mc.gameRenderer.getMainCamera().getPosition());
         AddressSystem.tick();
+        Director.tick(mc);
     }
 
     private static void receive(CustomPacketPayload p) {

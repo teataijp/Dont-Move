@@ -48,6 +48,7 @@ OpenGL (Mesa llvmpipe, Xvfb, 1280x720). Each part is its own job and replaces it
 | `tour/lobby` | `TourLobby` | `ci-lobby` | every activity in use, guide, host panel, then the same world once in singleplayer |
 | `tour/tasks` | `TourTasks` | `ci-tasks` | all 16 jobs, establishing shot and mid-use; job 16 from operator and reader |
 | `tour/fight` | `TourFight`, `Tour` | `ci-fight` | reveal, HUD, ragdolls, guns, alien, vents, ghosts, results, leaderboard (render distance 12) |
+| `tour/sound` | `TourSound` | `ci-sound` | `AudioClient.status` with a creature behind a wall (nothing may change) and in view |
 | `tour/items` | `Tour`, `TourFight.latency` | `ci-items` | rooms, map, every item, recovery at 80 and 180 ms (render distance 10) |
 
     echo "tour/lobby,tour/tasks,tour/items,tour/fight $(date +%s)" > .github/client-run     # name only the parts you need

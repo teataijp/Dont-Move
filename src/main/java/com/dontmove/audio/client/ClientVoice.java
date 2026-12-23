@@ -16,6 +16,8 @@ public final class ClientVoice {
     private static final Map<UUID, Integer> EPOCH = new ConcurrentHashMap<>();
     /** 0..1 after nearby gunfire. */
     static volatile float deafness;
+    /** Loudest speech handed to the sound card since the last look, after distance and walls. */
+    private static volatile float speech;
     private static final ExecutorService CLOSER = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "dontmove-voice-cut"); t.setDaemon(true); return t; });
 
     private ClientVoice() {}
@@ -37,7 +39,13 @@ public final class ClientVoice {
         float deaf = deafness;
         DSP.computeIfAbsent(e.getId(), k -> new VoiceDsp()).process(pcm, m.gain() * (1 - 0.3f * deaf), Math.min(m.cutoff(), 18000 * (float) Math.pow(0.12, deaf)), m.wet(), m.decay());
         e.setRawAudio(pcm);
+        long sum = 0; int n = 0;
+        for (int i = 0; i < pcm.length; i += 6, n++) sum += pcm[i] * pcm[i];
+        speech = Math.max(speech, (float) Math.sqrt(sum / (double) n) / 32768);
     }
+
+    /** Level since the last call. A lost update between the threads costs one packet of 20 ms. */
+    static float takeSpeech() { float v = speech; speech = 0; return v; }
 
     /** Silences everything already buffered from this speaker and refuses late packets of the old epoch. */
     static void cut(UUID speaker, int epoch) {
@@ -61,5 +69,5 @@ public final class ClientVoice {
         } catch (RuntimeException | LinkageError ex) { DontMove.LOG.debug("Voice channel could not be closed early", ex); }
     }
 
-    static void reset() { DSP.clear(); EPOCH.clear(); }
+    static void reset() { DSP.clear(); EPOCH.clear(); speech = 0; }
 }

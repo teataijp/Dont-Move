@@ -16,7 +16,7 @@ Fixture runs for this audit, all passing: scenario, smoke, player, body (40) and
 | World preset, isolated void, integrated and dedicated | Done | station/StationChunkGenerator, data worldgen | F every fixture boots the preset; C Solo/integrated |
 | Ordinary worlds unaffected | Done | every hook gated by `isStation` | R only; no fixture boots an ordinary world |
 | Daylight, weather, spawns, building, mining, hunger, crafting, XP, inventory, advancements, death messages off | Done | round/WorldRules, player/PlayerServer | F round/chat-and-rules, player/vanilla-off, player/slots |
-| Vanilla audio and music off (menu clicks stay) | Done | audio/client/SoundShaper, AudioClient | R |
+| Vanilla audio and music off (menu clicks become ui.click) | Done | audio/client/SoundShaper, AudioClient | R |
 | Skins kept; names, speaker heads and labels hidden | Done | RenderNameTagEvent, VoiceIconMixin, VoiceGroupMixin | C no names in any shot; R for voice icons |
 | Text chat off in play, also for ghosts; lobby chat kept; no /msg, /me, /teammsg bypass | Done | WorldRules.command | F round/chat-and-rules |
 | 12 players maximum, starts at every count | Done | RoundEngine, PlayerListMixin | F round/roster-sizes |

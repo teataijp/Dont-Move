@@ -53,6 +53,8 @@ final class AddressSystem {
 
     static void tick() { if (text != null && ++age > length) text = null; }
     static void reset() { text = null; }
+    /** True while the chime or the voice is on the air. */
+    static boolean speaking() { return text != null && age < length - 20; }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         if (text == null || age < CHIME / 2 || Minecraft.getInstance().options.hideGui
