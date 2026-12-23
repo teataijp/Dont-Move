@@ -1,0 +1,94 @@
+commit 744b6fd47679b959a11925f8007bc3acfac083c0  tour tour/prime  2026-12-23T09:34:16Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/prime: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/prime: STEP OK arrival 8 ms
+[DMTEST]   tour/prime: shot prime-choice brightness=58 varied=99%
+[DMTEST]   tour/prime: STEP OK choose 55724 ms
+[DMTEST]   tour/prime: shot prime-first-person brightness=113 varied=99%
+[DMTEST]   tour/prime: shot prime-window brightness=89 varied=99%
+[DMTEST]   tour/prime: shot prime-bow brightness=76 varied=99%
+[DMTEST]   tour/prime: shot prime-port brightness=53 varied=99% (world still loading)
+[DMTEST]   tour/prime: shot prime-stern brightness=58 varied=99% (world still loading)
+[DMTEST]   tour/prime: shot prime-hologram brightness=102 varied=99%
+[DMTEST]   tour/prime: STEP OK outside 62811 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/prime: DECK Actor controlMs=9161 chunksMs=0 nearFloorMs=0 allVisibleMs=14023 renderDistance=10
+[DMTEST]   tour/prime: DECK Camera controlMs=8487 chunksMs=0 nearFloorMs=0 allVisibleMs=17371 renderDistance=10
+[DMTEST]   tour/prime: shot active-prime brightness=91 varied=99%
+[DMTEST]   tour/prime: STEP OK round 26880 ms
+[DMTEST]   tour/prime: shot prime-axis-fore brightness=96 varied=99% (world still loading)
+[DMTEST]   tour/prime: shot prime-axis-aft brightness=80 varied=99%
+[DMTEST]   tour/prime: shot prime-axis-west brightness=53 varied=99%
+[DMTEST]   tour/prime: shot prime-axis-east brightness=64 varied=99%
+[DMTEST]   tour/prime: shot prime-hall-balcony brightness=100 varied=99%
+[DMTEST]   tour/prime: shot prime-hall-up brightness=75 varied=99%
+[DMTEST]   tour/prime: STEP OK vistas 52058 ms
+[DMTEST]   tour/prime: shot ride-tp brightness=94 varied=99%
+[DMTEST]   tour/prime: ride moved 62.16912416947821, off centre 0.0
+[DMTEST]   tour/prime: STEP OK ride 27302 ms
+[DMTEST]   tour/prime: shot prime-02-command-1 brightness=98 varied=99%
+[DMTEST]   tour/prime: shot prime-14-fore-boulevard-1 brightness=89 varied=99%
+[DMTEST]   tour/prime: shot prime-01-great-hall-1 brightness=98 varied=99%
+[DMTEST]   tour/prime: shot prime-01-great-hall-2 brightness=100 varied=99%
+[DMTEST]   tour/prime: shot prime-15-aft-boulevard-1 brightness=71 varied=99%
+[DMTEST]   tour/prime: shot prime-07-reactor-1 brightness=53 varied=99%
+[DMTEST]   tour/prime: shot prime-16-west-boulevard-1 brightness=71 varied=99%
+[DMTEST]   tour/prime: shot prime-01-great-hall-3 brightness=113 varied=99%
+[DMTEST]   tour/prime: shot prime-12-hydroponics-1 brightness=89 varied=99%
+[DMTEST]   tour/prime: shot prime-17-east-boulevard-1 brightness=68 varied=99%
+[DMTEST]   tour/prime: shot prime-06-engineering-1 brightness=57 varied=99%
+[DMTEST]   tour/prime: shot prime-11-cafeteria-1 brightness=73 varied=99%
+[DMTEST]   tour/prime: shot prime-05-medical-1 brightness=107 varied=99%
+[DMTEST]   tour/prime: shot prime-10-cargo-1 brightness=63 varied=99%
+[DMTEST]   tour/prime: shot prime-08-life-support-1 brightness=78 varied=99%
+[DMTEST]   tour/prime: shot prime-11-cafeteria-2 brightness=74 varied=99%
+[DMTEST]   tour/prime: shot prime-05-medical-2 brightness=108 varied=99%
+[DMTEST]   tour/prime: shot prime-10-cargo-2 brightness=51 varied=99%
+[DMTEST]   tour/prime: shot prime-08-life-support-2 brightness=75 varied=99%
+[DMTEST]   tour/prime: shot prime-06-engineering-2 brightness=47 varied=99%
+[DMTEST]   tour/prime: shot prime-12-hydroponics-2 brightness=88 varied=99%
+[DMTEST]   tour/prime: shot prime-18-rose-bridge-1 brightness=75 varied=99%
+[DMTEST]   tour/prime: shot prime-19-mercy-bridge-1 brightness=91 varied=99%
+[DMTEST]   tour/prime: shot prime-13-lounge-1 brightness=73 varied=99%
+[DMTEST]   tour/prime: shot prime-20-captains-bridge-1 brightness=65 varied=99%
+[DMTEST]   tour/prime: shot prime-02-command-2 brightness=82 varied=99%
+[DMTEST]   tour/prime: shot prime-21-signal-bridge-1 brightness=48 varied=99%
+[DMTEST]   tour/prime: shot prime-03-communications-1 brightness=68 varied=99%
+[DMTEST]   tour/prime: shot prime-13-lounge-2 brightness=68 varied=99%
+[DMTEST]   tour/prime: shot prime-22-velvet-bridge-1 brightness=77 varied=99%
+[DMTEST]   tour/prime: shot prime-03-communications-2 brightness=56 varied=99%
+[DMTEST]   tour/prime: shot prime-23-echo-bridge-1 brightness=84 varied=99%
+[DMTEST]   tour/prime: shot prime-24-garden-skyway-1 brightness=63 varied=99%
+[DMTEST]   tour/prime: shot prime-25-turbine-skyway-1 brightness=56 varied=99%
+[DMTEST]   tour/prime: shot prime-26-scrap-bridge-1 brightness=58 varied=99%
+[DMTEST]   tour/prime: shot prime-09-waste-1 brightness=49 varied=99%
+[DMTEST]   tour/prime: shot prime-09-waste-2 brightness=51 varied=99%
+[DMTEST]   tour/prime: shot prime-27-ember-bridge-1 brightness=62 varied=99%
+[DMTEST]   tour/prime: shot prime-07-reactor-2 brightness=50 varied=99%
+[DMTEST]   tour/prime: shot prime-28-helix-bridge-1 brightness=127 varied=99%
+[DMTEST]   tour/prime: shot prime-04-laboratory-1 brightness=107 varied=99%
+[DMTEST]   tour/prime: shot prime-29-core-bridge-1 brightness=48 varied=99%
+[DMTEST]   tour/prime: shot prime-04-laboratory-2 brightness=110 varied=99%
+[DMTEST]   tour/prime: shot prime-30-specimen-skyway-1 brightness=65 varied=99%
+[DMTEST]   tour/prime: shot prime-31-freight-bridge-1 brightness=57 varied=99%
+[DMTEST]   tour/prime: shot prime-32-water-bridge-1 brightness=70 varied=99%
+[DMTEST]   tour/prime: STEP OK rooms 208902 ms
+[DMTEST]   tour/prime: after the long ride 0.7954545454545467 at (-16.5, 70.0, 40.242424242424235)
+[DMTEST]   tour/prime: STEP OK still-aboard 31 ms
+[DMTEST]   tour/prime: shot prime-map brightness=74 varied=99%
+[DMTEST]   tour/prime: STEP OK map 11231 ms
+[DMTEST]   tour/prime: Actor glErrors={} heapMb=531
+[DMTEST]   tour/prime: Camera glErrors={} heapMb=698
+[DMTEST]   tour/prime: STEP OK gl-errors 1669 ms
+[DMTEST]   tour/prime: TOUR ok=10 skipped=0 failed=[]
+[DMTEST] PASS tour/prime (531056 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+269:[09:26:08] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+268:[09:26:08] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
