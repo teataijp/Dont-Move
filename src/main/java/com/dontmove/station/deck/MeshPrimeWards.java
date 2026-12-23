@@ -96,17 +96,17 @@ final class MeshPrimeWards {
 
     /** The brewmaster's tower: copper still, two glass percolators, gears and a whistle. Stands on the bottle core of the bar, 3 below the host. */
     private static void brew(Meshes.Pen q0, double t) {
-        double base = -3.5, big = 1.22, up = 1.1; Meshes.Pen p = new Meshes.Pen((px, py, pz, ux, uy, uz, vx, vy, vz, c, tex, mode) -> q0.out.quad(px * big, base + (py - base) * up, pz * big, ux * big, uy * up, uz * big, vx * big, vy * up, vz * big, c, tex, mode), q0.q); Skin cu = (x, y, z, u, w) -> mix(0xA04A22, 0xFFC48E, .45 + .4 * y + .25 * Math.abs(x) + (Math.abs(x + z * .3) > .93 ? .25 : 0)), br = (x, y, z, u, w) -> mix(0x9A6A20, 0xFFE59A, .5 + .45 * y);
+        double base = -3.5, big = 1.22, up = 1.1; Meshes.Pen p = new Meshes.Pen((px, py, pz, ux, uy, uz, vx, vy, vz, c, tex, mode) -> q0.out.quad(px * big, base + (py - base) * up, pz * big, ux * big, uy * up, uz * big, vx * big, vy * up, vz * big, c, tex, mode), q0.q); Skin cu = (x, y, z, u, w) -> mix(0x7A2E10, 0xFF9A58, .5 + .4 * y + .25 * Math.abs(x) + (Math.abs(x + z * .3) > .93 ? .25 : 0)), br = (x, y, z, u, w) -> mix(0x9A6A20, 0xFFE59A, .5 + .45 * y);
         p.at(0, base, -1); p.box(-2.45, 0, -.6, 2.5, .16, .6, BRASS, "alu", LIT);
         // the still
         lathe(p, new double[][]{{.7, .15}, {1.15, .3}, {1.5, .8}, {1.55, 1.5}, {1.35, 2.2}, {.95, 2.8}, {.55, 3.3}, {.42, 4.0}, {.62, 4.5}, {.7, 4.9}, {.5, 5.3}, {.26, 5.6}, {.2, 6.6}}, 16, cu, "alu", LIT);
         for (double[] r : new double[][]{{1.6, .85, .1}, {1.4, 2.2, .09}, {.5, 3.35, .09}, {.74, 4.75, .08}}) { p.at(0, base + r[1], -1); p.ring(r[0], r[2], r[2] * 1.6, 12, BRASS, "alu", LIT, 0); }
         // porthole with the brew turning over
-        p.at(0, base + 1.35, .5).pitch(Math.PI / 2 - .06); p.ring(.52, .14, .16, 14, BRASS, "alu", LIT, 0); p.at(0, base + 1.35, .5); p.box(-.42, -.42, -.05, .42, .42, .0, 0xFF3A1C0C, null, GLOW); for (int i = 0; i < 12; i++) { double a = t * .06 + i * .52, r = .1 + i % 4 * .09; p.cube(Math.cos(a) * r, Math.sin(a) * r, .02, .045, i % 3 == 0 ? 0xFFFFD9A0 : 0xFFC9742C, null, GLOW); }
+        p.at(0, base + 1.35, .5).pitch(Math.PI / 2 - .06); p.ring(.52, .14, .16, 14, BRASS, "alu", LIT, 0); p.at(0, base + 1.35, .5); p.box(-.42, -.42, -.05, .42, .42, .0, 0xFF3A1C0C, null, GLOW); for (int i = 0; i < 9; i++) { double a = t * .06 + i * .7, r = .1 + i % 4 * .09; p.cube(Math.cos(a) * r, Math.sin(a) * r, .02, .045, i % 3 == 0 ? 0xFFFFD9A0 : 0xFFC9742C, null, GLOW); }
         // percolators: coffee climbs the glass and drops again
         for (int s = -1; s <= 1; s += 2) {
             double x = s * 2.15, rise = .5 + .5 * Math.sin(t * .025 + s), h = .7 + 1.6 * rise; p.at(x, base, -1);
-            lathe(p, new double[][]{{.3, .16}, {.5, .3}, {.55, .5}}, 12, br, "alu", LIT); lathe(p, new double[][]{{.5, .5}, {.5, 3.3}}, 12, (a, b, c, u, w) -> Meshes.alpha(0xFFE2BC, .16), null, HOLO); p.box(-.33, .5, -.33, .33, .5 + h, .33, 0xFF6B3413, null, GLOW); p.box(-.35, .5 + h, -.35, .35, .58 + h, .35, 0xFFFFDCA6, null, GLOW);
+            lathe(p, new double[][]{{.3, .16}, {.5, .3}, {.55, .5}}, 12, br, "alu", LIT); lathe(p, new double[][]{{.5, .5}, {.5, 3.3}}, 12, (a, b, c, u, w) -> Meshes.alpha(0xFFD9A8, .26), null, HOLO); for (int i = 0; i < 4; i++) { double c = (i & 1) * .72 - .36, e = (i >> 1) * .72 - .36; p.box(c - .04, .45, e - .04, c + .04, 3.35, e + .04, BRASS, "alu", LIT); } p.box(-.33, .5, -.33, .33, .5 + h, .33, 0xFF6B3413, null, GLOW); p.box(-.35, .5 + h, -.35, .35, .58 + h, .35, 0xFFFFDCA6, null, GLOW);
             for (int i = 0; i < 7; i++) { double k = (t * .02 + i * .37) % 1; p.at(x + .3 * Math.sin(i * 2.4), base + .6 + k * h, -.62); p.cube(0, 0, 0, .045, 0xFFFFC982, null, GLOW); }
             p.at(x, base, -1); lathe(p, new double[][]{{.56, 3.3}, {.5, 3.6}, {.2, 3.95}, {.12, 4.3}}, 12, cu, "alu", LIT);
             p.at(0, base, -1); tube(p, new double[][]{{s * 2.15, 4.2, 0, .1}, {s * 2.1, 4.9, 0, .1}, {s * 1.7, 5.3, 0, .1}, {s * 1.0, 5.1, 0, .1}, {s * .5, 4.8, 0, .1}}, 6, br, "alu", LIT);

@@ -29,6 +29,8 @@ final class PrimeWardsGalley {
         for (int x = -62; x <= -33; x++) for (int z : new int[]{-3}) if (x < -52 && v.free(x, UP - 2, z)) v.set(x, UP - 2, z, x % 6 == 0 ? "wood_dark" : "strip_cafeteria[axis=x]"); for (int z = 0; z <= 6; z++) v.set(-51, UP - 2, z, "strip_cafeteria[axis=z]");
         for (int[] p : new int[][]{{-36, 0}, {-36, -5}, {-36, -10}, {-51, -3}, {-57, -3}, {-51, 1}, {-51, 6}, {-52, -9}, {-52, -15}, {-42, -20}, {-38, -20}}) for (int y = 0; y < 5; y++) v.set(p[0], F + y, p[1], y == 0 ? "titanium" : y == 4 ? "wood_dark" : "wood");
         for (int[] q : new int[][]{{-56, -53}}) for (int i = 0; i < 6; i++) for (int x : new int[]{q[0], q[1]}) { int y = UP - 1 - i, z = -4 - i; if (x == q[1] && q[0] == q[1] && !v.free(x, F, z)) continue; for (int h = F; h <= y; h++) v.put(x, h, z, h == F ? "titanium" : h == y ? "strip_cafeteria[axis=z]" : "wood"); v.put(x, y + 1, z, "wood_slab"); }
+        // a green niche in the end of the window stair, seen from the south door
+        for (int x = -34; x <= -33; x++) for (int y = 1; y < 5; y++) v.set(x, F + y, -4, y == 1 ? "panel_cafeteria" : y == 4 ? "strip_cafeteria[axis=x]" : (x + y) % 2 == 0 ? "leaves_amber" : "leaves_green");
         // living pictures between the pilasters of the inner wall
         for (int[] b : new int[][]{{-15, 8}, {-7, 8}, {1, 7}}) for (int z = b[0]; z < b[0] + 3; z++) for (int y = b[1]; y < b[1] + 5; y++) { boolean edge = y == b[1] || y == b[1] + 4; v.set(-63, F + y, z, edge ? "wood_dark" : (z * 5 + y * 3) % 4 == 0 ? "leaves_amber" : (z + y) % 3 == 0 ? "moss" : "leaves_green"); }
         for (int z = -7; z <= -4; z++) for (int y = 1; y < Math.min(4, -z); y++) { v.set(-53, F + y, z, y == 1 ? at("rack_cafeteria", "east") : z == -7 ? "wood" : "screen_cafeteria"); if (z < -4) v.set(-56, F + y, z, y == 2 ? "panel_cafeteria" : at("bookcase", "west")); }
@@ -162,7 +164,7 @@ final class PrimeWardsGalley {
     private static void lid(View v) {
         // boarded ceiling carried by arched ribs
         vault(v, -43, -33, -21, -2, 4, 3); vault(v, -62, -51, -16, 6, 3, 2);
-        for (int[] p : new int[][]{{-46, -5}, {-56, -10}, {-36, -8}}) { int x = p[0], z = p[1], y = F + 8; if (x == -46) continue; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = 0; k < 3; k++) soft(v, x + i, y + k, z + j, i == 0 && j == 0 ? "lamp_warm" : i != 0 && j != 0 ? k == 1 ? "rod" : "wood_dark" : k == 1 ? "glass_cafeteria" : "wood_dark"); for (int k = y + 3; k < F + 14; k++) soft(v, x, k, z, "rod"); }
+        for (int[] p : new int[][]{{-56, -10}}) { int x = p[0], z = p[1], y = F + 8; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = 0; k < 3; k++) soft(v, x + i, y + k, z + j, i == 0 && j == 0 ? "lamp_warm" : i != 0 && j != 0 ? k == 1 ? "rod" : "wood_dark" : k == 1 ? "glass_cafeteria" : "wood_dark"); for (int k = y + 3; k < F + 14; k++) soft(v, x, k, z, "rod"); }
         for (int x = -63; x <= -32; x++) for (int z = -32; z <= 8; z++) {
             if (Frame.zone(x, z) != null) continue; boolean ew = z < -30 || z > 6; int m = Math.floorMod(ew ? x : z, 4);
             for (int y = F + 1; y < F + 14; y++) { Spec b = v.get(x, y, z); if (b == null || b.def == null || !b.def.id.equals("wall_cafeteria")) continue; int h = y - F; boolean galley = z < -17 && x < -51; String s = h == 9 ? "wood_dark" : h > 9 ? m == 0 ? "wood" : null : galley ? "ivory_tile" : h < 3 ? "wood" : m == 0 ? "wood_dark" : h == 7 ? "panel_cafeteria" : null; if (s != null) v.set(x, y, z, s); }
