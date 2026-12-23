@@ -709,6 +709,10 @@
    {
     "name": "dontmove:alien/vent_enter_1",
     "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:alien/vent_enter_2",
+    "attenuation_distance": 28
    }
   ],
   "subtitle": "subtitles.dontmove.alien.vent_enter"
@@ -722,6 +726,10 @@
    {
     "name": "dontmove:alien/vent_exit_1",
     "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:alien/vent_exit_2",
+    "attenuation_distance": 28
    }
   ],
   "subtitle": "subtitles.dontmove.alien.vent_exit"
@@ -730,23 +738,23 @@
   "sounds": [
    {
     "name": "dontmove:alien/vent_move",
-    "attenuation_distance": 22
+    "attenuation_distance": 18
    },
    {
     "name": "dontmove:alien/vent_move_1",
-    "attenuation_distance": 22
+    "attenuation_distance": 18
    },
    {
     "name": "dontmove:alien/vent_move_2",
-    "attenuation_distance": 22
+    "attenuation_distance": 18
    },
    {
     "name": "dontmove:alien/vent_move_3",
-    "attenuation_distance": 22
+    "attenuation_distance": 18
    },
    {
     "name": "dontmove:alien/vent_move_4",
-    "attenuation_distance": 22
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.alien.vent_move"
@@ -895,6 +903,14 @@
    {
     "name": "dontmove:body/getup_1",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:body/getup_2",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:body/getup_3",
+    "attenuation_distance": 14
    }
   ],
   "subtitle": "subtitles.dontmove.body.getup"
@@ -916,6 +932,10 @@
    {
     "name": "dontmove:body/impact_3",
     "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:body/impact_4",
+    "attenuation_distance": 34
    }
   ],
   "subtitle": "subtitles.dontmove.body.impact"
@@ -932,6 +952,18 @@
    },
    {
     "name": "dontmove:body/scrape_2",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:body/scrape_3",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:body/scrape_4",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:body/scrape_5",
     "attenuation_distance": 14
    }
   ],
@@ -954,6 +986,14 @@
    {
     "name": "dontmove:body/thud_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:body/thud_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:body/thud_5",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.body.thud"
@@ -970,6 +1010,10 @@
    },
    {
     "name": "dontmove:item/drop_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:item/drop_3",
     "attenuation_distance": 10
    }
   ]
@@ -995,6 +1039,14 @@
    {
     "name": "dontmove:item/hit_body_4",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:item/hit_body_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:item/hit_body_6",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.item.hit_body"
@@ -1015,6 +1067,10 @@
    },
    {
     "name": "dontmove:item/hit_body_heavy_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:item/hit_body_heavy_4",
     "attenuation_distance": 26
    }
   ],
@@ -1037,6 +1093,10 @@
    {
     "name": "dontmove:item/hit_creature_3",
     "attenuation_distance": 24
+   },
+   {
+    "name": "dontmove:item/hit_creature_4",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.dontmove.item.hit_creature"
@@ -1058,6 +1118,10 @@
    {
     "name": "dontmove:item/pickup_3",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:item/pickup_4",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -1077,6 +1141,10 @@
    },
    {
     "name": "dontmove:item/shatter_ceramic_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:item/shatter_ceramic_4",
     "attenuation_distance": 28
    }
   ],
@@ -1099,6 +1167,10 @@
    {
     "name": "dontmove:item/shatter_glass_3",
     "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:item/shatter_glass_4",
+    "attenuation_distance": 28
    }
   ],
   "subtitle": "subtitles.dontmove.item.shatter_glass"
@@ -1120,6 +1192,14 @@
    {
     "name": "dontmove:item/swing_heavy_3",
     "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:item/swing_heavy_4",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:item/swing_heavy_5",
+    "attenuation_distance": 16
    }
   ]
  },
@@ -1139,6 +1219,14 @@
    },
    {
     "name": "dontmove:item/swing_light_3",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:item/swing_light_4",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:item/swing_light_5",
     "attenuation_distance": 14
    }
   ]
@@ -1160,6 +1248,10 @@
    {
     "name": "dontmove:item/throw_3",
     "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:item/throw_4",
+    "attenuation_distance": 16
    }
   ],
   "subtitle": "subtitles.dontmove.item.throw"
@@ -1177,6 +1269,10 @@
    {
     "name": "dontmove:item/throw_heavy_2",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:item/throw_heavy_3",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.item.throw_heavy"
@@ -1190,6 +1286,14 @@
    {
     "name": "dontmove:lobby/arcade_hit_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/arcade_hit_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/arcade_hit_3",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1198,6 +1302,10 @@
    {
     "name": "dontmove:lobby/arcade_miss",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/arcade_miss_1",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1205,6 +1313,14 @@
   "sounds": [
    {
     "name": "dontmove:lobby/arcade_move",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/arcade_move_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/arcade_move_2",
     "attenuation_distance": 20
    }
   ]
@@ -1280,6 +1396,10 @@
    {
     "name": "dontmove:lobby/bag_hit_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/bag_hit_4",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.bag_hit"
@@ -1309,6 +1429,14 @@
    {
     "name": "dontmove:lobby/ball_bounce_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/ball_bounce_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/ball_bounce_5",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.ball_bounce"
@@ -1326,6 +1454,10 @@
    {
     "name": "dontmove:lobby/ball_throw_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/ball_throw_3",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1338,6 +1470,10 @@
    {
     "name": "dontmove:lobby/bowl_release_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/bowl_release_2",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.bowl_release"
@@ -1346,6 +1482,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/bowl_return",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/bowl_return_1",
     "attenuation_distance": 20
    }
   ],
@@ -1364,6 +1504,10 @@
    {
     "name": "dontmove:lobby/bowl_thud_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/bowl_thud_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.bowl_thud"
@@ -1381,6 +1525,10 @@
    {
     "name": "dontmove:lobby/cue_hit_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/cue_hit_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.cue_hit"
@@ -1393,6 +1541,10 @@
    },
    {
     "name": "dontmove:lobby/cue_up_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/cue_up_2",
     "attenuation_distance": 20
    }
   ]
@@ -1414,6 +1566,10 @@
    {
     "name": "dontmove:lobby/gun_empty_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/gun_empty_2",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1430,6 +1586,10 @@
    {
     "name": "dontmove:lobby/gun_fire_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:lobby/gun_fire_3",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.gun_fire"
@@ -1438,6 +1598,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/gun_rack",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/gun_rack_1",
     "attenuation_distance": 20
    }
   ]
@@ -1463,6 +1627,10 @@
    {
     "name": "dontmove:lobby/munch_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/munch_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.munch"
@@ -1479,6 +1647,10 @@
    },
    {
     "name": "dontmove:lobby/net_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/net_3",
     "attenuation_distance": 20
    }
   ],
@@ -1497,6 +1669,10 @@
    {
     "name": "dontmove:lobby/photo_shutter",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/photo_shutter_1",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.photo_shutter"
@@ -1513,6 +1689,10 @@
    },
    {
     "name": "dontmove:lobby/pickup_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:lobby/pickup_3",
     "attenuation_distance": 10
    }
   ]
@@ -1538,6 +1718,10 @@
    {
     "name": "dontmove:lobby/pins_4",
     "attenuation_distance": 30
+   },
+   {
+    "name": "dontmove:lobby/pins_5",
+    "attenuation_distance": 30
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.pins"
@@ -1546,6 +1730,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/pinset",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pinset_1",
     "attenuation_distance": 20
    }
   ],
@@ -1568,6 +1756,14 @@
    {
     "name": "dontmove:lobby/pool_click_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pool_click_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pool_click_5",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.pool_click"
@@ -1585,6 +1781,10 @@
    {
     "name": "dontmove:lobby/pool_pocket_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pool_pocket_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.pool_pocket"
@@ -1593,6 +1793,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/pool_rack",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pool_rack_1",
     "attenuation_distance": 20
    }
   ],
@@ -1611,6 +1815,10 @@
    {
     "name": "dontmove:lobby/pool_rail_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/pool_rail_3",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1618,6 +1826,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/return",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/return_1",
     "attenuation_distance": 20
    }
   ],
@@ -1636,6 +1848,10 @@
    {
     "name": "dontmove:lobby/rim_2",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/rim_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.rim"
@@ -1644,6 +1860,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/score",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/score_1",
     "attenuation_distance": 20
    }
   ],
@@ -1658,6 +1878,10 @@
    {
     "name": "dontmove:lobby/sip_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/sip_2",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.sip"
@@ -1671,6 +1895,10 @@
    {
     "name": "dontmove:lobby/stow_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/stow_2",
+    "attenuation_distance": 20
    }
   ]
  },
@@ -1678,6 +1906,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/strike",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/strike_1",
     "attenuation_distance": 20
    }
   ],
@@ -1696,6 +1928,14 @@
    {
     "name": "dontmove:lobby/target_hit_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:lobby/target_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:lobby/target_hit_4",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.lobby.target_hit"
@@ -1704,6 +1944,10 @@
   "sounds": [
    {
     "name": "dontmove:lobby/terminal",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/terminal_1",
     "attenuation_distance": 20
    }
   ]
@@ -1716,6 +1960,10 @@
    },
    {
     "name": "dontmove:lobby/vend_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:lobby/vend_2",
     "attenuation_distance": 20
    }
   ],
@@ -1747,6 +1995,14 @@
    {
     "name": "dontmove:player/breath_heavy_3",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:player/breath_heavy_4",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:player/breath_heavy_5",
+    "attenuation_distance": 14
    }
   ],
   "subtitle": "subtitles.dontmove.player.breath_heavy"
@@ -1763,6 +2019,14 @@
    },
    {
     "name": "dontmove:player/bump_2",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:player/bump_3",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:player/bump_4",
     "attenuation_distance": 14
    }
   ],
@@ -1789,6 +2053,14 @@
    {
     "name": "dontmove:player/hurt_4",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/hurt_5",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/hurt_6",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.player.hurt"
@@ -1806,6 +2078,10 @@
    {
     "name": "dontmove:player/inspect_2",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:player/inspect_3",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -1821,6 +2097,10 @@
    },
    {
     "name": "dontmove:player/land_carpet_2",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_carpet_3",
     "attenuation_distance": 26
    }
   ],
@@ -1839,6 +2119,10 @@
    {
     "name": "dontmove:player/land_glass_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_glass_3",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.player.land_glass"
@@ -1855,6 +2139,10 @@
    },
    {
     "name": "dontmove:player/land_grate_2",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_grate_3",
     "attenuation_distance": 26
    }
   ],
@@ -1873,6 +2161,10 @@
    {
     "name": "dontmove:player/land_metal_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_metal_3",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.player.land_metal"
@@ -1889,6 +2181,10 @@
    },
    {
     "name": "dontmove:player/land_soft_2",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_soft_3",
     "attenuation_distance": 26
    }
   ],
@@ -1907,6 +2203,10 @@
    {
     "name": "dontmove:player/land_tile_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_tile_3",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.player.land_tile"
@@ -1923,6 +2223,10 @@
    },
    {
     "name": "dontmove:player/land_wood_2",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:player/land_wood_3",
     "attenuation_distance": 26
    }
   ],
@@ -1941,6 +2245,14 @@
    {
     "name": "dontmove:player/swap_2",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:player/swap_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:player/swap_4",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -1952,6 +2264,10 @@
    },
    {
     "name": "dontmove:prop/air_horn_1",
+    "attenuation_distance": 60
+   },
+   {
+    "name": "dontmove:prop/air_horn_2",
     "attenuation_distance": 60
    }
   ],
@@ -1974,6 +2290,10 @@
    {
     "name": "dontmove:prop/ball_hit_3",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/ball_hit_4",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.prop.ball_hit"
@@ -1990,6 +2310,14 @@
    },
    {
     "name": "dontmove:prop/battery_zap_2",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:prop/battery_zap_3",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:prop/battery_zap_4",
     "attenuation_distance": 22
    }
   ],
@@ -2012,6 +2340,10 @@
    {
     "name": "dontmove:prop/bowling_hit_3",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/bowling_hit_4",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.prop.bowling_hit"
@@ -2033,6 +2365,10 @@
    {
     "name": "dontmove:prop/box_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/box_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.box_hit"
@@ -2045,6 +2381,14 @@
    },
    {
     "name": "dontmove:prop/briefcase_1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/briefcase_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/briefcase_3",
     "attenuation_distance": 12
    }
   ]
@@ -2062,6 +2406,10 @@
    {
     "name": "dontmove:prop/bulb_horn_2",
     "attenuation_distance": 30
+   },
+   {
+    "name": "dontmove:prop/bulb_horn_3",
+    "attenuation_distance": 30
    }
   ],
   "subtitle": "subtitles.dontmove.prop.bulb_horn"
@@ -2078,6 +2426,14 @@
    },
    {
     "name": "dontmove:prop/calc_key_2",
+    "attenuation_distance": 7
+   },
+   {
+    "name": "dontmove:prop/calc_key_3",
+    "attenuation_distance": 7
+   },
+   {
+    "name": "dontmove:prop/calc_key_4",
     "attenuation_distance": 7
    }
   ]
@@ -2098,6 +2454,10 @@
    },
    {
     "name": "dontmove:prop/can_hit_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/can_hit_4",
     "attenuation_distance": 18
    }
   ],
@@ -2120,6 +2480,10 @@
    {
     "name": "dontmove:prop/ceramic_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/ceramic_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.ceramic_hit"
@@ -2140,6 +2504,10 @@
    },
    {
     "name": "dontmove:prop/chicken_3",
+    "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:prop/chicken_4",
     "attenuation_distance": 34
    }
   ],
@@ -2162,6 +2530,14 @@
    {
     "name": "dontmove:prop/click_3",
     "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/click_4",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/click_5",
+    "attenuation_distance": 8
    }
   ]
  },
@@ -2173,6 +2549,10 @@
    },
    {
     "name": "dontmove:prop/cone_toot_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:prop/cone_toot_2",
     "attenuation_distance": 28
    }
   ],
@@ -2195,6 +2575,10 @@
    {
     "name": "dontmove:prop/cutlery_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/cutlery_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.cutlery_hit"
@@ -2212,6 +2596,14 @@
    {
     "name": "dontmove:prop/dribble_2",
     "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:prop/dribble_3",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:prop/dribble_4",
+    "attenuation_distance": 22
    }
   ],
   "subtitle": "subtitles.dontmove.prop.dribble"
@@ -2224,6 +2616,14 @@
    },
    {
     "name": "dontmove:prop/drink_1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/drink_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/drink_3",
     "attenuation_distance": 12
    }
   ],
@@ -2246,6 +2646,10 @@
    {
     "name": "dontmove:prop/duck_3",
     "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:prop/duck_4",
+    "attenuation_distance": 22
    }
   ],
   "subtitle": "subtitles.dontmove.prop.duck"
@@ -2267,6 +2671,10 @@
    {
     "name": "dontmove:prop/eat_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/eat_4",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.prop.eat"
@@ -2284,6 +2692,14 @@
    {
     "name": "dontmove:prop/extinguisher_2",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/extinguisher_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/extinguisher_4",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.prop.extinguisher"
@@ -2296,6 +2712,14 @@
    },
    {
     "name": "dontmove:prop/extinguisher_empty_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:prop/extinguisher_empty_2",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:prop/extinguisher_empty_3",
     "attenuation_distance": 16
    }
   ]
@@ -2313,6 +2737,14 @@
    {
     "name": "dontmove:prop/foam_fire_2",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/foam_fire_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/foam_fire_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.foam_fire"
@@ -2325,6 +2757,14 @@
    },
    {
     "name": "dontmove:prop/foam_load_1",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/foam_load_2",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/foam_load_3",
     "attenuation_distance": 8
    }
   ]
@@ -2346,6 +2786,10 @@
    {
     "name": "dontmove:prop/food_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/food_hit_4",
+    "attenuation_distance": 18
    }
   ]
  },
@@ -2365,6 +2809,10 @@
    },
    {
     "name": "dontmove:prop/furniture_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/furniture_hit_4",
     "attenuation_distance": 26
    }
   ],
@@ -2387,6 +2835,10 @@
    {
     "name": "dontmove:prop/glass_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/glass_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.glass_hit"
@@ -2403,6 +2855,14 @@
    },
    {
     "name": "dontmove:prop/glove_slap_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/glove_slap_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/glove_slap_4",
     "attenuation_distance": 18
    }
   ],
@@ -2421,6 +2881,14 @@
    {
     "name": "dontmove:prop/jar_creature_2",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/jar_creature_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/jar_creature_4",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.prop.jar_creature"
@@ -2437,6 +2905,14 @@
    },
    {
     "name": "dontmove:prop/jar_tap_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/jar_tap_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/jar_tap_4",
     "attenuation_distance": 10
    }
   ]
@@ -2457,6 +2933,10 @@
    },
    {
     "name": "dontmove:prop/metal_heavy_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/metal_heavy_hit_4",
     "attenuation_distance": 26
    }
   ],
@@ -2479,6 +2959,10 @@
    {
     "name": "dontmove:prop/metal_light_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/metal_light_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.metal_light_hit"
@@ -2491,6 +2975,10 @@
    },
    {
     "name": "dontmove:prop/monitor_beep_1",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:prop/monitor_beep_2",
     "attenuation_distance": 14
    }
   ]
@@ -2507,6 +2995,14 @@
    },
    {
     "name": "dontmove:prop/mop_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/mop_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/mop_4",
     "attenuation_distance": 12
    }
   ]
@@ -2527,6 +3023,10 @@
    },
    {
     "name": "dontmove:prop/pan_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/pan_hit_4",
     "attenuation_distance": 26
    }
   ],
@@ -2549,6 +3049,10 @@
    {
     "name": "dontmove:prop/paper_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/paper_hit_4",
+    "attenuation_distance": 18
    }
   ]
  },
@@ -2565,6 +3069,10 @@
    {
     "name": "dontmove:prop/papers_2",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:prop/papers_3",
+    "attenuation_distance": 14
    }
   ],
   "subtitle": "subtitles.dontmove.prop.papers"
@@ -2578,6 +3086,14 @@
    {
     "name": "dontmove:prop/peel_1",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/peel_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/peel_3",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -2589,6 +3105,14 @@
    },
    {
     "name": "dontmove:prop/phone_dial_1",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/phone_dial_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/phone_dial_3",
     "attenuation_distance": 10
    }
   ]
@@ -2602,6 +3126,14 @@
    {
     "name": "dontmove:prop/phone_pick_1",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/phone_pick_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/phone_pick_3",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -2609,6 +3141,10 @@
   "sounds": [
    {
     "name": "dontmove:prop/phone_ring",
+    "attenuation_distance": 30
+   },
+   {
+    "name": "dontmove:prop/phone_ring_1",
     "attenuation_distance": 30
    }
   ],
@@ -2631,6 +3167,14 @@
    {
     "name": "dontmove:prop/pills_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/pills_4",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/pills_5",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.prop.pills"
@@ -2651,6 +3195,10 @@
    },
    {
     "name": "dontmove:prop/pills_hit_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/pills_hit_4",
     "attenuation_distance": 18
    }
   ],
@@ -2673,6 +3221,10 @@
    {
     "name": "dontmove:prop/plastic_heavy_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/plastic_heavy_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.plastic_heavy_hit"
@@ -2694,6 +3246,10 @@
    {
     "name": "dontmove:prop/plastic_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/plastic_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.plastic_hit"
@@ -2706,6 +3262,14 @@
    },
    {
     "name": "dontmove:prop/plush_1",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/plush_2",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/plush_3",
     "attenuation_distance": 8
    }
   ]
@@ -2726,6 +3290,10 @@
    },
    {
     "name": "dontmove:prop/pool_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/pool_hit_4",
     "attenuation_distance": 26
    }
   ],
@@ -2748,6 +3316,10 @@
    {
     "name": "dontmove:prop/rubber_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/rubber_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.prop.rubber_hit"
@@ -2756,6 +3328,10 @@
   "sounds": [
    {
     "name": "dontmove:prop/scan",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/scan_1",
     "attenuation_distance": 12
    }
   ],
@@ -2770,6 +3346,14 @@
    {
     "name": "dontmove:prop/slip_1",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:prop/slip_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:prop/slip_3",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.prop.slip"
@@ -2782,6 +3366,10 @@
    },
    {
     "name": "dontmove:prop/soda_open_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:prop/soda_open_2",
     "attenuation_distance": 16
    }
   ],
@@ -2804,6 +3392,14 @@
    {
     "name": "dontmove:prop/soda_shake_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/soda_shake_4",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/soda_shake_5",
+    "attenuation_distance": 12
    }
   ]
  },
@@ -2815,6 +3411,10 @@
    },
    {
     "name": "dontmove:prop/soda_spray_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/soda_spray_2",
     "attenuation_distance": 18
    }
   ],
@@ -2837,6 +3437,10 @@
    {
     "name": "dontmove:prop/soft_hit_3",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/soft_hit_4",
+    "attenuation_distance": 18
    }
   ]
  },
@@ -2856,6 +3460,10 @@
    },
    {
     "name": "dontmove:prop/squeak_hit_3",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:prop/squeak_hit_4",
     "attenuation_distance": 20
    }
   ],
@@ -2878,6 +3486,10 @@
    {
     "name": "dontmove:prop/squirt_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:prop/squirt_4",
+    "attenuation_distance": 12
    }
   ]
  },
@@ -2894,6 +3506,14 @@
    {
     "name": "dontmove:prop/stapler_2",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:prop/stapler_3",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:prop/stapler_4",
+    "attenuation_distance": 14
    }
   ]
  },
@@ -2906,6 +3526,14 @@
    {
     "name": "dontmove:prop/swallow_1",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/swallow_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/swallow_3",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -2917,6 +3545,14 @@
    },
    {
     "name": "dontmove:prop/syringe_1",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/syringe_2",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:prop/syringe_3",
     "attenuation_distance": 8
    }
   ]
@@ -2938,6 +3574,10 @@
    {
     "name": "dontmove:prop/tank_hit_3",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/tank_hit_4",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.prop.tank_hit"
@@ -2958,6 +3598,10 @@
    },
    {
     "name": "dontmove:prop/toolbox_hit_3",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:prop/toolbox_hit_4",
     "attenuation_distance": 26
    }
   ],
@@ -2984,6 +3628,14 @@
    {
     "name": "dontmove:prop/typing_4",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/typing_5",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:prop/typing_6",
+    "attenuation_distance": 10
    }
   ],
   "subtitle": "subtitles.dontmove.prop.typing"
@@ -3004,6 +3656,10 @@
    },
    {
     "name": "dontmove:prop/wood_hit_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:prop/wood_hit_4",
     "attenuation_distance": 18
    }
   ],
@@ -3058,6 +3714,10 @@
    {
     "name": "dontmove:round/ui_click_1",
     "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:round/ui_click_2",
+    "attenuation_distance": 8
    }
   ]
  },
@@ -3068,6 +3728,516 @@
     "attenuation_distance": 16
    }
   ]
+ },
+ "score.clock": {
+  "sounds": [
+   {
+    "name": "dontmove:score/clock",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "score.dread": {
+  "sounds": [
+   {
+    "name": "dontmove:score/dread",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "score.hollow": {
+  "sounds": [
+   {
+    "name": "dontmove:score/hollow",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "score.hunt": {
+  "sounds": [
+   {
+    "name": "dontmove:score/hunt",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "score.prowl": {
+  "sounds": [
+   {
+    "name": "dontmove:score/prowl",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "score.sting_body": {
+  "sounds": [
+   {
+    "name": "dontmove:score/sting_body",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_body_1",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "score.sting_grab": {
+  "sounds": [
+   {
+    "name": "dontmove:score/sting_grab",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_grab_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_grab_2",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "score.sting_hurt": {
+  "sounds": [
+   {
+    "name": "dontmove:score/sting_hurt",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_hurt_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_hurt_2",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "score.sting_release": {
+  "sounds": [
+   {
+    "name": "dontmove:score/sting_release",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_release_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_release_2",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "score.sting_sight": {
+  "sounds": [
+   {
+    "name": "dontmove:score/sting_sight",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_sight_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:score/sting_sight_2",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "score.unease": {
+  "sounds": [
+   {
+    "name": "dontmove:score/unease",
+    "attenuation_distance": 16,
+    "stream": true
+   }
+  ]
+ },
+ "self.breath_fear": {
+  "sounds": [
+   {
+    "name": "dontmove:self/breath_fear",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_fear_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_fear_2",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_fear_3",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_fear_4",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "self.breath_hurt": {
+  "sounds": [
+   {
+    "name": "dontmove:self/breath_hurt",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_hurt_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_hurt_2",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_hurt_3",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_hurt_4",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "self.breath_tired": {
+  "sounds": [
+   {
+    "name": "dontmove:self/breath_tired",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_tired_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_tired_2",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_tired_3",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/breath_tired_4",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "self.heart": {
+  "sounds": [
+   {
+    "name": "dontmove:self/heart",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/heart_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/heart_2",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/heart_3",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "self.tinnitus": {
+  "sounds": [
+   {
+    "name": "dontmove:self/tinnitus",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:self/tinnitus_1",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "ship.groan": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/groan",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/groan_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/groan_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/groan_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/groan_4",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.groan"
+ },
+ "ship.hall_far": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/hall_far",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/hall_far_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/hall_far_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/hall_far_3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.hall_far"
+ },
+ "ship.knock": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/knock",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/knock_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/knock_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/knock_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/knock_4",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.knock"
+ },
+ "ship.pipe": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/pipe",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/pipe_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/pipe_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/pipe_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/pipe_4",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.pipe"
+ },
+ "ship.reactor_far": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/reactor_far",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/reactor_far_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/reactor_far_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/reactor_far_3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.reactor_far"
+ },
+ "ship.relay": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/relay",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/relay_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/relay_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/relay_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/relay_4",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.relay"
+ },
+ "ship.rumble": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/rumble",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/rumble_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/rumble_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/rumble_3",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.rumble"
+ },
+ "ship.settle": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/settle",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/settle_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/settle_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/settle_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/settle_4",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.settle"
+ },
+ "ship.sigh": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/sigh",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/sigh_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/sigh_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/sigh_3",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.sigh"
+ },
+ "ship.wet_far": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/wet_far",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/wet_far_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/wet_far_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/wet_far_3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.wet_far"
+ },
+ "ship.whine": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/whine",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/whine_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/whine_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "dontmove:ship/whine_3",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.whine"
+ },
+ "ship.works_far": {
+  "sounds": [
+   {
+    "name": "dontmove:ship/works_far",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/works_far_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/works_far_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/works_far_3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "dontmove:ship/works_far_4",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.dontmove.ship.works_far"
  },
  "station.arc": {
   "sounds": [
@@ -3091,6 +4261,10 @@
    {
     "name": "dontmove:station/crane_move",
     "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:station/crane_move_1",
+    "attenuation_distance": 34
    }
   ],
   "subtitle": "subtitles.dontmove.station.crane_move"
@@ -3103,6 +4277,10 @@
    },
    {
     "name": "dontmove:station/crusher_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "dontmove:station/crusher_2",
     "attenuation_distance": 40
    }
   ],
@@ -3207,6 +4385,10 @@
    {
     "name": "dontmove:station/turbine_1",
     "attenuation_distance": 30
+   },
+   {
+    "name": "dontmove:station/turbine_2",
+    "attenuation_distance": 30
    }
   ],
   "subtitle": "subtitles.dontmove.station.turbine"
@@ -3236,6 +4418,10 @@
    },
    {
     "name": "dontmove:station/vanes_1",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:station/vanes_2",
     "attenuation_distance": 22
    }
   ],
@@ -3309,6 +4495,22 @@
    {
     "name": "dontmove:step/carpet_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/carpet_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/carpet_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/carpet_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/carpet_7",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.step.carpet"
@@ -3329,6 +4531,22 @@
    },
    {
     "name": "dontmove:step/glass_3",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/glass_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/glass_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/glass_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/glass_7",
     "attenuation_distance": 20
    }
   ],
@@ -3355,6 +4573,18 @@
    {
     "name": "dontmove:step/grate_4",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/grate_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/grate_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/grate_7",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.step.grate"
@@ -3380,6 +4610,18 @@
    {
     "name": "dontmove:step/metal_4",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/metal_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/metal_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/metal_7",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.step.metal"
@@ -3400,6 +4642,22 @@
    },
    {
     "name": "dontmove:step/soft_3",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/soft_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/soft_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/soft_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/soft_7",
     "attenuation_distance": 20
    }
   ],
@@ -3426,6 +4684,18 @@
    {
     "name": "dontmove:step/tile_4",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/tile_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/tile_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/tile_7",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.step.tile"
@@ -3447,6 +4717,22 @@
    {
     "name": "dontmove:step/wood_3",
     "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/wood_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/wood_5",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/wood_6",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:step/wood_7",
+    "attenuation_distance": 20
    }
   ],
   "subtitle": "subtitles.dontmove.step.wood"
@@ -3460,6 +4746,10 @@
    {
     "name": "dontmove:task/assemble_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/assemble_2",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.assemble"
@@ -3468,6 +4758,10 @@
   "sounds": [
    {
     "name": "dontmove:task/bell",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:task/bell_1",
     "attenuation_distance": 26
    }
   ],
@@ -3482,6 +4776,10 @@
    {
     "name": "dontmove:task/belt_1",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:task/belt_2",
+    "attenuation_distance": 14
    }
   ]
  },
@@ -3493,6 +4791,14 @@
    },
    {
     "name": "dontmove:task/bin_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/bin_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/bin_3",
     "attenuation_distance": 18
    }
   ],
@@ -3507,6 +4813,10 @@
    {
     "name": "dontmove:task/bottle_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/bottle_2",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.bottle"
@@ -3515,6 +4825,10 @@
   "sounds": [
    {
     "name": "dontmove:task/breaker",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:task/breaker_1",
     "attenuation_distance": 28
    }
   ],
@@ -3525,6 +4839,10 @@
    {
     "name": "dontmove:task/burn",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/burn_1",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.burn"
@@ -3533,6 +4851,10 @@
   "sounds": [
    {
     "name": "dontmove:task/buzzer",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "dontmove:task/buzzer_1",
     "attenuation_distance": 24
    }
   ],
@@ -3547,6 +4869,10 @@
    {
     "name": "dontmove:task/cell_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/cell_2",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.cell"
@@ -3555,6 +4881,10 @@
   "sounds": [
    {
     "name": "dontmove:task/centrifuge",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:task/centrifuge_1",
     "attenuation_distance": 22
    }
   ],
@@ -3565,6 +4895,10 @@
    {
     "name": "dontmove:task/charged",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/charged_1",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.charged"
@@ -3573,6 +4907,10 @@
   "sounds": [
    {
     "name": "dontmove:task/chime",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/chime_1",
     "attenuation_distance": 18
    }
   ],
@@ -3583,6 +4921,10 @@
    {
     "name": "dontmove:task/complete",
     "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:task/complete_1",
+    "attenuation_distance": 28
    }
   ],
   "subtitle": "subtitles.dontmove.task.complete"
@@ -3591,6 +4933,10 @@
   "sounds": [
    {
     "name": "dontmove:task/contact",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/contact_1",
     "attenuation_distance": 12
    }
   ]
@@ -3604,6 +4950,14 @@
    {
     "name": "dontmove:task/crate_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/crate_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/crate_3",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.crate"
@@ -3613,6 +4967,10 @@
    {
     "name": "dontmove:task/crate_lock",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/crate_lock_1",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.crate_lock"
@@ -3621,6 +4979,10 @@
   "sounds": [
    {
     "name": "dontmove:task/crush",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "dontmove:task/crush_1",
     "attenuation_distance": 36
    }
   ],
@@ -3639,6 +5001,14 @@
    {
     "name": "dontmove:task/dial_2",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/dial_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/dial_4",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -3646,6 +5016,10 @@
   "sounds": [
    {
     "name": "dontmove:task/ding",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/ding_1",
     "attenuation_distance": 18
    }
   ],
@@ -3660,6 +5034,10 @@
    {
     "name": "dontmove:task/feed_1",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/feed_2",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -3667,6 +5045,10 @@
   "sounds": [
    {
     "name": "dontmove:task/filter_in",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/filter_in_1",
     "attenuation_distance": 18
    }
   ],
@@ -3676,6 +5058,10 @@
   "sounds": [
    {
     "name": "dontmove:task/filter_out",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/filter_out_1",
     "attenuation_distance": 18
    }
   ]
@@ -3688,6 +5074,10 @@
    },
    {
     "name": "dontmove:task/flush_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/flush_2",
     "attenuation_distance": 18
    }
   ],
@@ -3706,6 +5096,14 @@
    {
     "name": "dontmove:task/glass_2",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/glass_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/glass_4",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.task.glass"
@@ -3723,6 +5121,14 @@
    {
     "name": "dontmove:task/grab_2",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/grab_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/grab_4",
+    "attenuation_distance": 12
    }
   ]
  },
@@ -3735,6 +5141,14 @@
    {
     "name": "dontmove:task/grip_1",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/grip_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/grip_3",
+    "attenuation_distance": 12
    }
   ]
  },
@@ -3742,6 +5156,10 @@
   "sounds": [
    {
     "name": "dontmove:task/hum_down",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/hum_down_1",
     "attenuation_distance": 18
    }
   ],
@@ -3752,6 +5170,10 @@
    {
     "name": "dontmove:task/hum_up",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/hum_up_1",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.hum_up"
@@ -3760,6 +5182,18 @@
   "sounds": [
    {
     "name": "dontmove:task/key",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/key_1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/key_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/key_3",
     "attenuation_distance": 12
    }
   ]
@@ -3777,6 +5211,14 @@
    {
     "name": "dontmove:task/knob_2",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/knob_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/knob_4",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -3789,6 +5231,14 @@
    {
     "name": "dontmove:task/leaves_1",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/leaves_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/leaves_3",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.task.leaves"
@@ -3797,6 +5247,10 @@
   "sounds": [
    {
     "name": "dontmove:task/lever",
+    "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:task/lever_1",
     "attenuation_distance": 26
    }
   ],
@@ -3815,6 +5269,14 @@
    {
     "name": "dontmove:task/metal_2",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/metal_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/metal_4",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.task.metal"
@@ -3824,6 +5286,14 @@
    {
     "name": "dontmove:task/pad_key",
     "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:task/pad_key_1",
+    "attenuation_distance": 16
+   },
+   {
+    "name": "dontmove:task/pad_key_2",
+    "attenuation_distance": 16
    }
   ]
  },
@@ -3831,6 +5301,10 @@
   "sounds": [
    {
     "name": "dontmove:task/pad_off",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/pad_off_1",
     "attenuation_distance": 18
    }
   ],
@@ -3840,6 +5314,10 @@
   "sounds": [
    {
     "name": "dontmove:task/pad_on",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/pad_on_1",
     "attenuation_distance": 18
    }
   ],
@@ -3854,6 +5332,10 @@
    {
     "name": "dontmove:task/plate_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/plate_2",
+    "attenuation_distance": 18
    }
   ]
  },
@@ -3865,6 +5347,10 @@
    },
    {
     "name": "dontmove:task/plug_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/plug_2",
     "attenuation_distance": 18
    }
   ],
@@ -3883,6 +5369,14 @@
    {
     "name": "dontmove:task/pour_2",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/pour_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/pour_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.pour"
@@ -3892,6 +5386,10 @@
    {
     "name": "dontmove:task/power_on",
     "attenuation_distance": 24
+   },
+   {
+    "name": "dontmove:task/power_on_1",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.dontmove.task.power_on"
@@ -3900,6 +5398,10 @@
   "sounds": [
    {
     "name": "dontmove:task/ratchet",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:task/ratchet_1",
     "attenuation_distance": 20
    }
   ],
@@ -3918,6 +5420,14 @@
    {
     "name": "dontmove:task/ring_2",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/ring_3",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/ring_4",
+    "attenuation_distance": 12
    }
   ]
  },
@@ -3925,6 +5435,10 @@
   "sounds": [
    {
     "name": "dontmove:task/ripe",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/ripe_1",
     "attenuation_distance": 18
    }
   ],
@@ -3934,6 +5448,10 @@
   "sounds": [
    {
     "name": "dontmove:task/scan",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/scan_1",
     "attenuation_distance": 18
    }
   ],
@@ -3956,6 +5474,14 @@
    {
     "name": "dontmove:task/scrub_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/scrub_4",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:task/scrub_5",
+    "attenuation_distance": 12
    }
   ],
   "subtitle": "subtitles.dontmove.task.scrub"
@@ -3964,6 +5490,10 @@
   "sounds": [
    {
     "name": "dontmove:task/sequence",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/sequence_1",
     "attenuation_distance": 18
    }
   ],
@@ -3978,6 +5508,10 @@
    {
     "name": "dontmove:task/sizzle_1",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/sizzle_2",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.sizzle"
@@ -3991,6 +5525,14 @@
    {
     "name": "dontmove:task/slide_1",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/slide_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/slide_3",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -4002,6 +5544,10 @@
    },
    {
     "name": "dontmove:task/socket_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/socket_2",
     "attenuation_distance": 18
    }
   ],
@@ -4016,6 +5562,10 @@
    {
     "name": "dontmove:task/spark_1",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:task/spark_2",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.task.spark"
@@ -4024,6 +5574,10 @@
   "sounds": [
    {
     "name": "dontmove:task/sparkle",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/sparkle_1",
     "attenuation_distance": 18
    }
   ]
@@ -4041,6 +5595,14 @@
    {
     "name": "dontmove:task/stack_2",
     "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/stack_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:task/stack_4",
+    "attenuation_distance": 10
    }
   ]
  },
@@ -4048,6 +5610,10 @@
   "sounds": [
    {
     "name": "dontmove:task/tick_in",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/tick_in_1",
     "attenuation_distance": 18
    }
   ],
@@ -4057,6 +5623,10 @@
   "sounds": [
    {
     "name": "dontmove:task/tube",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/tube_1",
     "attenuation_distance": 18
    }
   ],
@@ -4070,6 +5640,10 @@
    },
    {
     "name": "dontmove:task/unplug_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/unplug_2",
     "attenuation_distance": 18
    }
   ],
@@ -4088,6 +5662,14 @@
    {
     "name": "dontmove:task/valve_2",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/valve_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:task/valve_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.task.valve"
@@ -4097,9 +5679,49 @@
    {
     "name": "dontmove:task/vent",
     "attenuation_distance": 26
+   },
+   {
+    "name": "dontmove:task/vent_1",
+    "attenuation_distance": 26
    }
   ],
   "subtitle": "subtitles.dontmove.task.vent"
+ },
+ "ui.back": {
+  "sounds": [
+   {
+    "name": "dontmove:ui/back",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:ui/back_1",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:ui/back_2",
+    "attenuation_distance": 8
+   }
+  ]
+ },
+ "ui.click": {
+  "sounds": [
+   {
+    "name": "dontmove:ui/click",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:ui/click_1",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:ui/click_2",
+    "attenuation_distance": 8
+   },
+   {
+    "name": "dontmove:ui/click_3",
+    "attenuation_distance": 8
+   }
+  ]
  },
  "weapon.aim": {
   "sounds": [
@@ -4109,6 +5731,14 @@
    },
    {
     "name": "dontmove:weapon/aim_1",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:weapon/aim_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "dontmove:weapon/aim_3",
     "attenuation_distance": 10
    }
   ]
@@ -4130,6 +5760,10 @@
    {
     "name": "dontmove:weapon/crowbar_clang_3",
     "attenuation_distance": 36
+   },
+   {
+    "name": "dontmove:weapon/crowbar_clang_4",
+    "attenuation_distance": 36
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.crowbar_clang"
@@ -4147,6 +5781,14 @@
    {
     "name": "dontmove:weapon/crowbar_hit_2",
     "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:weapon/crowbar_hit_3",
+    "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:weapon/crowbar_hit_4",
+    "attenuation_distance": 22
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.crowbar_hit"
@@ -4163,6 +5805,10 @@
    },
    {
     "name": "dontmove:weapon/empty_click_2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:weapon/empty_click_3",
     "attenuation_distance": 12
    }
   ],
@@ -4185,6 +5831,14 @@
    {
     "name": "dontmove:weapon/impact_metal_3",
     "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:weapon/impact_metal_4",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "dontmove:weapon/impact_metal_5",
+    "attenuation_distance": 28
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.impact_metal"
@@ -4201,6 +5855,10 @@
    },
    {
     "name": "dontmove:weapon/impact_soft_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "dontmove:weapon/impact_soft_3",
     "attenuation_distance": 20
    }
   ],
@@ -4219,6 +5877,10 @@
    {
     "name": "dontmove:weapon/knife_embed_2",
     "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:weapon/knife_embed_3",
+    "attenuation_distance": 22
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.knife_embed"
@@ -4236,6 +5898,14 @@
    {
     "name": "dontmove:weapon/knife_hit_2",
     "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:weapon/knife_hit_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "dontmove:weapon/knife_hit_4",
+    "attenuation_distance": 18
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.knife_hit"
@@ -4248,6 +5918,14 @@
    },
    {
     "name": "dontmove:weapon/knife_pull_1",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:weapon/knife_pull_2",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:weapon/knife_pull_3",
     "attenuation_distance": 14
    }
   ]
@@ -4269,8 +5947,37 @@
    {
     "name": "dontmove:weapon/knife_swing_3",
     "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:weapon/knife_swing_4",
+    "attenuation_distance": 14
+   },
+   {
+    "name": "dontmove:weapon/knife_swing_5",
+    "attenuation_distance": 14
    }
   ]
+ },
+ "weapon.pistol_far": {
+  "sounds": [
+   {
+    "name": "dontmove:weapon/pistol_far",
+    "attenuation_distance": 88
+   },
+   {
+    "name": "dontmove:weapon/pistol_far_1",
+    "attenuation_distance": 88
+   },
+   {
+    "name": "dontmove:weapon/pistol_far_2",
+    "attenuation_distance": 88
+   },
+   {
+    "name": "dontmove:weapon/pistol_far_3",
+    "attenuation_distance": 88
+   }
+  ],
+  "subtitle": "subtitles.dontmove.weapon.pistol_far"
  },
  "weapon.pistol_fire": {
   "sounds": [
@@ -4284,6 +5991,10 @@
    },
    {
     "name": "dontmove:weapon/pistol_fire_2",
+    "attenuation_distance": 88
+   },
+   {
+    "name": "dontmove:weapon/pistol_fire_3",
     "attenuation_distance": 88
    }
   ],
@@ -4306,6 +6017,14 @@
    {
     "name": "dontmove:weapon/ricochet_3",
     "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:weapon/ricochet_4",
+    "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:weapon/ricochet_5",
+    "attenuation_distance": 34
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.ricochet"
@@ -4327,8 +6046,41 @@
    {
     "name": "dontmove:weapon/shell_3",
     "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:weapon/shell_4",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:weapon/shell_5",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "dontmove:weapon/shell_6",
+    "attenuation_distance": 12
    }
   ]
+ },
+ "weapon.shotgun_far": {
+  "sounds": [
+   {
+    "name": "dontmove:weapon/shotgun_far",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "dontmove:weapon/shotgun_far_1",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "dontmove:weapon/shotgun_far_2",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "dontmove:weapon/shotgun_far_3",
+    "attenuation_distance": 96
+   }
+  ],
+  "subtitle": "subtitles.dontmove.weapon.shotgun_far"
  },
  "weapon.shotgun_fire": {
   "sounds": [
@@ -4342,6 +6094,10 @@
    },
    {
     "name": "dontmove:weapon/shotgun_fire_2",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "dontmove:weapon/shotgun_fire_3",
     "attenuation_distance": 96
    }
   ],
@@ -4360,6 +6116,10 @@
    {
     "name": "dontmove:weapon/shotgun_pump_2",
     "attenuation_distance": 24
+   },
+   {
+    "name": "dontmove:weapon/shotgun_pump_3",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.shotgun_pump"
@@ -4377,6 +6137,10 @@
    {
     "name": "dontmove:weapon/taser_arc_2",
     "attenuation_distance": 22
+   },
+   {
+    "name": "dontmove:weapon/taser_arc_3",
+    "attenuation_distance": 22
    }
   ],
   "subtitle": "subtitles.dontmove.weapon.taser_arc"
@@ -4393,6 +6157,10 @@
    },
    {
     "name": "dontmove:weapon/taser_fire_2",
+    "attenuation_distance": 34
+   },
+   {
+    "name": "dontmove:weapon/taser_fire_3",
     "attenuation_distance": 34
    }
   ],

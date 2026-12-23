@@ -20,7 +20,7 @@ public final class Levels {
     public static final int CLOCK_TICKS = 1200;
 
     // ---- stingers (Music slider)
-    public static final float STING_SIGHT = 0.9f, STING_AGAIN = 0.55f, STING_BODY = 0.75f, STING_GRAB = 0.95f, STING_HURT = 0.6f, STING_RELEASE = 0.5f;
+    public static final float STING_SIGHT = 0.9f, STING_AGAIN = 0.55f, STING_BODY = 0.75f, STING_GRAB = 0.8f, STING_HURT = 0.6f, STING_RELEASE = 0.5f;
 
     // ---- private body (Players slider)
     public static final float HEART = 0.7f, HEART_FROM = 0.4f, HEART_HEALTH = 0.4f;

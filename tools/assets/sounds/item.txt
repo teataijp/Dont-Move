@@ -87,3 +87,5 @@ prop.cone_toot | hooting through a traffic cone like a megaphone, no words | 0.5
 prop.mop | wet mop swipe | 0.45 | 3
 prop.plush | plush toy squeeze | 0.3 | 2
 prop.syringe | empty syringe plunger puff of air | 0.25 | 2
+weapon.shotgun_far | distant shotgun | 3.2 | 4
+weapon.pistol_far | distant pistol | 2.4 | 4

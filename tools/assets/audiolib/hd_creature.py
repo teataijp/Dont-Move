@@ -181,7 +181,7 @@ def vmove_(r, d):
     elif k == 1: put(y, squeeze(r, .22, 1, (.3,)), .06, .7)                                             # hide drags along the seam
     else: put(y, clatter(r, .16, 4, 900, 1800), .09, .3); put(y, panel(r, r.uniform(78, 90), .3), .1, .3)
     return duct(r, y, d, .5, .4)
-c('vent_move', vmove_, -22, 22, .62, 5, 'Something moves in the vents')
+c('vent_move', vmove_, -22, 18, .62, 5, 'Something moves in the vents')
 def tdrop_(r, d):
     y = buf(d); put(y, louvres(r, .5, 4, 390, .05, 1.4), 0, .5); put(y, rake(r, .55, 420, 60, 30, lambda n: curve(n, (0, .2), (.3, 1), (1, .1)), 2800, 2), .03, .4)
     for i, t in enumerate(times(r, 8, .55, .06)): put(y, bone(r, 1000 + 70 * i, .05), t, r.uniform(.3, .7)); put(y, strike(r, 'sheet', 420, .15, .3, ring=.4, hard=.4), t, .12)      # segments over the lip

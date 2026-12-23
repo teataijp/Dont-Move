@@ -209,7 +209,8 @@ public final class AlienViews {
         v.last = now;
         if (v.creature() && (p.onGround() || v.surface != null) && (v.stride += v.speed) > (v.low ? 0.8 : 1.35)) {
             v.stride = 0;
-            Sfx.play(mc.level, now, v.low ? "alien.crawl_step" : "alien.step", v.low ? 0.5f : 0.8f, 0.92f + p.getRandom().nextFloat() * 0.16f);
+            boolean duct = v.vent && v.path == null;   // same reach as crawling anywhere else, but it sounds like sheet metal
+            Sfx.play(mc.level, now, duct ? "alien.vent_move" : v.low ? "alien.crawl_step" : "alien.step", duct ? 0.35f : v.low ? 0.5f : 0.8f, 0.92f + p.getRandom().nextFloat() * 0.16f);
         }
     }
 
