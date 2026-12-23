@@ -23,7 +23,7 @@ final class NovaFanLounge {
             double r = pit(x, z); if (r > 4.3) continue; v.set(x, F - 1, z, null); v.set(x, F - 2, z, r < 1.5 ? "inlay_lounge" : (int) r == 3 ? "floor2_lounge" : (x + z & 1) == 0 ? "wood_dark" : "wood");
             if (r <= 3.2) continue; int a = x - PX, c = z - PZ; boolean way = a > 2 && Math.abs(c) < 2 || c < -2 && a > -1 && a < 2;
             if (way) { if (r > 3.7) v.put(x, F - 1, z, "wall_lounge_slab"); continue; } String f = Math.abs(a) >= Math.abs(c) ? a < 0 ? "east" : "west" : c < 0 ? "south" : "north";
-            if (Math.abs(a) == Math.abs(c)) { v.put(x, F - 1, z, "planter_titanium"); v.put(x, F, z, a < 0 ? "leaves_violet" : "leaves_magenta"); } else if (r > 3.7) v.put(x, F - 1, z, at("sofa_lounge", f));
+            if (Math.abs(a) == Math.abs(c)) { v.put(x, F - 1, z, "planter_titanium"); v.put(x, F, z, a < 0 == c < 0 ? "leaves_violet" : "flower_magenta"); } else if (r > 3.7) v.put(x, F - 1, z, at("sofa_lounge", f));
         }
         for (int x = PX - 1; x <= PX + 1; x++) for (int z = PZ - 1; z <= PZ + 1; z++) { boolean c = x != PX && z != PZ; v.put(x, F - 1, z, x == PX && z == PZ ? "lamp_warm" : c ? "table_low" : "glass_lounge"); if (c) v.prop(x, F - .5, z); }
         v.machine(PX, F + 11, PZ, "mobile", "south");
@@ -41,11 +41,14 @@ final class NovaFanLounge {
     private static void aquarium(View v) {
         for (int x = -35; x <= -33; x++) for (int z = 9; z <= 17; z++) for (int y = 0; y < 11; y++) {
             boolean end = z == 9 || z == 17, mid = x == -34; int h = Math.floorMod(z * 7, 5);
-            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "titanium_rib" : end || !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h < 3 ? "moss" : "leaves_deep" : y == 2 && h == 0 || y == 3 && z == 12 || y == 2 && z == 12 ? "leaves_violet" : "water_block");
+            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "strip_lounge" : end || !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h < 3 ? "moss" : "leaves_deep" : y == 2 && h == 0 || y == 3 && z == 12 || y == 2 && z == 12 ? "leaves_violet" : "water_block");
         }
         v.machine(-36, F + 5, 13, "aquarium", "west"); v.machine(-32, F + 10, 13, "aquarium", "east");
         for (int z : new int[]{10, 13, 16}) for (int y = 11; y < 13; y++) soft(v, -34, F + y, z, "pipe_alu");
         v.put(-36, F, 14, at("rack_lounge", "west"));
+        // windows of the alley onto the little court of open space, deep sills to put a glass on
+        for (int z = 13; z <= 16; z++) for (int y = 1; y < 11; y++) { if (y == 6) continue; v.set(-30, F + y, z, null); v.set(-29, F + y, z, "glass_clear"); }
+        v.prop(-30, F + 1, 13); v.put(-30, F + 1, 14, "plant_pot"); v.prop(-30, F + 1, 16); v.put(-30, F + 7, 14, "planter_titanium"); v.put(-30, F + 8, 14, "leaves_violet"); v.put(-30, F + 7, 15, "planter_titanium"); v.put(-30, F + 8, 15, "leaves_magenta");
     }
 
     /** Listening bar in the nook: bottles to the ceiling, a brass-lit canopy. */
@@ -62,31 +65,41 @@ final class NovaFanLounge {
         // booth on the curve, speakers either side
         v.put(-46, 20, at("console_lounge", "west")); v.put(-46, 19, at("console_lounge", "west")); v.weapon(-46, F + .7, 19);
         for (int[] c : new int[][]{{-48, 18}, {-45, 22}}) for (int y = 0; y < 3; y++) v.put(c[0], F + y, c[1], y == 2 ? "strip_lounge" : "greeble");
-        v.put(-44, 23, at("sofa_lounge_arm", "north")); v.put(-43, 23, at("sofa_lounge_arm", "north"));
+        v.put(-44, 23, at("sofa_lounge_arm", "north")); v.put(-43, 23, at("sofa_lounge_arm", "north")); v.put(-42, 23, "table_low"); v.prop(-42, F + .5, 23);
     }
 
     private static void library(View v) {
         for (int x = -40; x <= -34; x++) for (int y = 0; y < 6; y++) { boolean post = x == -40 || x == -37 || x == -34; v.put(x, F + y, 24, y == 0 ? "wood_dark" : y == 5 ? "planter_titanium" : post ? y == 4 ? "wood_dark" : "strip_lounge" : y == 4 ? "wood_dark" : at("bookcase", x < -37 ? "north" : "south")); }
         for (int x = -40; x <= -34; x++) v.put(x, F + 6, 24, (x & 1) == 0 ? "leaves_violet" : "leaves_deep");
         for (int[] c : new int[][]{{-40, 26}, {-39, 27}, {-37, 28}}) for (int y = 0; y < 3; y++) v.put(c[0], F + y, c[1], y == 1 && c[0] == -39 ? at("monitor_lounge", "east") : at("bookcase", "east"));
-        v.shelf(-41, F, 25, "east", true); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
+        v.shelf(-41, F, 25, "east", true); v.shelf(-41, F + 1, 25, "east", false); v.prop(-40, F + 3, 26); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
         v.sofa(-32, 24, -32, 25, "west"); hang(v, -37, F + 5, 26, "chandelier"); v.pot(-32, 26, "leaves_magenta");
     }
 
     private static void piano(View v) {
         for (int x = -52; x <= -50; x++) { v.put(x, F, 6, "titanium"); v.put(x, F, 7, "titanium"); v.put(x, F, 8, "ivory_slab[type=top]"); v.put(x, F + 1, 6, at("titanium_stairs", "north")); if (x < -50) v.put(x, F + 1, 7, "titanium_slab"); } v.prop(-50, F + 1, 7); v.put(-51, 9, "stool_dark");
         for (int x = -53; x <= -50; x++) v.pot(x, 5, x % 2 == 0 ? "leaves_magenta" : "leaves_violet"); v.pot(-52, 11, "leaves_deep"); top(v, -52, 12, at("drawers", "east"), true); v.shelf(-51, F, 14, "east", false);
-        v.pot(-42, 2, "leaves_violet"); v.put(-42, 3, at("sofa_lounge_arm", "west")); v.shelf(-36, F, 0, "south", true); v.shelf(-36, F + 1, 0, "south", false); v.pot(-50, 16, "leaves_magenta");
+        v.pot(-42, 2, "leaves_violet"); top(v, -53, 7, at("drawers", "east"), false); v.shelf(-53, F, 8, "east", false); v.put(-42, 3, at("sofa_lounge_arm", "west")); v.shelf(-36, F, 0, "south", true); v.shelf(-36, F + 1, 0, "south", false); v.pot(-50, 16, "leaves_magenta");
     }
 
     private static void walls(View v) {
-        skin(v, (a, h, x, z) -> { int m = Math.floorMod(a, 6); return h == 6 ? "strip_lounge" + (m == 0 ? "" : "[axis=" + (Frame.zone(x + 1, z) != null || Frame.zone(x - 1, z) != null ? "z" : "x") + "]") : h > 7 && h < 11 && (m == 2 || m == 3) ? h == 8 ? "leaves_violet" : "lamp_cool" : h == 1 ? "panel_lounge" : null; });
+        // light band, slim pilasters, and high up small opera boxes with a hedge and a glow: pictures only
+        skin(v, (a, h, x, z) -> {
+            int m = Math.floorMod(a, 6); boolean warm = z > 23 || x > -31; if (h == 6) return m == 0 ? "titanium_rib" : "strip_lounge[axis=" + (Frame.zone(x + 1, z) != null || Frame.zone(x - 1, z) != null ? "z" : "x") + "]";
+            if (h < 3) return warm ? "wood_dark" : h == 1 ? "panel_lounge" : null; if (m == 0) return warm ? "wood" : "titanium_rib"; if (h == 11) return "panel_lounge";
+            return h > 6 && m > 1 && m < 5 ? h == 7 ? "titanium_panel" : h == 8 ? m == 3 ? "leaves_magenta" : "leaves_violet" : h == 9 && m == 3 ? "lamp_warm" : "screen_lounge" : null;
+        });
     }
     private static void lid(View v) {
         v.ceiling(TOP, (x, z) -> { double r = pit(x, z) + .5 * Math.sin(bearing(x, z) * 9), q = Math.sqrt(r) * 4; int k = (int) q; return r < 1.5 ? "lamp_warm" : k % 3 == 0 ? "inlay_lounge" : k % 3 == 1 ? "titanium_tile" : "wall_lounge"; });
         trims(v, "neon_lounge");
     }
     private static void ground(View v) {
-        v.floors((x, z) -> { double r = pit(x, z); int k = (int) (Math.sqrt(r) * 4); Spec s = v.get(x, F - 1, z); if (s != null && (s.def.id.equals("dance_floor") || s.def.id.startsWith("inlay"))) return null; if (r > 4.3 && r < 5.3) return "ivory_tile"; if (x > -33 && z > 7 && z < 19) return x == -32 && z % 3 == 0 ? "inlay_lounge" : "ivory_tile"; if (z > 23) return (x + z & 1) == 0 ? "wood" : "wood_dark"; return k % 3 == 0 ? "floor2_lounge" : null; });
+        // rings spread from the pit as if somebody had dropped a stone
+        v.floors((x, z) -> {
+            Spec s = v.get(x, F - 1, z); if (s != null && (s.def.id.equals("dance_floor") || s.def.id.startsWith("inlay"))) return null; double r = pit(x, z);
+            if (x > -33 && z > 7 && z < 19) return x == -32 && z % 3 == 0 ? "inlay_lounge" : "ivory_tile"; if (z > 23) return (x + z & 1) == 0 ? "wood" : "wood_dark";
+            return r < 5.3 ? "ivory_tile" : r > 7.6 && r < 8.5 ? Math.floorMod((int) Math.round(Math.atan2(z - PZ, x - PX) * 8), 3) == 0 ? "inlay_lounge" : "ivory_tile" : r > 12.4 && r < 13.3 ? "ivory_tile" : r < 7.6 || r > 13.2 ? "floor2_lounge" : null;
+        });
     }
 }

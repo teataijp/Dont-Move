@@ -61,14 +61,14 @@ final class MeshNovaFan {
     private static void mobile(Meshes.Pen p, double t) {
         p.at(0, 0, 0); p.box(-.35, 1.3, -.35, .35, 1.48, .35, 0xFF6E7488, null, GLOW); p.box(-.03, .5, -.03, .03, 1.3, .03, 0xFFC8CEDC, null, GLOW);
         double a = t * .0045, dip = .16 * Math.sin(t * .011);
-        double[] l = arm(p, 0, .5, 0, a, 3.5, 4.35, dip); moon(p, l[3], l[4] - 1.15, l[5], .8, a * 2, 0xFF6FA8FF, 0xFFE6F0FF, l[4]);
-        double b = -t * .0085 + .8, dip2 = .14 * Math.sin(t * .017 + 1); wire(p, l[0], l[1], l[2], .8); double[] m = arm(p, l[0], l[1] - .8, l[2], b, 1.75, 1.3, dip2);
-        leaf(p, m[3], m[4], m[5], b * 1.4, .95, 0xFFFF5CC0, 0xFF7A2A78); wire(p, m[0], m[1], m[2], .9);
+        double[] l = arm(p, 0, .5, 0, a, 3.2, 3.85, dip); moon(p, l[3], l[4] - 1.35, l[5], 1.0, a * 2, 0xFF6FA8FF, 0xFFE6F0FF, l[4]);
+        double b = -t * .0085 + .8, dip2 = .14 * Math.sin(t * .017 + 1); wire(p, l[0], l[1], l[2], .8); double[] m = arm(p, l[0], l[1] - .8, l[2], b, 1.35, 1.5, dip2);
+        leaf(p, m[3], m[4], m[5], b * 1.4, 1.25, 0xFFFF5CC0, 0xFF7A2A78); wire(p, m[0], m[1], m[2], .9);
         double c = t * .013 + 2; double[] n = arm(p, m[0], m[1] - .9, m[2], c, .0, 0, 0); sun(p, n[0], n[1] - .15, n[2], t);
         // second branch from the heart of the first
-        double d = t * .006 + 1.9; wire(p, 0, .5, 0, 1.6); double[] q = arm(p, 0, -1.1, 0, d, 2.4, 3.1, .12 * Math.sin(t * .014 + 2)); leaf(p, q[3], q[4], q[5], d * 1.7, 1.15, 0xFF55E0D0, 0xFF186078); wire(p, q[0], q[1], q[2], .7);
-        double e = -t * .011; double[] r = arm(p, q[0], q[1] - .7, q[2], e, 1.2, 1.55, .15 * Math.sin(t * .02)); leaf(p, r[0], r[1], r[2], e * 1.5 + 1, .7, 0xFFFFC65A, 0xFFA8481A); moon(p, r[3], r[4] - .75, r[5], .42, e, 0xFFB79CFF, 0xFFFFFFFF, r[4]);
-        double f = t * .009 + .4; wire(p, 0, -1.1, 0, 1.5); double[] s = arm(p, 0, -2.6, 0, f, 1.5, 1.8, .13 * Math.sin(t * .019 + 4)); leaf(p, s[0], s[1], s[2], f * 1.6, .8, 0xFF9A84FF, 0xFF3A2A9A); leaf(p, s[3], s[4], s[5], f * 1.3 + 2, .62, 0xFFFF7A9A, 0xFF8A2040);
+        double d = t * .006 + 1.9; wire(p, 0, .5, 0, 1.6); double[] q = arm(p, 0, -1.1, 0, d, 2.4, 3.1, .12 * Math.sin(t * .014 + 2)); leaf(p, q[3], q[4], q[5], d * 1.7, 1.5, 0xFF55E0D0, 0xFF186078); wire(p, q[0], q[1], q[2], .7);
+        double e = -t * .011; double[] r = arm(p, q[0], q[1] - .7, q[2], e, 1.2, 1.55, .15 * Math.sin(t * .02)); leaf(p, r[0], r[1], r[2], e * 1.5 + 1, .95, 0xFFFFC65A, 0xFFA8481A); moon(p, r[3], r[4] - .85, r[5], .5, e, 0xFFB79CFF, 0xFFFFFFFF, r[4]);
+        double f = t * .009 + .4; wire(p, 0, -1.1, 0, 1.5); double[] s = arm(p, 0, -2.6, 0, f, 1.5, 1.8, .13 * Math.sin(t * .019 + 4)); leaf(p, s[0], s[1], s[2], f * 1.6, 1.1, 0xFF9A84FF, 0xFF3A2A9A); leaf(p, s[3], s[4], s[5], f * 1.3 + 2, .9, 0xFFFF7A9A, 0xFF8A2040);
         // light falls through into the pit
         for (int i = 0; i < 8; i++) { p.at(0, -11.4, 0).yaw(i * TAU / 8 + t * .002); p.quad(-.3, 0, .5, .6, 0, 0, 0, 5.2, 1.4, Meshes.alpha(i % 2 == 0 ? 0xFFB86A : 0x8F7BFF, .05 + .025 * Math.sin(t * .05 + i * 2)), null, HOLO); }
         for (int i = 0; i < 20; i++) { double k = (t * .004 * (1 + i % 3 * .3) + i * .381) % 1, w = i * 2.4, g = .3 + .9 * k; p.at(Math.sin(w + k * 2) * g, -11 + k * 6, Math.cos(w + k * 2) * g); p.cube(0, 0, 0, .035 * Math.sin(k * Math.PI) + .004, i % 2 == 0 ? 0xFFFFD08A : 0xFFFF9A5A, null, GLOW); }
@@ -76,7 +76,7 @@ final class MeshNovaFan {
     private static void wire(Meshes.Pen p, double x, double y, double z, double h) { p.at(x, y, z); p.box(-.014, -h, -.014, .014, 0, .014, 0xFFC8CEDC, null, GLOW); }
     /** Bowed arm on a pivot; returns both ends as {x, y, z} pairs, first the far side. */
     private static double[] arm(Meshes.Pen p, double x, double y, double z, double turn, double back, double front, double dip) {
-        double s = Math.sin(turn), c = Math.cos(turn); if (back + front > 0) { p.at(x, y, z); int n = 6; double len = back + front; for (int i = 0; i < n; i++) { double u = -back + len * i / n, w = -back + len * (i + 1) / n; bar(p, s * u, bow(u, back, front, dip), c * u, s * w, bow(w, back, front, dip), c * w, .07, 0xFFD8DEEA); } p.cube(0, .02, 0, .1, 0xFFFFD36B, null, GLOW); }
+        double s = Math.sin(turn), c = Math.cos(turn); if (back + front > 0) { p.at(x, y, z); int n = 6; double len = back + front; for (int i = 0; i < n; i++) { double u = -back + len * i / n, w = -back + len * (i + 1) / n; bar(p, s * u, bow(u, back, front, dip), c * u, s * w, bow(w, back, front, dip), c * w, .1, 0xFFD8DEEA); } p.cube(0, .02, 0, .1, 0xFFFFD36B, null, GLOW); }
         return new double[]{x - s * back, y + bow(-back, back, front, dip), z - c * back, x + s * front, y + bow(front, back, front, dip), z + c * front};
     }
     private static double bow(double u, double back, double front, double dip) { double k = u / Math.max(.01, Math.max(back, front)); return dip * k - .32 * k * k; }

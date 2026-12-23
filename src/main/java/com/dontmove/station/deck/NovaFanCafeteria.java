@@ -44,6 +44,8 @@ final class NovaFanCafeteria {
         for (int z = -41; z <= -33; z++) v.put(-40, F + 4, z, z % 3 == 0 ? "wood_dark" : z == -38 || z == -37 ? "lamp_warm" : "wood"); for (int z = -41; z <= -33; z++) v.put(-40, F + 5, z, z % 3 == 0 ? "wood_dark" : "planter_wood"); for (int z = -41; z <= -33; z++) if (z % 3 != 0) v.put(-40, F + 6, z, (z & 1) == 0 ? "leaves_green" : "fern");
         for (int z : new int[]{-39}) for (int y = 6; y < 13; y++) soft(v, -40, F + y, z, "rod");
         top(v, -41, -39, at("drawers", "west"), false); top(v, -41, -36, at("counter_cafeteria", "west"), false); top(v, -41, -33, at("counter_cafeteria", "north"), true);
+        v.machine(-43, F + 9, -38, "neon", "south");
+        for (int x = -46; x <= -44; x++) { soft(v, x, F + 5, -37, "wood_dark"); if (x != -45) soft(v, x, F + 4, -37, "lantern"); } for (int y = 6; y < 13; y++) soft(v, -45, F + y, -37, "rod");
         // herbs on the other side of the tiled wall, seen from the Hydroponics door
         bed(v, -43, -31, "leaves_amber", "planter_wood"); bed(v, -42, -31, "fern", "planter_wood");
     }
@@ -56,7 +58,7 @@ final class NovaFanCafeteria {
         for (int x = -34; x <= -33; x++) for (int z = -30; z <= -26; z++) v.floor(x, z, "dance_floor"); v.put(-34, -28, "stool_dark"); v.put(-34, -26, "stool_dark");
         top(v, -35, -30, at("drawers", "east"), true); v.shelf(-35, F, -31, "north", false);
         for (int z = -29; z <= -26; z++) soft(v, -35, F + 3, z, "neon_lounge[facing=east,half=bottom]");
-        v.machine(-32, F + 9, -30, "neon", "south");
+        
         bed(v, -32, -24, "leaves_green", "planter_wood");
     }
     private static void bedTop(View v, int x, int y, int z, String leaf) { v.put(x, y, z, "planter_wood"); v.put(x, y + 1, z, leaf); }
@@ -98,7 +100,7 @@ final class NovaFanCafeteria {
         // parasol: eight ribs and stepped rings of boards round the samovar's crown, tiled fan beyond
         v.cells((x, z) -> {
             double r = ring(x, z), a = Math.atan2(z - SZ - .5, x - SX), k = Math.abs(Math.sin(a * 4)) * r; boolean rib = k < .75 * 4 / 2.6 && r > 2.5;
-            if (r < 9.5 && z < -36) { int y = r < 5 ? 12 : r < 7.6 ? 11 : 10; if (r > 2.6) { if (rib) for (int h = y - 1; h < 13; h++) soft(v, x, F + h, z, "wood_dark"); else soft(v, x, F + y, z, (int) r == 4 || (int) r == 8 ? "lamp_warm" : ((int) (r * 1.0) & 1) == 0 ? "wood" : "panel_cafeteria"); } }
+            if (r < 9.5 && z < -36 && x > -40) { int y = r < 5 ? 12 : r < 7.6 ? 11 : 10; if (r > 2.6) { if (rib) for (int h = y - 1; h < 13; h++) soft(v, x, F + h, z, "wood_dark"); else soft(v, x, F + y, z, (int) r == 4 || (int) r == 8 ? "lamp_warm" : ((int) (r * 1.0) & 1) == 0 ? "wood" : "panel_cafeteria"); } }
             return null;
         });
         v.ceiling(TOP, (x, z) -> { double r = ring(x, z); if (r < 2.7) return r < 1.6 ? "lamp_warm" : "wood_dark"; int b = Math.floorMod((int) Math.floor(bearing(x, z) * 23), 4), q = Math.floorMod((int) far(x, z), 5); return q == 0 ? "wood_dark" : b == 0 ? "wood_dark" : q == 2 && b == 2 ? "lamp_warm" : "wood"; });
@@ -109,7 +111,8 @@ final class NovaFanCafeteria {
             double r = ring(x, z), q = far(x, z);
             if (x < -40 && z < -32) return (x + z & 1) == 0 ? "ivory_tile" : "titanium_tile";
             if (z < -37 && r < 7) return r < 5 ? "wood_dark" : r < 6 ? "ivory_tile" : (Math.floorMod((int) (Math.atan2(z - SZ - .5, x - SX) * 6), 3) == 0) ? "inlay_cafeteria" : "wood_dark";
-            int k = Math.floorMod((int) q, 5); return k == 0 ? "wood_dark" : k == 1 && Math.floorMod((int) Math.floor(bearing(x, z) * q), 6) == 0 ? "inlay_cafeteria" : k == 1 ? "ivory_tile" : (Math.floorMod((int) Math.floor(bearing(x, z) * 16), 2) == 0) ? "wood" : null;
+            double way = Math.abs(bearing(x, z) - .585) * q; if (way < 1.6 && z > -37) return way < .55 && Math.floorMod((int) q, 3) == 0 ? "inlay_cafeteria" : way < .55 ? "ivory_tile" : way > 1 ? "wood_dark" : "ivory_tile";
+            return Math.floorMod((int) q, 6) == 0 ? "wood_dark" : "wood";
         });
     }
 }
