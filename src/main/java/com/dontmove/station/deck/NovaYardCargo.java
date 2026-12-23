@@ -42,7 +42,7 @@ final class NovaYardCargo {
         for (int[] p : new int[][]{{-10, 21}, {-10, 24}, {-8, 20}, {-3, 20}, {1, 21}, {1, 24}, {-6, 25}, {0, 25}}) pier(v, p[0], p[1], 4);
         for (int x = -9; x <= 0; x++) {
             if (x >= -5 && x <= -3) continue; boolean end = x == -9 || x == -6 || x == -2 || x == 0;
-            for (int z = 22; z <= 23; z++) for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 3 ? "hazard" : y == 0 ? "titanium" : end ? y == 1 ? "strip_cargo" : "titanium_panel" : y == 1 ? "rack_cargo[facing=" + (z == 22 ? "north" : "south") + "]" : "screen_cargo");
+            for (int z = 22; z <= 23; z++) for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 3 ? "panel_cargo" : y == 0 ? "titanium" : end ? y == 1 ? "strip_cargo" : "titanium_panel" : y == 1 ? "rack_cargo[facing=" + (z == 22 ? "north" : "south") + "]" : "screen_cargo");
         }
     }
     private static void crane(View v) {
@@ -135,12 +135,12 @@ final class NovaYardCargo {
         v.put(0, 33, "crate"); v.put(0, 32, "crate"); v.put(0, F + 1, 33, "barrel"); v.prop(0, F + 1, 32); v.put(-6, 33, "drawers[facing=north]"); v.weapon(-6, F + 1, 33);
     }
     private static void parcels(View v) {
-        for (int x = 16; x <= 19; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, 31, y == 0 ? "titanium" : x == 16 ? "strip_cargo" : y == 1 ? "rack_cargo[facing=south]" : "titanium_panel");
+        for (int x = 16; x <= 19; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, 31, y == 0 ? "titanium" : x == 16 ? "strip_cargo" : y == 1 ? "rack_cargo[facing=" + (x == 18 ? "south" : "north") + "]" : "screen_cargo");
         for (int x = 11; x <= 15; x++) { v.shelf(x, F, 33, "north", x == 13); v.shelf(x, F + 1, 33, "north", false); v.put(x, F + 2, 33, x == 13 ? "strip_cargo[axis=x]" : "titanium_panel"); }
         racks(v, "north", 6, 33, 7, 33); v.put(8, 33, "crate"); v.prop(8, F + 1, 33); v.put(9, 33, "bench[facing=north]"); v.put(10, 33, "bench[facing=north]");
         // customs counter in the north-east
         for (int x = 15; x <= 17; x++) v.put(x, 24, "counter_cargo[facing=south]"); v.put(16, F + 1, 24, "monitor_cargo[facing=south]"); v.prop(15, F + 1, 24); v.weapon(17, F + 1, 24); lockers(v, "south", 16, 22, 17, 22); v.put(18, 22, "drawers[facing=south]"); v.prop(18, F + 1, 22); v.put(19, 22, "rack_cargo[facing=south]"); v.put(19, F + 1, 22, "rack_cargo[facing=south]"); v.put(19, 23, "crate"); v.prop(19, F + 1, 23); v.put(15, 22, "stool_dark");
-        v.put(8, 22, "crate"); v.put(7, 22, "crate"); v.put(7, F + 1, 22, "crate"); v.prop(8, F + 1, 22);
+        v.put(14, 24, "planter_titanium"); v.put(14, F + 1, 24, "leaves_amber"); v.put(8, 22, "crate"); v.put(7, 22, "crate"); v.put(7, F + 1, 22, "crate"); v.prop(8, F + 1, 22);
     }
     private static void yard(View v) {
         v.put(-13, 33, "crate"); v.put(-12, 33, "crate"); v.put(-12, F + 1, 33, "crate"); v.put(-12, 32, "barrel"); v.prop(-13, F + 1, 33); v.weapon(-12, F + 1, 32); v.put(-16, 32, "titanium_panel"); v.put(-16, F + 1, 32, "strip_cargo"); v.put(-16, F + 2, 32, "titanium_slab"); v.put(-16, 33, "tank_cap");
@@ -152,6 +152,9 @@ final class NovaYardCargo {
         for (int x = -11; x <= 6; x++) air(v, x, F + 10, 13, Math.floorMod(x, 7) == 0 ? "greeble" : "pipe_alu"); for (int z = 14; z <= 33; z++) if (z > 23) { air(v, -22, F + 14, z, z % 6 == 0 ? "greeble" : "pipe_alu"); }
         for (int x = -16; x <= 19; x++) { air(v, x, F + 13, 33, Math.floorMod(x, 7) == 3 ? "greeble" : "pipe_engineering"); air(v, x, F + 14, 33, "pipe_alu"); }
         for (int x = 8; x <= 15; x++) air(v, x, F + 12, 22, x % 7 == 3 ? "greeble" : "pipe_engineering");
+        for (int x = -6; x <= 19; x++) if (x < 1 || x > 3) air(v, x, F + 7, 30, Math.floorMod(x, 6) == 5 ? "greeble" : "pipe_engineering");
+        // boxes stowed high on brackets over the parcel shelves
+        stack(v, 12, 33, 16, 33, F + 8, 2, 1, null); for (int x = 12; x <= 16; x += 2) v.put(x, F + 7, 33, "titanium_rib");
         // trusses over the short leg and the avenue
         for (int x : new int[]{9, 15}) for (int z = 22; z <= 33; z++) { air(v, x, F + 14, z, "titanium_rib[axis=z]"); if (z % 3 == 0) air(v, x, F + 15, z, "titanium_panel"); }
         for (int[] p : new int[][]{{-20, 26, 11}, {-18, 30, 12}, {8, 24, 9}, {11, 32, 10}, {5, 32, 9}, {12, 24, 10}, {5, 21, 10}, {-13, 32, 9}, {17, 32, 8}, {-5, 31, 7}, {-2, 14, 10}}) lamp(v, p[0], F + p[2], p[1]);

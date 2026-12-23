@@ -70,7 +70,7 @@ final class NovaYardWaste {
     private static void booth(View v) {
         for (int x = 5; x <= 8; x++) for (int z = 40; z <= 43; z++) {
             boolean w = x == 5, e = x == 8, n = z == 40, s = z == 43, door = e && !n && !s; v.put(x, F + 4, z, w || e || n || s ? "hazard" : x == 7 && z == 41 ? "lamp_warm" : "titanium_panel"); if (!w && !e && !n && !s || door) continue;
-            for (int y = 0; y < 4; y++) v.put(x, F + y, z, (w || e) && (n || s) ? y == 2 ? "strip_waste" : "titanium_panel" : y == 0 ? "panel_waste" : n || y == 3 ? "titanium" : "glass_clear");
+            for (int y = 0; y < 4; y++) v.put(x, F + y, z, (w || e) && (n || s) ? y == 2 ? "strip_waste" : "titanium_panel" : y == 0 ? "panel_waste" : n && y < 3 ? y == 1 ? "rack_waste[facing=north]" : "screen_waste" : y == 3 ? "titanium" : "glass_clear");
         }
         v.put(6, 42, "console_waste[facing=east]"); v.put(6, 41, "console_waste[facing=east]"); v.put(7, 41, "drawers[facing=south]"); v.weapon(7, F + 1, 41); v.put(7, 42, "stool_dark");
         v.put(6, F + 5, 41, "greeble"); v.put(6, F + 6, 41, "lantern"); v.put(7, F + 5, 42, "titanium_panel"); v.put(7, F + 5, 41, "barrel");
@@ -97,6 +97,7 @@ final class NovaYardWaste {
     private static void stores(View v) {
         // bales in the nook behind the bunker, and by the bridge
         for (int[] q : new int[][]{{-7, 50, 2}, {-6, 50, 1}, {-6, 51, 2}, {-5, 51, 1}}) if (Frame.zone(q[0], q[1]) != null) for (int y = 0; y < q[2]; y++) v.put(q[0], F + y, q[1], JUNK[Math.floorMod(q[0] * 3 + q[1] + y * 2, 3)]); v.prop(-6, F + 1, 50); v.weapon(-5, F + 1, 51);
+        v.put(5, 44, "bench[facing=south]"); v.put(6, 44, "bench[facing=south]"); v.prop(5, F + .57, 44); v.put(7, 44, "planter_titanium"); v.put(7, F + 1, 44, "leaves_amber"); v.put(-3, 51, "drawers[facing=north]"); v.prop(-3, F + 1, 51); v.put(-2, 51, "crate"); v.prop(-2, F + 1, 51); v.put(-5, 44, "crate"); v.prop(-5, F + 1, 44); v.put(10, 39, "locker_low[facing=south]"); v.prop(10, F + 1, 39);
         v.put(12, 48, "container_rust_b"); v.prop(12, F + 1, 48); v.put(11, 48, "crate"); v.weapon(11, F + 1, 48); v.put(8, 50, "locker_low[facing=north]"); v.prop(8, F + 1, 50);
         v.put(1, 50, "crate"); v.put(2, 50, "crate"); v.put(2, F + 1, 50, "crate"); v.prop(1, F + 1, 50); v.put(2, 49, "barrel"); v.prop(2, F + 1, 49);
         for (int z = 46; z <= 48; z += 2) post(v, 1, z);
@@ -108,6 +109,7 @@ final class NovaYardWaste {
     private static void high(View v) {
         for (int z = 36; z <= 51; z++) { air(v, 12, F + 11, z, z % 6 == 0 ? "greeble" : "pipe_waste"); if (z < 46) air(v, -9, F + 9, z, z % 6 == 3 ? "greeble" : "pipe_waste"); if (z < 46) air(v, -9, F + 10, z, "pipe_alu"); }
         for (int x = -8; x <= 8; x++) air(v, x, F + 12, 36, Math.floorMod(x, 6) == 0 ? "greeble" : "pipe_alu");
+        for (int z = 38; z <= 47; z++) air(v, 0, F + 7, z, z == 40 || z == 46 ? "greeble" : "pipe_waste"); for (int x = 5; x <= 12; x++) air(v, x, F + 7, 46, x == 9 ? "greeble" : "pipe_alu");
         // trusses, unevenly spaced
         for (int z : new int[]{38, 43, 50}) for (int x = -9; x <= 12; x++) if (Frame.zone(x, z) != null) { air(v, x, F + 14, z, "titanium_rib[axis=x]"); if (Math.floorMod(x, 4) == 0) air(v, x, F + 13, z, "titanium_panel"); }
         for (int[] p : new int[][]{{-3, 39, 9}, {7, 39, 9}, {10, 43, 9}, {6, 49, 9}, {0, 50, 9}, {-7, 44, 5}, {-4, 51, 8}, {3, 40, 7}}) lamp(v, p[0], F + p[2], p[1]);
@@ -116,7 +118,7 @@ final class NovaYardWaste {
     private static void floors(View v) {
         v.floors((x, z) -> {
             if (String.valueOf(v.get(x, F, z)).equals("outline")) return null;
-            if (x >= -5 && x <= 1 && z >= 44 && z <= 50 || z == 51 && x > -4 && x < 9) return "hazard";
+            if (z == 50 && x > -5 && x < 3) return "titanium_tile"; if (x >= -5 && x <= 1 && z >= 44 && z < 50 || z == 51 && x > -4 && x < 9) return "hazard";
             if (z == 39 && x > -5 && x < 9 && Math.floorMod(x, 3) == 0 || x == 9 && z > 42 && z % 2 == 0) return "inlay_waste";
             double r = Math.hypot(x - 5, z - 47); if (r < 3.7) return r > 2.6 ? "titanium_tile" : r < 1 ? "inlay_waste" : "floor2_waste";
             return Math.floorMod(x + z, 6) == 0 ? "floor2_waste" : (x * 5 + z * 3) % 17 == 0 ? "titanium_tile" : null;

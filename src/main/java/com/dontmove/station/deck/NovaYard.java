@@ -23,7 +23,7 @@ final class NovaYard {
         }
     }
     /** Slim lit bollard-column of the yard, four high. */
-    static void pier(View v, int x, int z, int h) { for (int y = 0; y < h; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 1 ? "hazard" : y == h - 2 ? "strip_" + v.k : "titanium_panel"); }
+    static void pier(View v, int x, int z, int h) { for (int y = 0; y < h; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 1 ? (x + z & 1) == 0 ? "hazard" : "titanium_rib" : y == h - 2 ? "strip_" + v.k : "titanium_panel"); }
     /** Low lamp post: panel, light, cap. */
     static void post(View v, int x, int z) { v.put(x, z, "titanium_panel"); v.put(x, F + 1, z, "strip_" + v.k); v.put(x, F + 2, z, "titanium_slab"); }
     static void lockers(View v, String f, int... xz) { for (int i = 0; i < xz.length; i += 2) for (int y = 0; y < 2; y++) v.put(xz[i], F + y, xz[i + 1], "locker[facing=" + f + "]"); }
