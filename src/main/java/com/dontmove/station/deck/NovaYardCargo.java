@@ -75,12 +75,12 @@ final class NovaYardCargo {
         v.put(-10, F + 2, 31, "banner_lounge[facing=east]"); v.put(-10, F + 1, 31, "banner_lounge_low[facing=east]"); v.put(-9, F + 2, 32, "sconce[facing=north]"); v.put(-10, F + 2, 29, "sconce[facing=east]");
         for (int x = -10; x <= -8; x++) for (int z = 29; z <= 32; z++) if (v.get(x, F, z) == null) v.set(x, F, z, "rug_lounge");
     }
-    /** The crane driver's cabin high in the corner: scenery behind glass, tight under the ceiling. */
+    /** The crane driver's cabin hanging in the corner: scenery behind glass, closed up to the ceiling. */
     private static void cabin(View v) {
-        int b = F + 10;
+        int b = F + 6;
         for (int x = -22; x <= -18; x++) for (int z = 13; z <= 17; z++) {
             boolean e = x == -18, s = z == 17; v.put(x, b, z, e || s ? "hazard" : x == -20 && z == 15 ? "lamp_warm" : "titanium_panel");
-            for (int y = 1; y < 7; y++) if (e || s) { if (v.free(x, b + y, z)) v.put(x, b + y, z, e && s || e && z == 13 || s && x == -22 ? "titanium_panel" : y == 1 ? "panel_cargo" : y == 5 ? "strip_cargo[axis=" + (e ? "z" : "x") + "]" : y == 6 ? "titanium" : "glass_clear"); }
+            for (int y = 1; y < 11; y++) if (e || s) { if (v.free(x, b + y, z)) v.put(x, b + y, z, e && s || e && z == 13 || s && x == -22 ? "titanium_panel" : y == 1 ? "panel_cargo" : y == 5 ? "strip_cargo[axis=" + (e ? "z" : "x") + "]" : y == 6 ? "hazard" : y > 6 ? y == 10 ? "titanium" : "titanium_rib" : "glass_clear"); }
         }
         for (int z = 14; z <= 16; z++) v.put(-19, b + 1, z, "console_cargo[facing=west]"); v.put(-20, b + 1, 15, "throne[facing=east]"); v.put(-22, b + 1, 14, "rack_cargo[facing=east]"); v.put(-22, b + 2, 14, "rack_cargo[facing=east]"); v.put(-22, b + 1, 15, "locker[facing=east]"); v.put(-22, b + 2, 15, "locker[facing=east]"); v.put(-21, b + 1, 13, "drawers[facing=south]"); v.put(-21, b + 2, 13, "lantern"); v.put(-19, b + 5, 14, "chandelier");
         for (int i = 1; i < 4; i++) { v.put(-22, b - i, 17 - i, "titanium_rib[axis=y]"); }

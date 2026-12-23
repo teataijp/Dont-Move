@@ -45,7 +45,7 @@ final class MeshNovaYard {
         }
         // lift: rests at each ring for a moment
         double q = t / 90, j = Math.floor(q), a = stop((long) j), b = stop((long) j + 1), y = a + (b - a) * ease((q - j) * 1.8);
-        p.at(MX, y, MZ); p.box(-.8, -.2, -.8, .8, 0, .8, -1, "titanium_panel", LIT); p.box(-.84, -.14, -.84, .84, -.06, .84, 0xFFFFD21C, null, GLOW); p.box(-.55, .02, -.5, .55, .95, .5, -1, "container_white_t", LIT); for (int s = -1; s <= 1; s += 2) p.box(s * .72 - .03, .02, -.03, s * .72 + .03, 11.2 - y - 7.4, .03, 0xFF9098A8, "alu", LIT);
+        p.at(MX, y, MZ); p.box(-.8, -.2, -.8, .8, 0, .8, -1, "titanium_panel", LIT); p.box(-.84, -.14, -.84, .84, -.06, .84, 0xFFFFD21C, null, GLOW); p.box(-.55, .02, -.5, .55, .95, .5, -1, "container_white_t", LIT); for (int s = -1; s <= 1; s += 2) p.box(s * .72 - .03, .02, -.03, s * .72 + .03, 3.4 - y, .03, 0xFF9098A8, "alu", LIT);
     }
     private static double stop(long n) { return -7.05 + 2.8 * new int[]{0, 2, 1, 3, 0, 1}[(int) Math.floorMod(n, 6L)]; }
 
@@ -75,7 +75,7 @@ final class MeshNovaYard {
         double w = t * .09; int m = 10; for (int i = 0; i < m; i++) { p.at(0, DY, DZ).roll(Math.PI / 2).yaw(w + i * TAU / m); double h = i % 2 == 0 ? 1.35 : 1.3, o = i % 2 == 0 ? 0 : .02; p.box(-.36 + o, -h, .87, .36 - o, h, 1.17 - o, -1, "titanium_panel", LIT); }
         for (int e = -1; e <= 1; e += 2) { p.at(e * 1.41, DY, DZ).roll(Math.PI / 2).yaw(w); p.ring(1.1, .18, .1, m, 0xFFAEFF32, null, GLOW, 2); }
         for (int i = 0; i < m; i++) for (int j = 0; j < 3; j++) { p.at(-.95 + j * .8 + (i % 2) * .3, DY, DZ).pitch(w + (i + j * .33) * TAU / m); p.box(-.17, 1, -.2, .17, 1.42, .2, -1, "container_rust_t", LIT); p.box(-.1, 1.3, -.02, .1, 1.62, .3, -1, "ivory", LIT); }
-        for (int i = 0; i < 16; i++) { double k = (t * .024 + i * .618) % 1; p.at(Math.sin(i * 7.1) * 1.15, DY - 1.6 - 4.6 * k * k, DZ - .3 + Math.cos(i * 4.3) * .7).yaw(i + t * .1).pitch(i + t * .13); double q = .07 + i % 4 * .035; p.box(-q, -q * .5, -q, q, q * .5, q, -1, SCRAP[i % 6], LIT); }
+        for (int i = 0; i < 16; i++) { double k = (t * .024 + i * .618) % 1; p.at(Math.sin(i * 7.1) * 1.15, DY - 1.6 - 3.4 * k * k, DZ - .3 + Math.cos(i * 4.3) * .7).yaw(i + t * .1).pitch(i + t * .13); double q = .07 + i % 4 * .035; p.box(-q, -q * .5, -q, q, q * .5, q, -1, SCRAP[i % 6], LIT); }
         for (int i = 0; i < 16; i++) { double k = (t * .06 + i * .381) % 1; p.at(-1.3 + i * .17, DY + 1.3 + k * 1.3 - k * k * 2.4, DZ - .4 - k * 1.1 * (.4 + i % 5 * .2)); p.quad(-.05, .05, 0, .1, 0, 0, 0, -.1, 0, Meshes.alpha(k < .4 ? 0xFFF0B0 : 0xFF9A3A, 1 - k), null, HOLO); }
     }
 }
