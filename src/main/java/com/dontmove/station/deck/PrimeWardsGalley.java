@@ -29,6 +29,9 @@ final class PrimeWardsGalley {
         for (int x = -62; x <= -33; x++) for (int z : new int[]{-3}) if (x < -52 && v.free(x, UP - 2, z)) v.set(x, UP - 2, z, x % 6 == 0 ? "wood_dark" : "strip_cafeteria[axis=x]"); for (int z = 0; z <= 6; z++) v.set(-51, UP - 2, z, "strip_cafeteria[axis=z]");
         for (int[] p : new int[][]{{-36, 0}, {-36, -5}, {-36, -10}, {-51, -3}, {-57, -3}, {-51, 1}, {-51, 6}, {-52, -9}, {-52, -15}, {-42, -20}, {-38, -20}}) for (int y = 0; y < 5; y++) v.set(p[0], F + y, p[1], y == 0 ? "titanium" : y == 4 ? "wood_dark" : "wood");
         for (int[] q : new int[][]{{-56, -53}}) for (int i = 0; i < 6; i++) for (int x : new int[]{q[0], q[1]}) { int y = UP - 1 - i, z = -4 - i; if (x == q[1] && q[0] == q[1] && !v.free(x, F, z)) continue; for (int h = F; h <= y; h++) v.put(x, h, z, h == F ? "titanium" : h == y ? "strip_cafeteria[axis=z]" : "wood"); v.put(x, y + 1, z, "wood_slab"); }
+        // living pictures between the pilasters of the inner wall
+        for (int[] b : new int[][]{{-15, 8}, {-7, 8}, {1, 7}}) for (int z = b[0]; z < b[0] + 3; z++) for (int y = b[1]; y < b[1] + 5; y++) { boolean edge = y == b[1] || y == b[1] + 4; v.set(-63, F + y, z, edge ? "wood_dark" : (z * 5 + y * 3) % 4 == 0 ? "leaves_amber" : (z + y) % 3 == 0 ? "moss" : "leaves_green"); }
+        for (int z = -7; z <= -4; z++) for (int y = 1; y < Math.min(4, -z); y++) { v.set(-53, F + y, z, y == 1 ? at("rack_cafeteria", "east") : z == -7 ? "wood" : "screen_cafeteria"); if (z < -4) v.set(-56, F + y, z, y == 2 ? "panel_cafeteria" : at("bookcase", "west")); }
     }
 
     private static void beams(View v) {
@@ -59,6 +62,13 @@ final class PrimeWardsGalley {
         v.counter(-57, -24, -54, -24, "north", 1); v.counter(-57, -23, -54, -23, "south", 2); v.weapon(-55, F + 1, -23); for (int x = -57; x <= -54; x++) for (int z = -24; z <= -23; z++) if ((x + z) % 2 == 0) soft(v, x, F + 4, z, "lantern"); for (int x = -57; x <= -54; x++) for (int z = -24; z <= -23; z++) soft(v, x, F + 5, z, "wood_dark"); for (int x : new int[]{-57, -54}) for (int y = 6; y < 14; y++) soft(v, x, F + y, -24, "rod");
         // wall between kitchen and lane, half glass, with a door
         glazing(v, -51, -30, -51, -18, 5, "wood_dark", "glass_clear", "wood"); for (int z : new int[]{-30, -27, -24, -21, -18}) for (int y = 0; y < 5; y++) v.set(-51, F + y, z, y == 0 ? "titanium" : y == 4 ? "wood_dark" : "strip_cafeteria"); gate(v, -51, -26, -51, -25);
+        // the great oven: a domed hearth under a chimney that climbs to the ceiling
+        for (int x = -57; x <= -54; x++) for (int z = -21; z <= -20; z++) for (int y = 0; y < 14; y++) { boolean mid = x == -56 || x == -55; if (y > 4 && !mid) continue; soft(v, x, F + y, z, y == 0 ? "titanium" : y < 3 && mid && z == -21 ? "hotplate" : y == 4 || y == 9 ? "wood_dark" : y > 4 ? "panel_cafeteria" : "wall_cafeteria"); }
+        for (int x : new int[]{-57, -54}) soft(v, x, F + 5, -20, "wood_slab"); v.put(-58, -21, "crate"); v.prop(-58, F + 1, -21); v.put(-58, -20, "crate"); v.put(-58, F + 1, -20, "crate");
+        // larder shelves high on the tiled wall, a board with the day's orders above
+        for (int z = -29; z <= -19; z++) { v.put(-62, F + 4, z, "wood_slab[type=top]"); int m = Math.floorMod(z, 4); v.put(-62, F + 5, z, m == 0 ? "leaves_green" : m == 1 ? at("bottle_shelf", "east") : m == 2 ? "fern" : at("shelf", "east")); }
+        for (int z = -28; z <= -20; z++) for (int y = 8; y < 12; y++) { boolean edge = z == -28 || z == -20 || y == 8 || y == 11; v.set(-63, F + y, z, edge ? "wood_dark" : z == -24 ? "wood" : "screen_cafeteria"); }
+        for (int x = -57; x <= -54; x++) if (x % 2 == 0) v.put(x, F + 1, -24, x == -56 ? at("bottle_shelf", "north") : "lantern");
         // the pass
         v.counter(-62, -18, -60, -18, "south", 1); v.put(-62, F + 1, -18, "lantern"); v.counter(-55, -18, -54, -18, "south", 1); v.put(-59, -18, "titanium_panel"); v.put(-59, F + 1, -18, "lantern"); gate(v, -53, -18, -52, -18);
         for (int x = -62; x <= -52; x++) { v.set(x, F + 5, -18, x % 5 == 0 ? "wood_dark" : "strip_cafeteria[axis=x]"); v.set(x, F + 6, -18, "wood"); } for (int x : new int[]{-60, -55}) for (int y = 7; y < 14; y++) soft(v, x, F + y, -18, "rod");
@@ -100,14 +110,15 @@ final class PrimeWardsGalley {
     /** Dining cars: booths in timber frames along the inner wall. */
     private static void booths(View v) {
         for (int z = -14; z <= -5; z += 3) {
-            if (z > -14) for (int x : new int[]{-59, -56}) for (int y = 0; y < 4; y++) { if (x == -56 && z > -10) continue; v.put(x, F + y, z, y == 0 ? "wood_dark" : y == 3 ? "lantern" : "wood"); }
+            if (z > -14) { for (int y = 0; y < 5; y++) v.put(-59, F + y, z, y == 0 ? "titanium" : y == 4 ? "wood_dark" : y == 2 ? "strip_cafeteria" : "wood"); for (int x = -62; x <= -60; x++) v.put(x, F + 4, z, "wood_dark"); for (int x = -62; x <= -60; x++) v.put(x, F + 5, z, x == -61 ? "leaves_green" : x == -62 ? "leaves_amber" : "fern"); }
             if (z == -5) break;
             v.row(-62, z, -60, z, at("booth", "south")); v.row(-62, z + 1, -61, z + 1, "table_wood"); v.prop(-61, F + 1, z + 1); if (z != -11) v.prop(-62, F + 1, z + 1); v.row(-62, z + 2, -60, z + 2, at("booth", "north"));
         }
-        for (int z : new int[]{-13, -10, -7}) lantern(v, -61, F + 4, z, "chandelier");
+        for (int z : new int[]{-13, -10, -7}) lantern(v, -61, F + 3, z, "chandelier");
         v.put(-62, -5, at("drawers", "south")); v.weapon(-62, F + 1, -5); v.put(-61, -5, "planter_wood"); v.put(-61, F + 1, -5, "leaves_green"); v.put(-60, -5, "planter_wood"); v.put(-60, F + 1, -5, "leaves_amber");
+        v.row(-57, -14, -55, -14, at("booth", "south")); v.row(-57, -13, -56, -13, "table_wood"); v.prop(-56, F + 1, -13); v.prop(-57, F + 1, -13); v.row(-57, -12, -55, -12, at("booth", "north")); lantern(v, -56, F + 4, -13, "chandelier");
         // high table along the flank of the stair
-        for (int z = -13; z <= -11; z++) v.put(-53, z - 1, "table_wood"); v.prop(-53, F + 1, -14); v.prop(-53, F + 1, -12); v.put(-54, -13, "stool"); v.put(-54, -14, "stool");
+        for (int z = -13; z <= -11; z++) v.put(-53, z - 1, "table_wood"); v.prop(-53, F + 1, -14); v.prop(-53, F + 1, -12); 
     }
 
     private static void arcade(View v) {

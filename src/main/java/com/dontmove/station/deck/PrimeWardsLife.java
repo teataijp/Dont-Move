@@ -65,7 +65,7 @@ final class PrimeWardsLife {
 
     private static void narthex(View v) {
         // waterfall at the end of the hall door's axis
-        for (int z = 29; z <= 33; z++) for (int y = 0; y < 16; y++) soft(v, 61, F + y, z, y == 0 ? "titanium" : z == 29 || z == 33 ? y % 5 == 4 ? "panel_life" : "titanium_rib" : y == 15 || y == 14 ? "titanium_panel" : z == 31 && y % 4 == 1 ? "strip_life" : "water_block");
+        for (int z = 29; z <= 33; z++) for (int y = 0; y < 16; y++) soft(v, 61, F + y, z, y == 0 ? "titanium" : z == 29 || z == 33 ? y % 5 == 4 ? "panel_life" : "titanium_rib" : y == 15 || y == 14 ? "titanium_panel" : z == 31 ? y % 5 == 4 ? "panel_life" : "strip_life" : y % 5 == 4 ? "titanium_panel" : "tank_life");
         for (int z = 30; z <= 32; z++) { v.put(60, z, "planter_titanium"); v.put(60, F + 1, z, z == 31 ? "leaves_deep" : "fern"); } v.put(60, 29, "planter_titanium"); v.put(60, F + 1, 29, "leaves_green"); v.put(60, F + 2, 29, "fern");
         // organ of pipes over the north door, longest in the middle
         for (int x = 53; x <= 60; x++) { int n = x < 57 ? x - 53 : 60 - x; for (int y = F + 7 + (3 - Math.min(3, n)); y < F + 15; y++) soft(v, x, y, 29, (x & 1) == 0 ? "pipe_alu" : "pipe_life"); }
@@ -100,8 +100,13 @@ final class PrimeWardsLife {
     }
 
     private static void gallery(View v) {
+        // the pump desk stands in place of the railing
+        for (int x = 40; x <= 45; x++) { boolean con = x == 41 || x == 44; v.put(x, UP, 42, at(con ? "console_life" : "counter_life", "north")); if (!con) v.prop(x, UP + 1, 42); }
         for (int x = 52; x <= 61; x++) for (int z : new int[]{43, 46}) if (!v.d.stairs.contains(Deck.key(x, 0, z))) v.set(x, UP, z, "rail_glass");
         v.rails("rail_metal");
+        // valve deck over the pumps and a lookout by the port windows
+        v.shelf(32, UP, 39, "east", false); v.put(32, UP, 38, at("rack_life", "east")); v.put(32, UP + 1, 38, at("rack_life", "east")); v.put(32, UP, 41, at("bench", "east")); v.put(32, UP, 40, "crate"); v.prop(32, UP + 1, 40);
+
     }
 
     private static void surfaces(View v) {

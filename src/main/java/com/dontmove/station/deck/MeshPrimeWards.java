@@ -10,11 +10,11 @@ final class MeshPrimeWards {
 
     private static int mix(int a, int b, double k) { k = Math.max(0, Math.min(1, k)); int o = 0xFF; for (int s = 16; s >= 0; s -= 8) o = o << 8 | (int) ((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return o; }
     interface Skin { int at(double nx, double ny, double nz, double u, double w); }
-    /** Patch of a surface given by three neighbouring points, wound so that its outside faces away from (ox, oy, oz). */
+    /** Patch of a surface given by three neighbouring points, wound so that its outside faces away from o; null keeps the given winding, a single number turns it. */
     private static void patch(Meshes.Pen p, double[] a, double[] b, double[] c, double[] o, Skin s, double u, double w, String tex, int mode) {
         double ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
         double nx = vy * uz - vz * uy, ny = vz * ux - vx * uz, nz = vx * uy - vy * ux, l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-9) return; nx /= l; ny /= l; nz /= l;
-        boolean flip = nx * (a[0] - o[0]) + ny * (a[1] - o[1]) + nz * (a[2] - o[2]) < 0; if (flip) { nx = -nx; ny = -ny; nz = -nz; } int col = s.at(nx, ny, nz, u, w);
+        boolean flip = o == null ? false : o.length == 1 ? true : nx * (a[0] - o[0]) + ny * (a[1] - o[1]) + nz * (a[2] - o[2]) < 0; if (flip) { nx = -nx; ny = -ny; nz = -nz; } int col = s.at(nx, ny, nz, u, w);
         if (flip) p.quad(a[0], a[1], a[2], vx, vy, vz, ux, uy, uz, col, tex, mode); else p.quad(a[0], a[1], a[2], ux, uy, uz, vx, vy, vz, col, tex, mode);
     }
     /** Bent tube through points with radii: {x, y, z, r}. */
@@ -32,7 +32,7 @@ final class MeshPrimeWards {
         for (int i = 0; i + 1 < q.length; i++) for (int k = 0; k < n; k++) {
             double a = k * 2 * Math.PI / n, b = a + 2 * Math.PI / n; boolean low = q[i][0] >= q[i + 1][0]; double[] w = low ? q[i] : q[i + 1], o = low ? q[i + 1] : q[i];
             // the wider edge is drawn in full so that no gaps open between neighbours
-            patch(p, new double[]{Math.sin(a) * w[0], w[1], Math.cos(a) * w[0]}, new double[]{Math.sin(b) * w[0], w[1], Math.cos(b) * w[0]}, new double[]{Math.sin(a) * o[0], o[1], Math.cos(a) * o[0]}, new double[]{0, (w[1] + o[1]) / 2 - (o[1] - w[1]) * .01, 0}, s, i / (double) q.length, k / (double) n, tex, mode);
+            patch(p, new double[]{Math.sin(a) * w[0], w[1], Math.cos(a) * w[0]}, new double[]{Math.sin(b) * w[0], w[1], Math.cos(b) * w[0]}, new double[]{Math.sin(a) * o[0], o[1], Math.cos(a) * o[0]}, o[1] > w[1] ? new double[1] : null, s, i / (double) q.length, k / (double) n, tex, mode);
         }
     }
 
@@ -46,11 +46,10 @@ final class MeshPrimeWards {
         Skin flesh = (x, y, z, u, w) -> { double lit = .5 + .5 * (x * .35 + y * .7 + z * .55), rim = Math.pow(1 - Math.abs(z), 2); return mix(mix(0x5A0718, 0xFF3348, lit * .85 + .25 * b), 0xFF9AA6, rim * .25 + (lit > .93 ? .5 : 0)); };
         double[][][] g = new double[m + 1][n + 1][];
         for (int i = 0; i <= m; i++) for (int j = 0; j <= n; j++) {
-            double h = i / (double) m, a = j * 2 * Math.PI / n, y = 1.9 - h * 4.9, r = 2.15 * Math.pow(Math.sin(Math.PI * Math.min(1, .08 + h * .92 * .5 + .36 * Math.pow(1 - h, 1.2) * h)), .8);
-            r = 2.3 * Math.sqrt(Math.max(0, 1 - Math.pow((h - .34) / (h < .34 ? .34 : .66), h < .34 ? 2.4 : 1.75))); double x = Math.sin(a), z = Math.cos(a), groove = 1 - .1 * Math.exp(-Math.pow(Math.sin((a - .5 - h * .9) / 2 * 1) / .12, 2));
+            double h = i / (double) m, a = j * 2 * Math.PI / n, y = 1.9 - h * 4.9, r = 2.3 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(h - .34) / (h < .34 ? .34 : .66), h < .34 ? 2.4 : 1.75))); double x = Math.sin(a), z = Math.cos(a), groove = 1 - .1 * Math.exp(-Math.pow(Math.sin((a - .5 - h * .9) / 2 * 1) / .12, 2));
             g[i][j] = new double[]{(x * r * groove - .55 * h * h) * s, y * s, z * r * .82 * groove * s};
         }
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) patch(p, g[i][j], g[i][j + 1], g[i + 1][j], new double[]{-.3 * i / m, (1.9 - (i + .5) / m * 4.9) * s * .8, 0}, flesh, 0, 0, null, GLOW);
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) if (i > 0) patch(p, g[i][j], g[i][j + 1], g[i + 1][j], null, flesh, 0, 0, null, GLOW); else patch(p, g[1][j + 1], g[1][j], g[0][j], null, flesh, 0, 0, null, GLOW);
         // auricles and the great vessels
         Skin red = (x, y, z, u, w) -> mix(0x7A1024, 0xFF5668, .5 + .5 * (y * .6 + z * .6 + x * .2)), blue = (x, y, z, u, w) -> mix(0x1B3C8C, 0x6FB8FF, .5 + .5 * (y * .6 + z * .6 + x * .2));
         tube(p, new double[][]{{.2, 1.2, 0, .72}, {.15, 2.3, .05, .7}, {-.1, 3.1, 0, .62}, {-.75, 3.65, -.15, .58}, {-1.45, 3.45, -.4, .54}, {-1.8, 2.7, -.65, .5}, {-1.85, 1.4, -.9, .46}}, 10, red, null, GLOW);

@@ -22,6 +22,8 @@ final class PrimeWardsMedical {
         for (int x = 35; x <= 61; x++) if (x < 37 || x > 42) v.set(x, UP - 1, -20, "panel_medical"); for (int z = -19; z <= 0; z++) v.set(34, UP - 1, z, "panel_medical"); for (int z = -30; z <= -23; z++) v.set(53, UP - 1, z, "panel_medical"); for (int x = 54; x <= 61; x++) v.set(x, UP - 1, -22, "panel_medical");
         lights(v, "lamp_cool", 33, -17, 33, -12, 33, -7, 33, -2, 36, -21, 43, -21, 47, -21, 51, -21, 56, -21, 59, -21, 52, -26);
         v.flight(37, -19, "south", 6, "ivory", "wall_medical"); v.flight(60, -19, "south", 2, "ivory", "wall_medical");
+        // the window beside the small stair is glazed flush, so nobody drops into its recess
+        for (int z = -20; z <= -13; z++) for (int y = F; y < UP + 1; y++) if (v.get(62, y, z) == null) v.set(62, y, z, "glass_clear");
         // cheeks of the great stair, stepping down with a light line
         for (int i = 0; i < 6; i++) for (int x : new int[]{36, 43}) { int y = UP - 1 - i, z = -19 + i; for (int h = F; h <= y; h++) v.put(x, h, z, h == F ? "titanium" : h == y ? "strip_medical[axis=z]" : "ivory_panel"); v.put(x, y + 1, z, "ivory_slab"); }
         for (int z : new int[]{-18, -12, -6, 0}) { for (int y = 0; y < 5; y++) v.put(34, F + y, z, y == 0 ? "titanium" : y == 4 ? "panel_medical" : "ivory_rib"); }
