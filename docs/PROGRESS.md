@@ -1,5 +1,10 @@
 # Progress and acceptance record
 
+## 1.6.0
+
+All sounds redesigned (`docs/sound/BRIEF.md`, `tools/assets/audiolib/hd_*.py`), dynamic sound layer (`audio/dynamic`, `audio/client`), crawling in ducts now sounds like sheet metal.
+Checks: 1,186 files decoded and inspected; server suites round, scenario, alien, body, task, item on Nova (`item/T09-ownership` failed once and passed twice alone), audio on the first map, whose positions it uses; client tours sound (recorded), nova, tasks, fight. Nobody has listened to the result with ears: levels rest on measurements.
+
 ## 1.2.0
 
 Second map Asterion II (`core/Plan`, `station/deck`), chosen in the lobby settings; the first map is block for block unchanged (`Wheel*` builders). `core/Layout` holds the floor plan of the map in play and everything that needs geometry asks it. A change of map, and every server start, compares the authored chunks with the template, so worlds from older versions are brought up to date.
