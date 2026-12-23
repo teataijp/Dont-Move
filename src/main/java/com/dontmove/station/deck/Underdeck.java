@@ -18,7 +18,7 @@ final class Underdeck {
     /** Asterion Prime: a loop below the southern half with a branch to the Great Hall and seven stairs. */
     private static final int[][] PRIME_RUN = {{-50, 47, -46, 49}, {-48, 47, -46, 101}, {-48, 99, 1, 101}, {-1, 96, 49, 98}, {-1, 30, 1, 101}, {47, 45, 49, 98}, {47, 45, 80, 47}, {-16, 99, -14, 112}};
     private static final Object[][] PRIME_STAIR = {{-56, 47, "east"}, {-55, 86, "east"}, {-8, 110, "west"}, {55, 84, "west"}, {40, 54, "east"}, {86, 45, "west"}, {-7, 32, "east"}};
-    private static int[][] run() { return Frame.map == Layout.PRIME ? PRIME_RUN : SHIP_RUN; }
+    private static int[][] run() { return Frame.map == Layout.NOVA ? new int[0][] : Frame.map == Layout.PRIME ? PRIME_RUN : SHIP_RUN; }
     private Underdeck() {}
 
     /** Columns room files must leave alone: the four stair openings. */

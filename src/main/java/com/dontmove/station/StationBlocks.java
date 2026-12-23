@@ -130,7 +130,7 @@ public final class StationBlocks {
         @Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.INVISIBLE; }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new StationBlockEntity(pos, s); }
     }
-    public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 47), ROT = IntegerProperty.create("rot", 0, 23), ROOM = IntegerProperty.create("room", 0, 12);
+    public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 63), ROT = IntegerProperty.create("rot", 0, 23), ROOM = IntegerProperty.create("room", 0, 12);
     /** Free half width around a sign or clock in half blocks; the plate shrinks to it instead of running into a wall. */
     public static final IntegerProperty FIT = IntegerProperty.create("fit", 1, 7);
     static final class Machine extends Host {

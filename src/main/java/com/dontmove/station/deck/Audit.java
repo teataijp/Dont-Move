@@ -31,13 +31,16 @@ public final class Audit {
         Set<Walk.Node> all = w.flood(starts.subList(0, 1), (x, z) -> true); for (Walk.Node n : starts) need(all.contains(n), "spawn cut off " + n);
         Set<Walk.Node> trapped = w.trapped(all, starts); trapped.stream().limit(12).forEach(n -> bad.add("no way back from " + n + " " + d.layout.room(n.x() + .5, n.z() + .5)));
         Set<Room> rooms = new HashSet<>(); Map<Room, Integer> area = new HashMap<>(); int dark = 0, high = 0; boolean balcony = false; Set<Room> low = new HashSet<>();
+        boolean nova = d.layout == Layout.NOVA; int off = 0;
         for (Walk.Node n : all) {
+            if (nova && (n.y() > 66.01 || n.y() < 62.9) && off++ < 12) bad.add("another level reached at " + n);
             Room r = d.layout.room(n.x() + .5, n.z() + .5); if (r == null) { bad.add("walked outside at " + n); break; } rooms.add(r); area.merge(r, 1, Integer::sum);
             if (Math.abs(n.y() - (d.layout == Layout.WHEEL ? 71 : View.UP)) < .1 && r == Room.ATRIUM) balcony = true; if (n.y() < 60) low.add(r);
             need(!(n.y() >= 72.5 && n.y() < 74.9 && duct(n.x(), n.z())), "citizen inside a duct at " + n); if (n.y() > 75) high++;
             int l = light.at(n.x(), fl(n.y() + .01) + (n.h16() % 16 > 0 ? 1 : 0), n.z()); if (l < 4 && dark++ < 6) bad.add("light " + l + " at " + n);
         }
-        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony, "balcony unreachable"); need(d.layout == Layout.WHEEL || low.size() >= 5, "underdeck reached only below " + low); need(high == 0, "walkable above the ducts: " + high);
+        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony || nova, "balcony unreachable"); need(d.layout == Layout.WHEEL || nova || low.size() >= 5, "underdeck reached only below " + low); need(high == 0, "walkable above the ducts: " + high);
+        if (nova) { oneLevel(); for (com.dontmove.core.Plan.Zone q : d.layout.zones) need(d.vents.stream().anyMatch(v -> d.layout.zone(v.x() + .5, v.z() + .5) == q), "no vent in " + q.name); }
         info.add("walkable nodes " + all.size() + " per room " + area);
         doors(); ducts(); anchors(all); pad(); hazards(); if (d.layout != Layout.WHEEL) airtight();
         return this;
@@ -53,6 +56,17 @@ public final class Audit {
             int x0 = o.x0() - 3, x1 = o.x1() + 2, z0 = o.z0() - 3, z1 = o.z1() + 2; Walk.Area a = (x, z) -> x >= x0 && x <= x1 && z >= z0 && z <= z1;
             need(w.flood(List.of(n[0]), a).contains(n[1]) && w.flood(List.of(n[1]), a).contains(n[0]), "blocked " + o);
         }
+    }
+    /** Fourth map: upper storeys are pictures. No open ledge up there is large enough to stand on, not even for something that climbs; duct roofs excepted. */
+    private void oneLevel() {
+        Deck.Mark s = d.spawns.isEmpty() ? null : d.spawns.get(0); if (s == null) return; Set<Long> air = new HashSet<>(); java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>(); q.add(new int[]{fl(s.x()), Deck.F + 1, fl(s.z())}); air.add(Deck.key(fl(s.x()), Deck.F + 1, fl(s.z())));
+        while (!q.isEmpty()) { int[] c = q.poll(); for (int i = 0; i < 6; i++) { int x = c[0] + (i == 0 ? 1 : i == 1 ? -1 : 0), y = c[1] + (i == 2 ? 1 : i == 3 ? -1 : 0), z = c[2] + (i == 4 ? 1 : i == 5 ? -1 : 0); if (d.layout.away(x + .5, z + .5) > 3 || y < Deck.F - 1 || y > Deck.F + 40 || solid.boxes(x, y, z).length > 0 || !air.add(Deck.key(x, y, z))) continue; q.add(new int[]{x, y, z}); } }
+        int n = 0;
+        for (int y = Deck.F + 3; y < Deck.F + 40; y++) for (int x = d.layout.minX; x < d.layout.minX + d.layout.w; x++) for (int z = d.layout.minZ; z < d.layout.minZ + d.layout.d; z++) {
+            boolean flat = true; for (int i = 0; i < 9 && flat; i++) { int a = x + i % 3, b = z + i / 3; flat = air.contains(Deck.key(a, y, b)) && air.contains(Deck.key(a, y + 1, b)) && solid.boxes(a, y - 1, b).length > 0 && !(y == Deck.DUCT + 3 && d.ducts.contains(Deck.key(a, 0, b))); }
+            if (flat && n++ < 12) bad.add("open upper floor at " + x + "," + y + "," + z + " " + d.layout.room(x + 1.5, z + 1.5));
+        }
+        if (n > 12) bad.add("open upper floor cells in all: " + n);
     }
     /** Air inside the hull never touches space, whether or not anyone could squeeze through. */
     private void airtight() {

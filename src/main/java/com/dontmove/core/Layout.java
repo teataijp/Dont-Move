@@ -18,7 +18,9 @@ public final class Layout {
     public static final Layout SHIP = new Layout(1, "Asterion II", Plan.ZONES, Plan.DOORS);
     /** Asterion Prime: a palace of pavilions around a great hall, twice the length of the others. */
     public static final Layout PRIME = new Layout(2, "Asterion Prime", Grand.ZONES, Grand.DOORS);
-    public static final List<Layout> ALL = List.of(WHEEL, SHIP, PRIME);
+    /** Asterion Nova: an uneven mix of the other three on one level, about the size of the first. */
+    public static final Layout NOVA = new Layout(3, "Asterion Nova", Nova.ZONES, Nova.DOORS);
+    public static final List<Layout> ALL = List.of(WHEEL, SHIP, PRIME, NOVA);
     private static volatile Layout now = WHEEL;
 
     public static Layout now() { return now; }

@@ -73,7 +73,7 @@ final class StationLayout implements StationService {
     }
     private void crane(ServerLevel l) {
         for (int i = 0; i < movers.length; i++) {
-            CraneLoad m = movers[i]; if (i > 0 && !com.dontmove.station.deck.Tram.runs()) { if (m != null) m.discard(); movers[i] = null; continue; }
+            CraneLoad m = movers[i]; if (i > com.dontmove.station.deck.Tram.lines()) { if (m != null) m.discard(); movers[i] = null; continue; }
             if (m != null && !m.isRemoved() && m.level() == l) continue;
             long c = MachineClock.now(l); m = new CraneLoad(StationModule.CRANE.get(), l).line(i - 1); m.place(c);
             if (l.isLoaded(m.blockPosition()) && l.isPositionEntityTicking(m.blockPosition())) { movers[i] = m; l.addFreshEntity(m); }

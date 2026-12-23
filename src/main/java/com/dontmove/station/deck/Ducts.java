@@ -22,10 +22,13 @@ final class Ducts {
             {-88, 11, -47, 11}, {49, 11, 88, 11}, {-70, -50, -70, 2}, {-70, -50, -47, -50}, {71, -50, 71, 2}, {49, -50, 71, -50}, {-70, 38, -70, 59}, {-70, 59, -47, 59}, {69, 32, 69, 90}, {49, 90, 69, 90}};
     static final int[][] PRIME_VENT = {{-21, 2}, {-12, -59}, {58, -59}, {49, 95}, {49, -12}, {86, 11}, {-13, 101}, {49, 48}, {-47, 94}, {-47, 46}, {-47, -12}, {-86, 11}, {-58, -59},
             {21, 2}, {-20, 40}, {20, 40}, {12, -59}, {0, -25}, {0, 59}, {-47, 17}, {49, 17}, {-70, -5}, {71, -5}, {-68, 59}, {69, 36}, {66, 90}, {13, 97}, {-65, -50}, {66, -50}, {-70, 42}};
+    /** Asterion Nova: one network with a grate in every room, passage and bridge. */
+    private static final int[][] NOVA_RUN = {{-12, -51, 20, -51}, {20, -51, 20, -12}, {-12, -51, -12, -24}, {-12, -34, -38, -34}, {-38, -34, -38, 21}, {-38, 21, -14, 21}, {-38, -6, -28, -6}, {-38, -12, -56, -12}, {-14, 5, -14, 28}, {-14, 28, 18, 28}, {0, -12, 52, -12}, {20, -43, 52, -43}, {52, -43, 52, 6}, {52, -24, 61, -24}, {38, -12, 38, 38}, {18, -12, 18, 28}, {18, 28, 38, 28}, {2, 28, 2, 46}, {2, 46, 26, 46}};
+    static final int[][] NOVA_VENT = {{-12, -25}, {-12, -44}, {20, -46}, {52, 5}, {20, -26}, {52, -38}, {26, 46}, {18, 8}, {2, 42}, {13, 28}, {-34, -34}, {-38, -20}, {-38, 12}, {-28, -6}, {0, -12}, {-14, 5}, {-56, -12}, {-38, 21}, {28, -12}, {38, 18}, {38, 38}, {61, -24}, {52, -8}, {-14, 28}, {8, -51}, {38, -43}, {17, 46}, {25, 28}, {-26, 21}};
     private Ducts() {}
 
     static void build(Deck d) {
-        boolean prime = d.layout == Layout.PRIME; int[][] RUN = prime ? PRIME_RUN : SHIP_RUN, VENT = prime ? PRIME_VENT : SHIP_VENT; Layout m = d.layout;
+        boolean prime = d.layout == Layout.PRIME; int[][] RUN = d.layout == Layout.NOVA ? NOVA_RUN : prime ? PRIME_RUN : SHIP_RUN, VENT = d.layout == Layout.NOVA ? NOVA_VENT : prime ? PRIME_VENT : SHIP_VENT; Layout m = d.layout;
         Set<Long> in = new HashSet<>();
         for (int[] r : RUN) for (int x = Math.min(r[0], r[2]) - 1; x <= Math.max(r[0], r[2]) + 1; x++) for (int z = Math.min(r[1], r[3]) - 1; z <= Math.max(r[1], r[3]) + 1; z++) in.add(Deck.key(x, 0, z));
         for (int i = 0; i < VENT.length; i++) {

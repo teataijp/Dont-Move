@@ -5,6 +5,15 @@ import com.dontmove.core.Plan;
 /** Room lettering over every doorway, on both sides, and a digital clock beside the first doorway of each room. */
 final class Signs {
     private Signs() {}
+    /** Puts all signs up, keeps the cells they need, takes them down again. Rooms are drawn around those cells. */
+    static void reserve(Deck d) {
+        build(d); Finish.fitSigns(d);
+        for (int y = Deck.F; y < Deck.F + 24; y++) for (int x = Frame.map.minX; x < Frame.map.minX + Frame.map.w; x++) for (int z = Frame.map.minZ; z < Frame.map.minZ + Frame.map.d; z++) {
+            Spec s = d.get(x, y, z); if (s == null || s.def == null) continue; boolean sign = s.def.kind.equals("sign"); if (!sign && !s.def.kind.equals("clock")) continue;
+            double full = sign ? Meshes.signHalf(Integer.parseInt(s.get("room"))) : Meshes.CLOCK_HALF, half = Math.min(full, Integer.parseInt(s.get("fit")) * .5);
+            Finish.plate(x, y, z, Integer.parseInt(s.get("rot")), half, Math.min(1, half / full), (a, b, c) -> { d.signs.add(Deck.key(a, b, c)); return true; }); d.set(x, y, z, (Spec) null);
+        }
+    }
     static void build(Deck d) {
         boolean[] clock = new boolean[Frame.map.zones.size() + 1];
         for (Plan.Door o : Frame.map.doors) {

@@ -45,7 +45,9 @@ public final class Deck {
     final Set<Long> stairs = new HashSet<>();
     /** Duct columns (interior and shell) that later parts may not touch between the grates and the duct roof. */
     final Set<Long> ducts = new HashSet<>();
-    boolean sealed(int x, int y, int z) { return y >= GRATE && y <= DUCT + 2 && ducts.contains(key(x, 0, z)); }
+    /** Cells a door sign or clock needs; nothing else may go there. */
+    final Set<Long> signs = new HashSet<>();
+    boolean sealed(int x, int y, int z) { return signs.contains(key(x, y, z)) || y >= GRATE && y <= DUCT + 2 && ducts.contains(key(x, 0, z)); }
     public final List<Mark> spawns = new ArrayList<>(), weapons = new ArrayList<>(), props = new ArrayList<>(), tasks = new ArrayList<>();
     public final List<VentAt> vents = new ArrayList<>();
     public final List<Hazard> hazards = new ArrayList<>();
@@ -56,7 +58,7 @@ public final class Deck {
 
     private Deck(Layout l) {
         layout = l; palette.add(null);
-        Frame.map = l; if (l == Layout.WHEEL) wheel(); else if (l == Layout.SHIP) ship(); else prime();
+        Frame.map = l; if (l == Layout.WHEEL) wheel(); else if (l == Layout.SHIP) ship(); else if (l == Layout.PRIME) prime(); else nova();
         parsed.clear();
     }
     private void wheel() {
@@ -100,6 +102,29 @@ public final class Deck {
         PrimeWards.build(this);
         PrimeHull.build(this);
         Tram.check(this);
+        Signs.build(this);
+        Finish.fitSigns(this);
+        Finish.connect(this);
+        Finish.checkAnchors(this);
+        Lights.solve(this);
+    }
+
+    private void nova() {
+        Frame.build(this);
+        Ducts.build(this);
+        Tram.build(this);
+        Signs.reserve(this);
+        NovaHall.build(this);
+        NovaBend.build(this);
+        NovaFan.build(this);
+        NovaBow.build(this);
+        NovaGreen.build(this);
+        NovaYard.build(this);
+        NovaWorks.build(this);
+        NovaWards.build(this);
+        NovaHull.build(this);
+        Tram.check(this);
+        signs.clear();
         Signs.build(this);
         Finish.fitSigns(this);
         Finish.connect(this);

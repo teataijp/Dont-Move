@@ -120,3 +120,8 @@ for f, t in ((lambda: vent(x + 10, y), 'Vent (%d), one or more in every space' %
 for i, (h, t) in enumerate((('From Asterion', 'round hall, wedge rooms fanned around it, every wedge joined to its neighbours'), ('From Asterion II', 'straight rooms packed along a passage, one long connected duct network'), ('From Asterion Prime', 'boulevard with a carriage passing overhead, glass bridges, octagon reactor, views across open space'))):
     text(OX, H - 125 + i * 36, h, 18, 0, False, (95, 232, 240)); text(OX + 235, H - 125 + i * 36, t, 17, 0, False, (220, 226, 238))
 s.write_to_png(sys.argv[1])
+if len(sys.argv) > 2: # outlines for core/Nova.java
+    for n, p in Z.items():
+        q = p.representative_point() if not p.contains(p.centroid) else p.centroid
+        pts = [(round(x, 1), round(z, 1)) for x, z in list(p.simplify(.05).exterior.coords)[:-1]]
+        print('OUT', n, '|%.1f, %.1f|' % (q.x, q.y), ', '.join('%g, %g' % v for v in pts))

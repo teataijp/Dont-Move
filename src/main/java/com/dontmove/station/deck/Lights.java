@@ -37,7 +37,7 @@ public final class Lights {
     static void solve(Deck d) {
         // regular grid first for even floors, then whatever is still dim
         int x0 = Frame.map.minX, x1 = x0 + Frame.map.w, z0 = Frame.map.minZ, z1 = z0 + Frame.map.d;
-        boolean tall = Frame.map == com.dontmove.core.Layout.PRIME; int[] levels = tall ? new int[]{67, 71, 79, 87, 95} : new int[]{67, 71, 79}; int top = tall ? 99 : 85;
+        boolean tall = Frame.map.index > 1; int[] levels = tall ? new int[]{67, 71, 79, 87, 95} : new int[]{67, 71, 79}; int top = tall ? 99 : 85;
         for (int x = x0; x < x1; x++) for (int z = z0; z < z1; z++) {
             if (Math.floorMod(x, 5) != 0 || Math.floorMod(z + (Math.floorMod(x, 10) == 0 ? 0 : 3), 6) != 0 || Frame.zone(x, z) == null) continue;
             for (int y : levels) if (d.get(x, y, z) == null && !enclosed(d, x, y, z) && d.get(x, y - 1, z) == null) d.set(x, y, z, "light[level=15]");

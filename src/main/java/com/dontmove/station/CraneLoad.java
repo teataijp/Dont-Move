@@ -44,7 +44,7 @@ public final class CraneLoad extends Entity {
     }
 
     @Override protected AABB makeBoundingBox() {
-        if (entityData != null && line() >= 0) return new AABB(getX() - Tram.HALF, getY(), getZ() - Tram.HALF, getX() + Tram.HALF, getY() + Tram.HEIGHT, getZ() + Tram.HALF);
+        if (entityData != null && line() >= 0) return new AABB(getX() - Tram.HALF, getY(), getZ() - Tram.HALF, getX() + Tram.HALF, getY() + Tram.height(), getZ() + Tram.HALF);
         double a = Crane.alongX() ? Crane.HALF_X : Crane.HALF_Z, b = Crane.alongX() ? Crane.HALF_Z : Crane.HALF_X;
         return new AABB(getX() - a, getY(), getZ() - b, getX() + a, getY() + Crane.HEIGHT, getZ() + b);
     }

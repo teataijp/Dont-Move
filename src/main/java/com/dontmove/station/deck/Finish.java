@@ -36,7 +36,7 @@ final class Finish {
                     if (f > best) { best = f; up = k; p[0] = X; p[2] = Z; } if (f == want) break;
                 }
             }
-            if (best < 2) { d.problems.add("no room for " + s + " at " + p[0] + "," + p[1] + "," + p[2]); continue; }
+            if (best < 2) { if (sign) d.problems.add("no room for " + s + " at " + p[0] + "," + p[1] + "," + p[2]); continue; }
             double hw = Math.min(full, best * .5); plate(p[0], p[1] + up, p[2], Integer.parseInt(s.get("rot")), hw, Math.min(1, hw / full), (x, y, z) -> { taken.add(Deck.key(x, y, z)); return true; });
             d.set(p[0], p[1] + up, p[2], s.with("fit", String.valueOf(best)));
         }

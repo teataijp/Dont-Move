@@ -82,11 +82,11 @@ final class Frame {
         for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { Plan.Zone o = zone(x + i, z + j); if (o != null) top = Math.max(top, roof(o)); }
         int[] out = outside(x, z); int c = ceil(q), along = Math.floorMod(out != null ? (out[0] != 0 ? z : x) : zone(x, z - 1) != null || zone(x, z + 1) != null ? x : z, 6);
         // tall panes in light rooms, high slits in the industrial ones; piers between them carry light bars
-        boolean pane = map != Layout.PRIME && out != null && !q.corridor() && along != 0 && along != 5; int sill = F + (dark ? 4 : 1), head = dark ? F + 7 : Math.min(c - 2, F + 8);
+        boolean pane = map.index < 2 && out != null && !q.corridor() && along != 0 && along != 5; int sill = F + (dark ? 4 : 1), head = dark ? F + 7 : Math.min(c - 2, F + 8);
         d.set(x, F - 1, z, "titanium");
         for (int y = F; y <= top; y++) {
             String s;
-            if (map == Layout.PRIME && window(x, y, z, q, out, along, inner, dark)) { boolean cut = inner && touches(x, z, tallest(x, z)); if (cut) CUT.add(Deck.key(x, y, z)); d.set(x, y, z, cut ? null : "glass_clear"); continue; }
+            if (map.index > 1 && window(x, y, z, q, out, along, inner, dark)) { boolean cut = inner && touches(x, z, tallest(x, z)); if (cut) CUT.add(Deck.key(x, y, z)); d.set(x, y, z, cut ? null : "glass_clear"); continue; }
             if (y > c + 1) s = "hull";
             else if (inner) s = y == F ? "titanium" : y == F + 1 && !dark && out == null ? "wall_" + k : y >= c - 1 ? "panel_" + k : along == 0 && y > F + 1 && y < Math.min(c - 2, F + 7) && !q.corridor() ? "strip_" + k : y == F + 5 && q.corridor() ? "panel_" + k : "wall_" + k;
             else s = out == null ? "hull" : y == F + 9 || y == F ? "hull_dark" : along == 0 && y == F + 5 ? "strip_" + k : along == 0 || along == 5 ? "hull_dark" : "hull";
@@ -116,7 +116,7 @@ final class Frame {
     private static void doorway(Deck d, Plan.Door o) {
         int y0 = o.upper() ? View.UP : F, h = height(o), len = o.alongX() ? o.x1() - o.x0() : o.z1() - o.z0();
         for (int x = o.x0() - (o.alongX() ? 1 : 0); x < o.x1() + (o.alongX() ? 1 : 0); x++) for (int z = o.z0() - (o.alongX() ? 0 : 1); z < o.z1() + (o.alongX() ? 0 : 1); z++) {
-            if (zone(x, z) != null) continue;
+            if (zone(x, z) != null) { if (map == Layout.NOVA && !o.upper()) d.reserved.add(Deck.key(x, 0, z)); continue; }
             int a = o.alongX() ? x - o.x0() : z - o.z0(); boolean jamb = a < 0 || a >= len; boolean first = o.alongX() ? z < o.cz() : x < o.cx(); Plan.Zone near = side(o, first ? -1 : 1), far = side(o, first ? 1 : -1);
             // the frame wears the colour of the room it leads to
             String k = key(far.room), own = key(near.room);
