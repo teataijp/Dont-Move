@@ -57,6 +57,10 @@ Fourth map: 9,340 square blocks of floor on one walkable level, 13 rooms, a bent
 
 Every room of the fourth map redesigned: partitions, hedges, back rows, inner rooms and most free-standing pieces removed; one landmark per room stays, furniture stands in small groups on the walls. Solid blocks between floor and ducts 11,419 before, 5,425 now; floor free of furniture 71% before, 87% now. Audit 0 violations, 0 overlapping surfaces on Asterion Nova. Server fixtures passed on it: nova, task, alien, round, scenario. The other three maps are unchanged. Not measured: how the longer sight lines shift the balance between crew and aliens with real people.
 
+## Version 1.5.0, two maps
+
+Asterion II and Asterion Prime are removed with their code, fixtures, tours and pictures (about 7,900 lines). Asterion Nova is map 1 and the default, Asterion is map 0; both are block for block what they were (hash over blocks, marks, vents, hazards and crane compared before and after). Records from before 1.5.0 open on Asterion Nova. Audit 0 violations and 0 overlapping surfaces on both.
+
 `docs/COMPLIANCE.md` lists sections 01 to 07 requirement by requirement.
 
 ## Open risks, most useful first
