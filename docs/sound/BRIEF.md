@@ -51,3 +51,20 @@ gameplay cue (vent crawling, claws, a morph) must not be used as random scares.
 `git add` generated ogg, `sounds.json` or `src/main/lang/audio.json` (restore them with `git checkout` before committing: they
 are regenerated once after all branches join). Commit your source. Do not push. Do not start subagents. No game server runs
 unless your task says so. Finish with a short report: what you made, what you checked and what you could not, any new event names.
+
+## New events agreed between the sound designers and the audio developer
+Mono unless said otherwise. Existing names stay.
+
+| Event | Owner | Use |
+| --- | --- | --- |
+| `score.hollow` `score.unease` `score.dread` `score.hunt` | score | stereo loops of exactly 32.0 s, `stream`, same tempo grid and pitch world, so they can run in sync and be faded in on top of each other: 0+, .25+, .55+, .8+ of tension |
+| `score.clock` | score | stereo 32.0 s loop, the last minute |
+| `score.prowl` | score | stereo 32.0 s loop heard only by an alien in creature form, private |
+| `score.sting_sight` `score.sting_body` `score.sting_grab` `score.sting_hurt` `score.sting_release` | score | stereo one-shots, 2-3 takes: first sight of a creature, a body found, being grabbed, badly hurt, danger has passed |
+| `self.heart` | score | one heartbeat (lub-dub), 4 takes, mono, private, 0.5 s |
+| `self.breath_tired` `self.breath_fear` `self.breath_hurt` | score | one breath each, 5 takes, mono, private |
+| `self.tinnitus` | score | mono one-shot 3-4 s, after a close gunshot or a heavy blow |
+| `ship.groan` `ship.knock` `ship.rumble` `ship.pipe` `ship.whine` `ship.settle` `ship.relay` `ship.sigh` | ship | rare distant events of the station itself, 4-6 takes each, already sounding far away or inside the structure; must not be mistaken for vent crawling, claws, steps, doors or voices |
+| `ship.hall_far` `ship.works_far` `ship.reactor_far` `ship.wet_far` | ship | one-shots 3-7 s that belong to a district: great hall, engineering/cargo/waste, reactor, hydroponics/life support |
+| `weapon.shotgun_far` `weapon.pistol_far` | foley | the same shots heard from more than about 25 blocks through the station: body and rolling tail, no crack; same range as the near event |
+| `ui.click` `ui.back` | console | replaces Minecraft's button click on the station |
