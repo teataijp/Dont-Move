@@ -45,6 +45,10 @@ Evidence types: **server** = real dedicated server with simulated players throug
 | T23 | Not run on real hardware | Server tick about 3 ms median, 8 ms at the 95th percentile. No GPU frame rate has been measured |
 | T24 | Partly passed | Packaged and documented. A fresh install by a person is still to do |
 
+## Version 1.3.0, Asterion Prime
+
+Third map: 24,400 square blocks of floor against 10,000 on Asterion II, 30 vents, seven tunnel stairs, 15 bridges and two carriages. Both older maps are block for block unchanged. Layout checks: 0 violations, airtight. Server fixtures on the new map (layout, vents, reset, hazards, moving parts, 16 jobs, aliens, round rules, scenarios with 20 rounds in a row) and the client tour with two carriage rides passed. The fight tour, on the first map, failed twice at climbing one pillar in Cargo and then passed; the same intermittent failure exists since 1.2.0. Not measured: frame rate on real graphics cards, and a round with real people.
+
 `docs/COMPLIANCE.md` lists sections 01 to 07 requirement by requirement.
 
 ## Open risks, most useful first
