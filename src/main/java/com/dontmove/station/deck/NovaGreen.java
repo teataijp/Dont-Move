@@ -34,10 +34,10 @@ final class NovaGreen {
             "      b,,tt,,..bD                 ",
             "     b.,,,,,,,,,bD                ", // -32
             "     .,,....P.,,,.bD              ",
-            "    R,,...b.b.:::.ttD             ", // -30
+            "    R,,...bb.b:::.ttD             ", // -30
             "    R,,.HHHHPHb::.ttwD            ",
-            "   RR,,aaa~~~~~H::tt:wbD          ", // -28
-            "   RR,,aaa~~~~~H::tt:::..         ",
+            "   RR,,aaa~~~~~b::tt:wbD          ", // -28
+            "   RR,,aaa~~~~~b::tt:::..         ",
             "   RR,,aaa~~~~~Psssss:::...       ", // -26
             "  RR.,,..Hb~~~bbsssss.::....      ",
             "  R.,,bOOOOO~P~~~~~~..::......    ", // -24
@@ -83,19 +83,20 @@ final class NovaGreen {
         ground(v); waters(v); giant(v); spring(v); mill(v); bell(v); arcade(v);
         // ---- jobs
         v.task("07/tray1", BX - 1, BZ - 2, "south"); v.task("07/harvest", -48, -30, "south"); v.task("07/tray2", -57, -36, "south"); v.task("07/tray3", -63, 3, "north"); v.task("07/cards", -64, -23, "east"); v.area(14, -51, -12);
-        promenade(v); beds(v); inside(v); kitchen(v); herbarium(v); thicket(v); court(v); bowls(v); hermit(v); trees(v);
-        roof(v); duct(v); hanging(v); walls(v); ledges(v); lawn(v);
+        promenade(v); corners(v); beds(v); inside(v); kitchen(v); herbarium(v); thicket(v); court(v); bowls(v); hermit(v); trees(v);
+        roof(v); duct(v); hanging(v); walls(v);
+        clearing(v, PX, PZ, 3.9, 11); clearing(v, CX, CZ, 3.2, 14); ledges(v); lawn(v);
     }
 
     // ------------------------------------------------------------------------------------------------ ground and water
     private static void ground(View v) {
         v.cells((x, z) -> {
             int h = hash(x, z); String s = switch (at(x, z)) {
-                case ':' -> h < 13 ? "moss" : h < 17 ? "floor2_hydro" : h < 26 ? "titanium_tile" : "ivory_tile";
+                case ':' -> h < 13 ? "moss" : h < 17 ? "floor2_hydro" : "ivory_tile";
                 case ',' -> h < 22 ? "moss" : h < 40 ? "wood_dark" : "soil";
                 case '#' -> { double r = Math.hypot(x + 41.5, z + 8.5); yield r > 3.1 && r < 4.1 || r > 6.4 ? "floor2_hydro" : r < 1.1 ? "inlay_hydro" : "ivory_tile"; }
                 case 's' -> "soil"; case 'K' -> Math.hypot(x - BX, z - BZ) < 3.5 ? (x + z & 1) == 0 ? "ivory_tile" : "floor2_hydro" : "titanium_tile";
-                case 't' -> "ivory_tile"; default -> held(v, x, z) ? h < 8 ? "floor2_hydro" : h < 17 ? "titanium_tile" : "ivory_tile" : "moss"; };
+                case 't' -> "ivory_tile"; default -> held(v, x, z) ? h < 8 ? "floor2_hydro" : "ivory_tile" : "moss"; };
             v.floor(x, z, s); return null;
         });
     }
@@ -112,15 +113,17 @@ final class NovaGreen {
     private static final double[][][] LIMB = {{{-56, 8, -22, 1.4}, {-59, 12, -23.5, 1.1}, {-61, 16, -25, .8}}, {{-52, 12, -21, 1.2}, {-52, 15.5, -17.5, 1}, {-51.5, 18, -13, .7}}, {{-50, 13, -21, 1.1}, {-48.5, 16, -24.5, .9}, {-47.5, 18, -28, .7}}, {{-54, 11, -21, 1.1}, {-55.5, 15.5, -20.5, .9}, {-56.5, 18.5, -20, .7}}};
     private static void giant(View v) {
         // buttress roots: one block high on the lawn or far too tall to step on, never in between
-        for (int i = 0; i < 9; i++) { double a = i * .698 + .35 * Math.sin(i * 2.1), n = 3.6 + 1.5 * Math.sin(i * 1.7 + 1); for (double r = 2; r < n; r += .4) { int x = (int) Math.round(TX + Math.cos(a) * r), z = (int) Math.round(TZ + Math.sin(a) * r); if ("Ob.~".indexOf(at(x, z)) < 0 || held(v, x, z) || v.get(x, F, z) != null) continue; if (water(x, z)) { if (Math.hypot(x - PX, z - PZ) < 4.6) continue; v.set(x, F - 1, z, "bark"); } v.set(x, F, z, "bark"); } }
+        for (int i = 0; i < 9; i++) { double a = i * .698 + .35 * Math.sin(i * 2.1), n = 3.6 + 1.5 * Math.sin(i * 1.7 + 1); for (double r = 2; r < n; r += .4) { int x = (int) Math.round(TX + Math.cos(a) * r), z = (int) Math.round(TZ + Math.sin(a) * r); if (x > -58 && z < -24 || "Ob.~".indexOf(at(x, z)) < 0 || held(v, x, z) || v.get(x, F, z) != null) continue; if (water(x, z)) { if (Math.hypot(x - PX, z - PZ) < 4.6) continue; v.set(x, F - 1, z, "bark"); } v.set(x, F, z, "bark"); } }
         tube(v, TRUNK); for (double[][] l : LIMB) tube(v, l);
         int lo = F + 13, hi = SKY - 2; String g = "leaves_amber", k = "leaves_green";
         cloud(v, -43.5, F + 18, -19.5, 5.2, 2.6, 4.8, lo, hi, g); cloud(v, -49, F + 18.4, -21, 5.6, 2.4, 4.6, lo, hi, g); cloud(v, -51.5, F + 18.6, -13.5, 4.6, 2.3, 4.2, lo, hi, g); cloud(v, -47.5, F + 18.4, -28, 4.4, 2.2, 3.8, lo, hi, g);
-        cloud(v, -61, F + 17.4, -25, 3.4, 2.4, 4.2, lo, hi, g); cloud(v, -56.5, F + 18.8, -19.5, 4.6, 2.2, 4.4, lo, hi, g); cloud(v, -45.5, F + 15.8, -23.5, 2.8, 1.5, 2.4, lo, hi, k); cloud(v, -53, F + 16.4, -16.4, 2.8, 1.4, 2.4, lo, hi, k); cloud(v, -41, F + 16.4, -17, 2.6, 1.4, 2.6, lo, hi, k);
+        cloud(v, -61, F + 17.4, -25, 3.4, 2.4, 4.2, lo, hi, g); cloud(v, -56.5, F + 18.8, -19.5, 4.6, 2.2, 4.4, lo, hi, g); cloud(v, -45.5, F + 15.8, -23.5, 2.8, 1.5, 2.4, lo, hi, g); cloud(v, -53, F + 16.4, -16.4, 2.8, 1.4, 2.4, lo, hi, k); cloud(v, -41, F + 16.4, -17, 2.6, 1.4, 2.6, lo, hi, k);
+        // two low boughs whose gold shows below the duct, seen from the hall
+        tube(v, new double[][]{{-55, 7, -20.5, .9}, {-53.5, 8.6, -17.5, .7}}); cloud(v, -53, F + 9.2, -16.8, 2.5, 1.7, 1.9, F + 6, hi, g); tube(v, new double[][]{{-46, 14, -20.4, .8}, {-43.6, 10.5, -18.4, .6}}); cloud(v, -43.2, F + 9.8, -17.8, 1.9, 1.7, 2.2, F + 6, hi, g);
         // golden curtains, longest at the rim of the crown
-        for (int n = 0; n < 110; n++) { int x = -65 + v.rnd.nextInt(28), z = -32 + v.rnd.nextInt(23); if (Frame.zone(x, z) == null || at(x, z) == ' ') continue; int y = lo; while (y < hi && v.get(x, y, z) == null) y++; if (y < hi && is(v, x, y, z, "leaves")) vine(v, x, y - 1, z, 1 + v.rnd.nextInt(5)); }
+        for (int n = 0; n < 80; n++) { int x = -65 + v.rnd.nextInt(28), z = -32 + v.rnd.nextInt(23); if (Frame.zone(x, z) == null || at(x, z) == ' ') continue; int y = lo; while (y < hi && v.get(x, y, z) == null) y++; if (y < hi && is(v, x, y, z, "leaves")) vine(v, x, y - 1, z, 1 + v.rnd.nextInt(5)); }
         // still lanterns on long rods below the bough
-        for (int[] q : new int[][]{{-52, -24, 7}, {-46, -19, 8}, {-44, -23, 9}, {-52, -17, 8}, {-55, -26, 10}}) { int y = F + q[2]; if (v.get(q[0], y, q[1]) != null) continue; int top = y + 1; while (top < hi && v.get(q[0], top, q[1]) == null) top++; if (top >= hi) continue; v.set(q[0], y, q[1], "lantern"); for (int i = y + 1; i < top; i++) v.set(q[0], i, q[1], "rod"); }
+        for (int[] q : new int[][]{{-52, -24, 7}, {-45, -18, 7}, {-44, -23, 9}, {-52, -17, 8}, {-55, -26, 10}}) { int y = F + q[2]; if (v.get(q[0], y, q[1]) != null) continue; int top = y + 1; while (top < hi && v.get(q[0], top, q[1]) == null) top++; if (top >= hi) continue; v.set(q[0], y, q[1], "lantern"); for (int i = y + 1; i < top; i++) v.set(q[0], i, q[1], "rod"); }
         // moss and ferns on the back of the trunk
         for (int x = -60; x <= -46; x++) for (int z = -25; z <= -18; z++) for (int y = F + 6; y < F + 16; y++) if (is(v, x, y, z, "bark") && v.get(x, y + 1, z) == null && hash(x + y, z) % 3 == 0) v.set(x, y + 1, z, hash(z, x) % 4 == 0 ? "flower_white" : "fern");
     }
@@ -156,7 +159,7 @@ final class NovaGreen {
     }
     private static void mill(View v) {
         for (int z : new int[]{MZ - 2, MZ + 3}) { if (v.get(MX, F - 1, z) == null) v.set(MX, F - 2, z, "wood_dark"); for (int y = -1; y < 2; y++) v.set(MX, F + y, z, "wood_dark"); v.set(MX, F + 2, z, z < MZ ? "wood_slab" : "lantern"); }
-        v.machine(MX, F + 1, MZ, "mill", "south");
+        v.machine(MX, F + 1, MZ, "cascade", "north"); // the wheel, see MeshNovaGreen
         // gear house: the shaft drives the pump that lifts the water back to the spring
         for (int x = MX - 1; x <= MX + 1; x++) for (int y = 0; y < 4; y++) v.set(x, F + y, MZ - 4, x == MX ? y < 2 ? "greeble" : y == 2 ? "screen_hydro" : "titanium_panel" : y == 3 ? "titanium_slab" : y == 0 ? "titanium" : "titanium_panel");
         for (int y = 4; y < 7; y++) v.set(MX, F + y, MZ - 4, "pipe_hydro"); for (int x = MX - 1; x >= -60; x--) v.set(x, F + 6, MZ - 4, "pipe_hydro"); for (int z = MZ - 3; z <= MZ - 1; z++) v.set(-60, F + 6, z, "pipe_hydro"); for (int y = 5; y >= 4; y--) v.set(-60, F + y, MZ - 1, y == 5 ? "pipe_hydro" : "tank_cap");
@@ -236,6 +239,15 @@ final class NovaGreen {
     private static void bowls(View v) {
         v.set(CX, F - 2, CZ, "ivory"); v.set(CX, F - 1, CZ, "ivory"); v.set(CX, F, CZ, "ivory_panel"); v.machine(CX, F + 1, CZ, "cascade");
     }
+    /** Small things along the ways: seats at the water, a potting table, the forgotten lane behind the hedges. */
+    private static void corners(View v) {
+        v.put(-49, -16, "bench[facing=north]"); v.put(-48, -16, "bench[facing=north]"); v.prop(-48, F + .57, -16);
+        v.put(-40, -19, "table_wood"); v.prop(-40, F + 1, -19); v.put(-41, -19, "planter_wood"); v.put(-41, F + 1, -19, "flower_magenta");
+        v.put(-35, -18, "crate"); v.prop(-35, F + 1, -18); v.put(-34, -20, "barrel"); v.weapon(-34, F + 1, -20); v.put(-35, -21, "bench[facing=west]"); v.prop(-35, F + .57, -21);
+        v.put(-53, -33, "bark"); v.prop(-53, F + 1, -33); v.put(-56, -31, "crate"); v.prop(-56, F + 1, -31); v.put(-57, -31, "barrel"); v.weapon(-57, F + 1, -31);
+        v.put(-54, -9, "table_low"); v.prop(-54, F + .5, -9); v.put(-60, -18, "stool"); v.put(-61, -17, "bark"); v.prop(-61, F + 1, -17); v.shelf(-56, F, 2, "north", true);
+        v.put(-39, -4, "locker_low[facing=north]"); v.weapon(-39, F + 1, -4); v.put(-37, -4, "crate"); v.prop(-37, F + 1, -4);
+    }
     private static void hermit(View v) {
         v.put(-60, 3, "bench[facing=north]"); v.put(-59, 3, "bench[facing=north]"); v.prop(-59, F + .57, 3); v.put(-60, 4, "crate"); v.prop(-60, F + 1, 4);
     }
@@ -243,7 +255,7 @@ final class NovaGreen {
     private static void promenade(View v) {
         for (int[] q : new int[][]{{-66, -11}, {-66, -10}, {-66, -5}, {-66, -4}, {-65, -20}, {-65, -19}}) v.put(q[0], q[1], "bench[facing=east]"); v.prop(-66, F + .57, -11); v.prop(-66, F + .57, -4); v.prop(-65, F + .57, -19);
         v.put(-66, -8, "drawers[facing=east]"); v.weapon(-66, F + 1, -8); v.put(-66, -14, "locker_low[facing=east]"); v.prop(-66, F + 1, -14); v.put(-65, 0, "crate"); v.weapon(-65, F + 1, 0);
-        for (int[] q : new int[][]{{-64, -15}, {-62, -10}, {-57, -9}, {-55, -14}, {-45, -16}, {-44, -23}, {-49, -8}}) if (v.free(q[0], F, q[1]) && !held(v, q[0], q[1])) { v.put(q[0], q[1], "wood_dark"); v.put(q[0], F + 1, q[1], "lantern"); }
+        for (int[] q : new int[][]{{-64, -15}, {-62, -10}, {-57, -9}, {-55, -14}, {-45, -16}, {-45, -18}, {-49, -8}}) if (v.free(q[0], F, q[1]) && !held(v, q[0], q[1])) { v.put(q[0], q[1], "wood_dark"); v.put(q[0], F + 1, q[1], "lantern"); }
     }
 
     // ------------------------------------------------------------------------------------------------ forest
@@ -251,7 +263,7 @@ final class NovaGreen {
         pine(v, -60, -32, 19); pine(v, -52, -31, 16);
         birch(v, -61, -16, 14); birch(v, -58, -16, 11); birch(v, -60, -10, 15); birch(v, -62, -18, 9);
         palm(v, -46, -7, 13, 1); palm(v, -40, -3, 11, -1); palm(v, -41, -16, 15, -1); palm(v, -57, 2, 14, 0);
-        round(v, -62, -9, 9, "leaves_violet"); round(v, -58, 4, 8, "leaves_magenta"); round(v, -45, -25, 9, "leaves_green");
+        round(v, -62, -9, 9, "leaves_violet"); round(v, -58, 4, 8, "leaves_magenta"); round(v, -45, -29, 8, "leaves_green");
     }
     private static boolean spot(View v, int x, int z) { if (v.free(x, F, z) && !held(v, x, z) || is(v, x, F, z, "planter")) return true; v.bad("tree", x, F, z, "no ground"); return false; }
     private static void leaf(View v, int x, int y, int z, String s) { if (at(x, z) != ' ' && y < SKY - 1) air(v, x, y, z, s); }
@@ -278,7 +290,7 @@ final class NovaGreen {
     /** The glass roof is one great leaf: a lit midrib from the hall door to the windows, curved veins to both sides. */
     private static String vein(int x, int z) {
         double u = -36 - x, m = -9 - 5 * Math.sin(u * .085), w = z - m; if (Math.abs(w) < .75) return "strip_hydro[axis=x]"; if (Math.abs(w) < 1.7) return "ivory";
-        double k = Math.floorMod((long) Math.floor(u + (w > 0 ? 2.5 : 0) - Math.pow(Math.abs(w), .86) * .95), 7L); return k == 0 ? "ivory" : null;
+        double k = Math.floorMod((long) Math.floor(u + (w > 0 ? 2.5 : 0) - Math.pow(Math.abs(w), .86) * .95), 9L); return k == 0 ? "ivory" : null;
     }
     private static void roof(View v) {
         v.cells((x, z) -> {
@@ -319,6 +331,10 @@ final class NovaGreen {
         for (int pass = 0; pass < 4; pass++) for (int y = F + 3; y < SKY; y++) { int Y = y; v.cells((x, z) -> {
             for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { if (v.get(x + i, Y, z + j) != null && Defs.boxes(v.get(x + i, Y, z + j)).length > 0 || v.get(x + i, Y + 1, z + j) != null && Defs.boxes(v.get(x + i, Y + 1, z + j)).length > 0) return null; Spec s = v.get(x + i, Y - 1, z + j); if (s == null || Defs.boxes(s).length == 0) return null; if (Y == Deck.DUCT + 3 && v.d.ducts.contains(Deck.key(x + i, 0, z + j))) return null; }
             Spec s = v.get(x, Y - 1, z); v.set(x, Y, z, s.def != null && s.def.id.startsWith("leaves") ? s.def.id : "leaves_deep"); return null; }); }
+    }
+    /** Keeps growth out of the way of what moves. */
+    private static void clearing(View v, int cx, int cz, double r, int h) {
+        for (int x = cx - 4; x <= cx + 4; x++) for (int z = cz - 4; z <= cz + 4; z++) if (Math.hypot(x - cx, z - cz) < r) for (int y = 1; y <= h; y++) { Spec s = v.get(x, F + y, z); if (s != null && s.def != null && (s.def.leaves || s.def.plant) && !v.d.ducts.contains(Deck.key(x, 0, z))) v.set(x, F + y, z, null); }
     }
     /** Undergrowth on what is still open lawn. */
     private static void lawn(View v) {
