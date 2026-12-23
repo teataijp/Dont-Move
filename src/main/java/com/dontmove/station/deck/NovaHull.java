@@ -56,7 +56,7 @@ final class NovaHull extends NovaHullPen {
             add(x, F - 1, z, "hull_dark"); add(x, t, z, n > 1 || fan ? fan ? "ivory" : "hull_dark" : "hull_stairs[facing=" + face(wx, wz) + ",half=top]");
             if (open || q.corridor()) continue; boolean fin = near || mod(wx != 0 ? z : x, 6) == 0; if (!fin) continue;
             double a = Math.atan2(z + .5 - HZ, x + .5 - HX); int up = t + 1 + (fan ? (int) Math.round(1.6 + 1.6 * Math.sin(a * 5 + 1)) : mod((int) Math.floor((wx != 0 ? z : x) / 6.0) * 5, 4)), low = F - 2 - (fan ? (int) Math.round(1 + Math.sin(a * 4)) : 1);
-            if (q.room == Room.COMMAND && z < -54) up = 80; // they carry the name
+            if (q.room == Room.COMMAND && z < -54) up = 80; else if (q.room == Room.COMMAND && x > -8) up = t; // they carry the name, and keep the tower in view
             for (int y = low; y <= up; y++) {
                 String s = y == up ? fan ? "lamp_warm" : "hull_dark" : y == low ? "hull_dark" : y == F - 1 || y == t ? "hull_dark" : y == t - 2 ? "panel_" + k : y > F + 8 && y < F + 12 ? "strip_" + k : fan ? "ivory" : "hull"; set(x, y, z, s);
             }
