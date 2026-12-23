@@ -49,6 +49,10 @@ Evidence types: **server** = real dedicated server with simulated players throug
 
 Third map: 24,400 square blocks of floor against 10,000 on Asterion II, 30 vents, seven tunnel stairs, 15 bridges and two carriages. Both older maps are block for block unchanged. Layout checks: 0 violations, airtight. Server fixtures on the new map (layout, vents, reset, hazards, moving parts, 16 jobs, aliens, round rules, scenarios with 20 rounds in a row) and the client tour with two carriage rides passed. The fight tour, on the first map, failed twice at climbing one pillar in Cargo and then passed; the same intermittent failure exists since 1.2.0. Not measured: frame rate on real graphics cards, and a round with real people.
 
+## Version 1.4.0, Asterion Nova
+
+Fourth map: 9,340 square blocks of floor on one walkable level, 13 rooms, a bent boulevard, five bridges, 29 vents (one or more in every space). The carriage is closed scenery. Overlapping surfaces: `tools/preview/flicker.sh` reports 0 on all four maps (blocks, signs, clocks, and machines at three moments); `tools/assets/noflicker.py --check` reports 0 in 856 models. Some machine parts that swing through each other can still touch for an instant. Layout audit: 0 violations on all four maps; Asterion Nova is airtight. Server fixtures on the new map passed: nova, task, alien, round, scenario, item, body, station. Two start marks one block apart were found there and fixed. station, ship and prime passed on their own maps. Client tours nova, lobby, ship, prime and tasks passed. The fight tour was not run again. Not measured: frame rate on real graphics cards, and a round with real people.
+
 `docs/COMPLIANCE.md` lists sections 01 to 07 requirement by requirement.
 
 ## Open risks, most useful first
