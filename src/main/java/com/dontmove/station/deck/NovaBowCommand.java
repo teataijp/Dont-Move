@@ -54,7 +54,7 @@ final class NovaBowCommand {
     private static void colonnade() {
         PrimeBow.casing(v, -15, -54, -15, -37, "panel_command", 5); PrimeBow.casing(v, -9, -48, -9, -37, "panel_command", 5);
         PrimeBow.casing(v, -14, -54, 3, -54, "panel_command", 5); PrimeBow.casing(v, -8, -48, 2, -48, "panel_command", 5); PrimeBow.casing(v, -21, -37, -16, -37, "panel_command", 5);
-        for (int[] p : new int[][]{{-9, -48}, {-9, -39}, {-14, -56}, {-2, -56}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
+        for (int[] p : new int[][]{{-9, -50}, {-9, -39}, {-14, -56}, {-2, -56}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
         // the west side hangs from the vault instead, so that the instrument is seen from the south door
         for (int z : new int[]{-51, -45, -40}) for (int x = -15; x <= -14; x++) for (int y = F + 13 - (x + 15); y < C; y++) soft(x, y, z, y == F + 13 ? "titanium_panel" : "titanium_rib");
         // ribs under the soffit

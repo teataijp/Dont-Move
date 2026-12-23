@@ -76,12 +76,13 @@ final class NovaBowComms {
         for (int z = -41; z <= -39; z++) v.put(12, F + 2, z, "titanium_slab"); v.prop(12, F + 2.5, -41);
     }
 
-    // ---- dish at the slanted window behind the wall, seen from the east door along the outer aisle; a waiting corner beside it
+    // ---- dish between the stage and the east door, so that neither sees all of the other; the outer aisle runs behind it
     private static void dish() {
-        for (int x = 28; x <= 29; x++) for (int z = -55; z <= -53; z++) v.put(x, z, x == 28 && z == -54 ? "titanium_panel" : "wall_comms_slab");
-        v.machine(28, F + 4, -54, "dish");
+        for (int x = 29; x <= 31; x++) for (int z = -47; z <= -45; z++) v.put(x, z, x == 30 && z == -46 ? "titanium_panel" : "wall_comms_slab");
+        v.machine(30, F + 4, -46, "dish"); v.prop(29, F + .5, -47); v.prop(31, F + .5, -47); v.pot(30, -48, "leaves_deep");
+        // reading corner under the slanted window
+        v.put(30, -55, "sofa_comms_arm[facing=west]"); v.put(29, -55, "table_low"); v.prop(29, F + .5, -55);
         v.sofa(33, -48, 33, -47, "west"); v.put(33, -49, "table_low"); v.prop(33, F + .5, -49); PrimeBow.top(v, 33, F, -50, "drawers[facing=west]", 1, true); v.put(33, -51, "planter_titanium"); v.put(33, F + 1, -51, "leaves_violet"); v.put(33, -52, "rack_comms[facing=west]"); v.put(33, F + 1, -52, "rack_comms[facing=west]"); v.drawers(33, -46, "west", false);
-        v.divider(30, -47, 30, -45);
     }
 
     // ---- dials in an alcove beside the east door

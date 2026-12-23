@@ -46,7 +46,7 @@ final class MeshNovaBow {
         aim(p, t, H); p.tx += p.m01 * -3.3 + p.m02 * .52; p.ty += p.m11 * -3.3 + p.m12 * .52; p.tz += p.m21 * -3.3 + p.m22 * .52; p.roll(Math.PI / 2 - H); // tube lies level
         for (int i = 0; i < 8; i++) { double b = i * TAU / 8, q = b + TAU / 8; tube(p, .2, -.2, .8, b, q, dark); tube(p, .28, .8, 1.15, b, q, brass); tube(p, .24, -.5, -.2, b, q, brass); }
         // line of sight: star, index mirror, horizon mirror, eyepiece
-        double sx = Math.sin(lift) * 2.6 - .9, sy = 2.0 + Math.cos(lift) * .7; aim(p, t, 0); double hx = -Math.sin(H) * 3.3, hy = -Math.cos(H) * 3.3, pulse = .5 + .2 * Math.sin(t * .05);
+        double sx = Math.sin(lift) * 2.6 - .9, sy = .7 + Math.cos(lift) * .5; aim(p, t, 0); double hx = -Math.sin(H) * 3.3, hy = -Math.cos(H) * 3.3, pulse = .5 + .2 * Math.sin(t * .05);
         ray(p, sx, sy, 0, 0, .75, pulse); ray(p, 0, 0, hx, hy, .75, pulse); ray(p, hx, hy, -hx - .85, hy, .75, pulse);
         for (int i = 0; i < 3; i++) { double q = (t * .012 + i / 3.0) % 1 * 3; double[][] w = {{sx, sy}, {0, 0}, {hx, hy}, {-hx - .85, hy}}; int a = Math.min(2, (int) q); double f = q - a; aim(p, t, 0); p.tx += 0; p.cube(w[a][0] + (w[a + 1][0] - w[a][0]) * f, w[a][1] + (w[a + 1][1] - w[a][1]) * f, .75, .07, 0xFFFFFFFF, null, GLOW); }
         aim(p, t, 0); star(p, sx, sy, t);
@@ -59,9 +59,9 @@ final class MeshNovaBow {
         double dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * .035, ny = dx / l * .035; p.quad(x0 - nx, y0 - ny, z, dx, dy, 0, 2 * nx, 2 * ny, 0, Meshes.alpha(0xFFE9A8, a), null, HOLO); p.quad(x0 - nx * 3, y0 - ny * 3, z - .03, dx, dy, 0, 6 * nx, 6 * ny, 0, Meshes.alpha(0xFFB040, a * .3), null, HOLO);
     }
     private static void star(Meshes.Pen p, double x, double y, double t) {
-        double bx = p.tx + p.m00 * x + p.m01 * y + p.m02 * .75, by = p.ty + p.m10 * x + p.m11 * y + p.m12 * .75, bz = p.tz + p.m20 * x + p.m21 * y + p.m22 * .75;
+        double bx = p.tx + p.m00 * x + p.m01 * y + p.m02 * .95, by = p.ty + p.m10 * x + p.m11 * y + p.m12 * .95, bz = p.tz + p.m20 * x + p.m21 * y + p.m22 * .95;
         p.at(bx, by, bz).yaw(t * .02).pitch(.785); p.cube(0, 0, 0, .2, 0xFFFFF3C8, null, GLOW); p.at(bx, by, bz).yaw(-t * .013).roll(.785); p.cube(0, 0, 0, .165, 0xFFFFD76A, null, GLOW);
-        for (int i = 0; i < 6; i++) { p.at(bx, by, bz).yaw(.34).roll(i * TAU / 6 + t * .006); double l = .75 + .15 * Math.sin(t * .07 + i * 2); p.quad(-.07, .28, .01 + i * .03, .14, 0, 0, -.07, l, 0, Meshes.alpha(0xFFD060, .7), null, HOLO); }
+        for (int i = 0; i < 6; i++) { p.at(bx, by, bz).yaw(.34).roll(i * TAU / 6 + t * .006); double l = .5 + .12 * Math.sin(t * .07 + i * 2); p.quad(-.07, .28, .01 + i * .03, .14, 0, 0, -.07, l, 0, Meshes.alpha(0xFFD060, .7), null, HOLO); }
     }
 
     /** Ring in the local xz plane without the hidden end faces. */
@@ -88,7 +88,7 @@ final class MeshNovaBow {
     private static final int[] TONE = {0x35E6FF, 0x5A8BFF, 0x9A7BFF, 0x63FFD1};
     private static void choir(Meshes.Pen p, double t) {
         for (int i = 0; i < 13; i++) {
-            double a = (i - 6) / 6.0, x = 3.95 * a, z = -.38 + 1.0 * a * a, u = voice(i, t), y0 = -4.42 + .16 * u, r = .2 + LEN[i] * .012, top = y0 + LEN[i], turn = a * .55; int c = TONE[(i * 5 + 1) % 4], n = 8; boolean brass = i % 3 == 1; int lit = brass ? 0xFFFFD890 : 0xFFFFFFFF, mid = brass ? 0xFFE8B45C : 0xFFE4EBF8, low = brass ? 0xFFC8923E : 0xFFC6D0E4;
+            double a = (i - 6) / 6.0, x = 3.8 * a, z = -.38 + 1.0 * a * a, u = voice(i, t), y0 = -4.42 + .16 * u, r = .2 + LEN[i] * .012, top = y0 + LEN[i], turn = a * .55; int c = TONE[(i * 5 + 1) % 4], n = 8; boolean brass = i % 3 == 1; int lit = brass ? 0xFFFFD890 : 0xFFFFFFFF, mid = brass ? 0xFFE8B45C : 0xFFE4EBF8, low = brass ? 0xFFC8923E : 0xFFC6D0E4;
             for (int s = 0; s < n; s++) {
                 p.at(x, 0, z).yaw(turn + s * TAU / n); double w = r * Math.tan(Math.PI / n);
                 if (s == 0) { // front: foot, mouth, body
@@ -100,7 +100,7 @@ final class MeshNovaBow {
             // light standing in the pipe, notes going up as rings
             p.at(x, top - .12, z).yaw(turn); p.quad(-r * .62, 0, -r * .62, 2 * r * .62, 0, 0, 0, 0, 2 * r * .62, Meshes.alpha(c, .35 + .65 * u), null, GLOW);
             for (int s = 0; s < 2; s++) { p.at(x, top + .1, z).yaw(turn + s * Math.PI / 2 + .4); p.quad(-r * .5, 1.1 * u + .1, 0, r, 0, 0, 0, -1.1 * u - .1, 0, Meshes.alpha(c, .5 * u), null, HOLO); }
-            double q = (t * .012 + i * .37) % 1, room = Math.min(2.2, 7.2 - top); p.at(x, top + .25 + q * room, z).yaw(turn); double was = voice(i, t - q / .012 * .5); double g = r + .1 + q * .3; int col = Meshes.alpha(c, (1 - q) * was * Math.min(1, q * 8)); for (int s = 0; s < 10; s++) { double b = s * TAU / 10, e = b + TAU / 10; p.quad(Math.cos(b) * g, .03, Math.sin(b) * g, (Math.cos(e) - Math.cos(b)) * g, 0, (Math.sin(e) - Math.sin(b)) * g, 0, -.06, 0, col, null, HOLO); }
+            double q = (t * .012 + i * .37) % 1, room = Math.min(2.2, 7.2 - top); p.at(x, top + .25 + q * room, z).yaw(turn); double was = voice(i, t - q / .012 * .5); double g = r + .09 + q * .18; int col = Meshes.alpha(c, (1 - q) * was * Math.min(1, q * 8)); for (int s = 0; s < 10; s++) { double b = s * TAU / 10, e = b + TAU / 10; p.quad(Math.cos(b) * g, .03, Math.sin(b) * g, (Math.cos(e) - Math.cos(b)) * g, 0, (Math.sin(e) - Math.sin(b)) * g, 0, -.06, 0, col, null, HOLO); }
         }
         // the conductor: a small star that beats time over the console
         double g = t * .031; p.at(1.5 * Math.sin(g), -2.2 + .45 * Math.sin(g * 2), 1.35).yaw(t * .05).roll(.785); p.cube(0, 0, 0, .13, 0xFFFFFFFF, null, GLOW);
