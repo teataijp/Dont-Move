@@ -99,17 +99,18 @@ final class PrimeWaysBridges {
         for (int i = 0; i < 4; i++) for (int a : new int[]{8, 10}) if (s.free(a, F + 2 + i, 0)) s.put(a, F + 2 + i, 0, i == 3 ? "ivory_slab" : "ivory"); s.put(9, F + 2, 0, "strip_medical"); s.put(9, F + 3, 0, "strip_medical"); s.put(9, F + 4, 0, "ivory_slab");
         s.bones("ivory", "ivory_panel", "medical"); s.floor((a, b) -> b == 0 || b == 6 ? "floor2_medical" : s.pier(a) ? "ivory_tile" : b == 3 ? "inlay_medical" : "floor_medical");
     }
-    /** The captains' gallery: books, banners and a model of the first ship under glass. */
+    /** The captains' gallery: books, banners and a model of the first ship that ever left a harbour. */
     private static void captain(Span s) {
         s.plan((a, b, c) -> s.put(a, F, b, c == '1' ? "wood_dark" : "wood"),
                 "#ykSf##bbDy#",
                 "............",
                 "............",
                 "....111.....",
-                "....111.....",
+                "....CDC.....",
                 "............",
                 "#yotd##kksy#");
-        for (int a = 4; a < 7; a++) for (int b = 3; b < 5; b++) { boolean hull = b == 3; s.put(a, F + 1, b, hull ? a == 5 ? "ivory" : "ivory_slab" : "glass_clear"); s.put(a, F + 2, b, "glass_clear"); }
+        // an old sailing ship with wooden hull and white sails, log books on the desk behind it
+        s.put(4, F + 1, 3, "wood_stairs[facing=east,half=top]"); s.put(5, F + 1, 3, "wood"); s.put(6, F + 1, 3, "wood_stairs[facing=west,half=top]"); s.put(5, F + 2, 3, "rod"); s.put(5, F + 3, 3, "ivory_slab[type=bottom]"); s.put(5, F + 4, 3, "rod"); s.put(5, F + 5, 3, "ivory_slab[type=bottom]"); s.put(4, F + 2, 3, "rod"); s.put(4, F + 3, 3, "ivory_slab[type=bottom]"); s.put(6, F + 2, 3, "lantern");
         s.bones("wood", "wood_dark", "command");
         for (int a : new int[]{0, 5, 6, 11}) for (int b : new int[]{1, 5}) if (s.free(a, F + 5, b)) { s.put(a, F + 5, b, face("banner_command", s.in(b))); s.put(a, F + 4, b, face("banner_command_low", s.in(b))); }
         s.floor((a, b) -> b == 0 || b == 6 ? "wood_dark" : b == 1 || b == 5 ? "wood" : b == 3 ? "inlay_command" : "floor2_command"); s.rug(2, 2, 9, 2);
