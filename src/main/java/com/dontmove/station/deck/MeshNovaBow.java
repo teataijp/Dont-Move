@@ -70,13 +70,13 @@ final class MeshNovaBow {
     private static final int[] TONE = {0x35E6FF, 0x5A8BFF, 0x9A7BFF, 0x63FFD1};
     private static void choir(Meshes.Pen p, double t) {
         for (int i = 0; i < 13; i++) {
-            double a = (i - 6) / 6.0, x = 3.95 * a, z = -.38 + 1.0 * a * a, u = voice(i, t), y0 = -4.42 + .16 * u, r = .2 + LEN[i] * .012, top = y0 + LEN[i], turn = a * .55; int c = TONE[(i * 5 + 1) % 4], n = 8;
+            double a = (i - 6) / 6.0, x = 3.95 * a, z = -.38 + 1.0 * a * a, u = voice(i, t), y0 = -4.42 + .16 * u, r = .2 + LEN[i] * .012, top = y0 + LEN[i], turn = a * .55; int c = TONE[(i * 5 + 1) % 4], n = 8; boolean brass = i % 3 == 1; int lit = brass ? 0xFFFFD890 : 0xFFFFFFFF, mid = brass ? 0xFFE8B45C : 0xFFE4EBF8, low = brass ? 0xFFC8923E : 0xFFC6D0E4;
             for (int s = 0; s < n; s++) {
                 p.at(x, 0, z).yaw(turn + s * TAU / n); double w = r * Math.tan(Math.PI / n);
                 if (s == 0) { // front: foot, mouth, body
-                    p.quad(-w, y0 + .55, r, 2 * w, 0, 0, 0, -.55, 0, 0xFFE6EBF4, "alu", LIT); p.quad(-w, top, r, 2 * w, 0, 0, 0, y0 + 1.15 - top, 0, 0xFFE6EBF4, "alu", LIT);
+                    p.quad(-w, y0 + .55, r, 2 * w, 0, 0, 0, -.55, 0, lit, "alu", LIT); p.quad(-w, top, r, 2 * w, 0, 0, 0, y0 + 1.15 - top, 0, lit, "alu", LIT);
                     p.quad(-w, y0 + 1.15, r - .09, 2 * w, 0, 0, 0, -.6, 0, 0xFF000000 | c, null, GLOW); double o = .08 + .2 * u; p.box(-w - .03, y0 + .85 + o, r - .06, w + .03, y0 + .95 + o, r + .05, -1, "ivory", LIT); p.box(-w - .03, y0 + .75 - o, r - .06, w + .03, y0 + .85 - o, r + .05, -1, "ivory", LIT);
-                } else p.quad(-w, top, r, 2 * w, 0, 0, 0, -LEN[i], 0, s % 2 == 0 ? 0xFFD2DAE8 : 0xFFBCC6D8, "alu", LIT);
+                } else p.quad(-w, top, r, 2 * w, 0, 0, 0, -LEN[i], 0, s % 2 == 0 ? mid : low, "alu", LIT);
             }
             p.at(x, top, z).yaw(turn + Math.PI / n); p.ring(r + .05, .09, .14, n, 0xFF000000 | c, null, GLOW, 0); p.at(x, y0 + 1.5, z).yaw(turn + Math.PI / n); p.ring(r + .035, .06, .08, n, 0xFF2F7BFF, null, GLOW, 0);
             // light standing in the pipe, notes going up as rings

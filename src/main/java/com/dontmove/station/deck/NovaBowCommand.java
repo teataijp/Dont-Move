@@ -54,7 +54,9 @@ final class NovaBowCommand {
     private static void colonnade() {
         PrimeBow.casing(v, -15, -54, -15, -37, "panel_command", 5); PrimeBow.casing(v, -9, -48, -9, -37, "panel_command", 5);
         PrimeBow.casing(v, -14, -54, 3, -54, "panel_command", 5); PrimeBow.casing(v, -8, -48, 2, -48, "panel_command", 5); PrimeBow.casing(v, -21, -37, -16, -37, "panel_command", 5);
-        for (int[] p : new int[][]{{-16, -45}, {-16, -38}, {-9, -48}, {-9, -39}, {-14, -56}, {-2, -56}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
+        for (int[] p : new int[][]{{-9, -48}, {-9, -39}, {-14, -56}, {-2, -56}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
+        // the west side hangs from the vault instead, so that the instrument is seen from the south door
+        for (int z : new int[]{-51, -45, -40}) for (int x = -15; x <= -14; x++) for (int y = F + 13 - (x + 15); y < C; y++) soft(x, y, z, y == F + 13 ? "titanium_panel" : "titanium_rib");
         // ribs under the soffit
         for (int z : new int[]{-49, -41, -37}) for (int x = -14; x <= -10; x++) soft(x, Deck.GRATE - 1, z, x == -12 ? "lamp_warm" : "titanium_rib[axis=x]");
         for (int x : new int[]{-7, -2}) for (int z = -53; z <= -49; z++) soft(x, Deck.GRATE - 1, z, z == -51 ? "lamp_warm" : "titanium_rib[axis=z]");
@@ -69,22 +71,26 @@ final class NovaBowCommand {
 
     // ---- captain's cabin under the west arm of the duct; a door to the west and one to the south entrance
     private static void cabin() {
-        for (int x = -21; x <= -15; x++) for (int y = 0; y < 8; y++) if (x != -19 && x != -18 || y > 3) soft(x, F + y, -36, wood(y, x == -21 || x == -20 || x == -17 || x == -15));
-        for (int z = -35; z <= -31; z++) for (int y = 0; y < 8; y++) if (z != -34 && z != -33 || y > 3) soft(-15, F + y, z, wood(y, z == -35 || z == -32));
+        for (int x = -21; x <= -15; x++) for (int y = 0; y < 8; y++) if (x != -19 && x != -18 || y > 3) soft(x, F + y, -35, wood(y, x == -15 || x == -17 ? 2 : x < -19 ? 1 : 0));
+        for (int z = -34; z <= -31; z++) for (int y = 0; y < 8; y++) if (z != -34 && z != -33 || y > 3) soft(-15, F + y, z, wood(y, 1));
+        for (int x = -20; x <= -16; x++) soft(x, F + 8, -31, "wood_dark"); for (int y = 0; y < 8; y++) soft(-20, F + y, -31, y == 1 ? "lamp_warm" : "wood_dark");
         v.put(-20, -32, "bed_head[facing=west]"); v.put(-19, -32, "bed_foot[facing=west]"); PrimeBow.top(v, -18, F, -32, "drawers[facing=north]", 1, true);
-        for (int x = -17; x <= -16; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -32, "bookcase[facing=north]"); for (int y = 0; y < 8; y++) soft(-20, F + y, -31, y == 1 ? "lamp_warm" : "wood_dark");
-        for (int x = -20; x <= -17; x++) soft(x, F + 4, -32, "wood_dark"); v.prop(-19, F + .56, -32);
-        v.table(-16, -35, "table_wood"); v.put(-17, -35, "chair[facing=east]"); v.put(-20, -34, "locker_low[facing=east]"); v.put(-20, F + 1, -34, "lantern"); v.put(-20, -33, "bookcase[facing=east]"); v.prop(-20, F + 1, -33);
-        v.put(-21, -35, "planter_wood"); v.put(-21, F + 1, -35, "leaves_amber"); v.pendant(-18, F + 5, -33); v.rug(-19, -34, -17, -33);
+        for (int x = -17; x <= -16; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -32, "bookcase[facing=north]"); for (int x = -20; x <= -16; x++) soft(x, F + 4, -32, "wood_dark");
+        v.table(-20, -34, "table_wood"); v.put(-20, -33, "chair[facing=north]"); v.pendant(-18, F + 5, -33); v.rug(-19, -34, -17, -33);
+        // window bench on the cabin's outside
+        v.put(-16, -36, "bench[facing=north]"); v.put(-17, -36, "bench[facing=north]"); v.put(-15, -36, "planter_wood"); v.put(-15, F + 1, -36, "leaves_amber");
     }
-    private static String wood(int y, boolean post) { return y == 0 || y > 5 ? "wood_dark" : y == 4 ? "wood" : post ? y == 5 ? "wood_dark" : "strip_command" : "glass_frost"; }
+    private static String wood(int y, int post) { return y == 0 || y > 5 ? "wood_dark" : y == 4 ? "wood" : post == 2 ? y == 5 ? "wood_dark" : "strip_command" : post == 1 || y == 5 ? "wood_dark" : "glass_frost"; }
 
     // ---- ring bench behind the star map, starboard aft
     private static void nook() {
-        for (int z = -37; z <= -34; z++) for (int y = 0; y < 8; y++) soft(-8, F + y, z, y == 0 ? "titanium" : z == -34 && y < 7 ? "strip_command" : y == 7 ? "panel_command" : "wall_command");
+        for (int z = -37; z <= -34; z++) for (int y = 0; y < 8; y++) soft(-8, F + y, z, y == 0 ? "titanium" : z == -34 && y < 7 ? "strip_command" : y == 7 || y == 1 || y == 6 ? "panel_command" : "screen_command");
         for (int x = -6; x <= -3; x++) for (int y = 0; y < 8; y++) soft(x, F + y, -38, y == 0 ? "titanium" : x == -6 && y < 7 ? "strip_command" : y == 7 ? "panel_command" : y > 1 && y < 6 ? "screen_command" : "titanium_panel");
         for (int y = 4; y < 8; y++) { soft(-7, F + y, -38, y == 7 || y == 4 ? "panel_command" : "screen_command"); for (int z = -33; z <= -32; z++) soft(-8, F + y, z, "wall_command"); }
         for (int x = -9; x <= -3; x++) for (int z = -37; z <= -31; z++) if (x > -9 || z < -36) soft(x, F + 8, z, Math.floorMod(x + z, 4) == 0 ? "lamp_warm" : "titanium_tile");
+        // nobody sees the space above this ceiling; posts keep it from being a floor
+        for (int x = -9; x <= -3; x += 3) for (int z = -36; z <= -33; z += 3) soft(x, F + 9, z, "titanium");
+        for (int x = -8; x <= -5; x += 3) soft(x, F + 9, -34, "titanium"); soft(-3, F, -37, "titanium_panel"); soft(-3, F + 1, -37, "titanium_panel");
         v.task("10/rings", -6, -37, "south");
         v.put(-4, -37, "rack_command[facing=west]"); v.put(-4, F + 1, -37, "rack_command[facing=west]"); PrimeBow.top(v, -4, F, -36, "drawers[facing=west]", 1, true); v.put(-4, -35, "planter_titanium"); v.put(-4, F + 1, -35, "leaves_amber");
         v.shelf(-7, F, -31, "north", true); v.shelf(-7, F + 1, -31, "north", false); v.put(-6, -31, "locker[facing=north]"); v.put(-6, F + 1, -31, "locker[facing=north]"); 
@@ -128,6 +134,9 @@ final class NovaBowCommand {
         for (int x = -20; x <= -17; x++) { v.put(x, -42, "planter_titanium"); v.put(x, F + 1, -42, x == -18 ? "flower_amber" : "leaves_amber"); }
         v.counter(-21, -44, -19, -44, "south", 1); v.put(-20, F + 1, -44, "monitor_command[facing=south]"); 
         v.shelf(-24, F, -46, "east", true); v.shelf(-24, F + 1, -46, "east", false); v.put(-24, -45, "locker[facing=east]"); v.put(-24, F + 1, -45, "locker[facing=east]"); v.put(-24, -44, "drawers[facing=east]"); v.prop(-24, F + 1, -44);
+        for (int z = -48; z <= -42; z++) for (int y = F + 6; y < F + 14; y++) { // star atlas on the slanted wall: every cell that has the wall behind it
+            int x = -27; while (Frame.zone(x, z) == null || Frame.zone(x, z).room != v.room) x++; boolean rim = y == F + 6 || y == F + 13 || z == -48 || z == -42; soft(x, y, z, rim ? "wood_dark" : (y - z) % 4 == 0 && z % 2 == 0 ? "lamp_warm" : "screen_command");
+        }
         v.put(-23, -43, "bookcase[facing=east]"); v.put(-23, F + 1, -43, "bookcase[facing=east]"); v.prop(-23, F + 2, -43);
     }
     // ---- starboard: signal lockers on the slanted wall, a low screen beside the east door
@@ -158,9 +167,9 @@ final class NovaBowCommand {
             if (s < 6.6 && s >= 5.5) return "wall_command"; if (s < 5.5) return "floor2_command";
             if (o < 4.4) return o >= 3.5 ? "wall_command" : "titanium_tile";
             double m = line(X, Z, -11.5, -31, -9.5, -52.5), w = line(X, Z, -20, -39, 4, -51);
-            if (m < 2) return m < .5 && Math.floorMod(z, 3) == 0 ? "inlay_command" : m < 1.3 ? "titanium_tile" : "wall_command";
-            if (w < 1.7) return w < .5 && Math.floorMod(x, 4) == 0 ? "inlay_command" : w < 1.1 ? "titanium_tile" : "wall_command";
-            if (s < 11) { double a = Math.toDegrees(Math.atan2(X - SX, Z - SZ)) + 360 + 11; if (a % 45 < 6 + (11 - s)) return "titanium_tile"; if (s > 9.6 && s < 10.6) return "floor2_command"; }
+            if (m < 2.1) return m < .5 && Math.floorMod(z, 3) == 0 ? "inlay_command" : m >= 1.3 ? "wall_command" : "titanium_tile";
+            if (w < 1.7) return w < .5 && Math.floorMod(x, 4) == 0 ? "inlay_command" : "titanium_tile";
+            if (s >= 8.6 && s < 9.6) return PrimeBow.hash(x, z) % 4 == 0 ? "inlay_command" : "floor2_command";
             return null;
         });
     }
