@@ -1,11 +1,6 @@
 package com.dontmove.station.deck;
 
-/**
- * Command: the navigator's bridge. A sextant as tall as a house hangs over the captain's round dais on the port side, the helm
- * lies in a well to starboard under the great curved window, the orrery turns in the narrow east bay. Looking back from the
- * glass, the aft wall is the stern gallery of an old sailing ship: lit rooms behind panes, a picture nobody can enter. Below it
- * the captain's cabin and the ring bench. The sealed duct is the entablature of a colonnade with uneven bays.
- */
+/** Command: an open bridge before the great curved window. The sextant hangs over the captain's dais, the helm lies in its well, the orrery turns in the east. */
 final class NovaBowCommand {
     private static final int F = View.F, C = F + 18;
     /** Centre of the sextant and the dais. */
@@ -15,9 +10,10 @@ final class NovaBowCommand {
 
     static void build(View view) {
         v = view; PrimeBow.noBeams(v);
-        helm(); dais(); colonnade(); orrery(); cabin(); nook(); stern();
+        helm(); dais(); colonnade(); orrery(); v.task("10/rings", -6, -37, "south");
         v.area(14, 0, -47);
-        window(); port(); starboard();
+        window(); port();
+        NovaOpen.group(v, -19, -32, "kDCk"); NovaOpen.group(v, 2, -46, "rSr"); NovaOpen.group(v, -25, -53, "yDC"); NovaOpen.group(v, 2, -57, "bgb"); NovaOpen.group(v, -4, -31, "CS");
         ceiling(); floor();
     }
     private static void soft(int x, int y, int z, String s) { if (Frame.zone(x, z) != null && v.free(x, y, z)) v.set(x, y, z, s); }
@@ -41,10 +37,7 @@ final class NovaBowCommand {
             v.put(x, z, r >= 3.3 ? "wall_command_slab" : r < 1.2 ? "inlay_command" : r < 2.4 ? "titanium_tile" : "wall_command");
         }
         for (int x = -21; x <= -20; x++) { v.put(x, F + 1, -49, "throne[facing=north]"); v.put(x, F + 2, -49, "throne_top[facing=north]"); v.put(x, F + 3, -49, "titanium_slab"); }
-        for (int x = -22; x <= -19; x++) for (int y = 1; y < 4; y++) v.put(x, F + y, -48, x == -22 || x == -19 ? "strip_command" : y == 2 ? "greeble" : "titanium_panel");
-        for (int x = -22; x <= -19; x++) v.put(x, F + 4, -48, x == -22 || x == -19 ? "titanium_slab" : "panel_command");
         v.put(-22, F + 1, -50, "console_command[facing=east]"); v.put(-18, F + 1, -50, "console_command[facing=west]"); v.prop(-22, F + 1.72, -50); v.prop(-18, F + 1.72, -50);
-        PrimeBow.top(v, -18, F + 1, -48, "drawers[facing=north]", 1, true);
         // the instrument hangs from a crown in the vault
         for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { soft(-20 + i, C - 1, -50 + j, "titanium_panel"); if (i == 0 || j == 0) soft(-20 + i, C - 2, -50 + j, i == 0 && j == 0 ? "titanium_panel" : "strip_command[axis=" + (i == 0 ? "z" : "x") + "]"); }
         v.put(-20, C - 3, -50, "titanium_panel"); v.machine(-20, F + 12, -50, "sextant");
@@ -54,7 +47,7 @@ final class NovaBowCommand {
     private static void colonnade() {
         PrimeBow.casing(v, -15, -54, -15, -37, "panel_command", 5); PrimeBow.casing(v, -9, -48, -9, -37, "panel_command", 5);
         PrimeBow.casing(v, -14, -54, 3, -54, "panel_command", 5); PrimeBow.casing(v, -8, -48, 2, -48, "panel_command", 5); PrimeBow.casing(v, -21, -37, -16, -37, "panel_command", 5);
-        for (int[] p : new int[][]{{-9, -50}, {-9, -39}, {-14, -56}, {-2, -56}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
+        for (int[] p : new int[][]{{-9, -39}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
         // the west side hangs from the vault instead, so that the instrument is seen from the south door
         for (int z : new int[]{-51, -45, -40}) for (int x = -15; x <= -14; x++) for (int y = F + 13 - (x + 15); y < C; y++) soft(x, y, z, y == F + 13 ? "titanium_panel" : "titanium_rib");
         // ribs under the soffit
@@ -69,81 +62,19 @@ final class NovaBowCommand {
         v.prop(-6, F + 1, -46); v.prop(-4, F + 1, -44);
     }
 
-    // ---- captain's cabin under the west arm of the duct; a door to the west and one to the south entrance
-    private static void cabin() {
-        for (int x = -21; x <= -15; x++) for (int y = 0; y < 8; y++) if (x != -19 && x != -18 || y > 3) soft(x, F + y, -35, wood(y, x == -15 || x == -17 ? 2 : x < -19 ? 1 : 0));
-        for (int z = -34; z <= -31; z++) for (int y = 0; y < 8; y++) if (z != -34 && z != -33 || y > 3) soft(-15, F + y, z, wood(y, 1));
-        for (int x = -20; x <= -16; x++) soft(x, F + 8, -31, "wood_dark"); for (int y = 0; y < 8; y++) soft(-20, F + y, -31, y == 1 ? "lamp_warm" : "wood_dark");
-        v.put(-20, -32, "bed_head[facing=west]"); v.put(-19, -32, "bed_foot[facing=west]"); PrimeBow.top(v, -18, F, -32, "drawers[facing=north]", 1, true);
-        for (int x = -17; x <= -16; x++) for (int y = 0; y < 3; y++) v.put(x, F + y, -32, "bookcase[facing=north]"); for (int x = -20; x <= -16; x++) soft(x, F + 4, -32, "wood_dark");
-        v.table(-20, -34, "table_wood"); v.put(-20, -33, "chair[facing=north]"); v.pendant(-18, F + 5, -33); v.rug(-19, -34, -17, -33); v.put(-20, F + 2, -33, "sconce[facing=east]");
-        // window bench on the cabin's outside
-        v.put(-16, -36, "bench[facing=north]"); v.put(-17, -36, "bench[facing=north]"); v.put(-15, -36, "planter_wood"); v.put(-15, F + 1, -36, "leaves_amber");
-    }
-    private static String wood(int y, int post) { return y == 0 || y == 7 ? "wood_dark" : y == 4 ? "wood" : post == 2 ? y > 4 ? "wood_dark" : "strip_command" : y > 4 ? "glass_clear" : post == 1 ? "wood_dark" : "glass_frost"; }
 
-    // ---- ring bench behind the star map, starboard aft
-    private static void nook() {
-        for (int z = -37; z <= -34; z++) for (int y = 0; y < 8; y++) soft(-8, F + y, z, y == 0 ? "titanium" : z == -34 && y < 7 ? "strip_command" : y == 7 || y == 1 || y == 6 ? "panel_command" : "screen_command");
-        for (int x = -6; x <= -3; x++) for (int y = 0; y < 8; y++) soft(x, F + y, -38, y == 0 ? "titanium" : x == -6 && y < 7 ? "strip_command" : y == 7 ? "panel_command" : y > 1 && y < 6 ? "screen_command" : "titanium_panel");
-        for (int y = 4; y < 8; y++) { soft(-7, F + y, -38, y == 7 || y == 4 ? "panel_command" : "screen_command"); for (int z = -33; z <= -32; z++) soft(-8, F + y, z, "wall_command"); }
-        for (int x = -9; x <= -3; x++) for (int z = -37; z <= -31; z++) if (x > -9 || z < -36) soft(x, F + 8, z, Math.floorMod(x + z, 4) == 0 ? "lamp_warm" : "titanium_tile");
-        // nobody sees the space above this ceiling; posts keep it from being a floor
-        for (int x = -9; x <= -3; x += 3) for (int z = -36; z <= -33; z += 3) soft(x, F + 9, z, "titanium");
-        for (int x = -8; x <= -5; x += 3) soft(x, F + 9, -34, "titanium"); soft(-3, F, -37, "titanium_panel"); soft(-3, F + 1, -37, "titanium_panel");
-        v.task("10/rings", -6, -37, "south");
-        v.put(-4, -37, "rack_command[facing=west]"); v.put(-4, F + 1, -37, "rack_command[facing=west]"); PrimeBow.top(v, -4, F, -36, "drawers[facing=west]", 1, true); v.put(-4, -35, "planter_titanium"); v.put(-4, F + 1, -35, "leaves_amber");
-        v.shelf(-7, F, -31, "north", true); v.shelf(-7, F + 1, -31, "north", false); v.put(-6, -31, "locker[facing=north]"); v.put(-6, F + 1, -31, "locker[facing=north]"); 
-    }
 
-    // ---- stern gallery: three lit rooms of a ship's officers behind panes above the entrance, one block deep
-    private static void stern() {
-        for (int x = -21; x <= -3; x++) {
-            if (Frame.zone(x, -36) == null) continue;
-            boolean post = x == -20 || x == -15 || x == -8 || x == -4; int y0 = x <= -10 ? F + 12 : F + 9;
-            for (int y = y0; y < C; y++) {
-                int h = y - F; boolean pane = h >= 13 && h <= 16 && !post && x > -20 && x < -4;
-                soft(x, y, -36, pane ? "glass_clear" : post ? h < 13 ? "titanium_panel" : "strip_command" : h == 17 ? "wood_dark" : h == 12 ? "wood" : h == 9 ? "titanium_rib[axis=x]" : "wall_command");
-                if (h < 13 || h > 16) continue; int m = Math.floorMod(x * 7, 5);
-                soft(x, y, -34, x > -15 && x < -8 ? h == 15 && (x == -13 || x == -10) ? "lamp_warm" : h == 16 ? "wood" : h == 14 && x == -11 ? "screen_command" : "wood_dark" : h == 16 ? "wood_dark" : x > -8 ? h == 14 ? "screen_command" : "wall_command" : (h + x & 3) == 0 && m < 3 ? "lamp_warm" : "bookcase[facing=north]");
-            }
-        }
-        for (int x = -19; x <= -5; x++) { soft(x, F + 12, -35, "wood"); soft(x, F + 17, -35, "wood_dark"); if (x == -15 || x == -8) for (int y = 13; y < 17; y++) soft(x, F + y, -35, "wood_dark"); }
-        for (int[] p : new int[][]{{-18, 0}, {-16, 1}, {-13, 2}, {-12, 3}, {-10, 1}, {-7, 0}, {-5, 1}}) {
-            String s = p[1] == 0 ? "planter_wood" : p[1] == 1 ? "lantern" : p[1] == 2 ? "table_wood" : "chair[facing=west]"; soft(p[0], F + 13, -35, s); if (p[1] == 0) soft(p[0], F + 14, -35, "leaves_amber"); if (p[1] == 2) soft(p[0], F + 14, -35, "lantern");
-        }
-        for (int x : new int[]{-17, -9 - 2, -6}) soft(x, F + 16, -35, "chandelier");
-        // flower boxes on the cornice, a lantern at each post
-        for (int x = -20; x <= -4; x++) { if (Frame.zone(x, -37) == null || v.get(x, F + 12, -37) == null) continue; int m = Math.floorMod(x, 5); if (x == -15 || x == -8) soft(x, F + 13, -37, "lantern"); else if (m < 3 && x < -9) { soft(x, F + 13, -37, "planter_wood"); soft(x, F + 14, -37, m == 1 ? "flower_amber" : "fern"); } }
-    }
 
     // ---- watch stations along the glass
     private static void window() {
         for (int x = -20; x <= -16; x++) { v.put(x, -59, x == -18 ? "titanium_panel" : "console_command[facing=south]"); } v.put(-18, F + 1, -59, "lantern"); v.prop(-20, F + .72, -59); v.prop(-16, F + .72, -59); v.put(-19, -58, "chair[facing=north]"); v.put(-16, -58, "chair[facing=north]");
-        for (int x = -25; x <= -22; x++) v.put(x, -58, x == -22 ? "titanium_panel" : "console_command[facing=south]"); v.prop(-25, F + .72, -58); v.prop(-23, F + .72, -58); v.put(-24, -57, "chair[facing=north]"); PrimeBow.top(v, -22, F + 1, -58, "titanium_slab", .5, false);
-        v.put(-28, -57, "planter_titanium"); v.put(-28, F + 1, -57, "leaves_amber"); v.put(-27, -57, "rack_command[facing=south]"); v.put(-27, F + 1, -57, "rack_command[facing=south]"); v.put(-26, -58, "rack_command[facing=south]");
-        PrimeBow.top(v, -27, F, -55, "drawers[facing=east]", 1, true); v.put(-27, -54, "planter_titanium"); v.put(-27, F + 1, -54, "leaves_deep");
-        // spyglass bay between the two watches
-        v.put(-14, -58, "bench[facing=north]"); v.put(-13, -58, "bench[facing=north]");
-        // starboard lookout
-        v.put(0, -57, "bench[facing=south]"); v.put(1, -56, "table_low"); v.prop(1, F + .5, -56); v.put(2, -56, "bench[facing=south]"); v.put(3, -56, "planter_titanium"); v.put(3, F + 1, -56, "leaves_amber"); v.put(-3, -58, "planter_titanium"); v.put(-3, F + 1, -58, "leaves_deep");
     }
 
     // ---- port side between the dais and the west door: chart counter behind a hedge, instrument lockers on the slanted wall
     private static void port() {
-        for (int x = -20; x <= -17; x++) { v.put(x, -42, "planter_titanium"); v.put(x, F + 1, -42, x == -18 ? "flower_amber" : "leaves_amber"); }
-        v.counter(-21, -44, -19, -44, "south", 1); v.put(-20, F + 1, -44, "monitor_command[facing=south]"); 
-        v.shelf(-24, F, -46, "east", true); v.shelf(-24, F + 1, -46, "east", false); v.put(-24, -45, "locker[facing=east]"); v.put(-24, F + 1, -45, "locker[facing=east]"); v.put(-24, -44, "drawers[facing=east]"); v.prop(-24, F + 1, -44);
         for (int z = -48; z <= -42; z++) for (int y = F + 6; y < F + 14; y++) { // star atlas on the slanted wall: every cell that has the wall behind it
             int x = -27; while (Frame.zone(x, z) == null || Frame.zone(x, z).room != v.room) x++; boolean rim = y == F + 6 || y == F + 13 || z == -48 || z == -42; soft(x, y, z, rim ? "wood_dark" : (y - z) % 4 == 0 && z % 2 == 0 ? "lamp_warm" : "screen_command");
         }
-        v.put(-23, -43, "bookcase[facing=east]"); v.put(-23, F + 1, -43, "bookcase[facing=east]"); v.prop(-23, F + 2, -43);
-    }
-    // ---- starboard: signal lockers on the slanted wall, a low screen beside the east door
-    private static void starboard() {
-        v.divider(-6, -50, -3, -50);
-        v.put(0, -44, "rack_command[facing=west]"); v.put(0, F + 1, -44, "rack_command[facing=west]"); v.shelf(0, F, -43, "west", true); v.shelf(0, F + 1, -43, "west", false); v.put(-1, -42, "locker[facing=west]"); v.put(-1, F + 1, -42, "locker[facing=west]"); PrimeBow.top(v, -1, F, -41, "drawers[facing=west]", 1, false);
-        v.put(-2, -40, "counter_command[facing=west]"); v.prop(-2, F + 1, -40); v.put(-2, -39, "counter_command[facing=west]"); v.put(-2, F + 1, -39, "monitor_command[facing=west]"); v.put(-3, -39, "stool_dark");
     }
 
     // ---- vault: ribs of the fan run together towards the hall, a ring of lamps round the instrument
@@ -163,7 +94,7 @@ final class NovaBowCommand {
     private static double line(double x, double z, double ax, double az, double bx, double bz) { double dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t); }
     private static void floor() {
         v.floors((x, z) -> {
-            if (x < -15 && z >= -35) return "wood_dark"; double X = x + .5, Z = z + .5, s = Math.hypot(X - SX, Z - SZ), o = Math.hypot(X + 4.5, Z + 44.5);
+            double X = x + .5, Z = z + .5, s = Math.hypot(X - SX, Z - SZ), o = Math.hypot(X + 4.5, Z + 44.5);
             if (s < 6.6 && s >= 5.5) return "wall_command"; if (s < 5.5) return "floor2_command";
             if (o < 4.4) return o >= 3.5 ? "wall_command" : "titanium_tile";
             double m = line(X, Z, -11.5, -31, -9.5, -52.5), w = line(X, Z, -20, -39, 4, -51);

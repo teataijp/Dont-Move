@@ -18,7 +18,7 @@ final class NovaHall {
     /** Bearings (degrees, east = 0, south = 90) of the piers that carry the vault; deliberately uneven. */
     static final double[] PIER = {24, 47, 71, 108, 149, 166, 203, 239, 263, 300, 318, 338};
     /** Upper storeys behind glass: from, to, inner radius, floor course, clear height, kind. */
-    private static final double[][] FLAT = {{21, 78, 16.6, 75, 4, 0}, {101, 163, 17.1, 77, 3, 1}, {197, 264, 16.4, 75, 5, 2}, {209, 252, 17.4, 83, 3, 0}};
+    private static final double[][] FLAT = {{197, 264, 17.1, 75, 5, 2}};
     private NovaHall() {}
 
     static void build(Deck d) {
@@ -33,8 +33,6 @@ final class NovaHall {
     static boolean hall(int x, int z) { return View.inZone(x, z, "Round Hall"); }
     static double rad(int x, int z) { return Math.hypot(x + .5 - MX, z + .5 - MZ); }
     static double bearing(int x, int z) { return (Math.toDegrees(Math.atan2(z + .5 - MZ, x + .5 - MX)) + 360) % 360; }
-    /** Cell at a bearing and distance from the middle. */
-    static int[] cell(double b, double r) { double a = Math.toRadians(b); return new int[]{(int) Math.floor(MX + Math.cos(a) * r), (int) Math.floor(MZ + Math.sin(a) * r)}; }
     static double turn(double a, double b) { return Math.abs(((a - b) % 360 + 540) % 360 - 180); }
     interface Each { void at(int x, int z); }
     static void cells(Each e) { for (int x = -34; x < 6; x++) for (int z = -29; z < 11; z++) if (hall(x, z)) e.at(x, z); }
@@ -129,8 +127,8 @@ final class NovaHall {
         cells((x, z) -> {
             boolean in = v.d.ducts.contains(Deck.key(x, 0, z)); int near = 0; for (String f : Defs.DIRS) if (v.d.ducts.contains(Deck.key(x + View.dx(f), 0, z + View.dz(f)))) near++;
             if (in) { if (near < 4 && !shaft(x, z)) fit(v, x, 71, z, "ivory");
-                boolean ridge = Math.abs(x + .5 - MX) > Math.abs(z + .5 - MZ) ? z == (x < -14 ? -6 : -12) : x == (z < -9 ? -12 : -14); if (ridge && rad(x, z) < 16) { fit(v, x, 76, z, "planter_titanium"); fit(v, x, 77, z, (x + z & 1) == 0 ? "leaves_deep" : "fern"); } }
-            else if (near > 0) { int m = Math.floorMod(x + z, 5); if (m == 0) for (int y = 72; y < 76; y++) fit(v, x, y, z, y == 75 ? "ivory_panel" : "ivory_rib"); else if (m == 2) { int n = 1 + v.rnd.nextInt(3); for (int k = 0; k < n; k++) fit(v, x, 75 - k, z, k == n - 1 ? "vine_low" : "vine"); } }
+                boolean ridge = Math.abs(x + .5 - MX) > Math.abs(z + .5 - MZ) ? z == (x < -14 ? -6 : -12) : x == (z < -9 ? -12 : -14); if (ridge && rad(x, z) < 16) fit(v, x, 76, z, "strip_atrium" + along(x, z)); }
+            else if (near > 0) { int m = Math.floorMod(x + z, 5); if (m == 0) for (int y = 72; y < 76; y++) fit(v, x, y, z, y == 75 ? "ivory_panel" : "ivory_rib"); }
         });
     }
 
@@ -140,13 +138,13 @@ final class NovaHall {
     private static final double LEAN = 1.15;
     private static void vault(View v) {
         // lamps let down along one of the curls
-        for (int[] p : new int[][]{{-8, -14, 85}, {-3, -13, 84}, {1, -7, 86}, {-8, 2, 84}, {-10, 6, 85}, {-22, 6, 84}, {-28, -1, 86}, {-7, -24, 84}, {-19, -25, 86}}) v.pendant(p[0], p[2], p[1]);
+        for (int[] p : new int[][]{{-3, -13, 85}, {-10, 6, 85}, {-28, -1, 86}, {-7, -24, 85}}) v.pendant(p[0], p[2], p[1]);
         cells((x, z) -> {
             double r = NovaHallShell.rad(x, z), e = 20 - rad(x, z); Spec low = v.get(x, C - 1, z); if (low != null && e > 1.3 && low.def != null && !low.def.id.startsWith("ivory")) v.set(x, C - 1, z, v.get(x, C - 2, z) != null && v.get(x, C - 2, z).def.id.equals("rod") ? "rod" : null);
             if (r < 5.7) { boolean ring = r > 4.6; v.set(x, C, z, ring ? "ivory" : null); if (ring) { v.set(x, C + 1, z, "titanium"); fit(v, x, C - 1, z, "strip_command" + (Math.abs(x + 17.5) > Math.abs(z + 10.5) ? "[axis=z]" : "[axis=x]")); } else { v.set(x, C + 1, z, null); v.set(x, C + 2, z, "glass_clear"); } return; }
-            double w = curl(x, z, 11)[1]; int h = Math.floorMod(x * 31 + z * 57 + x * z * 7, 29);
+            double w = curl(x, z, 11)[1]; int h = Math.floorMod(x * 31 + z * 57 + x * z * 7, 61);
             v.set(x, C, z, h == 0 ? "lamp_cool" : "floor2_comms");
-            if (w < .8) { int deep = 1 + (int) Math.max(r > 10 ? 1 : 0, e < 3 ? 2 : 0); for (int k = 1; k <= deep; k++) fit(v, x, C - k, z, "ivory"); v.set(x, C, z, "ivory"); }
+            if (w < .8) { int deep = e < 2 ? 2 : 1; for (int k = 1; k <= deep; k++) fit(v, x, C - k, z, "ivory"); v.set(x, C, z, "ivory"); }
         });
     }
 

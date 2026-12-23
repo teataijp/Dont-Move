@@ -1,5 +1,7 @@
 # Asterion Nova: design brief
 
+> **Changed in 1.4.1: open plan.** The owner found the first build far too crowded. Where this brief asks for density, cover, sub-areas or layered dressing, it no longer applies. Now: clear floors and long sight lines; one landmark per room; no partitions, hedges or back rows; furniture only in small groups on the walls (`NovaOpen.group`), with bare wall between them. The rules on one level, flicker, jobs, hazards and vents stay.
+
 The owner loves the three existing maps and asks for a fourth: parts of all three, about as big as the first, **not symmetrical**, built by "an elite swarm". His rules for this one, word for word: "Make absolutely sure that there are no overlapping textures in any blocks or pieces that cause texture flashing. Also, make sure that blocks are not overlapping." and "make sure that there is only one level to this and any other levels are purely for visuals and do not have connectors for players to reach them".
 
 The plan is fixed in `core/Nova.java` (picture: `docs/design/Mixed-map-plan.png`, look first): a round hall with four fan-shaped rooms on its west side, straight rooms along a bent boulevard ("The Bend") in the east, five little bridges over open space. `Frame.java` builds floors, walls, windows, doorways, ceilings, roofs, keel. `Ducts.java` (29 grates, every room and bridge has one) and `Tram.java` (one closed carriage on a beam at y 67 along the Bend into the hall, scenery only) are done. Do not change those or any shared file; if something blocks you, report it.

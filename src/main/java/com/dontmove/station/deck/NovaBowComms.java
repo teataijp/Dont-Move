@@ -11,7 +11,8 @@ final class NovaBowComms {
 
     static void build(View view) {
         v = view; PrimeBow.noBeams(v);
-        calibration(); beams(); choir(); mast(); dish(); receiver(); dials(); theatre(); reader();
+        calibration(); beams(); choir(); mast(); receiver(); dials();
+        NovaOpen.group(v, 33, -49, "ogo"); NovaOpen.group(v, 28, -39, "CDC"); NovaOpen.group(v, 29, -57, "bSC"); NovaOpen.group(v, 19, -39, "rCr"); NovaOpen.group(v, 32, -54, "gC");
         ceiling(); floor();
     }
     private static void soft(int x, int y, int z, String s) { if (Frame.zone(x, z) != null && v.free(x, y, z)) v.set(x, y, z, s); }
@@ -67,41 +68,15 @@ final class NovaBowComms {
     private static void receiver() {
         v.task("08/receiver", 13, -40, "east");
         for (int z = -41; z <= -39; z++) { v.put(12, z, "rack_comms[facing=east]"); v.put(12, F + 1, z, z == -40 ? "screen_comms" : "rack_comms[facing=east]"); }
-        for (int z = -40; z <= -39; z++) for (int y = 0; y < 5; y++) soft(17, F + y, z, y == 0 ? "titanium" : y == 4 ? "panel_comms" : z == -40 ? "strip_comms" : "wall_comms");
-        // one call booth between the partition and the south door
-        PrimeBow.top(v, 18, F, -39, "drawers[facing=north]", 1, true); v.put(19, -39, "counter_comms[facing=north]"); v.put(19, F + 1, -39, "monitor_comms[facing=north]"); v.put(19, -40, "stool_dark"); 
-        for (int y = 0; y < 3; y++) v.put(20, F + y, -39, y == 0 ? "titanium_panel" : "strip_comms");
-        v.pot(12, -42, "leaves_magenta");
-        // receiver bench: spares on the rack, crates by the partition
-        for (int z = -41; z <= -39; z++) v.put(12, F + 2, z, "titanium_slab"); v.prop(12, F + 2.5, -41);
     }
 
-    // ---- dish between the stage and the east door, so that neither sees all of the other; the outer aisle runs behind it
-    private static void dish() {
-        for (int x = 29; x <= 31; x++) for (int z = -47; z <= -45; z++) v.put(x, z, x == 30 && z == -46 ? "titanium_panel" : "wall_comms_slab");
-        v.machine(30, F + 4, -46, "dish"); v.prop(29, F + .5, -47); v.prop(31, F + .5, -47); v.pot(30, -48, "leaves_deep");
-        // reading corner under the slanted window
-        v.put(30, -55, "sofa_comms_arm[facing=west]"); v.put(29, -55, "table_low"); v.prop(29, F + .5, -55);
-        v.sofa(33, -48, 33, -47, "west"); v.put(33, -49, "table_low"); v.prop(33, F + .5, -49); PrimeBow.top(v, 33, F, -50, "drawers[facing=west]", 1, true); v.put(33, -51, "planter_titanium"); v.put(33, F + 1, -51, "leaves_violet"); v.put(33, -52, "rack_comms[facing=west]"); v.put(33, F + 1, -52, "rack_comms[facing=west]"); v.drawers(33, -46, "west", false);
-    }
 
     // ---- dials in an alcove beside the east door
     private static void dials() {
         v.task("08/dials", 30, -40, "west");
-        for (int z = -40; z <= -39; z++) { v.put(32, z, "rack_comms[facing=west]"); v.put(32, F + 1, z, "rack_comms[facing=west]"); v.put(32, F + 2, z, "titanium_panel"); v.put(33, z, "titanium_panel"); v.put(33, F + 1, z, "planter_titanium"); v.put(33, F + 2, z, "leaves_magenta"); }
-        v.divider(29, -41, 31, -41); v.machine(29, F + 6, -39, "wave", "north");
+        v.machine(29, F + 6, -39, "wave", "north");
     }
 
-    // ---- low seats before the stage
-    private static void theatre() {
-        v.sofa(24, -42, 27, -42, "north"); v.put(28, -42, "table_low"); v.prop(28, F + .5, -42);
-        v.shelf(26, F, -39, "north", true); v.shelf(26, F + 1, -39, "north", false); v.put(27, -39, "counter_comms[facing=north]"); v.prop(27, F + 1, -39);
-    }
-    // ---- behind the wall: racks and a bench for the reader
-    private static void reader() {
-        v.counter(21, -57, 21, -57, "south", 1); v.put(21, -58, "rack_comms[facing=south]"); v.put(21, F + 1, -58, "rack_comms[facing=south]"); v.shelf(22, F, -58, "south", true); v.shelf(22, F + 1, -58, "south", false);
-        PrimeBow.top(v, 28, F, -57, "drawers[facing=west]", 1, true); PrimeBow.top(v, 29, F, -56, "counter_comms[facing=south]", 1, false); v.put(31, -54, "planter_titanium"); v.put(31, F + 1, -54, "leaves_deep");
-    }
 
     private static void ceiling() {
         v.ceiling(C, (x, z) -> { double r = Math.hypot(x - 15, z + 44); int k = (int) r; return r < 1.5 ? "lamp_cool" : k % 4 == 3 ? "inlay_comms" : k % 4 == 1 ? "titanium_tile" : "wall_comms"; });

@@ -72,27 +72,28 @@ final class NovaGreen {
             "  DbbbD                           ",
             "  DD                              "};
     /** Plan character of a cell, blank outside the room. */
-    static char at(int x, int z) { int i = x - X0, j = z - Z0; if (j < 0 || j >= PLAN.length || i < 0 || i >= PLAN[j].length() || Frame.zone(x, z) == null || Frame.zone(x, z).room != Room.HYDROPONICS) return ' '; char c = PLAN[j].charAt(i); return c == ' ' ? '.' : c; }
-    private static boolean water(int x, int z) { char c = at(x, z); return c == '~' || c != ' ' && (Math.hypot(x - PX, z - PZ) < 3.9 || Math.hypot(x - CX, z - CZ) < 2.5); }
+    static char at(int x, int z) { int i = x - X0, j = z - Z0; if (j < 0 || j >= PLAN.length || i < 0 || i >= PLAN[j].length() || Frame.zone(x, z) == null || Frame.zone(x, z).room != Room.HYDROPONICS) return ' '; char c = PLAN[j].charAt(i); if (c == '~' || c == '=') return Math.hypot(x - PX, z - PZ) < 6.4 ? '~' : '.'; return switch (c) { case ':', 'O', '#', 'K', 't', 's' -> c; case 'b', 'D' -> Frame.rim(x, z) <= 1 ? c : '.';  default -> '.'; }; }
+    private static boolean water(int x, int z) { char c = at(x, z); return c == '~' && z < -8 || c != ' ' && Math.hypot(x - PX, z - PZ) < 3.9; }
     private static boolean held(View v, int x, int z) { return v.d.reserved.contains(Deck.key(x, 0, z)); }
     private static int hash(int x, int z) { return Math.floorMod(x * 73 + z * 151 + x * z * 7, 97); }
 
     static void build(Deck d) {
         View v = new View(d, Room.HYDROPONICS, "dressing");
         v.cells((x, z) -> { if (Frame.rim(x, z) > 1) v.set(x, SKY - 1, z, null); return null; }); // the stock ceiling beams make way for the glass
-        ground(v); waters(v); giant(v); spring(v); mill(v); bell(v); arcade(v);
+        ground(v); waters(v); giant(v); bell(v);
         // ---- jobs
         v.task("07/tray1", BX - 1, BZ - 2, "south"); v.task("07/harvest", -48, -30, "south"); v.task("07/tray2", -57, -36, "south"); v.task("07/tray3", -63, 3, "north"); v.task("07/cards", -64, -23, "east"); v.area(14, -51, -12);
-        promenade(v); corners(v); beds(v); inside(v); kitchen(v); herbarium(v); thicket(v); court(v); bowls(v); hermit(v); trees(v);
-        roof(v); duct(v); hanging(v); walls(v);
-        clearing(v, PX, PZ, 3.9, 11); clearing(v, CX, CZ, 2.9, 14); ledges(v); lawn(v);
+        NovaOpen.group(v, -65, -10, "bebD"); NovaOpen.group(v, -64, -19, "SC"); NovaOpen.group(v, -53, -34, "DSx"); NovaOpen.group(v, -34, -20, "bDb"); NovaOpen.group(v, -44, 3, "CSC"); NovaOpen.group(v, -55, 4, "CbD"); NovaOpen.group(v, -65, -3, "bCb");
+        beds(v); inside(v); kitchen(v); trees(v);
+        roof(v); duct(v); walls(v);
+        clearing(v, PX, PZ, 3.9, 11); ledges(v);
     }
 
     // ------------------------------------------------------------------------------------------------ ground and water
     private static void ground(View v) {
         v.cells((x, z) -> {
             int h = hash(x, z); String s = switch (at(x, z)) {
-                case ':' -> h < 13 ? "moss" : h < 17 ? "floor2_hydro" : "ivory_tile";
+                case ':' -> "ivory_tile";
                 case ',' -> h < 22 ? "moss" : h < 40 ? "wood_dark" : "soil";
                 case '#' -> { double r = Math.hypot(x + 41.5, z + 8.5); yield r > 3.1 && r < 4.1 || r > 6.4 ? "floor2_hydro" : r < 1.1 ? "inlay_hydro" : "ivory_tile"; }
                 case 's' -> "soil"; case 'K' -> Math.hypot(x - BX, z - BZ) < 3.5 ? (x + z & 1) == 0 ? "ivory_tile" : "floor2_hydro" : "titanium_tile";
@@ -143,27 +144,6 @@ final class NovaGreen {
             double e = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2) + Math.pow((z - cz) / rz, 2); int c = v.rnd.nextInt(10); if (e > 1 || e < .16 || e > .7 && c < 3 || y < low || y > high || at(x, z) == ' ') continue; air(v, x, y, z, leaf); }
     }
 
-    // ------------------------------------------------------------------------------------------------ spring, aqueduct, mill
-    private static int rock(int x, int z) { if (at(x, z) != 'R') return 0; double e = Math.abs(z + 27) * 1.1 + Math.max(0, x + 63) * 1.3; return e < 1.2 ? 9 : e < 2.4 ? 7 : e < 3.6 ? 5 : 4; }
-    private static void spring(View v) {
-        v.cells((x, z) -> { int h = rock(x, z); for (int y = 0; y < h; y++) v.set(x, F + y, z, y == h - 1 ? "moss" : Math.floorMod(x * 5 + y * 3 + z * 7, 11) < 3 ? "moss" : Math.floorMod(x * 3 + y * 5 + z, 7) < 3 ? "hull" : "titanium_tile"); if (h > 0) air(v, x, F + h, z, hash(x, z) % 3 == 0 ? "leaves_deep" : "fern"); return null; });
-        // the spring breaks out of the rock and falls into the race
-        for (int y = 3; y < 8; y++) v.set(-62, F + y, MZ, "water_block"); v.set(-62, F + 8, MZ, "hull"); v.set(-62, F + 9, MZ, "leaves_deep");
-        // race: one block of water between ivory rims, on two piers with an arch for the forest trail
-        for (int x = -61; x <= -57; x++) for (int z = MZ - 1; z <= MZ + 1; z++) {
-            boolean rim = z != MZ, pier = x >= -59; v.set(x, F + 3, z, rim ? "ivory" : "water_block"); if (rim) v.set(x, F + 4, z, x == -59 || x == -57 && z > MZ ? "lantern" : hash(x, z) % 2 == 0 ? "fern" : "ivory_slab");
-            if (pier) for (int y = 0; y < 3; y++) v.set(x, F + y, z, x == -57 && !rim ? "water_block" : y == 0 ? "titanium" : x == -58 && rim && y > 0 ? "ivory_panel" : "ivory"); else if (rim) v.set(x, F + 2, z, "ivory_stairs[facing=" + (x == -61 ? "west" : "east") + ",half=top]");
-        }
-        v.set(-57, F + 3, MZ, "water_block"); v.set(-56, F + 3, MZ, "ivory_slab[type=top]");
-        for (int z : new int[]{MZ - 1, MZ + 1}) { v.set(-56, F + 3, z, "ivory_slab[type=top]"); vine(v, -58, F + 2, z + (z < MZ ? -1 : 1), 2); vine(v, -60, F + 3, z + (z < MZ ? -1 : 1), 1); }
-    }
-    private static void mill(View v) {
-        for (int z : new int[]{MZ - 2, MZ + 3}) { if (v.get(MX, F - 1, z) == null) v.set(MX, F - 2, z, "wood_dark"); for (int y = -1; y < 2; y++) v.set(MX, F + y, z, "wood_dark"); v.set(MX, F + 2, z, z < MZ ? "wood_slab" : "lantern"); }
-        v.machine(MX, F + 1, MZ, "cascade", "north"); // the wheel, see MeshNovaGreen
-        // gear house: the shaft drives the pump that lifts the water back to the spring
-        for (int x = MX - 1; x <= MX + 1; x++) for (int y = 0; y < 4; y++) v.set(x, F + y, MZ - 4, x == MX ? y < 2 ? "greeble" : y == 2 ? "screen_hydro" : "titanium_panel" : y == 3 ? "titanium_slab" : y == 0 ? "titanium" : "titanium_panel");
-        for (int y = 4; y < 7; y++) v.set(MX, F + y, MZ - 4, "pipe_hydro"); for (int x = MX - 1; x >= -60; x--) v.set(x, F + 6, MZ - 4, "pipe_hydro"); for (int z = MZ - 3; z <= MZ - 1; z++) v.set(-60, F + 6, z, "pipe_hydro"); for (int y = 5; y >= 4; y--) v.set(-60, F + y, MZ - 1, y == 5 ? "pipe_hydro" : "tank_cap");
-    }
 
     // ------------------------------------------------------------------------------------------------ glass bell
     private static void bell(View v) {
@@ -178,20 +158,11 @@ final class NovaGreen {
     }
     private static void inside(View v) {
         // two-tier racks along the curve, lit violet
-        for (int[] q : new int[][]{{-2, -2}, {-1, -3}, {0, -3}, {1, -3}, {2, -2}, {3, 1}, {2, 2}}) rack(v, BX + q[0], BZ + q[1], q[1] < -1 ? "x" : "z");
+        for (int[] q : new int[][]{{-1, -3}, {0, -3}, {1, -3}}) rack(v, BX + q[0], BZ + q[1], q[1] < -1 ? "x" : "z");
         v.drawers(BX + 1, BZ + 3, "north", true); v.put(BX, BZ + 3, "counter_hydro[facing=north]"); v.put(BX, F + 1, BZ + 3, "monitor_hydro[facing=north]"); v.put(BX - 1, BZ + 3, "counter_hydro[facing=north]"); v.prop(BX - 1, F + 1, BZ + 3); v.shelf(BX - 2, F, BZ + 2, "east", false);
-        v.put(BX - 3, BZ - 1, "tank_cap"); for (int y = 1; y < 4; y++) v.put(BX - 3, F + y, BZ - 1, "tank_life"); v.put(BX - 3, F + 4, BZ - 1, "tank_top");
     }
     private static void rack(View v, int x, int z, String ax) { v.put(x, z, "planter_ivory"); v.put(x, F + 1, z, (x + z) % 3 == 0 ? "fern" : "crop"); v.put(x, F + 2, z, "strip_lab[axis=" + ax + "]"); v.put(x, F + 3, z, "planter_wood"); air(v, x, F + 4, z, (x + z) % 2 == 0 ? "crop" : "flower_violet"); }
 
-    // ------------------------------------------------------------------------------------------------ arcade below the ducts
-    private static void arcade(View v) {
-        for (int[] q : new int[][]{{-58, -14}, {-58, -10}, {-53, -14}, {-53, -10}, {-48, -14}, {-49, -10}, {-40, -18}, {-36, -18}, {-40, -14}, {-36, -15}, {-40, -5}, {-37, -5}}) {
-            if (held(v, q[0], q[1]) || at(q[0], q[1]) == ' ') { v.bad("column", q[0], F, q[1], "reserved"); continue; }
-            for (int y = 0; y < 8; y++) v.set(q[0], F + y, q[1], y == 0 ? "titanium" : y == 1 || y == 7 ? "ivory_panel" : y == 4 ? "strip_hydro" : "ivory");
-            for (String f : Defs.DIRS) { int x = q[0] + View.dx(f), z = q[1] + View.dz(f); if (v.d.ducts.contains(Deck.key(x, 0, z)) && !held(v, x, z)) air(v, x, F + 7, z, "ivory_stairs[facing=" + View.opp(f) + ",half=top]"); }
-        }
-    }
 
     // ------------------------------------------------------------------------------------------------ planting from the plan
     private static final String[] LOW = {"fern", "flower_white", "fern", "crop", "flower_violet", "fern", "flower_magenta", "fern", "flower_amber"};
@@ -210,60 +181,11 @@ final class NovaGreen {
         v.put(-51, -26, "greeble"); v.put(-51, F + 1, -26, "pipe_hydro"); v.put(-51, F + 2, -26, "greeble"); v.put(-51, F + 3, -26, "pipe_hydro"); for (int x = -50; x <= -46; x++) v.put(x, F + 3, -26, "pipe_hydro"); v.put(-51, F + 4, -26, "lantern"); v.put(-45, F + 3, -26, "tank_cap");
         for (int y = 0; y < 3; y++) v.put(-45, F + y, -26, "rod");
         v.hazard("irrigation", Hazard.Kind.WATER, new double[]{-50, F, -26, -45, F + 2.2, -25}, new double[]{.2, .06, 0}, 180, 30, 40, 0, 0);
-        v.drawers(-49, -31, "south", true); v.put(-49, -30, "crate"); v.prop(-49, F + 1, -30); v.put(-43, -26, "crate"); v.prop(-43, F + 1, -26); v.put(-43, -27, "barrel"); v.weapon(-43, F + 1, -27);
-    }
-    /** Pressed plants and seed cards in the lee of the giant. */
-    private static void herbarium(View v) {
-        v.put(-63, -24, "bookcase[facing=south]"); v.put(-63, F + 1, -24, "bookcase[facing=south]"); v.put(-63, F + 2, -24, "planter_wood"); v.put(-63, F + 3, -24, "leaves_deep");
-        v.shelf(-64, F, -21, "north", true); v.shelf(-64, F + 1, -21, "north", false); v.put(-64, F + 2, -21, "planter_wood"); v.put(-64, F + 3, -21, "fern"); v.put(-61, -21, "drawers[facing=north]"); v.prop(-61, F + 1, -21);
-    }
-    private static void thicket(View v) {
-        v.put(-59, -35, "lantern");  mushroom(v, -53, -34, 3, "leaves_magenta"); mushroom(v, -60, -30, 4, "leaves_violet");
-        v.put(-52, -33, "crate"); v.prop(-52, F + 1, -33); v.put(-59, -34, "stool"); v.put(-54, -35, "drawers[facing=west]"); v.weapon(-54, F + 1, -35);
-        v.put(-58, -30, "bench[facing=north]"); v.put(-57, -30, "bench[facing=north]"); v.prop(-57, F + .57, -30);
-    }
-    /** Toadstool taller than a man; the cap keeps a knob so nothing can sit on it. */
-    private static void mushroom(View v, int x, int z, int h, String cap) {
-        if (!v.free(x, F, z)) return; for (int y = 0; y < h; y++) v.put(x, F + y, z, "ivory_rib"); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) air(v, x + i, F + h, z + j, cap); air(v, x, F + h + 1, z, cap); air(v, x + 1, F + h - 1, z, "lantern");
-    }
-    private static void court(View v) {
-        blossom(v, -47, -9);
-        // flower stall under a striped awning
-        for (int x = -43; x <= -41; x++) { v.put(x, -5, x == -42 ? "counter_hydro[facing=north]" : "planter_wood"); if (x == -42) v.prop(x, F + 1, -5); else v.put(x, F + 1, -5, x == -43 ? "flower_magenta" : "flower_amber"); for (int z = -5; z <= -4; z++) v.put(x, F + 3, z, x == -42 ? "ivory_slab" : "wall_hydro_slab"); }
-        for (int x : new int[]{-44, -40}) { v.put(x, -4, x == -44 ? "barrel" : "crate"); } v.weapon(-44, F + 1, -4); v.prop(-40, F + 1, -4); for (int x : new int[]{-43, -41}) for (int y = 0; y < 3; y++) v.put(x, F + y, -4, "wood_dark"); v.put(-42, F + 2, -4, "lantern");
-    }
-    /** Low blossom tree that fits below the duct and turns the walk aside. */
-    private static void blossom(View v, int x, int z) {
-        for (int y = 1; y < 5; y++) v.set(x, F + y, z, "bark"); cloud(v, x, F + 5.4, z, 2.6, 1.5, 2.4, F + 4, F + 7, "leaves_magenta"); cloud(v, x + 1, F + 4.4, z - 1, 1.8, 1, 1.6, F + 4, F + 7, "leaves_magenta"); air(v, x, F + 5, z, "leaves_magenta");
-    }
-    private static void bowls(View v) {
-        v.set(CX, F - 2, CZ, "ivory"); v.set(CX, F - 1, CZ, "ivory"); v.set(CX, F, CZ, "ivory_panel"); v.machine(CX, F + 1, CZ, "cascade");
-    }
-    /** Small things along the ways: seats at the water, a potting table, the forgotten lane behind the hedges. */
-    private static void corners(View v) {
-        v.put(-49, -16, "bench[facing=north]"); v.put(-48, -16, "bench[facing=north]"); v.prop(-48, F + .57, -16);
-        v.put(-40, -19, "table_wood"); v.prop(-40, F + 1, -19); v.put(-41, -19, "planter_wood"); v.put(-41, F + 1, -19, "flower_magenta");
-        v.put(-35, -18, "crate"); v.prop(-35, F + 1, -18); v.put(-34, -20, "barrel"); v.weapon(-34, F + 1, -20); v.put(-35, -21, "bench[facing=west]"); v.prop(-35, F + .57, -21);
-        v.put(-53, -33, "bark"); v.prop(-53, F + 1, -33); v.put(-56, -31, "crate"); v.prop(-56, F + 1, -31); v.put(-57, -31, "barrel"); v.weapon(-57, F + 1, -31);
-        v.put(-54, -9, "table_low"); v.prop(-54, F + .5, -9); v.put(-60, -18, "stool"); v.put(-61, -17, "bark"); v.prop(-61, F + 1, -17); v.shelf(-56, F, 2, "north", true);
-        v.put(-39, -4, "locker_low[facing=north]"); v.weapon(-39, F + 1, -4); v.put(-37, -4, "crate"); v.prop(-37, F + 1, -4);
-    }
-    private static void hermit(View v) {
-        v.put(-60, 3, "bench[facing=north]"); v.put(-59, 3, "bench[facing=north]"); v.prop(-59, F + .57, 3); v.put(-60, 4, "crate"); v.prop(-60, F + 1, 4);
-    }
-    /** The walk along the great windows. */
-    private static void promenade(View v) {
-        for (int[] q : new int[][]{{-66, -11}, {-66, -10}, {-66, -5}, {-66, -4}, {-65, -20}, {-65, -19}}) v.put(q[0], q[1], "bench[facing=east]"); v.prop(-66, F + .57, -11); v.prop(-66, F + .57, -4); v.prop(-65, F + .57, -19);
-        v.put(-66, -8, "drawers[facing=east]"); v.weapon(-66, F + 1, -8); v.put(-66, -14, "locker_low[facing=east]"); v.prop(-66, F + 1, -14); v.put(-65, 0, "crate"); v.weapon(-65, F + 1, 0);
-        for (int[] q : new int[][]{{-64, -15}, {-62, -10}, {-57, -9}, {-55, -14}, {-45, -16}, {-45, -18}, {-49, -8}}) if (v.free(q[0], F, q[1]) && !held(v, q[0], q[1])) { v.put(q[0], q[1], "wood_dark"); v.put(q[0], F + 1, q[1], "lantern"); }
     }
 
     // ------------------------------------------------------------------------------------------------ forest
     private static void trees(View v) {
-        pine(v, -60, -32, 19); pine(v, -52, -31, 16);
-        birch(v, -61, -16, 14); birch(v, -58, -16, 11); birch(v, -60, -10, 15); birch(v, -62, -18, 9);
-        palm(v, -46, -7, 13, 1); palm(v, -40, -3, 11, -1); palm(v, -41, -16, 15, -1); palm(v, -57, 2, 14, 0);
-        round(v, -62, -9, 9, "leaves_violet"); round(v, -58, 4, 8, "leaves_magenta"); round(v, -45, -29, 8, "leaves_green");
+        birch(v, -61, -13, 14); palm(v, -43, -14, 13, 1); round(v, -62, -1, 9, "leaves_violet"); round(v, -45, 1, 8, "leaves_magenta"); pine(v, -58, -33, 17);
     }
     private static boolean spot(View v, int x, int z) { if (v.free(x, F, z) && !held(v, x, z) || is(v, x, F, z, "planter")) return true; v.bad("tree", x, F, z, "no ground"); return false; }
     private static void leaf(View v, int x, int y, int z, String s) { if (at(x, z) != ' ' && y < SKY - 1) air(v, x, y, z, s); }
@@ -311,11 +233,6 @@ final class NovaGreen {
         });
         for (int[] q : new int[][]{{-55, -12}, {-49, -12}, {-43, -12}, {-38, -15}, {-38, -7}}) for (int s = -1; s <= 1; s += 2) { int x = q[0] + (q[0] == -38 ? s : 0), z = q[1] + (q[0] == -38 ? 0 : s); air(v, x, Deck.DUCT + 3, z, "titanium"); rodUp(v, x, Deck.DUCT + 4, z); }
     }
-    private static void hanging(View v) {
-        for (int[] b : new int[][]{{-42, -6, 10}, {-48, -4, 14}, {-61, -6, 15}, {-64, -13, 12}, {-55, -8, 12}, {-49, -30, 9}, {-43, -24, 11}, {-41, -28, 9}, {-65, 2, 11}, {-57, 0, 13}, {-52, 1, 10}, {-34, -21, 9}, {-63, -28, 13}, {-55, -35, 10}}) {
-            int x = b[0], y = F + b[2], z = b[1]; if (at(x, z) == ' ' || !v.free(x, y, z) || v.get(x, y, z) != null || v.get(x, y + 1, z) != null) continue; v.set(x, y, z, "planter_wood"); for (String f : Defs.DIRS) { leaf(v, x + View.dx(f), y, z + View.dz(f), "leaves_deep"); if (at(x + View.dx(f), z + View.dz(f)) != ' ') vine(v, x + View.dx(f), y - 1, z + View.dz(f), 1 + v.rnd.nextInt(3)); } air(v, x, y - 1, z, "lantern"); v.set(x, y + 1, z, "leaves_green"); rodUp(v, x, y + 2, z);
-        }
-    }
     /** Climbers on the blind walls towards the other rooms, in drifts, with banners between them. */
     private static void walls(View v) {
         v.cells((x, z) -> {
@@ -335,9 +252,5 @@ final class NovaGreen {
     /** Keeps growth out of the way of what moves. */
     private static void clearing(View v, int cx, int cz, double r, int h) {
         for (int x = cx - 4; x <= cx + 4; x++) for (int z = cz - 4; z <= cz + 4; z++) if (Math.hypot(x - cx, z - cz) < r) for (int y = 1; y <= h; y++) { Spec s = v.get(x, F + y, z); if (s != null && s.def != null && (s.def.leaves || s.def.plant) && !v.d.ducts.contains(Deck.key(x, 0, z))) v.set(x, F + y, z, null); }
-    }
-    /** Undergrowth on what is still open lawn. */
-    private static void lawn(View v) {
-        v.cells((x, z) -> { if (at(x, z) != '.' || water(x, z) || v.get(x, F, z) != null || held(v, x, z) || !is(v, x, F - 1, z, "moss")) return null; double n = Math.sin(x * .55 + z * .23) + Math.sin(z * .61 - x * .31) + .5 * Math.sin(x * 1.7 + z * 1.3); int c = v.rnd.nextInt(6); if (n > -.2 && c < 4) v.set(x, F, z, c == 0 ? LOW[hash(x / 3, z / 3) % 9] : "fern"); return null; });
     }
 }
