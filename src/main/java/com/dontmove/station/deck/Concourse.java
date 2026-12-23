@@ -161,7 +161,7 @@ final class Concourse {
         if (y >= UP - 1 && (v.get(x, UP - 1, z) != null && !v.get(x, UP - 1, z).def.leaves || v.d.stairs.contains(Deck.key(x, 0, z)))) return;
         v.set(x, y, z, s);
     }
-    private static boolean shaft(int x, int z) { for (int[] g : Ducts.VENT) if (Math.abs(g[0] - x) < 2 && Math.abs(g[1] - z) < 2) return true; return false; }
+    private static boolean shaft(int x, int z) { for (int[] g : Ducts.SHIP_VENT) if (Math.abs(g[0] - x) < 2 && Math.abs(g[1] - z) < 2) return true; return false; }
     /** Slender columns of green in a long bed: a different silhouette beside the great stair. */
     private static void grove(View v, int x, int z) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { if (i == 3 && j > 2 || i == 0 && j == 0) continue; v.put(x + i, z + j, "planter_ivory"); if ((i + j) % 2 == 1 && !(i == 0 && j == 3) && !(i == 3 && j == 0)) v.put(x + i, F + 1, z + j, "fern"); }

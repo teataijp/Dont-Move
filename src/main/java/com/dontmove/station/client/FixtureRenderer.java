@@ -45,7 +45,7 @@ final class FixtureRenderer implements BlockEntityRenderer<StationBlockEntity> {
     @Override public int getViewDistance() { return 110; }
     @Override public boolean shouldRender(StationBlockEntity be, Vec3 cam) {
         double d = be.getBlockPos().getCenter().distanceToSqr(cam); BlockState s = be.getBlockState();
-        return d < (s.hasProperty(StationBlocks.KIND) && s.getValue(StationBlocks.KIND) == 0 ? 170 * 170 : s.hasProperty(StationBlocks.KIND) ? 90 * 90 : 60 * 60);
+        return d < (s.hasProperty(StationBlocks.KIND) && (s.getValue(StationBlocks.KIND) == 0 || s.getValue(StationBlocks.KIND) >= 25) ? 170 * 170 : s.hasProperty(StationBlocks.KIND) ? 90 * 90 : 60 * 60);
     }
     @Override public boolean shouldRenderOffScreen(StationBlockEntity be) { return false; }
     @Override public AABB getRenderBoundingBox(StationBlockEntity be) {

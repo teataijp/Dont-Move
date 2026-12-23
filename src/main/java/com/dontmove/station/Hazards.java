@@ -8,6 +8,7 @@ import com.dontmove.core.RagdollCause;
 import com.dontmove.core.RoundPhase;
 import com.dontmove.core.Setting;
 import com.dontmove.station.deck.Crane;
+import com.dontmove.station.deck.Tram;
 import com.dontmove.station.deck.Deck;
 import com.dontmove.station.deck.Hazard;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +45,7 @@ public final class Hazards {
         }
         int c = (int) Math.floorMod(clock, (long) Crane.PERIOD);
         if ((c == 100 || c == 340) && heard(level, Crane.x(clock), Crane.z(clock))) Sfx.play(level, new Vec3(Crane.x(clock), 76, Crane.z(clock)), "station.crane_move", 1.2f, 1);
+        if (Tram.runs()) for (int i = 0; i < Tram.LINES; i++) if (Tram.leaves(i, clock) && heard(level, Tram.x(i, clock), Tram.z(i, clock))) Sfx.play(level, new Vec3(Tram.x(i, clock), 69, Tram.z(i, clock)), "station.crane_move", .7f, 1.35f);
         lastNanos = System.nanoTime() - t0;
     }
 

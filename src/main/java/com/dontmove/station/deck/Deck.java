@@ -12,7 +12,7 @@ import java.util.Set;
 
 /** The authored main deck of one map as plain data: a block grid, fixed anchors, vents and hazards. Built once, no Minecraft types. */
 public final class Deck {
-    public static final int MIN = -80, SIZE = 160, Y0 = 48, H = 64;
+    public static final int MIN = -144, SIZE = 288, Y0 = 48, H = 64;
     /** Standing height in the tunnels under the main floor. */
     public static final int LOW = 58;
     /** Standing height on the main floor. */
@@ -56,7 +56,7 @@ public final class Deck {
 
     private Deck(Layout l) {
         layout = l; palette.add(null);
-        if (l == Layout.WHEEL) wheel(); else ship();
+        Frame.map = l; if (l == Layout.WHEEL) wheel(); else if (l == Layout.SHIP) ship(); else prime();
         parsed.clear();
     }
     private void wheel() {
@@ -79,6 +79,25 @@ public final class Deck {
         Wards.build(this);
         Works.build(this);
         Exterior.build(this);
+        Signs.build(this);
+        Finish.connect(this);
+        Finish.checkAnchors(this);
+        Lights.solve(this);
+    }
+
+    private void prime() {
+        Frame.build(this);
+        Ducts.build(this);
+        Underdeck.build(this);
+        Tram.build(this);
+        PrimeHall.build(this);
+        PrimeWays.build(this);
+        PrimeBow.build(this);
+        PrimeWest.build(this);
+        PrimeEast.build(this);
+        PrimeWards.build(this);
+        PrimeHull.build(this);
+        Tram.check(this);
         Signs.build(this);
         Finish.connect(this);
         Finish.checkAnchors(this);

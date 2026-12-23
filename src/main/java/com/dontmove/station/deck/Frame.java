@@ -1,37 +1,47 @@
 package com.dontmove.station.deck;
 
+import com.dontmove.core.Layout;
 import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 
 /** Architecture that follows from the floor plan alone: floors, walls, windows, doorways, ceilings, roofs and the hull below. */
 final class Frame {
     static final String[] KEY = {"atrium", "command", "comms", "lab", "medical", "engineering", "reactor", "life", "waste", "cargo", "cafeteria", "hydro", "lounge"};
-    static final int F = Deck.F, X0 = Plan.MINX, Z0 = Plan.MINZ, W = Plan.W, D = Plan.D;
+    static final int F = Deck.F;
+    /** The map being drawn. Decks are built one at a time, under the lock of {@link Deck#get}. */
+    static Layout map = Layout.SHIP;
+    static int X0, Z0, W, D;
     /** Distance in blocks from open space for cells inside the hull. */
-    private static final double[] DEEP = new double[W * D];
+    private static double[] DEEP;
     private Frame() {}
 
     static String key(Room r) { return KEY[r.ordinal()]; }
     static int ceil(Plan.Zone q) { return F + q.ceiling; }
     static int roof(Plan.Zone q) { return Math.max(77, ceil(q) + 2); }
     static boolean dark(Room r) { return r == Room.ENGINEERING || r == Room.REACTOR || r == Room.WASTE || r == Room.CARGO; }
-    static Plan.Zone zone(int x, int z) { return Plan.zone(x + .5, z + .5); }
+    static Plan.Zone zone(int x, int z) { return map.zone(x + .5, z + .5); }
     /** Footprints plus their walls. */
-    static boolean hull(int x, int z) { return Plan.away(x + .5, z + .5) <= 2.1; }
+    static boolean hull(int x, int z) { return map.away(x + .5, z + .5) <= 2.1; }
     static double deep(int x, int z) { int a = x - X0, b = z - Z0; return a < 0 || b < 0 || a >= W || b >= D ? 0 : DEEP[a + b * W]; }
 
+    /** Wall cells cut open for the tall windows of the third map. */
+    private static final java.util.Set<Long> CUT = new java.util.HashSet<>();
+
     static void build(Deck d) {
-        depth();
+        depth(); CUT.clear();
         for (int x = X0; x < X0 + W; x++) for (int z = Z0; z < Z0 + D; z++) {
             if (!hull(x, z)) continue;
             Plan.Zone q = zone(x, z);
             if (q != null) interior(d, x, z, q); else wall(d, x, z);
             keel(d, x, z);
         }
-        for (Plan.Door o : Plan.DOORS) doorway(d, o);
+        // a cut cell on the very edge of the hull is glazed itself
+        for (long k : CUT) { int x = (int) (k << 4 >> 44), y = (int) (k & 0xFFF), z = (int) (k << 32 >> 44); for (String f : Defs.DIRS) { int a = x + View.dx(f), b = z + View.dz(f); if (zone(a, b) == null && d.get(a, y, b) == null && !CUT.contains(Deck.key(a, y, b))) { d.set(x, y, z, "glass_clear"); break; } } }
+        for (Plan.Door o : map.doors) doorway(d, o);
     }
 
     private static void depth() {
+        X0 = map.minX; Z0 = map.minZ; W = map.w; D = map.d; DEEP = new double[W * D];
         for (int i = 0; i < W * D; i++) DEEP[i] = hull(i % W + X0, i / W + Z0) ? 999 : 0;
         int[][] n = {{-1, 0}, {0, -1}, {-1, -1}, {1, -1}};
         for (int pass = 0; pass < 2; pass++) for (int k = 0; k < W * D; k++) {
@@ -41,7 +51,7 @@ final class Frame {
     }
 
     /** True when a wall cell touches a footprint. */
-    static boolean inner(int x, int z) { return Plan.away(x + .5, z + .5) < 1.4; }
+    static boolean inner(int x, int z) { return map.away(x + .5, z + .5) < 1.4; }
     /** How far the closest wall is from an interior cell, up to 3. */
     static int rim(int x, int z) { for (int r = 1; r < 3; r++) for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++) if (zone(x + i, z + j) == null) return r; return 3; }
 
@@ -68,14 +78,15 @@ final class Frame {
     }
 
     private static void wall(Deck d, int x, int z) {
-        Plan.Zone q = Plan.nearest(x + .5, z + .5); String k = key(q.room); boolean inner = inner(x, z), dark = dark(q.room); int top = 0;
+        Plan.Zone q = map.nearest(x + .5, z + .5); String k = key(q.room); boolean inner = inner(x, z), dark = dark(q.room); int top = 0;
         for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { Plan.Zone o = zone(x + i, z + j); if (o != null) top = Math.max(top, roof(o)); }
         int[] out = outside(x, z); int c = ceil(q), along = Math.floorMod(out != null ? (out[0] != 0 ? z : x) : zone(x, z - 1) != null || zone(x, z + 1) != null ? x : z, 6);
         // tall panes in light rooms, high slits in the industrial ones; piers between them carry light bars
-        boolean pane = out != null && !q.corridor() && along != 0 && along != 5; int sill = F + (dark ? 4 : 1), head = dark ? F + 7 : Math.min(c - 2, F + 8);
+        boolean pane = map != Layout.PRIME && out != null && !q.corridor() && along != 0 && along != 5; int sill = F + (dark ? 4 : 1), head = dark ? F + 7 : Math.min(c - 2, F + 8);
         d.set(x, F - 1, z, "titanium");
         for (int y = F; y <= top; y++) {
             String s;
+            if (map == Layout.PRIME && window(x, y, z, q, out, along, inner, dark)) { boolean cut = inner && touches(x, z, tallest(x, z)); if (cut) CUT.add(Deck.key(x, y, z)); d.set(x, y, z, cut ? null : "glass_clear"); continue; }
             if (y > c + 1) s = "hull";
             else if (inner) s = y == F ? "titanium" : y == F + 1 && !dark && out == null ? "wall_" + k : y >= c - 1 ? "panel_" + k : along == 0 && y > F + 1 && y < Math.min(c - 2, F + 7) && !q.corridor() ? "strip_" + k : y == F + 5 && q.corridor() ? "panel_" + k : "wall_" + k;
             else s = out == null ? "hull" : y == F + 9 || y == F ? "hull_dark" : along == 0 && y == F + 5 ? "strip_" + k : along == 0 || along == 5 ? "hull_dark" : "hull";
@@ -84,13 +95,23 @@ final class Frame {
         }
         if (!hullAround(x, z)) d.set(x, top + 1, z, Math.floorMod(x + z, 8) == 0 ? "lamp_cool" : "hull_dark");
     }
+    private static Plan.Zone tallest(int x, int z) { Plan.Zone t = null; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { Plan.Zone o = zone(x + i, z + j); if (o != null && (t == null || o.ceiling > t.ceiling)) t = o; } return t; }
+    private static boolean touches(int x, int z, Plan.Zone q) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (zone(x + i, z + j) == q) return true; return false; }
+    /** The third map's glazing: full height towards space, and a clerestory wherever a tall room looks over its neighbour's roof. */
+    private static boolean window(int x, int y, int z, Plan.Zone q, int[] out, int along, boolean inner, boolean dark) {
+        if (along == 0 || along == 5) return false; Plan.Zone t = tallest(x, z); if (t == null) return false; int h = y - F, c = t.ceiling;
+        if (h % 9 == 8 || h >= c - 1) return false;
+        if (out != null && t == q) return dark ? h >= 4 && h < 7 || c >= 18 && h >= 11 : h >= 1;
+        int other = 0; for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) { Plan.Zone o = zone(x + i, z + j); if (o != null && o != t) other = Math.max(other, roof(o)); }
+        return other > 0 && y > other + 2;
+    }
     private static boolean hullAround(int x, int z) { return hull(x + 1, z) && hull(x - 1, z) && hull(x, z + 1) && hull(x, z - 1); }
 
     /** Clear height of a doorway: walkways above need the lower one. */
-    static int height(Plan.Door o) { return o.upper() ? 2 : o.a() == Room.ATRIUM && Plan.zone(o.cx(), o.z0() - 1.5) != null && low(o) ? 4 : 5; }
+    static int height(Plan.Door o) { return o.high() > 0 ? o.high() : o.upper() ? 2 : o.a() == Room.ATRIUM && map.zone(o.cx(), o.z0() - 1.5) != null && low(o) ? 4 : 5; }
     private static boolean low(Plan.Door o) { for (int s = -1; s <= 1; s += 2) { Plan.Zone q = side(o, s); if (q != null && q.index == 1) return true; } return false; }
     /** Footprint on the low (-1) or high (+1) side of an opening. */
-    static Plan.Zone side(Plan.Door o, int s) { return o.alongX() ? Plan.zone(o.cx(), s < 0 ? o.z0() - .5 : o.z1() + .5) : Plan.zone(s < 0 ? o.x0() - .5 : o.x1() + .5, o.cz()); }
+    static Plan.Zone side(Plan.Door o, int s) { return o.alongX() ? map.zone(o.cx(), s < 0 ? o.z0() - .5 : o.z1() + .5) : map.zone(s < 0 ? o.x0() - .5 : o.x1() + .5, o.cz()); }
 
     private static void doorway(Deck d, Plan.Door o) {
         int y0 = o.upper() ? View.UP : F, h = height(o), len = o.alongX() ? o.x1() - o.x0() : o.z1() - o.z0();

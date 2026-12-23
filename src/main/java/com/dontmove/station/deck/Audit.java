@@ -46,7 +46,7 @@ public final class Audit {
     /** Every doorway on the plan really connects its two rooms without a detour through a third. */
     private void doors() {
         if (d.layout == Layout.WHEEL) { wheelDoors(); return; }
-        for (com.dontmove.core.Plan.Door o : com.dontmove.core.Plan.DOORS) {
+        for (com.dontmove.core.Plan.Door o : d.layout.doors) {
             Walk.Node[] n = new Walk.Node[2]; int y = o.upper() ? View.UP : Deck.F;
             for (int s = 0; s < 2; s++) { double k = s == 0 ? -1.5 : 1.5; double x = o.alongX() ? o.cx() : (s == 0 ? o.x0() : o.x1()) + k, z = o.alongX() ? (s == 0 ? o.z0() : o.z1()) + k : o.cz(); n[s] = w.drop(fl(x), y, fl(z)); }
             need(n[0] != null && n[1] != null && n[0].y() == y && n[1].y() == y, "nothing to stand on at " + o); if (n[0] == null || n[1] == null) continue;

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Floor plan of Asterion II, the long vessel, and the shapes both maps are described with. The deck builder draws from it;
+ * Floor plan of Asterion II, the long vessel, and the shapes all maps are described with. The deck builder draws from it;
  * everything else asks {@link Layout} for the map in play. Units are blocks, north is -Z.
  *
  * Zones are footprints in block edges (x0..x1 covers the cells x0 to x1-1). The two-block strips between them are walls,
@@ -34,8 +34,9 @@ public final class Plan {
         }
     }
 
-    /** An opening through a wall. alongX is the direction of the wall. upper ones are at the walkway level. */
-    public record Door(Room a, Room b, int x0, int z0, int x1, int z1, boolean alongX, boolean upper) {
+    /** An opening through a wall. high is its clear height, 0 for the usual one. alongX is the direction of the wall. upper ones are at the walkway level. */
+    public record Door(Room a, Room b, int x0, int z0, int x1, int z1, boolean alongX, boolean upper, int high) {
+        Door(Room a, Room b, int x0, int z0, int x1, int z1, boolean alongX, boolean upper) { this(a, b, x0, z0, x1, z1, alongX, upper, 0); }
         public double cx() { return (x0 + x1) / 2.0; }
         public double cz() { return (z0 + z1) / 2.0; }
         public double half() { return (alongX ? x1 - x0 : z1 - z0) / 2.0; }

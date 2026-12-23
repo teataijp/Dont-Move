@@ -49,11 +49,11 @@ final class View {
     void floors(Cell c) { cells((x, z) -> { String s = c.at(x, z); if (s != null) floor(x, z, s); return null; }); }
     /** Replaces the ceiling course of this room where it is still plain ceiling, or draws at another height into free air. "air" clears. */
     void ceiling(int y, Cell c) {
-        cells((x, z) -> { String s = c.at(x, z); if (s != null && (y == F + Plan.zone(x + .5, z + .5).ceiling || get(x, y, z) == null)) set(x, y, z, s.equals("air") ? null : s); return null; });
+        cells((x, z) -> { String s = c.at(x, z); if (s != null && (y == F + Frame.map.zone(x + .5, z + .5).ceiling || get(x, y, z) == null)) set(x, y, z, s.equals("air") ? null : s); return null; });
     }
     /** Calls c for every cell of the room. */
-    void cells(Cell c) { for (int x = Plan.MINX; x < Plan.MINX + Plan.W; x++) for (int z = Plan.MINZ; z < Plan.MINZ + Plan.D; z++) { Plan.Zone q = Plan.zone(x + .5, z + .5); if (q != null && q.room == room) c.at(x, z); } }
-    static boolean inZone(int x, int z, String name) { Plan.Zone q = Plan.zone(x + .5, z + .5); return q != null && q.name.equals(name); }
+    void cells(Cell c) { for (int x = Frame.map.minX; x < Frame.map.minX + Frame.map.w; x++) for (int z = Frame.map.minZ; z < Frame.map.minZ + Frame.map.d; z++) { Plan.Zone q = Frame.zone(x, z); if (q != null && q.room == room) c.at(x, z); } }
+    static boolean inZone(int x, int z, String name) { Plan.Zone q = Frame.map.zone(x + .5, z + .5); return q != null && q.name.equals(name); }
 
     // ---- fixed data
     Deck.Mark mark(String n, double x, double y, double z, String facing) { return new Deck.Mark(n, room, x + .5, y, z + .5, yaw(facing)); }
@@ -157,7 +157,7 @@ final class View {
     void rails(String rail) {
         cells((x, z) -> {
             if (get(x, UP - 1, z) == null || Defs.boxes(get(x, UP - 1, z)).length == 0 || !free(x, UP, z) || d.stairs.contains(Deck.key(x, 0, z))) return null;
-            for (String f : Defs.DIRS) { int X = x + dx(f), Z = z + dz(f); if (Plan.zone(X + .5, Z + .5) != null && get(X, UP - 1, Z) == null && get(X, UP, Z) == null && !d.stairs.contains(Deck.key(X, 0, Z))) { put(x, UP, z, rail); return null; } }
+            for (String f : Defs.DIRS) { int X = x + dx(f), Z = z + dz(f); if (Frame.map.zone(X + .5, Z + .5) != null && get(X, UP - 1, Z) == null && get(X, UP, Z) == null && !d.stairs.contains(Deck.key(X, 0, Z))) { put(x, UP, z, rail); return null; } }
             return null;
         });
     }
@@ -176,7 +176,7 @@ final class View {
         for (int w = 0; w < width; w++) { for (int i = 0; i < 2; i++) d.reserved.add(Deck.key(x + ax * (Plan.UPPER + i) + px * w, 0, z + az * (Plan.UPPER + i) + pz * w)); d.stairs.add(Deck.key(x - ax + px * w, 0, z - az + pz * w)); }
     }
     /** Fills upward from y until something solid. */
-    void up(int x, int y, int z, String s) { for (; y < 90 && free(x, y, z); y++) put(x, y, z, s); }
+    void up(int x, int y, int z, String s) { for (; y < 104 && free(x, y, z); y++) put(x, y, z, s); }
     /** Upright cylinder of cells within radius. */
     void disc(double cx, double cz, double rad, int y0, int y1, String s) {
         for (int x = (int) (cx - rad - 1); x <= cx + rad + 1; x++) for (int z = (int) (cz - rad - 1); z <= cz + rad + 1; z++) if (Math.hypot(x - cx, z - cz) <= rad) for (int y = y0; y <= y1; y++) put(x, y, z, s);

@@ -42,6 +42,7 @@ public final class DeckDump {
             }
         }
         double ct = 170; Meshes.crane(ct, Crane.alongX(), sink(q, Crane.x(ct), Crane.BOTTOM, Crane.z(ct)));
+        if (com.dontmove.station.deck.Tram.runs()) for (int i = 0; i < 2; i++) { double tt = i == 0 ? 300 : 700; Meshes.tram(tt, true, sink(q, com.dontmove.station.deck.Tram.x(i, tt), 68, com.dontmove.station.deck.Tram.z(i, tt))); }
         Files.writeString(out.resolve("extra.txt"), q);
         Files.write(out.resolve("palette.txt"), pal.keySet());
         com.dontmove.station.deck.Report.print(d);

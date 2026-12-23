@@ -20,8 +20,11 @@ public final class Crane {
         double k = t < 100 ? 0 : t < 240 ? (t - 100) / 140 : t < 340 ? 1 : 1 - (t - 340) / 140; return k * k * (3 - 2 * k);
     }
     /** Centre of the load's underside in world coordinates. */
-    public static double x(double clock) { return wheel() ? WHEEL.wxd(run(clock), -36) + .5 : AX + (BX - AX) * s(clock); }
-    public static double z(double clock) { return wheel() ? WHEEL.wzd(run(clock), -36) + .5 : AZ; }
-    public static boolean alongX() { return !wheel() || (WHEEL.q & 1) == 0; }
+    public static double x(double clock) { return wheel() ? WHEEL.wxd(run(clock), -36) + .5 : prime() ? PX : AX + (BX - AX) * s(clock); }
+    public static double z(double clock) { return wheel() ? WHEEL.wzd(run(clock), -36) + .5 : prime() ? PA + (PB - PA) * s(clock) : AZ; }
+    /** Asterion Prime: north to south through the west hold. */
+    private static final double PX = -56, PA = 33.5, PB = 54;
+    private static boolean prime() { return Layout.now() == Layout.PRIME; }
+    public static boolean alongX() { return wheel() ? (WHEEL.q & 1) == 0 : !prime(); }
     public static boolean moving(long clock) { int t = Math.floorMod(clock, PERIOD); return t >= 100 && t < 240 || t >= 340; }
 }

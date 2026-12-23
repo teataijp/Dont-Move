@@ -6,8 +6,8 @@ import com.dontmove.core.Plan;
 final class Signs {
     private Signs() {}
     static void build(Deck d) {
-        boolean[] clock = new boolean[Plan.ZONES.size() + 1];
-        for (Plan.Door o : Plan.DOORS) {
+        boolean[] clock = new boolean[Frame.map.zones.size() + 1];
+        for (Plan.Door o : Frame.map.doors) {
             if (o.upper()) continue;
             for (int s = -1; s <= 1; s += 2) {
                 Plan.Zone here = Frame.side(o, s), there = Frame.side(o, -s); int x = o.alongX() ? (o.x0() + o.x1()) / 2 : s < 0 ? o.x0() - 1 : o.x1(), z = o.alongX() ? s < 0 ? o.z0() - 1 : o.z1() : (o.z0() + o.z1()) / 2;

@@ -14,7 +14,9 @@ public final class Meshes {
     public interface Sink { void quad(double px, double py, double pz, double ux, double uy, double uz, double vx, double vy, double vz, int argb, String tex, int mode); }
 
     private static final List<String> KINDS = List.of("planet", "orrery", "dish", "wave", "samples", "scanner", "turbine", "rings", "crusher", "fire", "aquarium", "disco",
-            "kinetic", "neon", "helm", "mast", "jelly", "mill", "sorter", "claw", "surgeon", "cryo", "pistons", "gears", "rods");
+            "kinetic", "neon", "helm", "mast", "jelly", "mill", "sorter", "claw", "surgeon", "cryo", "pistons", "gears", "rods",
+            // the third map
+            "titan", "pendulum", "constellation", "fountain", "airship", "ribbon", "astrolabe", "aurora", "carousel", "bloom", "sortwheel", "grinder", "flywheel", "plasma", "helix", "heart", "vortex", "brew", "beacon", "sails");
     private Meshes() {}
     public static int index(String kind) { int i = KINDS.indexOf(kind); if (i < 0) throw new IllegalArgumentException(kind); return i; }
     public static String kind(int i) { return KINDS.get(Math.floorMod(i, KINDS.size())); }
@@ -24,7 +26,8 @@ public final class Meshes {
     /** Half extents of what a machine draws: x/z, down, up. */
     public static double[] bounds(String kind) {
         return switch (kind) { case "planet" -> new double[]{8, 8, 7}; case "orrery" -> new double[]{4, 4, 3}; case "rings", "disco" -> new double[]{8, 7, 6}; case "aquarium" -> new double[]{6, 6, 1};
-            case "kinetic", "neon" -> MeshConcourse.bounds(kind); case "helm", "mast", "jelly" -> MeshBow.bounds(kind); case "mill", "sorter", "claw" -> MeshWest.bounds(kind); case "surgeon", "cryo", "pistons" -> MeshWards.bounds(kind); case "gears", "rods" -> MeshWorks.bounds(kind); default -> new double[]{5, 7, 5}; };
+            case "kinetic", "neon" -> MeshConcourse.bounds(kind); case "helm", "mast", "jelly" -> MeshBow.bounds(kind); case "mill", "sorter", "claw" -> MeshWest.bounds(kind); case "surgeon", "cryo", "pistons" -> MeshWards.bounds(kind); case "gears", "rods" -> MeshWorks.bounds(kind);
+            case "titan", "pendulum", "constellation" -> MeshPrimeHall.bounds(kind); case "fountain", "airship", "ribbon" -> MeshPrimeWays.bounds(kind); case "astrolabe", "aurora", "carousel" -> MeshPrimeBow.bounds(kind); case "bloom", "sortwheel", "grinder" -> MeshPrimeWest.bounds(kind); case "flywheel", "plasma", "helix" -> MeshPrimeEast.bounds(kind); case "heart", "vortex", "brew" -> MeshPrimeWards.bounds(kind); case "beacon", "sails" -> MeshPrimeHull.bounds(kind); default -> new double[]{5, 7, 5}; };
     }
 
     /** Applies the facing, then a free local transform, before handing quads on. */
@@ -76,7 +79,8 @@ public final class Meshes {
             case "scanner" -> scanner(p, t); case "turbine" -> turbine(p, t); case "rings" -> rings(p, out, t); case "crusher" -> crusher(p, level); case "fire" -> fire(p, t, level);
             case "aquarium" -> aquarium(p, t); case "disco" -> disco(p, t);
             case "kinetic", "neon" -> MeshConcourse.build(kind, p, t); case "helm", "mast", "jelly" -> MeshBow.build(kind, p, t); case "mill", "sorter", "claw" -> MeshWest.build(kind, p, t);
-            case "surgeon", "cryo", "pistons" -> MeshWards.build(kind, p, t); case "gears", "rods" -> MeshWorks.build(kind, p, t); default -> {}
+            case "surgeon", "cryo", "pistons" -> MeshWards.build(kind, p, t); case "gears", "rods" -> MeshWorks.build(kind, p, t);
+            case "titan", "pendulum", "constellation" -> MeshPrimeHall.build(kind, p, t); case "fountain", "airship", "ribbon" -> MeshPrimeWays.build(kind, p, t); case "astrolabe", "aurora", "carousel" -> MeshPrimeBow.build(kind, p, t); case "bloom", "sortwheel", "grinder" -> MeshPrimeWest.build(kind, p, t); case "flywheel", "plasma", "helix" -> MeshPrimeEast.build(kind, p, t); case "heart", "vortex", "brew" -> MeshPrimeWards.build(kind, p, t); case "beacon", "sails" -> MeshPrimeHull.build(kind, p, t); default -> {}
         }
     }
 
@@ -200,6 +204,17 @@ public final class Meshes {
         for (int s = -1; s <= 1; s += 2) { p.box(-1.52, s > 0 ? 1.9 : 0, -1.02, 1.52, s > 0 ? 2.0 : .1, 1.02, -1, "hazard", LIT); for (int r = -1; r <= 1; r += 2) p.box(s * 1.3 - .03, 2, r * .8 - .03, s * 1.3 + .03, 8.1, r * .8 + .03, 0xFF9098A8, "alu", LIT); }
         p.box(-1.5, 8.1, -1.9, 1.5, 8.7, 1.9, -1, "greeble", LIT); p.box(-1.52, 8.3, -1.92, 1.52, 8.4, 1.92, 0xFFFFD21C, null, GLOW);
         int lamp = Crane.moving((long) t) && ((long) t / 8 & 1) == 0 ? 0xFFFF8A1E : 0xFF5A3010; for (int s = -1; s <= 1; s += 2) p.box(s * 1.35 - .12, -.12, -.12, s * 1.35 + .12, 0, .12, lamp, null, GLOW);
+    }
+
+    /** An open carriage of the promenade line, 2.9 square; its deck is level with the galleries. */
+    public static void tram(double t, boolean moving, Sink out) {
+        Pen p = new Pen(out, 0); p.at(0, 0, 0); double h = Tram.HALF; int brass = 0xFFE6B765, dark = 0xFF6A7080;
+        p.box(-h, 1.55, -h, h, 2, h, -1, "ivory", LIT); p.box(-h + .15, 2.001, -h + .15, h - .15, 2.012, h - .15, -1, "rug_atrium", LIT); p.box(-h - .02, 1.4, -h - .02, h + .02, 1.55, h + .02, brass, "alu", LIT); p.box(-1.2, .55, -1.2, 1.2, 1.4, 1.2, dark, "titanium_panel", LIT); p.box(-1.22, .9, -1.22, 1.22, 1.0, 1.22, moving ? 0xFF5FE8F0 : 0xFFFFC46A, null, GLOW);
+        p.box(-.8, 0, -.8, .8, .55, .8, dark, "greeble", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .72 - .1, -.75, -.7, s * .72 + .1, .3, .7, dark, "alu", LIT); p.box(-.7, -.75, s * .72 - .1, .7, .3, s * .72 + .1, dark, "alu", LIT); }
+        // corner posts and a slim canopy ring; all four sides stay open for boarding
+        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2, b * 1.36 - .07, a * 1.36 + .07, 4.5, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
+        for (int s = -1; s <= 1; s += 2) { p.box(-h, 4.5, s * 1.3 - .15, h, 4.68, s * 1.3 + .15, brass, "alu", LIT); p.box(s * 1.3 - .15, 4.5, -h, s * 1.3 + .15, 4.68, h, brass, "alu", LIT); p.box(-1.1, 4.44, s * 1.3 - .05, 1.1, 4.5, s * 1.3 + .05, 0xFFFFF0D0, null, GLOW); p.box(s * 1.3 - .05, 4.44, -1.1, s * 1.3 + .05, 4.5, 1.1, 0xFFFFF0D0, null, GLOW); }
+        double pulse = .5 + .5 * Math.sin(t * .1); int lamp = 0xFF000000 | (int) (120 + 135 * pulse) << 16 | (int) (90 + 90 * pulse) << 8 | 60; p.box(-.12, 4.68, -.12, .12, 4.9, .12, moving ? lamp : 0xFF66E08A, null, GLOW);
     }
 
     private static final String GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:";

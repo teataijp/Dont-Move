@@ -16,7 +16,9 @@ public final class Layout {
     public static final Layout WHEEL = new Layout(0, "Asterion", wheel(), List.of());
     /** Asterion II: a long vessel, bow to the north. */
     public static final Layout SHIP = new Layout(1, "Asterion II", Plan.ZONES, Plan.DOORS);
-    public static final List<Layout> ALL = List.of(WHEEL, SHIP);
+    /** Asterion Prime: a palace of pavilions around a great hall, twice the length of the others. */
+    public static final Layout PRIME = new Layout(2, "Asterion Prime", Grand.ZONES, Grand.DOORS);
+    public static final List<Layout> ALL = List.of(WHEEL, SHIP, PRIME);
     private static volatile Layout now = WHEEL;
 
     public static Layout now() { return now; }
@@ -27,12 +29,14 @@ public final class Layout {
     public final String title;
     public final List<Plan.Zone> zones;
     public final List<Link> links = new ArrayList<>();
-    private final int minX, minZ, w, d;
+    public final List<Plan.Door> doors;
+    /** Raster bounds: every footprint plus ten blocks. */
+    public final int minX, minZ, w, d;
     private final byte[] cell, near;
     private final short[] edge;
 
     private Layout(int index, String title, List<Plan.Zone> zones, List<Plan.Door> doors) {
-        this.index = index; this.title = title; this.zones = zones;
+        this.index = index; this.title = title; this.zones = zones; this.doors = doors;
         double x0 = 0, x1 = 0, z0 = 0, z1 = 0;
         for (Plan.Zone q : zones) { x0 = Math.min(x0, q.x0); x1 = Math.max(x1, q.x1); z0 = Math.min(z0, q.z0); z1 = Math.max(z1, q.z1); }
         minX = (int) Math.floor(x0) - 10; minZ = (int) Math.floor(z0) - 10; w = (int) Math.ceil(x1) + 10 - minX; d = (int) Math.ceil(z1) + 10 - minZ;
@@ -52,7 +56,7 @@ public final class Layout {
         if (doors.isEmpty()) { // every wheel department opens onto the promenade and both neighbours
             for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30 + 15); links.add(new Link(zones.get(i + 1), zones.get((i + 1) % 12 + 1), Math.sin(a) * 43, -Math.cos(a) * 43, 3.5, Math.sin(a), -Math.cos(a), 0)); }
             for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30); links.add(new Link(zones.get(i + 1), zones.get(0), Math.sin(a) * 30, -Math.cos(a) * 30, 3.5, Math.cos(a), Math.sin(a), 0)); }
-        } else { // corridors run into each other without a doorway
+        } else if (index == 1) { // corridors run into each other without a doorway
             Plan.Zone foyer = Plan.named("Foyer"), fw = Plan.named("Fore passage west"), fe = Plan.named("Fore passage east");
             links.add(new Link(foyer, fw, -11, -23.5, 2.5, 0, 1, 0)); links.add(new Link(foyer, fe, 11, -23.5, 2.5, 0, 1, 0));
             links.add(new Link(fw, Plan.named("West gallery"), -39.5, -21, 2.5, 1, 0, 0)); links.add(new Link(fe, Plan.named("East gallery"), 39.5, -21, 2.5, 1, 0, 0));

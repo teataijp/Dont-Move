@@ -25,7 +25,8 @@ final class StationLayout implements StationService {
     private static final long BUDGET = 6_000_000, MOVE_BUDGET = 25_000_000;
     private final ArrayDeque<Long> dirty = new ArrayDeque<>();
     private List<Anchor> spawns, weapons, props, tasks, lobby; private volatile List<Vent> vents; private boolean moving;
-    private CraneLoad crane;
+    /** The crane's load first, then the carriages of the map in play. */
+    private final CraneLoad[] movers = new CraneLoad[1 + com.dontmove.station.deck.Tram.LINES];
 
     private synchronized void load() {
         if (vents != null) return; Deck d = Deck.get();
@@ -53,7 +54,7 @@ final class StationLayout implements StationService {
         for (long k : StationTemplate.get().area()) l.setChunkForced(ChunkPos.getX(k), ChunkPos.getZ(k), true);
         MachineClock.restart(l);
     }
-    void stopped() { dirty.clear(); crane = null; moving = false; vents = null; Layout.use(Layout.WHEEL); }
+    void stopped() { dirty.clear(); java.util.Arrays.fill(movers, null); moving = false; vents = null; Layout.use(Layout.WHEEL); }
 
     /** The station is taken down and put up again block by block outside the shuttle's windows, a few seconds of work spread over ticks. */
     @Override public void use(ServerLevel l, Layout map) {
@@ -67,14 +68,16 @@ final class StationLayout implements StationService {
         if (!dirty.isEmpty()) restore(l, com.dontmove.api.Services.round.phase() == com.dontmove.core.RoundPhase.ACTIVE ? Long.MAX_VALUE : moving ? MOVE_BUDGET : BUDGET); else moving = false;
         if (l.getGameTime() % 20 == 0) crane(l);
         Hazards.tick(l);
-        if (crane != null) for (var p : l.players()) if (p.getY() > 69.9 && p.getY() < 70.6 && Math.abs(p.getX() - crane.getX()) < 2 && Math.abs(p.getZ() - crane.getZ()) < 2)
+        for (CraneLoad crane : movers) if (crane != null) for (var p : l.players()) if (p.getY() > 69.9 && p.getY() < 70.6 && Math.abs(p.getX() - crane.getX()) < 2 && Math.abs(p.getZ() - crane.getZ()) < 2)
             ((com.dontmove.station.mixin.FloatingTicks) p.connection).dontmove$setAboveGroundTicks(0);
     }
     private void crane(ServerLevel l) {
-        if (crane != null && !crane.isRemoved() && crane.level() == l) return;
-        long c = MachineClock.now(l); BlockPos at = BlockPos.containing(com.dontmove.station.deck.Crane.x(c), 68, com.dontmove.station.deck.Crane.z(c));
-        if (!l.isLoaded(at) || !l.isPositionEntityTicking(at)) return;
-        crane = new CraneLoad(StationModule.CRANE.get(), l); crane.place(c); l.addFreshEntity(crane);
+        for (int i = 0; i < movers.length; i++) {
+            CraneLoad m = movers[i]; if (i > 0 && !com.dontmove.station.deck.Tram.runs()) { if (m != null) m.discard(); movers[i] = null; continue; }
+            if (m != null && !m.isRemoved() && m.level() == l) continue;
+            long c = MachineClock.now(l); m = new CraneLoad(StationModule.CRANE.get(), l).line(i - 1); m.place(c);
+            if (l.isLoaded(m.blockPosition()) && l.isPositionEntityTicking(m.blockPosition())) { movers[i] = m; l.addFreshEntity(m); }
+        }
     }
 
     /** Queues every authored chunk for comparison and restarts the machines. Finishes within a few ticks, at the latest on the first active tick. */
@@ -82,7 +85,7 @@ final class StationLayout implements StationService {
         if (!isStation(l)) return;
         dirty.clear(); dirty.addAll(StationTemplate.get().area());
         Hazards.clear(); MachineClock.restart(l);
-        for (Entity e : l.getEntities(StationModule.CRANE.get(), e -> e != crane)) e.discard();
+        for (Entity e : l.getEntities(StationModule.CRANE.get(), e -> !java.util.Arrays.asList(movers).contains(e))) e.discard();
         restore(l, BUDGET);
     }
 

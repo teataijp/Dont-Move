@@ -36,13 +36,14 @@ public final class Lights {
 
     static void solve(Deck d) {
         // regular grid first for even floors, then whatever is still dim
-        int x0 = Plan.MINX, x1 = x0 + Plan.W, z0 = Plan.MINZ, z1 = z0 + Plan.D;
+        int x0 = Frame.map.minX, x1 = x0 + Frame.map.w, z0 = Frame.map.minZ, z1 = z0 + Frame.map.d;
+        boolean tall = Frame.map == com.dontmove.core.Layout.PRIME; int[] levels = tall ? new int[]{67, 71, 79, 87, 95} : new int[]{67, 71, 79}; int top = tall ? 99 : 85;
         for (int x = x0; x < x1; x++) for (int z = z0; z < z1; z++) {
             if (Math.floorMod(x, 5) != 0 || Math.floorMod(z + (Math.floorMod(x, 10) == 0 ? 0 : 3), 6) != 0 || Frame.zone(x, z) == null) continue;
-            for (int y : new int[]{67, 71, 79}) if (d.get(x, y, z) == null && !enclosed(d, x, y, z) && d.get(x, y - 1, z) == null) d.set(x, y, z, "light[level=15]");
+            for (int y : levels) if (d.get(x, y, z) == null && !enclosed(d, x, y, z) && d.get(x, y - 1, z) == null) d.set(x, y, z, "light[level=15]");
         }
         Lights l = new Lights(d);
-        for (int pass = 0; pass < 2; pass++) for (int y = Deck.LOW; y <= 85; y++) for (int x = x0; x < x1; x++) for (int z = z0; z < z1; z++) {
+        for (int pass = 0; pass < 2; pass++) for (int y = Deck.LOW; y <= top; y++) for (int x = x0; x < x1; x++) for (int z = z0; z < z1; z++) {
             if (d.get(x, y, z) != null || enclosed(d, x, y, z)) continue;
             boolean low = y < Deck.F - 2, stand = solidTop(d.get(x, y - 1, z)) && d.get(x, y + 1, z) == null;
             int want = pass == 0 ? low ? 6 : 12 : low ? 0 : 11, give = low ? 9 : pass == 0 ? 15 : 14;
@@ -61,7 +62,7 @@ public final class Lights {
     private static boolean enclosed(Deck d, int x, int y, int z) {
         if (duct(d, x, y, z)) return true; Plan.Zone q = Frame.zone(x, z);
         if (y < Deck.F - 1) return !(Underdeck.tunnel(x, z) || d.get(x, y - 1, z) != null && d.reserved.contains(Deck.key(x, 0, z)));
-        if (q == null) { for (Plan.Door o : Plan.DOORS) if (x >= o.x0() && x < o.x1() && z >= o.z0() && z < o.z1()) return y > (o.upper() ? View.UP + 2 : Deck.F + 4); return true; }
+        if (q == null) { for (Plan.Door o : Frame.map.doors) if (x >= o.x0() && x < o.x1() && z >= o.z0() && z < o.z1()) return y > (o.upper() ? View.UP + 2 : Deck.F + Math.max(4, o.high() - 1)); return true; }
         return y >= Frame.ceil(q);
     }
 }
