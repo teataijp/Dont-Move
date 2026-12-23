@@ -50,6 +50,7 @@ final class PrimeWaysBridges {
             }
         }
         void floor(View.Cell c) { for (int a = 0; a < n; a++) for (int b = 0; b < 7; b++) { String s = c.at(a, b); if (s != null) v.floor(x(a, b), z(a, b), s); } }
+        void rug(int a0, int b0, int a1, int b1) { for (int a = a0; a <= a1; a++) for (int b = b0; b <= b1; b++) if (free(a, F, b)) set(a, F, b, "rug_" + k); }
         /** Glass let into the floor with the keel opened below it: stars underfoot. */
         void glass(int a, int b) { for (int y = F - 2; y > F - 10; y--) set(a, y, b, null); set(a, F - 1, b, "glass_clear"); }
         /** An arch of slats overhead with leaves or lamps on it. */
@@ -111,7 +112,7 @@ final class PrimeWaysBridges {
         for (int a = 4; a < 7; a++) for (int b = 3; b < 5; b++) { boolean hull = b == 3; s.put(a, F + 1, b, hull ? a == 5 ? "ivory" : "ivory_slab" : "glass_clear"); s.put(a, F + 2, b, "glass_clear"); }
         s.bones("wood", "wood_dark", "command");
         for (int a : new int[]{0, 5, 6, 11}) for (int b : new int[]{1, 5}) if (s.free(a, F + 5, b)) { s.put(a, F + 5, b, face("banner_command", s.in(b))); s.put(a, F + 4, b, face("banner_command_low", s.in(b))); }
-        s.floor((a, b) -> b == 0 || b == 6 ? "wood_dark" : b == 1 || b == 5 ? "wood" : b == 3 ? "inlay_command" : "floor2_command"); s.v.rug(s.x(2, 2), s.z(2, 2), s.x(9, 2), s.z(9, 2));
+        s.floor((a, b) -> b == 0 || b == 6 ? "wood_dark" : b == 1 || b == 5 ? "wood" : b == 3 ? "inlay_command" : "floor2_command"); s.rug(2, 2, 9, 2);
     }
     /** Receivers on both sides of a glass deck; the listening mast stands in the open. */
     private static void signal(Span s) {
@@ -131,7 +132,7 @@ final class PrimeWaysBridges {
     private static void velvet(Span s) {
         s.plan(null, "o##wDv", "......", "......", "......", "......", "......", "y##obt");
         s.bones("wood_dark", "panel_lounge", "lounge"); for (int b : new int[]{1, 5}) if (s.free(1, F + 5, b)) { s.put(1, F + 5, b, face("banner_lounge", s.in(b))); s.put(1, F + 4, b, face("banner_lounge_low", s.in(b))); }
-        s.floor((a, b) -> b == 0 || b == 6 ? "wood_dark" : b == 1 || b == 5 ? "inlay_lounge" : "floor2_lounge"); s.v.rug(s.x(0, 2), s.z(0, 2), s.x(5, 4), s.z(5, 4));
+        s.floor((a, b) -> b == 0 || b == 6 ? "wood_dark" : b == 1 || b == 5 ? "inlay_lounge" : "floor2_lounge"); s.rug(0, 2, 5, 4);
     }
     /** Organ pipes along both panes: whatever is said here comes back a moment later. */
     private static void echo(Span s) {
@@ -183,7 +184,7 @@ final class PrimeWaysBridges {
     /** Two strands of glass and light wind round each other from floor to duct. */
     private static void helix(Span s) {
         s.plan(null, "qbb##q", "......", "......", "......", "......", "......", "vCS##v");
-        for (int y = 1; y < 7; y++) { int p = y % 4; s.v.set(s.x(2 + (p == 1 ? 1 : p == 3 ? -1 : 0), 3), F + 7, s.z(2, 3), null); }
+        s.put(2, F, 3, "titanium_panel"); s.put(2, F + 1, 3, "ivory_slab"); s.v.machine(s.x(2, 3), F + 4, s.z(2, 3), "samples");
         s.bones("ivory", "panel_lab", "lab"); s.floor((a, b) -> b == 0 || b == 6 ? "floor2_lab" : b == 3 || Math.abs(b - 3) == 2 && a % 3 == 1 || Math.abs(b - 3) == 1 && a % 3 == 2 ? "inlay_lab" : "ivory_tile");
     }
     /** Fuel rods sleep in glass wells; the light in the floor keeps the pulse of the core. */

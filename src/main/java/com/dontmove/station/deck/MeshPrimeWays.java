@@ -69,7 +69,7 @@ final class MeshPrimeWays {
         for (int k = 0; k < 3; k++) {
             double phase = k * 2 * Math.PI / 3; double[] o = null;
             for (int i = 0; i <= n; i++) {
-                double u = i / (double) n, a = u * 5.2 + phase - t * .006, r = 1.45 + .35 * Math.sin(u * 7 + t * .01 + k), x = r * Math.cos(a), y = .2 + r * .72 * Math.sin(a), tilt = a * .5 + t * .008, w = (k == 0 ? .42 : .3) * Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * 9 + .08) / 2);
+                double u = i / (double) n, a = u * 5.2 + phase - t * .006, r = 1.65 + .35 * Math.sin(u * 7 + t * .01 + k), x = r * Math.cos(a), y = .8 + r * .58 * Math.sin(a), tilt = a * .5 + t * .008, w = (k == 0 ? .7 : .5) * Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * 9 + .08) / 2);
                 double[] c = {x, y, z0 + l * u, Math.cos(tilt) * w, Math.sin(tilt) * w};
                 if (o != null) {
                     double shine = Math.pow(.5 + .5 * Math.sin(u * 40 - t * .09 + k * 2), 6); int gold = mix(k == 1 ? 0x2A5C86 : 0xB07A24, k == 1 ? 0x9FE4FF : 0xFFE9B0, .25 + .75 * shine); p.at(0, 0, 0);
@@ -78,9 +78,9 @@ final class MeshPrimeWays {
                 }
                 o = c;
             }
-            for (int i = 0; i < 9; i++) { double u = (t * .0011 + i / 9.0) % 1, a = u * 5.2 + phase - t * .006, r = 1.45 + .35 * Math.sin(u * 7 + t * .01 + k), s = .11 + .04 * Math.sin(t * .2 + i); p.at(r * Math.cos(a), .2 + r * .72 * Math.sin(a), z0 + l * u).yaw(t * .05 + i).roll(.785); p.cube(0, 0, 0, s, 0xFFFFF6DC, null, GLOW); }
+            for (int i = 0; i < 9; i++) { double u = (t * .0011 + i / 9.0) % 1, a = u * 5.2 + phase - t * .006, r = 1.65 + .35 * Math.sin(u * 7 + t * .01 + k), s = .11 + .04 * Math.sin(t * .2 + i); p.at(r * Math.cos(a), .8 + r * .58 * Math.sin(a), z0 + l * u).yaw(t * .05 + i).roll(.785); p.cube(0, 0, 0, s, 0xFFFFF6DC, null, GLOW); }
         }
         // the wires it hangs from
-        for (int i = 0; i < 8; i++) { double z = z0 + 1.5 + i * 3.57; for (int s = -1; s <= 1; s += 2) p.at(0, 0, 0).box(s * 1.2 - .012, .4, z - .012, s * 1.2 + .012, 3.4, z + .012, 0xFFA8B8CC, null, LIT); }
+        for (int i = 0; i < 8; i++) { double z = z0 + 1.5 + i * 3.57; for (int s = -1; s <= 1; s += 2) p.at(0, 0, 0).box(s * 1.2 - .012, 1, z - .012, s * 1.2 + .012, 3.4, z + .012, 0xFFA8B8CC, null, LIT); }
     }
 }

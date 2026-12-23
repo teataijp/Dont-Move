@@ -106,16 +106,17 @@ final class PrimeWaysKit {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) { v.put(x, z, planter); int c = Math.floorMod(x * 7 + z * 5, 9); v.put(x, F + 1, z, c < 3 ? "fern" : c < 5 ? accent : c == 5 ? "leaves_deep" : c == 6 ? "flower_white" : c == 7 ? "fern" : "leaves_green"); }
     }
 
-    /** Ducts that cross a boulevard carry a hanging garden, straps and trailing green, so they read as a planted beam. */
-    static void ducts(View v, String zone, String leaf) {
+    /** Ducts that cross a boulevard are clad as beams: a line of light, fielded panels, a hanging garden on top and trailing green. */
+    static void ducts(View v, String zone, String leaf, String body, String panel, String k) {
         v.cells((x, z) -> {
             if (!View.inZone(x, z, zone) || !v.d.ducts.contains(Deck.key(x, 0, z))) return null; int y = Deck.DUCT + 3; boolean edge = false;
             for (String f : Defs.DIRS) {
-                int X = x + View.dx(f), Z = z + View.dz(f); if (!View.inZone(X, Z, zone) || v.d.ducts.contains(Deck.key(X, 0, Z))) continue; edge = true; int m = Math.floorMod(x + z, 6); if (sweep(X, 71, Z)) continue;
-                if (m == 0) { for (int i = Deck.GRATE; i < y; i++) if (v.free(X, i, Z)) v.set(X, i, Z, "pipe_alu"); }
-                else if (Math.floorMod(x * 5 + z * 3, 7) < 4) { int n = 1 + Math.floorMod(x * 7 + z * 11, 4); for (int i = 0; i < n; i++) if (v.free(X, y - 1 - i, Z)) v.set(X, y - 1 - i, Z, i == n - 1 ? "vine_low" : "vine"); }
+                int X = x + View.dx(f), Z = z + View.dz(f); if (!View.inZone(X, Z, zone) || v.d.ducts.contains(Deck.key(X, 0, Z))) continue; edge = true; boolean ew = View.dz(f) != 0; int c = ew ? side(X) : Z, m = Math.floorMod(c, 6);
+                for (int i = Deck.DUCT; i < y; i++) if (v.free(X, i, Z)) v.set(X, i, Z, i == Deck.DUCT ? "strip_" + k + "[axis=" + (ew ? "x" : "z") + "]" : m == 0 || m == 5 ? body : panel);
+                if (v.free(X, y, Z)) v.set(X, y, Z, "planter_titanium"); if (v.free(X, y + 1, Z)) v.set(X, y + 1, Z, Math.floorMod(x * 3 + z * 5, 4) == 0 ? leaf : "leaves_green");
+                if (!sweep(X, 72, Z) && v.get(X, UP - 1, Z) == null && Math.floorMod(x * 5 + z * 3, 7) < 3) { int n = 1 + Math.floorMod(x * 7 + z * 11, 3); for (int i = 0; i < n; i++) if (v.free(X, 72 - i, Z)) v.set(X, 72 - i, Z, i == n - 1 ? "vine_low" : "vine"); }
             }
-            if (v.free(x, y, z)) v.set(x, y, z, edge ? "planter_titanium" : "soil"); if (v.free(x, y + 1, z)) v.set(x, y + 1, z, edge ? Math.floorMod(x * 3 + z * 5, 4) == 0 ? leaf : "leaves_green" : "leaves_deep");
+            if (!edge && v.free(x, y, z)) { v.set(x, y, z, "soil"); v.set(x, y + 1, z, "leaves_deep"); } else if (v.free(x, y, z)) { v.set(x, y, z, "soil"); if (v.free(x, y + 1, z)) v.set(x, y + 1, z, "leaves_green"); }
             return null;
         });
     }

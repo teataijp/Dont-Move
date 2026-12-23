@@ -39,6 +39,7 @@ final class PrimeWaysStreets {
         for (int a = 0; a < 30; a++) {
             boolean door = t.door(side, a), pier = t.pier(a); int bay = bay(a), m = pos(a); String k = colour[bay];
             if (!door) for (int y = F; y < F + 5; y++) if (pier) { t.put(a, y, b0, y == F ? "titanium" : dark); t.put(a, y, b1, y == F ? "titanium" : y == F + 3 ? "strip_" + k : body); }
+            if (!door && !pier) for (int y = F + 1; y < F + 5; y++) if (t.v.get(t.x(a), y, t.z(t.b(side, -1))) != null) t.set(a, y, t.b(side, -1), y == F + 4 ? dark : t.west ? "wall_" + k : y == F + 1 ? "panel_" + k : "alu_panel");
             for (int b : new int[]{b0, b1}) if (!door && v.free(t.x(a), F + 5, t.z(b))) t.set(a, F + 5, b, b == b1 ? "strip_" + k + "[axis=x]" : !pier && (m == 1 || m == 2) ? "lamp_warm" : dark);
             for (int y = F + 6; y < F + 17; y++) {
                 int h = y - F; if (!v.free(t.x(a), y, t.z(b1))) continue;
@@ -72,15 +73,15 @@ final class PrimeWaysStreets {
         crown(v, t.x(6), F + 11, t.z(8), "leaves_amber", 6.4, 3.6, 4); 
         for (int[] o : new int[][]{{4, 6}, {9, 11}, {4, 11}, {9, 6}}) if (v.get(t.x(o[0]), F + 8, t.z(o[1])) != null) { t.put(o[0], F + 7, o[1], "rod"); t.put(o[0], F + 6, o[1], "chandelier"); }
         // shops: greengrocer, tea house, tailor of work clothes, bakery, tool lender, spice cellar
-        shop(t, 0, 11, "cafeteria", "wSww", "C..n", true); shop(t, 0, 17, "cargo", "lSsX", "n.C.", true); shop(t, 0, 23, "hydro", "gSsv", ".CC.", true);
-        shop(t, 1, 5, "lounge", "kSkd", "n..C", true); shop(t, 1, 11, "cafeteria", "Swsw", ".Cn.", true); shop(t, 1, 17, "hydro", "yskD", "f..f", true);
+        shop(t, 0, 11, "cafeteria", "wSww", "C..n", true); shop(t, 0, 17, "cargo", "lSsX", "n..C", true); shop(t, 0, 23, "hydro", "kSsv", "C..C", true);
+        shop(t, 1, 5, "lounge", "kSkd", "n..C", true); shop(t, 1, 11, "cafeteria", "wSsw", "C..n", true); shop(t, 1, 17, "hydro", "yskD", "f..f", true);
         shop(t, 0, 0, "hydro", "ybf", null, false); shop(t, 1, 0, "cargo", "Dbp", null, false); t.row(29, F, 0, "south", "hydro", "p"); t.row(29, F, 17, "north", "hydro", "D");
         // stalls in the street, each turned another way, then the young orchard before the greenhouse
         stall(t, 18, 5, "south", "hydro"); ; stall(t, 18, 10, "north", "lounge");
         grove(t, 24, 7, "leaves_green"); grove(t, 25, 12, "leaves_amber");
         t.row(12, F, 5, "south", "cafeteria", "bb"); t.put(13, F, 12, "table_wood"); v.prop(t.x(13), F + 1, t.z(12)); t.put(13, F, 13, face("chair", "north")); t.put(13, F, 11, face("chair", "south"));
         string(t, 11, F + 6); string(t, 21, F + 6); 
-        ducts(v, t.zone(), "leaves_amber"); street(t, "cafeteria", "wood", "wood_dark", "floor_cafeteria", "floor2_cafeteria", 6.5);
+        ducts(v, t.zone(), "leaves_amber", "wood", "wood_dark", "cafeteria"); street(t, "cafeteria", "wood", "wood_dark", "floor_cafeteria", "floor2_cafeteria", 6.5);
     }
     private static String ring(Street t, int a, int b) { double p = a - 6.5, q = b - 8.5; return face("bench", Math.abs(p) > Math.abs(q) ? p > 0 ? t.away() : t.home() : q > 0 ? "south" : "north"); }
     /** Market stall: three goods crates and a counter under a striped cloth on four posts. */
@@ -120,13 +121,13 @@ final class PrimeWaysStreets {
         t.row(13, F, 5, "south", "comms", "bb"); kiosk(v, t.x(20), t.z(12), t.home(), "comms"); t.row(27, F, 8, t.home(), "comms", "g"); t.row(27, F, 9, t.home(), "comms", "v");
         t.row(12, F, 3, "south", "comms", "f"); t.row(19, F, 6, t.away(), "comms", "D"); t.row(19, F, 5, t.away(), "comms", "g");
         v.machine(t.x(14), F + 15, t.z(8), "airship");
-        ducts(v, t.zone(), "leaves_violet"); street(t, "atrium", "ivory_tile", "titanium_tile", "floor_atrium", "floor2_comms", 6.5);
+        ducts(v, t.zone(), "leaves_violet", "ivory", "titanium_panel", "atrium"); street(t, "atrium", "ivory_tile", "titanium_tile", "floor_atrium", "floor2_comms", 6.5);
     }
     /** Fifteen blocks of rocket on an octagonal pad with a service mast. */
     private static void rocket(Street t) {
         for (int a = 3; a <= 10; a++) for (int b = 5; b <= 12; b++) {
             double p = Math.abs(a - 6.5), q = Math.abs(b - 8.5), r = Math.hypot(p, q); if (r > 3.7) continue;
-            t.put(a, F, b, r > 3.1 ? "hazard" : r > 2.2 ? "titanium_panel" : "strip_engineering"); if (r > 3.1) t.put(a, F + 1, b, "rail_metal");
+            t.put(a, F, b, r > 3.1 ? p > 3 && q < 1 || q > 3 && p < 1 ? "hazard" : "ivory_panel" : r > 2.2 ? "titanium_panel" : "strip_engineering"); if (r > 3.1) t.put(a, F + 1, b, "rail_metal");
             boolean body = p + q < 2.5, core = p < 1 && q < 1; if (core) for (int y = 1; y < 3; y++) t.put(a, F + y, b, y == 1 ? "greeble" : "titanium_panel");
             if (body) for (int y = 3; y < 13; y++) if (!t.v.d.sealed(t.x(a), F + y, t.z(b))) t.put(a, F + y, b, y == 3 ? "titanium" : y == 5 || y == 11 ? "panel_engineering" : y == 8 && !core ? "screen_comms" : y == 12 ? "ivory_panel" : "ivory");
             if (core) for (int y = 13; y < 16; y++) t.put(a, F + y, b, y == 13 ? "panel_engineering" : "ivory");
@@ -139,7 +140,7 @@ final class PrimeWaysStreets {
         for (int i = 0; i < 4; i++) {
             boolean prop = side == 0 ? i == 0 : i == 3; t.put(a + i, F, b1, prop ? face("drawers", f) : "titanium_panel"); t.put(a + i, F, b0, what.equals("engine") ? "titanium_tile" : "hull"); if (prop) { t.v.prop(t.x(a + i), F + 1, t.z(b1)); }
             for (int y = 1; y < 5; y++) { if (!prop) t.put(a + i, F + y, b1, "glass_clear"); else if (y > 1) t.put(a + i, F + y, b1, "titanium_panel"); }
-            for (int y = 1; y < 5; y++) { double r = Math.hypot(i - 1.5, y - 2.5); String s = what.equals("planet") ? r < 1.6 ? (i + y & 1) == 0 ? "leaves_deep" : "water_block" : "inlay_comms" : what.equals("moon") ? y == 1 ? "hull" : r < 1.2 ? "lamp_cool" : "inlay_lounge" : r < 1 ? "strip_engineering" : r < 1.6 ? "greeble" : "titanium_panel"; t.put(a + i, F + y, b0, s); }
+            for (int y = 1; y < 5; y++) { double r = Math.hypot(i - 1.5, y - 2.5); String s = what.equals("planet") ? r < 1.6 ? (i + y & 1) == 0 ? "leaves_deep" : "water_block" : "inlay_comms" : what.equals("moon") ? y == 1 ? "hull" : r < 1.2 ? (i + y & 1) == 0 ? "hull" : "ivory_tile" : "inlay_lounge" : r < 1 ? "strip_engineering" : r < 1.6 ? "greeble" : "titanium_panel"; t.put(a + i, F + y, b0, s); }
         }
     }
     private static void plinth(Street t, int a0, int b0, int a1, int b1) { for (int a = a0; a <= a1; a++) for (int b = b0; b <= b1; b++) t.put(a, F, b, (a == a0 || a == a1) && (b == b0 || b == b1) ? "strip_comms" : a == a0 || a == a1 || b == b0 || b == b1 ? "titanium_panel" : "ivory_panel"); }
@@ -155,7 +156,7 @@ final class PrimeWaysStreets {
     private static void capsule(Street t, int a, int b) {
         plinth(t, a - 1, b - 1, a + 2, b + 2);
         for (int i = -1; i <= 2; i++) for (int j = -1; j <= 2; j++) for (int y = 1; y < 5; y++) {
-            double r = Math.hypot(i - .5, j - .5); if (r > 2.3 - y * .4) continue; t.put(a + i, F + y, b + j, y == 1 ? "titanium" : y == 4 ? "ivory_slab" : y == 2 && r > 1 && (i == 0 || j == 0) ? "screen_atrium" : "ivory");
+            double r = Math.hypot(i - .5, j - .5); if (r > 2.3 - y * .4) continue; t.put(a + i, F + y, b + j, y == 1 ? "titanium" : y == 4 ? "ivory_slab" : y == 2 ? "panel_engineering" : r > .8 && (i + j & 1) == 1 ? "screen_atrium" : "ivory");
         }
     }
     /** Upright propeller on a post. */

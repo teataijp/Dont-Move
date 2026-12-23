@@ -57,7 +57,7 @@ final class PrimeWays {
             for (int a = 0; a < n; a++) if (w.ribAt(a) && (a < w.door() - 1 || a > w.door() + 5) && a < n - 2) for (int y = F; y < UP - 2; y++) w.put(s, 6, y, a, y == F ? "titanium" : y == F + 3 ? "ivory_panel" : "ivory_rib[axis=y]");
         }
         ends(w);
-        ducts(v, w.zone(), w.fore ? "leaves_amber" : "leaves_magenta");
+        ducts(v, w.zone(), w.fore ? "leaves_amber" : "leaves_magenta", "ivory_tile", "ivory_panel", k);
     }
     /** The gable walls above and beside the two great portals. */
     private static void ends(Ave w) {
@@ -105,8 +105,8 @@ final class PrimeWays {
     private static void statue(Ave w, int s, int a) {
         String k = w.k, near = View.opp(w.in(s)), far = w.in(s);
         for (int i = 1; i <= 3; i++) for (int b = 0; b < 3; b++) { w.put(s, i, F, a + b, "titanium"); boolean edge = i != 2 && b != 1; w.put(s, i, F + 1, a + b, edge ? "titanium_panel" : i == 2 && b == 1 ? "ivory" : "strip_" + k + "[axis=" + (b == 1 ? "z" : "x") + "]"); }
-        w.put(s, 2, F + 2, a + 1, "ivory"); w.put(s, 1, F + 2, a + 1, face("ivory_stairs", near)); w.put(s, 3, F + 2, a + 1, face("ivory_stairs", far)); w.put(s, 2, F + 2, a, face("ivory_stairs", w.on())); w.put(s, 2, F + 2, a + 2, face("ivory_stairs", w.back()));
-        w.put(s, 2, F + 3, a + 1, "ivory_rib[axis=y]"); w.put(s, 2, F + 4, a + 1, "ivory_rib[axis=y]"); w.put(s, 2, F + 5, a + 1, "ivory"); w.put(s, 2, F + 5, a, face("ivory_stairs", w.on()) .replace("]", ",half=top]")); w.put(s, 2, F + 5, a + 2, face("ivory_stairs", w.back()).replace("]", ",half=top]"));
+        w.put(s, 2, F + 2, a + 1, "ivory"); w.put(s, 1, F + 2, a + 1, face("ivory_stairs", near)); w.put(s, 3, F + 2, a + 1, face("ivory_stairs", far)); w.put(s, 2, F + 2, a, face("ivory_stairs", w.on())); for (int y = 2; y < 6; y++) w.put(s, 2, F + y, a + 2, "panel_" + k); w.put(s, 2, F + 6, a + 2, "wall_command_slab");
+        w.put(s, 2, F + 3, a + 1, "ivory_rib[axis=y]"); w.put(s, 2, F + 4, a + 1, "ivory_rib[axis=y]"); w.put(s, 2, F + 5, a + 1, "ivory"); w.put(s, 2, F + 5, a, face("ivory_stairs", w.on()) .replace("]", ",half=top]"));
         w.put(s, 2, F + 6, a + 1, "wall_" + k); w.put(s, 2, F + 7, a + 1, "ivory_slab");
         w.put(s, 1, F + 5, a + 1, "ivory_slab[type=top]"); for (int y = 2; y < 9; y++) if (y != 2 && y != 5) w.put(s, 1, F + y, a + 1, "rod"); w.put(s, 1, F + 9, a + 1, "lamp_warm"); w.put(s, 1, F + 10, a + 1, "ivory_slab");
     }
