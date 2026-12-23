@@ -327,7 +327,7 @@ final class JobsB {
             int from = r.nextInt(360);
             for (int k = 0; k < 24; k++) {
                 double a = Math.toRadians(from + k * 15), x = q.x - Math.sin(a) * 1.3, z = q.z + Math.cos(a) * 1.3;
-                if (m.clear(new AABB(x - 0.45, q.y + 0.05, z - 0.45, x + 0.45, q.y + 1.9, z + 0.45))) return (from + k * 15) % 360;
+                if (Math.hypot(x - stand.pos.x, z - stand.pos.z) > 1.2 && m.clear(new AABB(x - 0.45, q.y + 0.05, z - 0.45, x + 0.45, q.y + 1.9, z + 0.45))) return (from + k * 15) % 360;
             }
             return from;
         }

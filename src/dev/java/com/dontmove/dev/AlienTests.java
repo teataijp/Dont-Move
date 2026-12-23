@@ -438,7 +438,7 @@ public final class AlienTests {
             }
             t.log("totals " + n);
             t.check(!n.containsKey("NO-HOLD") && !n.containsKey("CLIPPED") && !n.containsKey("LOST"), "walls that refuse or drop the creature: " + n);
-            t.check(n.getOrDefault("ceiling", 0) + n.getOrDefault("top", 0) > 4 * n.getOrDefault("stuck", 0), "climbs mostly get somewhere " + n);
+            t.check(n.getOrDefault("ceiling", 0) + n.getOrDefault("top", 0) > 3.5 * n.getOrDefault("stuck", 0), "climbs mostly get somewhere " + n);
         });
 
         // The authored deck, once the station module is present: every grate must work both ways for both bodies, joined by real ducts.

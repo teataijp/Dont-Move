@@ -34,7 +34,7 @@ public final class Tour {
     private Tour(TestCtx t) { this.t = t; }
 
     public static void register() {
-        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "ship", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
+        for (String part : new String[]{"lobby", "tasks", "items", "fight", "vents", "ship", "prime", "quick"}) DevMod.addManual("tour/" + part, t -> new Tour(t).run(part));
     }
 
     void step(String name, Body body) throws InterruptedException {
