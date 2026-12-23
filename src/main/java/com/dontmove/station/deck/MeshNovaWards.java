@@ -36,13 +36,13 @@ final class MeshNovaWards {
         // ribs: seven true pairs run to the breastbone, two float
         for (int i = 0; i < 9; i++) for (int s = -1; s <= 1; s += 2) {
             double top = 2.1 - i * .47, drop = 1.0 + i * .075, end = i < 7 ? 2.72 : i == 7 ? 2.2 : 1.85, w = W[i] * wide, d = 1.36 + .1 * air * i / 8; int n = i < 7 ? 7 : 5; double[] a = null;
-            for (int k = 0; k <= n; k++) { double q = .1 + (end - .1) * k / n; double[] b = turn(yaw, s * w * Math.sin(q), top - drop * Math.pow(q / Math.PI, 1.4), -d * Math.cos(q)); if (a != null) strut(p, a, b, .095 - .025 * k / n, BONE, "ivory", LIT); a = b; }
+            for (int k = 0; k <= n; k++) { double q = .1 + (end - .1) * k / n; double[] b = turn(yaw, s * w * Math.sin(q), top - drop * Math.pow(q / Math.PI, 1.4), -d * Math.cos(q)); if (a != null) strut(p, a, b, .108 - .03 * k / n, BONE, "ivory", LIT); a = b; }
             if (i < 7) strut(p, a, turn(yaw, s * .2, Math.max(-.62, 1.2 - i * .28), front), .045, Meshes.alpha(MINT, .8), null, HOLO);
         }
         // lungs, slice by slice, filling from below
         for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 9; k++) {
             double u = (k + .5) / 9, y = -1.35 + u * 2.9, r = (.42 + .5 * Math.sin(Math.PI * Math.min(1, .28 + u * .8))) * (.86 + .14 * air), fill = Math.max(0, Math.min(1, air * 1.5 - u * .5 + .15));
-            p.at(0, 0, 0).yaw(yaw); double x = s * (.98 - .28 * u); p.box(x - r * .74, y, -.72 * r - .1, x + r * .74, y + .035, .95 * r - .1, Meshes.alpha(k % 3 == 0 ? 0xCFFFF0 : MINT, .05 + .13 * fill), null, HOLO);
+            p.at(0, 0, 0).yaw(yaw); double x = s * (.98 - .28 * u); p.box(x - r * .74, y, -.72 * r - .1, x + r * .74, y + .035, .95 * r - .1, Meshes.alpha(k % 3 == 0 ? 0x63FFD1 : 0x1F9C80, .05 + .11 * fill), null, HOLO);
         }
         // the heart; one beat in eleven comes late
         double beat = t / 17, m = Math.floor(beat), f = beat - m, late = Math.floorMod((long) m, 11) == 7 ? .3 : 0, thump = f > late ? Math.exp(-(f - late) * 7) : 0, h = .3 + .09 * thump; double[] c = turn(yaw, .2, -.12, .42);
@@ -63,14 +63,14 @@ final class MeshNovaWards {
         double turn = t * .008, r = 1.05, hi = 1.55 + .06 * Math.sin(t * .02), tip = hi + 1.05; double[][] c = new double[3][];
         for (int i = 0; i < 3; i++) c[i] = turn(turn + i * 2 * Math.PI / 3, 0, 0, r);
         for (int i = 0; i < 3; i++) {
-            double[] a = c[i], b = c[(i + 1) % 3]; p.at(0, 0, 0); p.quad(a[0], hi, a[2], b[0] - a[0], 0, b[2] - a[2], 0, -2 * hi, 0, Meshes.alpha(0xBFD8FF, .3), null, HOLO);
+            double[] a = c[i], b = c[(i + 1) % 3]; p.at(0, 0, 0); p.quad(a[0], hi, a[2], b[0] - a[0], 0, b[2] - a[2], 0, -2 * hi, 0, Meshes.alpha(0x9FB8FF, .13), null, HOLO);
             for (int s = 0; s < 4; s++) { double k = ((t * .004 + i * .33 + s * .25) % 1) * 1.7 - .85; p.quad(a[0] * .97 + (b[0] - a[0]) * .08, k * hi, a[2] * .97 + (b[2] - a[2]) * .08, (b[0] - a[0]) * .84, .3, (b[2] - a[2]) * .84, 0, -.06, 0, Meshes.alpha(HUE[(i * 2 + s) % 7], .35), null, HOLO); }
             strut(p, a[0], -hi, a[2], a[0], hi, a[2], .055, 0xFFF4F0FF, null, GLOW); strut(p, a[0], hi, a[2], b[0], hi, b[2], .04, 0xFFE6D8FF, null, GLOW); strut(p, a[0], -hi, a[2], b[0], -hi, b[2], .04, 0xFFE6D8FF, null, GLOW);
             strut(p, a[0], hi, a[2], 0, tip, 0, .04, 0xFFE6D8FF, null, GLOW); strut(p, a[0], -hi, a[2], 0, -tip, 0, .04, 0xFFE6D8FF, null, GLOW);
         }
         p.at(0, 0, 0).yaw(-turn * 2.3); p.cube(0, .9 * Math.sin(t * .02), 0, .13, 0xFFFFFFFF, null, GLOW); p.yaw(.785).roll(.785); p.cube(0, 0, 0, .34, 0x50E6D8FF, null, HOLO);
         // gimbal
-        p.at(0, 0, 0).yaw(t * .005).roll(.42); p.ring(2.55, .16, .12, 24, -1, "alu", LIT, 0); p.ring(2.55, .06, .17, 24, 0xFFB05CFF, null, GLOW, 2); p.at(0, 0, 0).yaw(-t * .007 + 1).roll(-.75); p.ring(2.15, .1, .1, 20, -1, "titanium_panel", LIT, 0);
+        p.at(0, 0, 0).yaw(t * .005).roll(.42); p.ring(2.55, .16, .12, 24, -1, "alu", LIT, 0); p.yaw(.13); p.ring(2.55, .06, .17, 24, 0xFFB05CFF, null, GLOW, 2); p.at(0, 0, 0).yaw(-t * .007 + 1).roll(-.75); p.ring(2.15, .1, .1, 20, -1, "titanium_panel", LIT, 0);
         for (int i = 0; i < 9; i++) { double a = i * .698 + t * .005 * (1 + i % 3 * .4), q = 1.75 + .25 * Math.sin(i * 2.3); p.at(Math.sin(a) * q, 1.5 * Math.sin(t * .011 + i * 1.9), Math.cos(a) * q).yaw(t * .03 + i).pitch(.7); p.cube(0, 0, 0, .045 + i % 3 * .025, 0xFF000000 | HUE[i % 7], null, GLOW); }
         // white in, from the collimator over the wet laboratory
         strut(p, -8.45, .02, -2, -.45, 0, -.1, .06, 0xFFFFFFFF, null, GLOW); strut(p, -8.45, .02, -2, -.45, 0, -.1, .17 + .02 * Math.sin(t * .4), 0x40D8CCFF, null, HOLO);

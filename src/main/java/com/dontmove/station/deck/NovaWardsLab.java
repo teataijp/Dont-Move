@@ -19,7 +19,7 @@ import static com.dontmove.station.deck.PrimeWards.soft;
  */
 final class NovaWardsLab {
     private static final int PX = 55, PZ = 12, SX = 53, SZ = 19;
-    private static final String[] HUE = {"reactor", "engineering", "cafeteria", "hydro", "atrium", "comms", "lab"};
+    private static final String[] HUE = {"reactor", "engineering", "cargo", "hydro", "atrium", "comms", "lab"};
     private static final int[] TALL = {12, 8, 10, 9, 13, 8, 11};
     private NovaWardsLab() {}
     private static double prism(int x, int z) { return Math.hypot(x - PX, z - PZ); }

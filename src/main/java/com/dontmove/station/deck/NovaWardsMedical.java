@@ -77,7 +77,7 @@ final class NovaWardsMedical {
         gate(v, 26, -33, 26, -32); gate(v, 28, -30, 29, -30);
     }
     private static void theatre(View v) {
-        v.put(29, -34, at("bed_head", "south")); v.put(29, -33, at("bed_foot", "south")); v.machine(29, F + 7, -33, "surgeon");
+        v.put(29, -34, at("bed_foot", "south")); v.put(29, -33, at("bed_foot", "south")); v.machine(29, F + 7, -33, "surgeon");
         // gantry under the ceiling
         for (int x : new int[]{28, 30}) { for (int z : new int[]{-35, -32}) for (int y = F + 11; y < F + 13; y++) soft(v, x, y, z, "rod"); for (int z = -36; z <= -31; z++) soft(v, x, F + 10, z, "titanium_rib[axis=z]"); }
         v.put(27, -36, at("rack_medical", "south")); v.put(27, F + 1, -36, "tank_medical"); v.put(28, -36, at("sink", "south")); v.counter(29, -36, 30, -36, "south", 1); v.weapon(30, F + 1, -36); for (int x = 29; x <= 30; x++) v.put(x, F + 2, -36, at("monitor_medical", "south")); v.put(31, -36, at("drawers", "west")); v.prop(31, F + 1, -36);
@@ -87,7 +87,7 @@ final class NovaWardsMedical {
 
     // ---- pathology under the library
     private static void pathology(View v) {
-        v.put(9, -36, at("fridge", "south")); v.put(9, F + 1, -36, at("fridge", "south")); v.shelf(9, F + 2, -36, "south", false); v.put(9, -35, at("rack_medical", "east")); v.put(9, F + 1, -35, "tank_medical");
+        v.put(9, -36, at("fridge", "south")); v.put(9, F + 1, -36, at("fridge", "south")); v.put(9, -35, at("rack_medical", "east")); v.put(9, F + 1, -35, "tank_medical");
         v.counter(12, -36, 13, -36, "south", 1); v.weapon(13, F + 1, -36); v.put(12, F + 2, -36, at("bottle_shelf", "south")); v.put(13, F + 2, -36, at("monitor_medical", "south")); v.put(12, -35, at("drawers", "south")); v.prop(12, F + 1, -35); v.put(13, -35, at("sink", "south"));
         for (int x = 10; x <= 15; x++) if (x < 12 || x > 13) v.put(x, F + 3, -36, at(x % 2 == 0 ? "monitor_medical" : "bottle_shelf", "south"));
         v.put(16, -36, at("rack_medical", "south")); v.put(16, F + 1, -36, at("rack_medical", "south")); v.put(17, -36, at("counter_medical", "south")); v.prop(17, F + 1, -36); v.shelf(18, F, -36, "south", true); v.shelf(18, F + 1, -36, "south", false); v.put(19, -36, "tank_cap"); for (int y = 1; y < 4; y++) v.put(19, F + y, -36, "tank_medical"); v.put(19, F + 4, -36, "tank_top");
@@ -99,7 +99,6 @@ final class NovaWardsMedical {
     private static void scanner(View v) {
         for (int x = 23; x <= 25; x++) for (int y = 0; y < 5; y++) v.put(x, F + y, -30, y == 0 ? "titanium" : y == 4 ? "panel_medical" : x == 24 ? y == 2 ? "screen_medical" : "ivory_panel" : "strip_medical");
         v.put(24, -29, at("bed_head", "south")); v.put(24, -28, at("bed_foot", "south")); v.machine(24, F + 1, -27, "scanner"); v.prop(24, F + .7, -28);
-        v.put(23, -29, at("rack_medical", "south")); v.put(23, F + 1, -29, at("monitor_medical", "south")); v.put(25, -29, at("console_medical", "south"));
         for (int x = 23; x <= 25; x++) { v.put(x, -24, at("counter_medical", "south")); if (x != 24) v.prop(x, F + 1, -24); } v.put(24, F + 1, -24, at("monitor_medical", "north")); v.put(24, -25, at("chair", "south")); v.put(23, -25, at("drawers", "east")); v.weapon(23, F + 1, -25); v.put(25, F + 1, -24, "lantern");
         // the other face of the island towards the court
         v.put(22, -31, at("bench", "west")); 
