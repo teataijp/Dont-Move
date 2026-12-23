@@ -61,7 +61,7 @@ final class PrimeEastLab {
     private static void rotunda(View v) {
         String[] plant = {"flower_violet", "fern", "flower_magenta", "leaves_violet"}; int n = 0;
         for (int x = SX - 2; x <= SX + 2; x++) for (int z = SZ - 2; z <= SZ + 2; z++) {
-            double r = Math.hypot(x - SX, z - SZ); if (r > 2.5) continue; boolean rim = r > 1.6, post = x == SX && rim || z == SZ && rim;
+            double r = Math.hypot(x - SX, z - SZ); if (r > 2.5) continue; boolean rim = r > 1.6, post = z == SZ && rim;
             v.put(x, z, r < .5 ? "inlay_lab" : rim && !post ? "planter_ivory" : post ? "ivory" : "titanium_panel"); if (rim && !post) v.put(x, F + 1, z, plant[n++ % 4]);
             if (post) for (int y = 1; y < 6; y++) v.put(x, F + y, z, y == 1 ? "strip_lab" : "ivory_rib"); if (rim) { v.put(x, F + 6, z, post ? "panel_lab" : "ivory"); v.put(x, F + 7, z, "ivory_panel"); }
         }
@@ -72,7 +72,7 @@ final class PrimeEastLab {
     private static void columns(View v) {
         for (int[] c : new int[][]{{53, 90}, {67, 93}, {53, 104}, {67, 101}, {46, 79}, {46, 87}, {65, 79}}) {
             if (!v.free(c[0], F, c[1])) continue; v.put(c[0], F, c[1], "titanium"); for (int y = 1; y < 16; y++) if (v.free(c[0], F + y, c[1])) v.set(c[0], F + y, c[1], y < 6 ? "strip_lab" : y == 6 ? "panel_lab" : "ivory_rib");
-            for (int y = 12; y < 16; y++) for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) if (Math.abs(i) + Math.abs(j) == y - 12 && (i == 0 || j == 0) || y == 15 && Math.abs(i) + Math.abs(j) < 4) air(v, c[0] + i, F + y, c[1] + j, y == 15 ? "ivory_panel" : "ivory");
+            for (int y = 12; y < 16; y++) for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) if (Math.abs(i) + Math.abs(j) <= y - 12 && (i == 0 || j == 0) || y == 15 && Math.abs(i) + Math.abs(j) < 4) air(v, c[0] + i, F + y, c[1] + j, y == 15 ? "ivory_panel" : "ivory");
         }
     }
 
@@ -91,7 +91,7 @@ final class PrimeEastLab {
         // outside the cold store, by the tunnel stair
         v.put(53, 76, at("bench", "south")); v.put(54, 76, "planter_ivory"); v.put(54, F + 1, 76, "leaves_violet"); v.put(54, 78, at("console_lab", "west")); v.prop(53.62, F + .7, 78); v.put(54, 82, at("drawers", "west")); v.prop(54, F + 1, 82);
         // specimen wall: tanks that break the view from the west door
-        for (int x = 44; x <= 46; x++) stack(v, x, 94, x == 45 ? "tank_cap" : "titanium_panel", x == 45 ? "tank_lab" : "partition", x == 45 ? "tank_lab" : "partition", x == 45 ? "tank_top" : "titanium_slab");
+        for (int x = 44; x <= 46; x++) if (x == 45) stack(v, x, 94, "ivory_panel", "tank_lab", "tank_lab", "tank_lab", "ivory_panel"); else stack(v, x, 94, "planter_ivory", x == 44 ? "leaves_violet" : "leaves_magenta");
         for (int[] c : new int[][]{{52, 95}, {52, 99}}) { v.put(c[0], c[1], "tank_cap"); for (int y = 1; y < 5; y++) v.put(c[0], F + y, c[1], "tank_lab"); v.put(c[0], F + 5, c[1], "tank_top"); v.put(c[0] - 1, c[1] == 95 ? 94 : 100, "planter_ivory"); v.put(c[0] - 1, F + 1, c[1] == 95 ? 94 : 100, "leaves_magenta"); }
         // clean room
         for (int x = 40; x <= 47; x++) { v.put(x, 107, at(x == 43 ? "sink" : "counter_lab", "north")); if (x % 2 == 0) v.prop(x, F + 1, 107); if (x == 41 || x == 46) v.put(x, F + 1, 107, at("monitor_lab", "north")); } v.weapon(47, F + 1, 107); v.put(41, 105, "stool_dark"); v.put(45, 105, "stool_dark"); v.put(48, 107, at("rack_lab", "north")); v.put(48, F + 1, 107, "screen_lab"); v.put(49, 107, at("rack_lab", "north")); v.put(38, 107, at("fridge", "east")); v.put(38, F + 1, 107, at("fridge", "east")); v.put(39, 107, at("fridge", "north")); v.put(39, F + 1, 107, at("fridge", "north"));
@@ -123,7 +123,6 @@ final class PrimeEastLab {
         for (int x = 39; x <= 41; x++) v.put(x, UP, 107, at("bookcase", "north")); v.put(40, UP + 1, 107, "lantern"); v.put(38, UP, 104, "screen_lab"); v.put(38, UP + 1, 104, "screen_lab"); v.put(38, UP, 103, "screen_lab"); v.put(38, UP + 1, 103, "screen_lab"); v.put(38, UP, 102, "planter_ivory"); v.put(38, UP + 1, 102, "leaves_magenta"); v.put(48, UP, 107, at("drawers", "north")); v.weapon(48, UP + 1, 107); v.put(47, UP, 107, at("counter_lab", "north")); v.prop(47, UP + 1, 107);
         for (int x : new int[]{55, 61}) { v.put(x, UP, 107, "planter_ivory"); v.put(x, UP + 1, 107, "leaves_violet"); v.put(x + 1, UP, 107, at("bench", "north")); }
         v.put(73, UP, 96, at("counter_lab", "west")); v.prop(73, UP + 1, 96); v.put(73, UP, 97, at("console_lab", "west"));
-        for (int[] p : new int[][]{{40, 84}, {40, 90}, {41, 102}, {46, 102}}) v.pendant(p[0], UP + 5, p[1]);
     }
 
     // ------------------------------------------------------------------ surfaces
@@ -137,6 +136,7 @@ final class PrimeEastLab {
             if (Frame.rim(x, z) < 3) return null; int a = Math.floorMod(x - 38, 6), b = Math.floorMod(z - 76, 6); boolean edge = a == 0 || b == 0; if (v.get(x, c - 1, z) != null && Math.floorMod(x, 8) == 0 && r > 6.6 && v.get(x, c - 1, z).toString().startsWith("alu_panel")) v.set(x, c - 1, z, null);
             v.set(x, c, z, r < 8 ? "inlay_lab" : edge ? "ivory" : a == 1 || a == 5 || b == 1 || b == 5 ? "panel_lab" : "lamp_cool"); if (edge) air(v, x, c - 1, z, "ivory_panel"); return null;
         });
+        for (int[] p : new int[][]{{40, 84}, {40, 90}, {41, 102}, {46, 102}}) v.pendant(p[0], UP + 5, p[1]);
         v.banner(38, F + 9, 78);
     }
     private static void floor(View v) {

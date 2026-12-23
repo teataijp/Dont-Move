@@ -16,7 +16,7 @@ final class PrimeEastTurbines {
 
     private static boolean gallery(int x, int z) {
         return in(x, z, 64, -12, 67, 4) || in(x, z, 68, -3, 104, -1) || in(x, z, 103, 0, 105, 36) || in(x, z, 102, 26, 102, 27)
-                || in(x, z, 93, 28, 101, 33) || in(x, z, 93, 34, 105, 36) || in(x, z, 93, 37, 95, 46) || in(x, z, 64, 44, 95, 46) || in(x, z, 64, 40, 66, 43);
+                || in(x, z, 93, 28, 101, 33) || in(x, z, 93, 34, 105, 36) || in(x, z, 93, 37, 95, 46) || in(x, z, 64, 44, 95, 46) || in(x, z, 64, 40, 66, 48);
     }
 
     static void build(View v) {
@@ -60,7 +60,7 @@ final class PrimeEastTurbines {
         for (int z : new int[]{-9, 3, 32, 43}) for (int x = 64; x <= 105; x++) if (room(v, x, z)) {
             int e = 0; while (e < 9 && room(v, x - e - 1, z) && room(v, x + e + 1, z)) e++;
             int low = e == 0 ? 12 : e == 1 ? 14 : e < 4 ? 16 : e < 7 ? 17 : 18;
-            for (int y = low; y < 22; y++) { boolean web = y > low && y < 21 && e >= 4; if (web && Math.floorMod(x + (y - 19) * (Math.floorMod(x / 4, 2) == 0 ? 1 : -1), 4) != 0) continue; air(v, x, F + y, z, y == low ? "titanium_rib[axis=x]" : y == 21 || e < 4 ? "titanium_panel" : "titanium_tile"); }
+            for (int y = low; y < 22; y++) { boolean web = y > low && y < 21 && e >= 4; if (web && Math.floorMod(x, 4) != 0 && Math.floorMod(x + (y - 19) * (Math.floorMod(x / 4, 2) == 0 ? 1 : -1), 4) != 0) continue; air(v, x, F + y, z, y == low ? "titanium_rib[axis=x]" : y == 21 || e < 4 ? "titanium_panel" : "titanium_tile"); }
         }
     }
     /** The wall behind the wheel becomes one great window with a frame of light. */
@@ -76,8 +76,10 @@ final class PrimeEastTurbines {
         for (int x = 96; x <= 101; x++) for (int z = 10; z <= 25; z++) {
             boolean edge = x == 96 || x == 101 || z == 10 || z == 25; v.put(x, F, z, edge ? "titanium" : "titanium_panel"); if (edge) v.put(x, F + 1, z, "rail_metal"); else if (x > 97 && x < 100) v.set(x, F, z, z % 2 == 0 ? "hazard" : "lamp_warm");
         }
-        for (int z = 17; z <= 18; z++) for (int x : new int[]{96, 102}) for (int y = x == 102 ? 0 : 1; y < 10; y++) v.set(x, F + y, z, y == 8 ? "panel_engineering" : y == 9 ? "titanium_slab" : y == 4 ? "strip_engineering" : y == 0 ? "titanium" : "titanium_panel");
-        for (int z : new int[]{16, 19}) for (int x : new int[]{96, 102}) { for (int y = x == 102 ? 0 : 1; y < 4; y++) v.set(x, F + y, z, y == 0 ? "titanium" : "greeble"); v.set(x, F + 4, z, "titanium_stairs[facing=" + (z == 16 ? "south" : "north") + "]"); }
+        // bearings: a solid block behind the wheel, an open trestle in front so that the crank stays in view
+        for (int z = 17; z <= 18; z++) for (int y = 0; y < 10; y++) { v.set(102, F + y, z, y == 8 ? "panel_engineering" : y == 9 ? "titanium_slab" : y == 4 ? "strip_engineering" : y == 0 ? "titanium" : "titanium_panel"); if (y > 6) v.set(96, F + y, z, y == 8 ? "panel_engineering" : y == 9 ? "titanium_slab" : "titanium_panel"); }
+        for (int s = -1; s <= 1; s += 2) for (int y = 1; y < 8; y++) { int z = s < 0 ? y < 4 ? 15 : 16 : y < 4 ? 20 : 19; v.set(96, F + y, z, y == 4 ? "panel_engineering" : "titanium_rib"); if (y == 3) v.set(96, F + y, z - s, "titanium_panel"); }
+        for (int z : new int[]{16, 19}) { for (int y = 0; y < 4; y++) v.set(102, F + y, z, y == 0 ? "titanium" : "greeble"); v.set(102, F + 4, z, "titanium_stairs[facing=" + (z == 16 ? "south" : "north") + "]"); }
         v.machine(99, F + 8, 17, "flywheel", "west");
         // steam cylinder hung between the piers of the portal
         for (int x = 96; x <= 98; x++) for (int z = 16; z <= 19; z++) for (int y = 17; y < 22; y++) v.set(x, F + y, z, y == 17 || y == 21 ? "titanium_panel" : y == 19 ? "strip_engineering[axis=" + (x == 97 ? "z" : "z") + "]" : x == 97 ? "titanium_rib" : "panel_engineering");
@@ -245,7 +247,7 @@ final class PrimeEastTurbines {
         // travelling crane over the southern wing with a stator ring on its hook
         for (int z = 26; z <= 49; z++) for (int x : new int[]{75, 92}) air(v, x, F + 15, z, "titanium_rib[axis=z]");
         for (int x = 74; x <= 93; x++) for (int z = 36; z <= 37; z++) air(v, x, F + 16, z, x % 4 == 0 ? "hazard" : "panel_engineering"); for (int x = 85; x <= 87; x++) for (int z = 35; z <= 38; z++) air(v, x, F + 17, z, "greeble");
-        for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { int m = Math.max(Math.abs(i), Math.abs(j)); if (m != 2 || Math.abs(i) == 2 && Math.abs(j) == 2) continue; air(v, 86 + i, F + 11 + j, 36, (i + j) % 2 == 0 ? "panel_engineering" : "alu_panel"); } for (int y = 14; y < 16; y++) air(v, 86, F + y, 36, "rod");
+        for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { int m = Math.max(Math.abs(i), Math.abs(j)); if (m != 2) continue; air(v, 86 + i, F + 11 + j, 36, Math.abs(i) == Math.abs(j) ? "titanium_panel" : (i + j) % 2 == 0 ? "panel_engineering" : "alu_panel"); } for (int y = 14; y < 16; y++) air(v, 86, F + y, 36, "rod");
         // three lines along the walk, risers on the piers
         for (int i = 0; i < 3; i++) for (int z = -14; z < 50; z++) if (z < 8 || z > 26) air(v, 65 + i, F + 13, z, i == 1 ? "cable" : i == 0 ? "pipe_engineering" : "pipe_alu");
         for (int z : new int[]{-10, -2, 6, 28, 36, 44}) { air(v, 64, F + 13, z, "greeble"); hang(v, 66, F + 14, z); }

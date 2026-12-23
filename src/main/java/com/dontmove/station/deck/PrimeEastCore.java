@@ -132,7 +132,7 @@ final class PrimeEastCore {
     private static void overhead(View v) {
         skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 8 || y == 26 ? "panel_reactor" : a == 1 || a == 5 ? "titanium_rib" : a == 0 ? y > 8 && y < 16 ? "strip_reactor" : null : y > 8 ? "titanium_tile" : a == 3 ? "titanium_panel" : null);
         straps(v, true, 99, 103, -20, -15); straps(v, true, 95, 99, 20, 15);
-        v.cells((x, z) -> { if (Frame.rim(x, z) != 1 || z < 85) return null; int k = Math.floorMod(x + z, 6); if (k == 0 && !v.d.sealed(x, F + 9, z)) for (int y = 9; y < 16; y++) if (y != 12) air(v, x, F + y, z, "titanium_rib"); return null; });
+        v.cells((x, z) -> { if (Frame.rim(x, z) != 1 || z < 85) return null; int k = Math.floorMod(x + z, 6); if (k == 0 && !v.d.sealed(x, F + 9, z)) for (int y = 9; y < 17; y++) air(v, x, F + y, z, "titanium_rib"); return null; });
         for (int[] b : new int[][]{{-22, 97}, {-22, 111}, {21, 106}, {21, 112}}) v.banner(b[0], F + 7, b[1]);
         v.ceiling(F + 34, (x, z) -> { double r = off(x, z); if (r < 6.6) return r < 4 ? "reactor_core" : "titanium_panel"; double a = Math.toDegrees(Math.atan2(z - CZ, x - CX)); boolean ray = Math.abs(Math.floorMod((int) Math.round(a) + 11, 23) - 11) < 2 && r > 8; return r < 8 ? "inlay_reactor" : Math.abs(r - 13.5) < .6 ? "inlay_reactor" : ray ? "lamp_warm" : r > 13.5 ? "titanium_tile" : "titanium_panel"; });
     }
