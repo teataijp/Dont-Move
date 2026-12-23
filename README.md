@@ -1,6 +1,6 @@
 # Don't Move
 
-Social deduction and creature horror aboard **Asterion**, a luxury orbital station. Two maps to choose from. NeoForge, Minecraft Java 1.21.1, best with 6 to 8 players, 12 maximum.
+Social deduction and creature horror aboard **Asterion**, a luxury orbital station. Three maps to choose from. NeoForge, Minecraft Java 1.21.1, best with 6 to 8 players, 12 maximum.
 
 Citizens finish every shared job before the clock runs out. Eliminating the aliens helps, but the jobs still have to be done. Aliens look like everyone else until they transform into **The Clapper**, which cannot see people who stay silent. They win by eliminating every citizen or running out the clock.
 
@@ -9,7 +9,7 @@ Citizens finish every shared job before the clock runs out. Eliminating the alie
 | Mod | Version |
 |---|---|
 | Minecraft / NeoForge | 1.21.1 / 21.1.209 or newer (tested on 21.1.268) |
-| `dontmove-neoforge-1.21.1-1.2.0.jar` | this repository |
+| `dontmove-neoforge-1.21.1-1.3.0.jar` | this repository |
 | Stalker | 1.0.0, the build in `docs/design/Build-inputs.txt` |
 | Ragdollified | 1.2.2 |
 | Zarith | 0.4.0 |
@@ -25,7 +25,7 @@ The other mods are not bundled. Never install the `-dev` jar in a real game.
 ## Play
 
 1. Everyone arrives in the shuttle. In the shuttle, V opens the voice chat setup. The first person to join is the host.
-2. The host presses **C** for settings, presets, the roster and **Start**. The first tab picks the map: **Asterion**, the wheel, or **Asterion II**, the long ship with corridors, walkways, a service tunnel and 20 vents. The station outside the windows is exchanged at once, no new world needed.
+2. The host presses **C** for settings, presets, the roster and **Start**. The first tab picks the map: **Asterion**, the wheel; **Asterion II**, the long ship with corridors, walkways, a service tunnel and 20 vents; or **Asterion Prime**, the palace: over twice the floor of the others, a 36-block-high Great Hall, four boulevards, fifteen glass bridges, 30 vents and two carriages to ride. On Asterion Prime the ways are longer, so a round length of 12 to 15 minutes suits it. The station outside the windows is exchanged at once, no new world needed.
 3. Roles are revealed privately. The round starts in the Central Atrium.
 4. Hold **Tab** for the map, the jobs and the clock. At least one job always needs three living people.
 
