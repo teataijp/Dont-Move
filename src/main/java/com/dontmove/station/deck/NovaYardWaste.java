@@ -22,7 +22,8 @@ final class NovaYardWaste {
     private static void mill(View v) {
         for (int x = -9; x <= -5; x++) for (int z = 38; z <= 43; z++) {
             boolean ex = x == -9 || x == -5, ez = z == 38 || z == 43; if (!ex && !ez) { v.set(x, F, z, z == 42 || (x * 3 + z) % 4 == 0 ? JUNK[Math.floorMod(x + z * 3, 8)] : null); continue; }
-            for (int y = 0; y < 3; y++) v.put(x, F + y, z, y == 0 ? "titanium" : ex && ez ? y == 1 ? "strip_waste" : "titanium_panel" : y == 2 ? "hazard" : "glass_waste");
+            boolean post = ex && ez && !(x == -5 && z == 38); // the screw passes low over the south side
+            for (int y = 0; y < (z == 43 && !ex ? 3 : 4); y++) v.put(x, F + y, z, y == 0 ? "hazard" : post ? y == 3 ? "titanium_panel" : "strip_waste" : "glass_waste");
         }
         for (int x : new int[]{-9, -5}) for (int z = 46; z <= 49; z++) if (Frame.zone(x, z) != null) for (int y = 0; y < 11; y++) { boolean hub = y == 7 && (z == 47 || z == 48); v.put(x, F + y, z, y == 0 ? "titanium" : hub ? "hazard" : y == 10 ? "panel_waste" : z == 46 || z == 49 ? y % 4 == 2 ? "strip_waste" : "titanium_rib" : y == 4 ? "hazard" : "titanium_panel"); }
         for (int x = -8; x <= -6; x++) for (int z = 46; z <= 49; z++) { boolean w = z == 46 || z == 49; if (!w) { v.set(x, F, z, JUNK[Math.floorMod(x * 3 + z, 8)]); if ((x + z & 1) == 0) v.set(x, F + 1, z, JUNK[Math.floorMod(x * 5 + z, 8)]); continue; } for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 0 ? "titanium" : y == 3 ? "hazard" : "glass_waste"); }
@@ -99,8 +100,10 @@ final class NovaYardWaste {
         v.put(12, 48, "container_rust_b"); v.prop(12, F + 1, 48); v.put(11, 48, "crate"); v.weapon(11, F + 1, 48); v.put(8, 50, "locker_low[facing=north]"); v.prop(8, F + 1, 50);
         v.put(1, 50, "crate"); v.put(2, 50, "crate"); v.put(2, F + 1, 50, "crate"); v.prop(1, F + 1, 50); v.put(2, 49, "barrel"); v.prop(2, F + 1, 49);
         for (int z = 46; z <= 48; z += 2) post(v, 1, z);
-        v.put(-9, 36, "locker[facing=south]"); v.put(-9, F + 1, 36, "locker[facing=south]"); v.put(-8, 36, "locker[facing=south]"); v.put(-8, F + 1, 36, "locker[facing=south]"); v.shelf(-7, F, 36, "south", true); v.shelf(-7, F + 1, 36, "south", false); v.put(-6, 36, "drawers[facing=south]"); v.prop(-6, F + 1, 36);
+        v.put(-9, 36, "locker[facing=south]"); v.put(-9, F + 1, 36, "locker[facing=south]"); v.put(-8, 36, "locker[facing=south]"); v.put(-8, F + 1, 36, "locker[facing=south]"); v.put(-7, 36, "rack_waste[facing=south]"); v.shelf(-7, F + 1, 36, "south", true); v.put(-6, 36, "drawers[facing=south]"); v.prop(-6, F + 1, 36);
         v.put(-9, 37, "crate"); v.prop(-9, F + 1, 37);
+        // parts bench under the drum's wall and a rack of samples beside the heap
+        v.put(-4, 44, "locker_low[facing=north]"); v.prop(-4, F + 1, 44); v.put(0, 44, "counter_waste[facing=north]"); v.put(1, 44, "counter_waste[facing=north]"); v.prop(0, F + 1, 44); v.weapon(1, F + 1, 44);
     }
     private static void high(View v) {
         for (int z = 36; z <= 51; z++) { air(v, 12, F + 11, z, z % 6 == 0 ? "greeble" : "pipe_waste"); if (z < 46) air(v, -9, F + 9, z, z % 6 == 3 ? "greeble" : "pipe_waste"); if (z < 46) air(v, -9, F + 10, z, "pipe_alu"); }

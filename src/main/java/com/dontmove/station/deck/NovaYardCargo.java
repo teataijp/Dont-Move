@@ -28,9 +28,9 @@ final class NovaYardCargo {
     }
     /** Deck, shaft and piers of the machine. The moving rings stay between y 69.2 and 79.4 and 1.4 to 2.9 off the shaft's middle. */
     private static void carousel(View v) {
-        for (int x = -11; x <= 2; x++) for (int z = 20; z <= 25; z++) {
-            boolean ex = x == -11 || x == 2, ez = z == 20 || z == 25; if (ex && ez) continue;
-            boolean rim = ex || ez || (x == -10 || x == 1) && (z == 20 || z == 25);
+        for (int x = -10; x <= 1; x++) for (int z = 20; z <= 25; z++) {
+            boolean ex = x == -10 || x == 1, ez = z == 20 || z == 25; if (ex && ez) continue;
+            boolean rim = ex || ez;
             v.put(x, F + 4, z, rim ? Math.floorMod(x + z, 5) == 0 ? "hazard" : "strip_cargo[axis=" + (ez ? "x" : "z") + "]" : (x == -9 || x == -4 || x == 0) && (z == 21 || z == 24) ? "lamp_warm" : "titanium_tile");
         }
         for (int y = F + 5; y <= F + 18; y++) for (int x = -8; x <= -1; x++) for (int z = 22; z <= 23; z++) {
@@ -39,7 +39,7 @@ final class NovaYardCargo {
         }
         v.machine(-4, F + 12, 22, "carousel_crates");
         // piers in uneven bays and the two engine rooms that carry the shaft
-        for (int[] p : new int[][]{{-11, 21}, {-11, 24}, {-9, 20}, {-3, 20}, {2, 21}, {2, 24}, {-7, 25}, {0, 25}}) pier(v, p[0], p[1], 4);
+        for (int[] p : new int[][]{{-10, 21}, {-10, 24}, {-8, 20}, {-3, 20}, {1, 21}, {1, 24}, {-6, 25}, {0, 25}}) pier(v, p[0], p[1], 4);
         for (int x = -9; x <= 0; x++) {
             if (x >= -5 && x <= -3) continue; boolean end = x == -9 || x == -6 || x == -2 || x == 0;
             for (int z = 22; z <= 23; z++) for (int y = 0; y < 4; y++) v.put(x, F + y, z, y == 3 ? "hazard" : y == 0 ? "titanium" : end ? y == 1 ? "strip_cargo" : "titanium_panel" : y == 1 ? "rack_cargo[facing=" + (z == 22 ? "north" : "south") + "]" : "screen_cargo");
@@ -123,7 +123,7 @@ final class NovaYardCargo {
     /** Packing benches between the piers. */
     private static void undercroft(View v) {
         v.put(-8, 21, "bench[facing=north]"); v.put(-7, 21, "bench[facing=north]"); v.prop(-8, F + .57, 21); v.put(1, 22, "drawers[facing=east]"); v.prop(1, F + 1, 22); v.put(1, 23, "crate"); v.put(1, F + 1, 23, "barrel"); v.put(-10, 22, "locker_low[facing=west]"); v.weapon(-10, F + 1, 22); v.put(-10, 23, "crate"); v.prop(-10, F + 1, 23);
-        v.put(-1, 24, "counter_cargo[facing=south]"); v.put(-2, 24, "counter_cargo[facing=south]"); v.prop(-2, F + 1, 24); v.put(-1, F + 1, 24, "lantern"); v.put(-8, 24, "crate"); v.put(-7, 24, "crate"); v.put(-7, F + 1, 24, "crate"); v.prop(-8, F + 1, 24);
+        v.put(0, 24, "barrel"); v.prop(0, F + 1, 24); v.put(-1, 24, "counter_cargo[facing=south]"); v.put(-2, 24, "counter_cargo[facing=south]"); v.prop(-2, F + 1, 24); v.put(-1, F + 1, 24, "lantern"); v.put(-8, 24, "crate"); v.put(-7, 24, "crate"); v.put(-7, F + 1, 24, "crate"); v.prop(-8, F + 1, 24);
     }
     private static void street(View v) {
         // arrivals board in the avenue and departures board before the way to Waste
@@ -161,7 +161,7 @@ final class NovaYardCargo {
         v.floors((x, z) -> {
             if (String.valueOf(v.get(x, F, z)).equals("outline")) return null;
             if (x >= -10 && x <= 5 && z >= 15 && z <= 19) return z == 15 || z == 19 ? "hazard" : z == 17 && Math.floorMod(x, 3) == 0 ? "inlay_cargo" : (x + z & 3) == 0 ? "titanium_tile" : "floor2_cargo";
-            if (x >= -11 && x <= 2 && z >= 20 && z <= 25) return z == 24 || z == 21 ? "titanium_tile" : "floor2_cargo";
+            if (x >= -10 && x <= 1 && z >= 20 && z <= 25) return z == 24 || z == 21 ? "titanium_tile" : "floor2_cargo";
             // guide lines: the avenue, the canyon and a slanting one through the parcel hall
             if (x == -13 && z > 14 && z < 27 && z % 3 == 0 || z == 27 && x > -12 && x < 5 && Math.floorMod(x, 3) == 1 || x == -6 && z > 28 && Math.floorMod(z, 2) == 0 || x == 11 && z > 23 && z < 33 && z % 3 == 0) return "inlay_cargo";
             if (x < -18 && z > 23 && z < 28) return (x + z & 1) == 0 ? "titanium_tile" : "floor2_cargo"; if (x < -16 && z > 29 && z < 32) return "titanium_tile";
