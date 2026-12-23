@@ -60,7 +60,7 @@ final class NovaGreen {
             "b.::..::..KKKKKKK:::HH#######.    ",
             "H.::::::.KKKKKKKKK::..:######.    ", // -6
             "b::bbbb::KKKKKKKKK:::...::...H    ",
-            "b::~~~~~:KKKKKKKKK:::........bH   ", // -4
+            "b:::~~~::KKKKKKKKK:::........bH   ", // -4
             "b::~~~~~:KKKKKKKKK######.....bH   ",
             " :~~~~~~:KKKKKKKKK########b       ", // -2
             " ::~~~~~:.KKKKKKK.#######         ",
@@ -73,7 +73,7 @@ final class NovaGreen {
             "  DD                              "};
     /** Plan character of a cell, blank outside the room. */
     static char at(int x, int z) { int i = x - X0, j = z - Z0; if (j < 0 || j >= PLAN.length || i < 0 || i >= PLAN[j].length() || Frame.zone(x, z) == null || Frame.zone(x, z).room != Room.HYDROPONICS) return ' '; char c = PLAN[j].charAt(i); return c == ' ' ? '.' : c; }
-    private static boolean water(int x, int z) { char c = at(x, z); return c == '~' || c != ' ' && (Math.hypot(x - PX, z - PZ) < 3.9 || Math.hypot(x - CX, z - CZ) < 2.9); }
+    private static boolean water(int x, int z) { char c = at(x, z); return c == '~' || c != ' ' && (Math.hypot(x - PX, z - PZ) < 3.9 || Math.hypot(x - CX, z - CZ) < 2.5); }
     private static boolean held(View v, int x, int z) { return v.d.reserved.contains(Deck.key(x, 0, z)); }
     private static int hash(int x, int z) { return Math.floorMod(x * 73 + z * 151 + x * z * 7, 97); }
 
@@ -85,7 +85,7 @@ final class NovaGreen {
         v.task("07/tray1", BX - 1, BZ - 2, "south"); v.task("07/harvest", -48, -30, "south"); v.task("07/tray2", -57, -36, "south"); v.task("07/tray3", -63, 3, "north"); v.task("07/cards", -64, -23, "east"); v.area(14, -51, -12);
         promenade(v); corners(v); beds(v); inside(v); kitchen(v); herbarium(v); thicket(v); court(v); bowls(v); hermit(v); trees(v);
         roof(v); duct(v); hanging(v); walls(v);
-        clearing(v, PX, PZ, 3.9, 11); clearing(v, CX, CZ, 3.2, 14); ledges(v); lawn(v);
+        clearing(v, PX, PZ, 3.9, 11); clearing(v, CX, CZ, 2.9, 14); ledges(v); lawn(v);
     }
 
     // ------------------------------------------------------------------------------------------------ ground and water
