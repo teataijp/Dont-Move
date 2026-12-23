@@ -153,10 +153,10 @@ final class PrimeWardsGalley {
         for (int x : new int[]{-60, -55}) lantern(v, x, UP + 4, 2, "chandelier");
     }
 
-    /** Barrel vault of boards on dark ribs, lit along its ridge. Ribs stand where z leaves a remainder of 3 by 4. */
+    /** Barrel vault of boards on dark ribs, lit along its ridge, with a round lantern left open over the brew tower. Ribs stand where z leaves a remainder of 3 by 4. */
     private static void vault(View v, int x0, int x1, int z0, int z1, double drop, int from) {
         double c = (x0 + x1) / 2.0, half = (x1 - x0) / 2.0;
-        for (int x = x0; x <= x1; x++) { double q = Math.abs(x - c) / half; int y = F + 13 - (int) Math.round(drop * q * q); boolean ridge = Math.abs(x - c) < 1; for (int z = z0; z <= z1; z++) { if (Math.floorMod(z, 4) == 3) { soft(v, x, y - 1, z, "wood_dark"); soft(v, x, y, z, "wood_dark"); } else soft(v, x, y, z, ridge && Math.floorMod(z, 4) < from ? "lamp_warm" : q > .55 && q < .75 ? "panel_cafeteria" : "wood"); } }
+        for (int x = x0; x <= x1; x++) { double q = Math.abs(x - c) / half; int y = F + 13 - (int) Math.round(drop * q * q); boolean ridge = Math.abs(x - c) < 1; for (int z = z0; z <= z1; z++) { double e = Math.hypot(x + 41, z + 12.5); if (e < 3.1) { if (e > 2.4) for (int k = y; k < F + 14; k++) soft(v, x, k, z, "wood_dark"); continue; } if (Math.floorMod(z, 4) == 3) { soft(v, x, y - 1, z, "wood_dark"); soft(v, x, y, z, "wood_dark"); } else soft(v, x, y, z, ridge && Math.floorMod(z, 4) < from ? "lamp_warm" : q > .55 && q < .75 ? "panel_cafeteria" : "wood"); } }
     }
 
     private static void lid(View v) {
@@ -169,6 +169,6 @@ final class PrimeWardsGalley {
         }
         v.floors((x, z) -> x < -51 && z < -18 ? (x + z & 1) == 0 ? "ivory_tile" : "titanium_tile" : x < -51 && z > -3 ? (x + z & 1) == 0 ? "floor2_lounge" : "floor2_cafeteria" : z >= -27 && z <= -23 ? z == -25 ? x % 2 == 0 ? "inlay_cafeteria" : "ivory_tile" : z == -27 || z == -23 ? "wood_dark" : "ivory_tile"
                 : x >= -45 && x <= -36 && z >= -16 && z <= -9 ? x == -45 || x == -36 || z == -16 || z == -9 ? "inlay_cafeteria" : "wood_dark" : x > -44 && z < -3 && z > -23 ? Math.floorMod(z, 4) == 3 ? "wood_dark" : "wood" : x < -51 ? Math.floorMod(z, 3) == 1 ? "wood_dark" : "wood" : z > -1 && x >= -43 && x <= -38 ? x == -43 || x == -38 ? "wood_dark" : "ivory_tile" : null);
-        v.ceiling(F + 14, (x, z) -> x < -50 && z < -17 ? Math.floorMod(x, 4) == 1 && Math.floorMod(z, 3) != 0 ? "lamp_warm" : "wood" : null);
+        v.ceiling(F + 14, (x, z) -> Math.hypot(x + 41, z + 12.5) < 2.5 ? Math.hypot(x + 41, z + 12.5) > 1.5 ? "lamp_warm" : "wood_dark" : x < -50 && z < -17 ? Math.floorMod(x, 4) == 1 && Math.floorMod(z, 3) != 0 ? "lamp_warm" : "wood" : null);
     }
 }

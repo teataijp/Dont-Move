@@ -60,7 +60,7 @@ final class PrimeWardsLife {
     private static void beams(View v) {
         String p = "alu_panel", r = "titanium_rib", c = "panel_life";
         beam(v, 46, 29, 46, 65, p, r, c); beam(v, 52, 29, 52, 65, p, r, c); beam(v, 32, 37, 46, 37, p, r, c); beam(v, 32, 43, 46, 43, p, r, c); beam(v, 32, 56, 46, 56, p, r, c); beam(v, 32, 62, 46, 62, p, r, c);
-        for (int z : new int[]{34, 51, 62}) pier(v, 46, z, false, "titanium_rib", "alu"); pier(v, 52, 63, false, "titanium_rib", "alu"); 
+        for (int z : new int[]{34, 51, 62}) pier(v, 46, z, false, "titanium_rib", "alu"); pier(v, 52, 65, false, "titanium_rib", "alu"); 
     }
 
     private static void narthex(View v) {
@@ -74,7 +74,10 @@ final class PrimeWardsLife {
         v.put(35, 29, at("rack_life", "south")); v.put(35, F + 1, 29, at("rack_life", "south")); v.put(36, 29, at("console_life", "south")); v.put(37, 29, at("rack_life", "south")); v.put(37, F + 1, 29, at("rack_life", "south"));
         // living filter wall between the hall lane and the crossing
         for (int x = 36; x <= 42; x++) for (int y = 0; y < 6; y++) { boolean end = x == 36 || x == 42; v.put(x, F + y, 34, end ? y == 0 ? "titanium" : y == 5 ? "panel_life" : "strip_life" : y == 0 ? "planter_titanium" : y == 5 ? "panel_life" : (x * 3 + y * 5) % 4 == 0 ? "leaves_deep" : (x + y) % 3 == 0 ? "leaves_amber" : "leaves_green"); }
-        v.put(37, 35, at("bench", "south")); v.put(38, 35, at("bench", "south")); v.put(40, 35, at("rack_life", "south")); v.put(41, 35, at("drawers", "south")); v.prop(41, F + 1, 35);
+        // settling drum behind it, lit from within
+        for (int x = 37; x <= 41; x++) for (int z = 35; z <= 39; z++) { double e = Math.hypot(x - 39, z - 37); if (e > 2.3) continue; for (int y = 0; y < 8; y++) v.put(x, F + y, z, y == 0 || y == 7 ? "titanium_panel" : y == 1 || y == 6 ? "panel_life" : e > 1.3 ? "glass_life" : e < .5 ? "strip_life" : "water_block"); }
+        v.put(42, 35, at("drawers", "south")); v.weapon(42, F + 1, 35); v.put(36, 35, "planter_titanium"); v.put(36, F + 1, 35, "leaves_deep");
+        v.put(47, 35, at("bench", "west")); v.put(47, 36, at("bench", "west"));
     }
 
     private static void aisles(View v) {
@@ -95,7 +98,7 @@ final class PrimeWardsLife {
     private static void cloister(View v) {
         for (int x = 39; x <= 45; x++) if (x % 2 == 1) vat(v, x, 62, 6, null); else { v.put(x, 62, "planter_titanium"); v.put(x, F + 1, 62, x == 42 ? "leaves_deep" : "fern"); v.put(x, F + 6, 62, "panel_life"); }
         for (int[] p : new int[][]{{33, 52}, {33, 54}, {35, 53}, {35, 55}}) vat(v, p[0], p[1], 9, "pipe_alu"); for (int[] p : new int[][]{{34, 53}, {34, 54}, {33, 53}, {35, 54}}) bed(v, p[0], p[1], (p[0] + p[1]) % 2 == 0 ? "leaves_deep" : "fern", "planter_titanium");
-        for (int x : new int[]{39, 40, 43, 44}) v.put(x, 65, at("bench", "north")); v.put(41, 65, "planter_titanium"); v.put(41, F + 1, 65, "leaves_green"); v.put(42, 65, "planter_titanium"); v.put(42, F + 1, 65, "fern"); v.put(38, 65, "crate"); v.prop(38, F + 1, 65); v.put(37, 65, at("drawers", "north")); v.weapon(37, F + 1, 65); v.put(34, 65, at("counter_life", "north")); v.prop(34, F + 1, 65); v.put(33, 65, at("counter_life", "north")); v.prop(33, F + 1, 65); v.put(32, 65, at("rack_life", "north")); v.put(32, 64, at("locker_low", "east")); v.prop(32, F + 1, 64);
+        for (int x : new int[]{39, 40, 43, 44}) v.put(x, 65, at("bench", "north")); v.put(41, 65, "planter_titanium"); v.put(41, F + 1, 65, "leaves_green"); v.put(42, 65, "planter_titanium"); v.put(42, F + 1, 65, "fern"); v.put(38, 65, "crate"); v.prop(38, F + 1, 65); v.put(46, 65, at("drawers", "north")); v.prop(46, F + 1, 65); v.put(37, 65, at("drawers", "north")); v.weapon(37, F + 1, 65); v.put(34, 65, at("counter_life", "north")); v.prop(34, F + 1, 65); v.put(33, 65, at("counter_life", "north")); v.prop(33, F + 1, 65); v.put(32, 65, at("rack_life", "north")); v.put(32, 64, at("locker_low", "east")); v.prop(32, F + 1, 64);
         v.put(54, 65, at("bench", "north")); v.put(55, 65, at("bench", "north")); v.put(56, 65, "planter_titanium"); v.put(56, F + 1, 65, "leaves_deep"); v.put(57, 65, at("drawers", "north")); v.weapon(57, F + 1, 65); v.put(60, 65, "crate"); v.prop(60, F + 1, 65); v.put(61, 65, "crate"); v.put(61, 64, at("drawers", "west")); v.prop(61, F + 1, 64);
     }
 
@@ -103,9 +106,9 @@ final class PrimeWardsLife {
         // the pump desk stands in place of the railing
         for (int x = 40; x <= 45; x++) { boolean con = x == 41 || x == 44; v.put(x, UP, 42, at(con ? "console_life" : "counter_life", "north")); if (!con) v.prop(x, UP + 1, 42); }
         for (int x = 52; x <= 61; x++) for (int z : new int[]{43, 46}) if (!v.d.stairs.contains(Deck.key(x, 0, z))) v.set(x, UP, z, "rail_glass");
-        v.rails("rail_metal");
+        v.rails("rail_glass");
         // valve deck over the pumps and a lookout by the port windows
-        v.shelf(32, UP, 39, "east", false); v.put(32, UP, 38, at("rack_life", "east")); v.put(32, UP + 1, 38, at("rack_life", "east")); v.put(32, UP, 41, at("bench", "east")); v.put(32, UP, 40, "crate"); v.prop(32, UP + 1, 40);
+        v.shelf(32, UP, 39, "east", true); v.put(32, UP, 38, at("rack_life", "east")); v.put(32, UP + 1, 38, at("rack_life", "east")); v.put(32, UP, 41, at("bench", "east")); v.put(32, UP, 40, "crate"); v.prop(32, UP + 1, 40);
 
     }
 
@@ -117,7 +120,7 @@ final class PrimeWardsLife {
             if (x == 54 || x == 57) return z > 32 && z < 53 ? "inlay_life" : "floor2_life"; if (x == 53 || x == 58) return "floor2_life";
             if (z >= 29 && z <= 33 && x < 53) return z == 31 ? x % 3 == 0 ? "inlay_life" : "alu_panel" : z == 29 || z == 33 ? "floor2_life" : null;
             if (z >= 57 && z <= 61 && x < 50) return z == 59 ? x % 3 == 0 ? "inlay_life" : null : z == 57 || z == 61 ? "floor2_life" : null;
-            if (z == 51 && x > 37 && x < 45) return "hazard"; if (x > 37 && x < 46 && z > 44 && z < 53) return "floor2_life"; if (x < 46 && z > 43 && z < 57) return (x + z) % 4 == 0 ? "floor2_life" : null;
+            if (z == 51 && x > 37 && x < 45) return "hazard"; if (x > 34 && x < 43 && z > 33 && z < 41 || x > 37 && x < 46 && z > 44 && z < 53) return "floor2_life"; if (x < 46 && z > 43 && z < 57) return (x + z) % 4 == 0 ? "floor2_life" : null;
             return x > 46 && x < 52 ? Math.floorMod(z, 4) == 0 ? "floor2_life" : null : null;
         });
         v.ceiling(F + 16, (x, z) -> x > 52 ? x == 55 || x == 56 ? "lamp_cool" : Math.floorMod(z, 8) == 1 ? "titanium_panel" : "panel_life" : null);
