@@ -32,6 +32,8 @@ public final class Layout {
     public final List<Plan.Door> doors;
     /** Raster bounds: every footprint plus ten blocks. */
     public final int minX, minZ, w, d;
+    /** Middle of the plan and half its longer side, for everything that shows it whole. */
+    public final double midX, midZ, reach;
     private final byte[] cell, near;
     private final short[] edge;
 
@@ -40,6 +42,7 @@ public final class Layout {
         double x0 = 0, x1 = 0, z0 = 0, z1 = 0;
         for (Plan.Zone q : zones) { x0 = Math.min(x0, q.x0); x1 = Math.max(x1, q.x1); z0 = Math.min(z0, q.z0); z1 = Math.max(z1, q.z1); }
         minX = (int) Math.floor(x0) - 10; minZ = (int) Math.floor(z0) - 10; w = (int) Math.ceil(x1) + 10 - minX; d = (int) Math.ceil(z1) + 10 - minZ;
+        boolean big = index > 1; midX = big ? (x0 + x1) / 2 : 0; midZ = big ? (z0 + z1) / 2 : 0; reach = big ? Math.max(x1 - x0, z1 - z0) / 2 : 62;
         cell = new byte[w * d]; near = new byte[w * d]; edge = new short[w * d];
         for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) for (Plan.Zone q : zones) if (q.contains(x + minX + .5, z + minZ + .5)) { cell[x + z * w] = (byte) q.index; break; }
         // nearest zone and distance (in thirds of a block) from every cell; two sweeps of a 3-4 chamfer

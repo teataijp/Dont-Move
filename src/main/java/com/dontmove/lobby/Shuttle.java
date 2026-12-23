@@ -110,7 +110,7 @@ public final class Shuttle {
             LANE_RACK = List.of(new Vec3(-17.5875, 90.5625, -120.5), new Vec3(-17.5875, 90.5625, -119.5), new Vec3(-17.5875, 90.5625, -118.5));
 
     /** Fell out of or off the shuttle rather than being somewhere on the station. */
-    static boolean overboard(Vec3 p) { return Math.abs(p.x) < 60 && p.z < -62; }
+    static boolean overboard(Vec3 p) { return Math.abs(p.x) < 60 && p.z < (com.dontmove.core.Layout.now() == com.dontmove.core.Layout.PRIME ? -96 : -62); }
 
     // ------------------------------------------------------------------ drawing
 

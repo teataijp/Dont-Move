@@ -157,10 +157,11 @@ final class HostScreen extends Screen {
     private static List<int[]> plan(Layout l) {
         return PLANS.computeIfAbsent(l, k -> {
             List<int[]> out = new ArrayList<>();
-            for (int z = -72; z < 72; z += 2) for (int x = -76; x < 76; ) {
+            int r = k.index > 1 ? (int) k.reach + 4 : 76, x0 = (int) Math.floor(k.midX) - r, x1 = x0 + 2 * r, z0 = (int) Math.floor(k.midZ) - r;
+            for (int z = z0; z < z0 + 2 * r; z += 2) for (int x = x0; x < x1; ) {
                 var q = k.zone(x + .5, z + 1); if (q == null) { x++; continue; }
-                int e = x + 1; while (e < 76 && k.zone(e + .5, z + 1) == q) e++;
-                out.add(new int[]{x, e, z, q.corridor() || q.index == 1 ? 0xFFB9D4E4 : q.room.color | 0xFF000000}); x = e;
+                int e = x + 1; while (e < x1 && k.zone(e + .5, z + 1) == q) e++;
+                out.add(new int[]{x - (int) Math.floor(k.midX), e - (int) Math.floor(k.midX), z - (int) Math.floor(k.midZ), q.corridor() || q.index == 1 ? 0xFFB9D4E4 : q.room.color | 0xFF000000}); x = e;
             }
             return out;
         });
@@ -175,15 +176,16 @@ final class HostScreen extends Screen {
             int edge = on ? Ui.CYAN : hot ? 0x805FE8F0 : 0x305FE8F0, t = on ? 2 : 1;
             g.fill(cx, top, cx + cw, top + t, edge); g.fill(cx, top + ch - t, cx + cw, top + ch, edge); g.fill(cx, top, cx + t, top + ch, edge); g.fill(cx + cw - t, top, cx + cw, top + ch, edge);
             var desc = font.split(Component.translatable("panel.dontmove.map." + l.index + ".desc"), (int) ((cw - 10) / .8f));
-            int lines = Math.min(desc.size(), ch < 100 ? 2 : 4), text = 22 + Math.round(lines * 8);
-            float k = Math.min((cw - 12) / 144f, (ch - text - 8) / 132f);
+            int lines = Math.min(desc.size(), ch < 100 ? 2 : ch < 150 ? 4 : 6), text = 22 + Math.round(lines * 8);
+            float wide = l.index > 1 ? (float) l.reach * 2 + 8 : 144, deep = l.index > 1 ? wide : 132, k = Math.min((cw - 10) / wide, (ch - text - 8) / deep);
             if (k > .15f) {
-                g.pose().pushPose(); g.pose().translate(cx + cw / 2f, top + 5 + 66 * k, 0); g.pose().scale(k, k, 1);
+                g.pose().pushPose(); g.pose().translate(cx + cw / 2f, top + 5 + deep / 2 * k, 0); g.pose().scale(k, k, 1);
                 for (int[] r : plan(l)) g.fill(r[0], r[2], r[1], r[2] + 2, on || hot ? r[3] : (r[3] & 0xFEFEFE) >> 1 | 0xFF000000);
                 g.pose().popPose();
             }
             int ty = top + ch - text + 2;
-            Ui.text(g, RoundHud.tr("panel.dontmove.map." + l.index), cx + 5, ty, on ? Ui.CYAN : Ui.INK | 0xFF000000);
+            float fit = Math.min(1, (cw - 8f) / font.width(RoundHud.tr("panel.dontmove.map." + l.index)));
+            g.pose().pushPose(); g.pose().translate(cx + 5, ty, 0); g.pose().scale(fit, fit, 1); Ui.text(g, RoundHud.tr("panel.dontmove.map." + l.index), 0, 0, on ? Ui.CYAN : Ui.INK | 0xFF000000); g.pose().popPose();
             String tag = on ? RoundHud.tr("panel.dontmove.map.chosen") : host() ? RoundHud.tr("panel.dontmove.map.choose") : "";
             if (font.width(tag) + font.width(RoundHud.tr("panel.dontmove.map." + l.index)) < cw - 14) Ui.text(g, tag, cx + cw - 5 - font.width(tag), ty, on ? Ui.GREEN : Ui.DIM | 0xFF000000);
             g.pose().pushPose(); g.pose().translate(cx + 5, ty + 11, 0); g.pose().scale(.8f, .8f, 1);

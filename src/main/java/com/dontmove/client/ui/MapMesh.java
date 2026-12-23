@@ -10,19 +10,23 @@ import com.dontmove.core.Room;
  * furniture or wall block, walkways overhead become a faint second layer. Ceilings are left off. Works on any solidity source.
  */
 public final class MapMesh {
-    private MapMesh() {}
     public interface Solid { boolean at(int x, int y, int z); }
     /** Vertices from faint on are drawn blended after everything else. */
     public record Result(Mesh mesh, int faint) {}
 
-    static final int R = 74, N = R * 2 + 1, FLOOR = 63, CAP = 5, HULL = 0x8FA3C4;
+    static final int FLOOR = 63, CAP = 5, HULL = 0x8FA3C4;
     private static final int FURNITURE = 1, WALL = 2, WALKWAY = 3, OUTLINE = 4;
 
-    public static Result build(Layout l, Solid s) {
+    /** Cells per side, and the world position of the first one. */
+    private final int N, X0, Z0;
+    private MapMesh(Layout l) { int r = l.index > 1 ? (int) Math.ceil(l.reach) + 6 : 74; N = r * 2 + 1; X0 = (int) Math.floor(l.midX) - r; Z0 = (int) Math.floor(l.midZ) - r; }
+
+    public static Result build(Layout l, Solid s) { return new MapMesh(l).make(l, s); }
+    private Result make(Layout l, Solid s) {
         // top[x][z]: 0 nothing, otherwise surface height above y=60 (floor 63 gives 4).
         int[] top = new int[N * N], room = new int[N * N];
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) {
-            int wx = x - R, wz = z - R, i = x + z * N;
+            int wx = x + X0, wz = z + Z0, i = x + z * N;
             Room r = l.room(wx + .5, wz + .5);
             room[i] = r == null ? -1 : r.ordinal();
             if (r == null) continue;
@@ -42,7 +46,7 @@ public final class MapMesh {
     private static int kind(int h) { return h <= 4 ? 0 : h <= 6 ? FURNITURE : WALL; }
     private static int color(int room) { return Mesh.color(room < 0 ? HULL : Room.values()[room].color, 255); }
 
-    private static void surfaces(Mesh m, int[] top, int[] room) {
+    private void surfaces(Mesh m, int[] top, int[] room) {
         boolean[] done = new boolean[N * N];
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) {
             int i = x + z * N, h = top[i], r = room[i];
@@ -50,7 +54,7 @@ public final class MapMesh {
             int w = 1; while (x + w < N && same(top, room, done, i + w, h, r)) w++;
             int d = 1; grow: while (z + d < N) { for (int k = 0; k < w; k++) if (!same(top, room, done, i + k + d * N, h, r)) break grow; d++; }
             for (int a = 0; a < d; a++) for (int b = 0; b < w; b++) done[i + b + a * N] = true;
-            m.face(1, true, 60 + h, z - R, x - R, z - R + d, x - R + w, color(r), kind(h));
+            m.face(1, true, 60 + h, z + Z0, x + X0, z + Z0 + d, x + X0 + w, color(r), kind(h));
         }
         for (int axis = 0; axis < 3; axis += 2) for (int dir = -1; dir <= 1; dir += 2) for (int line = 0; line < N; line++) for (int k = 0; k < N; ) {
             int a = axis == 0 ? line + k * N : k + line * N, o = line + dir, h = top[a];
@@ -62,9 +66,9 @@ public final class MapMesh {
                 if (top[b] != h || l2 != low || room[b] != room[a]) break;
                 e++;
             }
-            float at = line - R + (dir > 0 ? 1 : 0), y0 = low == 0 ? 57 : 60 + low, y1 = 60 + h;
-            if (axis == 0) m.face(0, dir > 0, at, y0, k - R, y1, e - R, color(room[a]), kind(h));
-            else m.face(2, dir > 0, at, k - R, y0, e - R, y1, color(room[a]), kind(h));
+            float at = line + (axis == 0 ? X0 : Z0) + (dir > 0 ? 1 : 0), y0 = low == 0 ? 57 : 60 + low, y1 = 60 + h;
+            if (axis == 0) m.face(0, dir > 0, at, y0, k + Z0, y1, e + Z0, color(room[a]), kind(h));
+            else m.face(2, dir > 0, at, k + X0, y0, e + X0, y1, color(room[a]), kind(h));
             k = e;
         }
     }
@@ -81,10 +85,10 @@ public final class MapMesh {
     }
 
     /** Slabs with headroom above and below and a roof over them, ignoring small bits. */
-    private static void walkways(Mesh m, Layout l, Solid s) {
+    private void walkways(Mesh m, Layout l, Solid s) {
         int[] level = new int[N * N], room = new int[N * N];
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) {
-            int wx = x - R, wz = z - R; Room r = l.room(wx + .5, wz + .5);
+            int wx = x + X0, wz = z + Z0; Room r = l.room(wx + .5, wz + .5);
             if (l.zone(wx + .5, wz + .5) == null) continue;
             room[x + z * N] = r.ordinal();
             for (int y = 67; y <= 75; y++) if (s.at(wx, y, wz) && !s.at(wx, y + 1, wz) && !s.at(wx, y + 2, wz) && !s.at(wx, y + 3, wz) && !s.at(wx, y - 2, wz) && !s.at(wx, y - 3, wz)) {
@@ -111,7 +115,7 @@ public final class MapMesh {
             if (h == 0 || done[i]) continue;
             int w = 1; while (x + w < N && same(level, room, done, i + w, h, r)) w++;
             for (int b = 0; b < w; b++) done[i + b] = true;
-            m.face(1, true, h, z - R, x - R, z - R + 1, x - R + w, color(r), WALKWAY);
+            m.face(1, true, h, z + Z0, x + X0, z + Z0 + 1, x + X0 + w, color(r), WALKWAY);
         }
     }
 }

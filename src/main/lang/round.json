@@ -142,6 +142,8 @@
   "panel.dontmove.map.0.desc": "The wheel. Twelve rooms around one great hall, doors on every side.",
   "panel.dontmove.map.1": "Asterion II",
   "panel.dontmove.map.1.desc": "The long ship. Corridors, walkways, a tunnel below and more vents to hunt from.",
+  "panel.dontmove.map.2": "Asterion Prime",
+  "panel.dontmove.map.2.desc": "The palace. Over twice the size: a great hall, boulevards, glass bridges and carriages to ride.",
   "panel.dontmove.map.chosen": "SELECTED",
   "panel.dontmove.map.choose": "Choose"
 }

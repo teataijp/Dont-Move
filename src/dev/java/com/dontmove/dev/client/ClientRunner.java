@@ -274,7 +274,7 @@ public final class ClientRunner {
             if (phase == com.dontmove.core.RoundPhase.ACTIVE && lastPhase == com.dontmove.core.RoundPhase.REVEAL) activeAt = now;
             lastPhase = phase;
         }
-        if (revealAt == 0 || deckAt != 0 || mc.player.getZ() < -62) return;
+        if (revealAt == 0 || deckAt != 0 || mc.player.getZ() < -96) return;
         if (nearAt == 0 && drawn(28)) nearAt = now;
         if (chunksAt == 0 && received()) chunksAt = now;
         if (nearAt != 0 && chunksAt != 0 && mc.levelRenderer.hasRenderedAllSections()) { deckAt = now; DontMove.LOG.info("[DMCLIENT] deck {}", deck()); }

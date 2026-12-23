@@ -53,15 +53,15 @@ public final class MapView {
         double p = Math.toRadians(PITCH + tip);
         matrix.setPerspective((float) Math.toRadians(FOV), Math.max(.2f, (float) w / h), 10, 1500)
                 .lookAt(0, 64 + (float) Math.sin(p) * distance, (float) Math.cos(p) * distance, 0, 64, 0, 0, 1, 0)
-                .rotateY((float) Math.toRadians(turn)).translate(0, 64, 0).scale(1, TALL, 1).translate(0, -64, 0);
+                .rotateY((float) Math.toRadians(turn)).translate(0, 64, 0).scale(1, TALL, 1).translate((float) -com.dontmove.core.Layout.now().midX, -64, (float) -com.dontmove.core.Layout.now().midZ);
     }
 
     private boolean inside(float d, float turn, float tip) {
         aim(d, turn, tip);
         Vector3f v = new Vector3f();
         for (com.dontmove.core.Plan.Zone q : com.dontmove.core.Layout.now().zones) for (int i = 0; i < q.outline.length; i += 2) {
-            double k = 1 + 2.5 / Math.max(1, Math.hypot(q.outline[i], q.outline[i + 1])); // outer wall
-            project((float) (q.outline[i] * k), 64, (float) (q.outline[i + 1] * k), v);
+            double mx = com.dontmove.core.Layout.now().midX, mz = com.dontmove.core.Layout.now().midZ, ox = q.outline[i] - mx, oz = q.outline[i + 1] - mz, k = 1 + 2.5 / Math.max(1, Math.hypot(ox, oz)); // outer wall
+            project((float) (mx + ox * k), 64, (float) (mz + oz * k), v);
             if (v.x < x + 4 || v.x > x + w - 4 || v.y < y + 8 || v.y > y + h - 12) return false;
         }
         return true;

@@ -44,16 +44,16 @@ public final class Amenities {
             }
             return q;
         }
-        private static final double SCALE = 1.9 / 62;
+        private static double scale() { return 1.9 / drawn.reach; }
         private static void model(Layout map) {
             drawn = map; SHAPE.clear(); TINT.clear();
-            double s = SCALE; int cyan = 0x5FE8F0;
+            double s = scale(), mx = map.midX, mz = map.midZ; int cyan = 0x5FE8F0;
             for (Plan.Zone q : map.zones) {
                 boolean hall = q.index == 1; int c = q.corridor() || hall ? cyan : q.room.color; double top = .10 + q.ceiling * .020; double[] o = q.outline;
                 // floor in strips two blocks deep, walls and roof edge along the outline
-                for (double z = q.z0; z < q.z1; z += 2) { double from = Double.NaN; for (double x = q.x0; x <= q.x1; x++) { boolean in = x < q.x1 && map.zone(x + .5, z + 1) == q; if (in && Double.isNaN(from)) from = x; if (!in && !Double.isNaN(from)) { quad(c, q.corridor() ? 60 : 105, flat(from * s, z * s, x * s, Math.min(q.z1, z + 2) * s, 0)); from = Double.NaN; } } }
+                for (double z = q.z0; z < q.z1; z += 2) { double from = Double.NaN; for (double x = q.x0; x <= q.x1; x++) { boolean in = x < q.x1 && map.zone(x + .5, z + 1) == q; if (in && Double.isNaN(from)) from = x; if (!in && !Double.isNaN(from)) { quad(c, q.corridor() ? 60 : 105, flat((from - mx) * s, (z - mz) * s, (x - mx) * s, (Math.min(q.z1, z + 2) - mz) * s, 0)); from = Double.NaN; } } }
                 for (int i = 0, j = o.length - 2; i < o.length; j = i, i += 2) {
-                    quad(c, q.corridor() ? 25 : 55, wall(o[j] * s, o[j + 1] * s, o[i] * s, o[i + 1] * s, 0, top)); quad(c, 180, wall(o[j] * s, o[j + 1] * s, o[i] * s, o[i + 1] * s, top, top + .012));
+                    quad(c, q.corridor() ? 25 : 55, wall((o[j] - mx) * s, (o[j + 1] - mz) * s, (o[i] - mx) * s, (o[i + 1] - mz) * s, 0, top)); quad(c, 180, wall((o[j] - mx) * s, (o[j + 1] - mz) * s, (o[i] - mx) * s, (o[i + 1] - mz) * s, top, top + .012));
                 }
             }
             quad(0xFFE9B9, 130, arc(2.12, 2.17, .1, .1, 0, Math.PI * 2, 48)); quad(cyan, 60, arc(2.3, 2.32, .2, .2, 0, Math.PI * 2, 48));
@@ -71,7 +71,7 @@ public final class Amenities {
             for (int i = 0; i < 8; i++) { float a = i * .785f, c = (float) Math.cos(a), n = (float) Math.sin(a); s.glow(new Matrix4f().translate(.5f, 0, .5f), new float[]{c * .5f - n * .01f, 1.02f, n * .5f + c * .01f, c * .5f + n * .01f, 1.02f, n * .5f - c * .01f, c * 2.1f + n * .02f, y - .1f, n * 2.1f - c * .02f, c * 2.1f - n * .02f, y - .1f, n * 2.1f + c * .02f}, 0x285FE8F0); }
             org.joml.Vector3f p = new org.joml.Vector3f();
             for (Room r : Room.values()) {
-                m.transformPosition((float) (r.cx() * SCALE), .26f + r.ceiling() * .020f, (float) (r.cz() * SCALE), p);
+                m.transformPosition((float) ((r.cx() - drawn.midX) * scale()), .26f + r.ceiling() * .020f, (float) ((r.cz() - drawn.midZ) * scale()), p);
                 s.label(r.title.toUpperCase(java.util.Locale.ROOT), p.x, p.y, p.z, .0085f, 0xFF000000 | r.color);
             }
         }
