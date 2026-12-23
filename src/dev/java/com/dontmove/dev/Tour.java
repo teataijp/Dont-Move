@@ -330,7 +330,13 @@ public final class Tour {
         a.op("key", "key.keyboard.w", "up"); t.ticks(12);
         shot(b, "crawl-wall"); shot(a, "crawl-wall-fp");
         a.op("key", "key.keyboard.w", "down");
-        t.until(160, "on the ceiling", () -> { Vec3 n = com.dontmove.alien.AlienServer.INSTANCE.attachedTo(p.getUUID()); return n != null && n.y < -.5; });
+        try {
+            for (int i = 0; ; i++) {
+                Vec3 n = t.get(() -> com.dontmove.alien.AlienServer.INSTANCE.attachedTo(p.getUUID())); if (n != null && n.y < -.5) break;
+                if (i % 5 == 0) t.log("climb " + i * 4 + " at " + t.get(p::position) + " on " + n + " yaw " + p.getYRot() + " pitch " + p.getXRot() + " way " + way);
+                t.check(i < 60, "never reached the ceiling"); t.ticks(4);
+            }
+        } catch (AssertionError e) { a.op("key", "key.keyboard.w", "up"); throw e; }
         t.ticks(10); a.op("key", "key.keyboard.w", "up"); t.ticks(12);
         Vec3 up = t.get(p::position), eye = up.subtract(way.dir().scale(4)).add(0, -2.6, 0);
         b.op("cam", eye.x, eye.y, eye.z, up.x, up.y + .6, up.z); b.op("settle", 6000);
