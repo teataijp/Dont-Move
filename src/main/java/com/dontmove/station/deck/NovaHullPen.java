@@ -22,6 +22,9 @@ class NovaHullPen extends PrimeHullPen {
         if (z < WALL || z > EDGE || x < -EDGE - 1 || x > EDGE || !super.ok(x, y, z)) return false; int t = top(x, z); if (t < 0 || y < t) return true;
         Plan.Zone q = Frame.zone(x, z); if (q != null && q.room == Room.HYDROPONICS) return false; Spec s = get(x, t, z); return s != null && s.opaque();
     }
+    /** True over glass that a room has cut into its own roof. */
+    boolean sky(int x, int z) { if (Frame.zone(x, z) == null) return false; Spec s = get(x, top(x, z), z); return s == null || !s.opaque(); }
+    boolean sky(int x0, int z0, int x1, int z1) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (sky(x, z)) return true; return false; }
     static double ease(double k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
     static double lerp(double a, double b, double k) { return a + (b - a) * k; }
     static boolean zone(Plan.Zone q, String name) { return q != null && q.name.equals(name); }

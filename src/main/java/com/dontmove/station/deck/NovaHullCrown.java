@@ -7,8 +7,8 @@ final class NovaHullCrown extends NovaHullPen {
     NovaHullCrown(NovaHullPen o) { super(o); }
     void draw() { shell(); tower(); harp(); name(); }
 
-    /** The shell winds in towards a point south-west of the hall's middle. */
-    private static final double AX = -19, AZ = -4, R = 21, SHRINK = .6, TURN = -1.15;
+    /** The shell winds in towards the oculus of the hall and leaves a shaft of light open above it. */
+    private static final double AX = -17.5, AZ = -10.5, R = 21, SHRINK = .6, TURN = -1.75;
     /** Winding number and position between two seams of a point on the roof: {winding, 0 at the outer seam .. 1 at the inner one, size}. */
     private static double[] wind(double x, double z) {
         double vx = x - AX, vz = z - AZ, wx = NovaHull.HX - AX, wz = NovaHull.HZ - AZ, w = wx * wx + wz * wz, dot = vx * wx + vz * wz, a = R * R - w, rho = (-dot + Math.sqrt(dot * dot + a * (vx * vx + vz * vz))) / a; if (rho > 1) return null;
@@ -18,7 +18,7 @@ final class NovaHullCrown extends NovaHullPen {
     private void shell() {
         for (int x = -38; x < 9; x++) for (int z = -33; z < 15; z++) {
             double X = x + .5, Z = z + .5; double[] w = wind(X, Z); if (w == null || !zone(Frame.zone(x, z), "Round Hall") && !zone(Frame.map.nearest(X, Z), "Round Hall")) continue; int y0 = 92; if (top(x, z) != y0) continue;
-            int h = height(X, Z), low = h; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i == 0 || j == 0) low = Math.min(low, height(X + i, Z + j)); boolean lip = low < h - 1, arc = mod((int) Math.floor(w[3] * 24 * (1 + Math.floor(w[2] * 2.2))), 2) == 0; double flute = w[3] * 24 % 1;
+            int h = height(X, Z), low = h; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i == 0 || j == 0) low = Math.min(low, sky(x + i, z + j) ? 0 : height(X + i, Z + j)); boolean lip = low < h - 1, arc = mod((int) Math.floor(w[3] * 24 * (1 + Math.floor(w[2] * 2.2))), 2) == 0; double flute = w[3] * 24 % 1;
             for (int k = Math.max(1, Math.min(h, low + 1)); k <= h; k++) {
                 String s; if (!lip) s = flute < .16 && w[2] > .3 ? "titanium" : w[1] > .8 ? "titanium_tile" : w[1] < .22 ? "ivory" : "ivory_panel";
                 else if (k == h) s = "wall_command"; else if (k == h - 1) s = "titanium"; else if (k == low + 1) s = "hull_dark"; else s = arc ? "lamp_warm" : "ivory";
@@ -27,7 +27,7 @@ final class NovaHullCrown extends NovaHullPen {
             if (h == 0) roof(x, z, "inlay_command");
         }
         // the eye of the shell
-        double ex = AX + .6, ez = AZ - .5; drum(ex, ez, 1.6, 109, 109, (x, y, z, r) -> "titanium"); drum(ex, ez, .8, 110, 110, (x, y, z, r) -> "lamp_warm");
+        double ex = AX + .5, ez = AZ + .5; if (!sky((int) Math.floor(AX), (int) Math.floor(AZ))) drum(ex, ez, 1.6, 109, 109, (x, y, z, r) -> "titanium"); for (int y = 95; y < 110; y += 5) light(AX, y, AZ);
         for (int i = 0; i < 40; i++) { double u = i / 40.0 * 3, a = TURN + u * 2 * Math.PI, rho = Math.pow(SHRINK, u); double x = AX + (NovaHull.HX - AX) * rho + Math.cos(a) * (R * rho + 1.5), z = AZ + (NovaHull.HZ - AZ) * rho + Math.sin(a) * (R * rho + 1.5); light(x, 92 + 17 * (1 - Math.pow(.6, u)) + 3, z); }
     }
 

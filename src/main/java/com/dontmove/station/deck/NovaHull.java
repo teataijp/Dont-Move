@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 /**
  * Asterion Nova from outside: a station grown in three ages round an off-centre hall, and no two sides alike. This file dresses
- * walls, plain roofs, the glass vault over the Bend and the bridges, and places the light. {@link NovaHullCrown} has the snail
+ * walls, plain roofs, the little houses over the Bend and the bridges, and places the light. {@link NovaHullCrown} has the snail
  * shell over the hall, the beacon tower and the harp, {@link NovaHullRoofs} one landmark per room and {@link NovaHullSpace} what
  * floats around. Nothing here can be reached.
  */
@@ -17,7 +17,7 @@ final class NovaHull extends NovaHullPen {
     private NovaHull(Deck d) { super(d, new ArrayList<>()); }
     static void build(Deck d) {
         survey(d); NovaHull h = new NovaHull(d); h.glaze();
-        h.fields(); h.facade(); h.vault(); h.bridges();
+        h.fields(); h.facade(); h.kerbs(); h.attics(); h.bridges();
         new NovaHullCrown(h).draw(); new NovaHullRoofs(h).draw(); new NovaHullSpace(h).draw();
         h.floodlights();
     }
@@ -55,7 +55,7 @@ final class NovaHull extends NovaHullPen {
             for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) for (int h : new int[]{5, 12}) if (F + h < t - 3 && glazed(x + i, F + h, z + j)) near = true;
             add(x, F - 1, z, "hull_dark"); add(x, t, z, n > 1 || fan ? fan ? "ivory" : "hull_dark" : "hull_stairs[facing=" + face(wx, wz) + ",half=top]");
             if (open || q.corridor()) continue; boolean fin = near || mod(wx != 0 ? z : x, 6) == 0; if (!fin) continue;
-            double a = Math.atan2(z + .5 - HZ, x + .5 - HX); int up = t + 1 + (fan ? (int) Math.round(1.6 + 1.6 * Math.sin(a * 5 + 1)) : mod((int) Math.floor((wx != 0 ? z : x) / 6.0) * 5, 4)), low = F - 3 - (fan ? (int) Math.round(1.5 + 1.5 * Math.sin(a * 4)) : 1);
+            double a = Math.atan2(z + .5 - HZ, x + .5 - HX); int up = t + 1 + (fan ? (int) Math.round(1.6 + 1.6 * Math.sin(a * 5 + 1)) : mod((int) Math.floor((wx != 0 ? z : x) / 6.0) * 5, 4)), low = F - 2 - (fan ? (int) Math.round(1 + Math.sin(a * 4)) : 1);
             if (q.room == Room.COMMAND && z < -54) up = 80; // they carry the name
             for (int y = low; y <= up; y++) {
                 String s = y == up ? fan ? "lamp_warm" : "hull_dark" : y == low ? "hull_dark" : y == F - 1 || y == t ? "hull_dark" : y == t - 2 ? "panel_" + k : y > F + 8 && y < F + 12 ? "strip_" + k : fan ? "ivory" : "hull"; set(x, y, z, s);
@@ -63,20 +63,32 @@ final class NovaHull extends NovaHullPen {
         }
     }
 
-    /** Distance from the outer edge of the L-shaped street, open at both ends. */
-    private static double street(double x, double z) { double in = x < 30 ? -4 - z : z > -4 ? x - 30 : Math.hypot(x - 30, z + 4); return Math.min(in, Math.min(z + 14, 40 - x)); }
-    private static int arch(double x, double z) { double e = street(x, z), t = 5 - e; return x < 8 || z > 32 || e <= 0 ? 0 : (int) Math.round(5.4 * Math.sqrt(Math.max(0, 1 - t * t / 27)) + .3); }
-    /** A glass vault that turns the corner with the Bend; its ribs sit closer together towards the reactor. */
-    private void vault() {
-        for (int x = 8; x < 40; x++) for (int z = -14; z < 32; z++) {
-            double X = x + .5, Z = z + .5, e = street(X, Z); if (e <= 0) continue; int y = top(x, z), h = arch(X, Z), low = h; boolean end = x == 8 || z == 31; for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) low = Math.min(low, arch(X + o[0], Z + o[1]));
-            boolean leg = X < 30 || Z < -4 && 40 - X > Z + 14; int run = leg ? x - 8 : z + 14; int gap = leg ? 7 : Math.max(3, 7 - (z + 4) / 9); boolean rib = end || mod(run, gap) == 0 || Math.abs((40 - X) - (Z + 14)) < .9 && X > 30 && Z < -4, ridge = e > 4;
-            roof(x, z, ridge ? "lamp_warm" : e > 3 ? "titanium" : e > 1.5 ? mod(run, 6) == 3 ? "inlay_atrium" : "ivory" : "titanium");
-            for (int k = Math.max(1, end ? 1 : low + 1); k <= h; k++) add(x, y + k, z, rib ? "ivory" : ridge && k == h ? "titanium_rib" + (leg ? "[axis=x]" : "[axis=z]") : k == 1 ? "titanium" : "glass_clear");
-            if (h > 0 && low == h) add(x, y + h, z, rib ? "ivory" : ridge ? "titanium_rib" + (leg ? "[axis=x]" : "[axis=z]") : "glass_clear");
-            if (ridge && mod(run, 3) == 1) add(x, y + h + 1, z, "strip_atrium" + (leg ? "[axis=x]" : "[axis=z]"));
+    /** A raised, lit kerb round every skylight, so the glass looks set in on purpose. The hall's becomes the shaft of the shell. */
+    private void kerbs() {
+        for (int x = Frame.X0; x < Frame.X0 + Frame.W; x++) for (int z = Frame.Z0; z < Frame.Z0 + Frame.D; z++) {
+            Plan.Zone q = Frame.zone(x, z); if (q == null || q.index == 1 || q.room == Room.HYDROPONICS || sky(x, z) || !sky(x - 1, z - 1, x + 1, z + 1)) continue;
+            add(x, top(x, z) + 1, z, mod(x + z, 4) == 0 ? "strip_" + Frame.key(q.room) : "titanium"); if (mod(x, 5) == 0 && mod(z, 5) == 0) light(x, top(x, z) + 3, z);
         }
-        for (int x = 13; x < 32; x += 6) { light(x, 88, -9); light(x, 83, -8); } for (int z = -4; z < 32; z += 6) { light(35, 88, z); light(36, 83, z); }
+    }
+
+    private static final String[] COAT = {"wall_cafeteria", "ivory", "wall_lounge", "wood", "wall_command", "wall_life", "ivory_panel"};
+    /** The attics of the street: a crooked row of little gabled houses along the outer kerb of the Bend, no two alike. Nobody lives there. */
+    private void attics() {
+        for (int x = 9; x < 34; ) { int n = 9 - x, w = 4 + mod(n * 3, 3); if (x + w > 34) break; house(x, -13, w, 4, true, 2 + mod(x * 5, 3), COAT[mod(x, 7)], x); x += w + mod(x, 2); }
+        for (int z = -8; z < 30; ) { int l = 4 + mod(z * 5, 3); if (z + l > 30) break; house(36, z, 3, l, false, 2 + mod(z * 3, 4), COAT[mod(z + 2, 7)], z); z += l + mod(z, 2); }
+        // the corner house has a turret
+        drum(37, -11, 2.4, 81, 89, (x, y, z, r) -> y == 89 || y == 81 ? "hull_dark" : r < 1.2 ? null : y == 84 || y == 87 ? mod(x + z, 2) == 0 ? "lamp_warm" : "ivory" : "ivory"); drum(37, -11, 1.6, 90, 91, (x, y, z, r) -> "wall_reactor"); drum(37, -11, .8, 92, 93, (x, y, z, r) -> y == 93 ? "lamp_warm" : "wall_reactor"); light(33, 88, -11); light(37, 86, -7);
+    }
+    /** A gabled block; the ridge runs along the longer side of the street. */
+    private void house(int x0, int z0, int w, int l, boolean ax, int h, String coat, int seed) {
+        if (sky(x0, z0, x0 + w - 1, z0 + l - 1)) return; int y = 80, across = ax ? l : w, along = ax ? w : l; String tile = mod(seed, 3) == 0 ? "titanium" : "hull";
+        for (int i = 0; i < along; i++) for (int j = 0; j < across; j++) {
+            int x = x0 + (ax ? i : j), z = z0 + (ax ? j : i), rise = Math.min(j, across - 1 - j); boolean gable = i == 0 || i == along - 1, side = rise == 0;
+            for (int k = 1; k <= h + rise; k++) if (gable || side) add(x, y + k, z, k <= h && k > 1 && (gable ? rise > 0 : mod(i, 2) == 1) && mod(k * 3 + i + seed, 4) != 0 ? "lamp_warm" : k == 1 ? "hull_dark" : coat);
+            boolean ridge = across % 2 == 1 && j == across / 2, low = j < across / 2; add(x, y + h + rise + 1, z, ridge ? tile + "_slab" : tile + "_stairs[facing=" + (ax ? low ? "south" : "north" : low ? "east" : "west") + "]");
+        }
+        int cx = x0 + (ax ? 1 : 0), cz = z0 + (ax ? 0 : 1); if (mod(seed, 2) == 0) for (int k = h + 1; k < h + 5; k++) set(cx, y + k, cz, k == h + 4 ? "hull_dark" : "wall_engineering");
+        light(x0 + (ax ? w / 2 : -2), y + h + 2, z0 + (ax ? l + 1 : l / 2)); light(x0 + w / 2, y + h + 5, z0 + l / 2);
     }
 
     /** The bridges: a pointed glass lantern above and a boat-shaped belly below, each with its own number of lamps. */

@@ -27,7 +27,7 @@ final class NovaHullRoofs extends NovaHullPen {
                 return h == 0 ? "hull_dark" : h == 1 ? "titanium" : h == 2 ? "strip_engineering" : h < 6 ? "panel_engineering" : mod(h, 11) < 2 ? "titanium" : rib(x + .5 - o[0], z + .5 - o[1], 8, .2) < .5 ? "titanium_rib" : "hull"; });
             ringLights(o[0], 91, o[1], R + 3, 5); ringLights(o[0], top - 5, o[1], R + 3, 5); light(o[0], top - 1, o[1]);
         }
-        for (int i = 0; i < 12; i++) { int z = -36 + i * 3, h = 3 + (int) Math.round(2.5 + 2.5 * Math.sin(i * .75)); for (int x = 59; x < 65; x++) for (int y = y0 + 1; y <= y0 + h; y++) add(x, y, z, y == y0 + 1 ? "titanium" : y == y0 + h ? "hull_dark" : x == 59 || x == 64 ? "strip_engineering" : (x + y) % 3 == 0 ? "hotplate" : "titanium_rib[axis=x]"); if (mod(i, 3) == 1) light(61.5, y0 + 8, z + 1.5); }
+        for (int i = 0; i < 12; i++) { int z = -36 + i * 3, h = 2 + (int) Math.round(2.5 + 2.5 * Math.sin(i * .75)); for (int x = 59; x < 65; x++) for (int y = y0 + 1; y <= y0 + h; y++) add(x, y, z, y == y0 + 1 ? "titanium" : y == y0 + h ? "hull_dark" : x == 59 || x == 64 ? "strip_engineering" : (x + y) % 3 == 0 ? "hotplate" : "titanium_rib[axis=x]"); if (mod(i, 3) == 1) light(61.5, y0 + 8, z + 1.5); }
         for (int z = -36; z < -2; z++) add(57, y0 + 1, z, mod(z, 3) == 0 ? "greeble" : "panel_engineering");
         for (int i = 0; i + 1 < p.length; i++) { double[] a = p[i], b = p[i + 1]; double[][] c = curve(new double[]{a[0], 88.5, a[1] + a[2] - .5}, new double[]{(a[0] + b[0]) / 2, 90 - i * .5, (a[1] + b[1]) / 2}, new double[]{b[0], 88.5, b[1] - b[2] + .5}); sweep(c, s -> 1.1, (x, y, z, s, q, e) -> empty(x, y, z) ? "alu" : null); }
     }
@@ -48,8 +48,8 @@ final class NovaHullRoofs extends NovaHullPen {
 
     /** Crystals broken through the roof: long six-sided prisms with glowing hearts, all leaning their own way. */
     private void lab() {
-        double bx = 55, by = 79, bz = 11; double[][] p = {{.12, 1, -.1, 30, 4.6}, {.75, 1, -.45, 21, 3.4}, {-.7, 1, -.1, 18, 3.1}, {.35, 1, .95, 16, 2.8}, {-.35, 1, -1.0, 14, 2.6}, {-.75, 1, .8, 10, 2.2}};
-        drum(bx, bz, 9.4, 81, 81, (x, y, z, r) -> { double w = 7.4 + 1.6 * Math.sin(deg(x + .5 - bx, z + .5 - bz) / 23.0); return r > w ? null : r > w - 1 ? "titanium" : mod(x * 5 + z * 3, 7) < 2 ? "strip_lab" : "greeble"; });
+        double bx = 48, by = 79, bz = 5.5; double[][] p = {{.12, 1, -.1, 30, 4.6}, {.75, 1, -.45, 21, 3.4}, {-.7, 1, -.1, 18, 3.1}, {-.15, 1, .85, 16, 2.7}, {-.35, 1, -1.0, 14, 2.6}, {.9, 1, .25, 9, 2}};
+        drum(bx, bz, 7.6, 81, 81, (x, y, z, r) -> { double w = 6.3 + 1.2 * Math.sin(deg(x + .5 - bx, z + .5 - bz) / 23.0); return r > w ? null : r > w - 1 ? "titanium" : mod(x * 5 + z * 3, 7) < 2 ? "strip_lab" : "greeble"; });
         for (int i = p.length - 1; i >= 0; i--) {
             double[] o = p[i]; double l = Math.sqrt(o[0] * o[0] + 1 + o[2] * o[2]), ax = o[0] / l, ay = 1 / l, az = o[2] / l, ux = ay, uy = -ax, m = Math.hypot(ux, uy); ux /= m; uy /= m; double wx = -az * uy, wy = az * ux, wz = ax * uy - ay * ux, L = o[3], R = o[4]; int n = (int) (L + R) + 1;
             for (int x = (int) bx - n; x <= bx + n; x++) for (int y = 81; y <= TOP; y++) for (int z = (int) bz - n; z <= bz + n; z++) {
@@ -65,7 +65,7 @@ final class NovaHullRoofs extends NovaHullPen {
     private void medical() {
         int y0 = 79, z = -32; int[] beat = {4, 4, 4, 4, 5, 5, 4, 4, 3, 8, 11, 6, 1, 3, 4, 4, 6, 6, 5, 4, 4, 4};
         for (int x = 10; x < 32; x++) { int i = 31 - x, h = 13 - Math.abs(i - 10) / 4; for (int w = 0; w < 2; w++) for (int y = y0 + 1; y <= y0 + h; y++) set(x, y, z + w, y == y0 + 1 || y == y0 + h ? "titanium" : i == 0 || i == 21 ? "ivory" : "hull_dark");
-            int a = beat[i], b = beat[Math.min(21, i + 1)], lo = Math.min(a, b), hi = Math.max(a, b); for (int w = 0; w < 2; w++) for (int y = lo; y <= Math.max(lo, hi - 1); y++) if (y0 + 1 + y < y0 + h) set(x, y0 + 1 + y, z + w, "lamp_cool"); if (mod(x, 5) == 2) for (int k = 0; k < 5; k++) add(x, y0 + 6 - k, z + 2 + k, "ivory_stairs[facing=north]"); if (mod(x, 6) == 0) { light(x, y0 + 7, z - 3); light(x, y0 + 9, z + 5); } }
+            int a = beat[i], b = beat[Math.min(21, i + 1)], lo = Math.min(a, b), hi = Math.max(a, b); for (int w = 0; w < 2; w++) for (int y = lo; y <= Math.max(lo, hi - 1); y++) if (y0 + 1 + y < y0 + h) set(x, y0 + 1 + y, z + w, "lamp_cool"); if (mod(x, 5) == 2 && !sky(x, z + 2, x, z + 6)) for (int k = 0; k < 5; k++) add(x, y0 + 6 - k, z + 2 + k, "ivory_stairs[facing=north]"); if (mod(x, 6) == 0) { light(x, y0 + 7, z - 3); light(x, y0 + 9, z + 5); } }
         for (int x = 11; x < 31; x++) for (int q = -24; q < -17; q++) { double a = Math.hypot((x + .5 - 21) / 9.5, (q + .5 + 20.5) / 3.4); if (a > 1) continue; roof(x, q, "moss"); double path = Math.abs(q + .5 + 20.5 - 1.6 * Math.sin(x * .55)); add(x, y0 + 1, q, a > .82 ? "ivory_slab" : path < .9 ? null : mod(x * 5 + q * 3, 7) < 3 ? "leaves_green" : mod(x + q, 3) == 0 ? "leaves_magenta" : "fern"); if (path < .9 && a < .82) roof(x, q, "ivory_tile"); }
     }
 
@@ -84,9 +84,9 @@ final class NovaHullRoofs extends NovaHullPen {
 
     /** Lashed containers in uneven stacks under a tower crane whose long jib swings a load out over the void. */
     private void cargo() {
-        int y = 84; String[] c = {"yellow", "teal", "white", "rust"}; int[][] at = {{-20, 24, 1, 3, 0}, {-13, 24, 1, 2, 1}, {-20, 28, 1, 1, 2}, {-6, 28, 1, 2, 3}, {1, 24, 0, 3, 2}, {5, 24, 0, 1, 0}, {10, 26, 1, 2, 1}, {-19, 16, 0, 2, 3}, {-3, 15, 1, 1, 0}, {-3, 19, 1, 2, 2}};
-        for (int[] o : at) for (int l = 0; l < o[3]; l++) container(o[0], y + l * 2, o[1], o[2] == 1, c[mod(o[4] + l * 3, 4)]);
-        int cx = -11, cz = 19; for (int h = y; h <= 107; h++) for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { boolean corner = i != 1 && j != 1, edge = i != 1 || j != 1; if (corner || edge && mod(h, 5) == 0) add(cx + i, h, cz + j, corner && mod(h, 5) == 2 ? "strip_cargo" : h == y ? "hull_dark" : "panel_cargo"); }
+        int y = 84; String[] c = {"yellow", "teal", "white", "rust"}; int[][] at = {{-21, 22, 1, 3, 0}, {-21, 26, 1, 1, 2}, {-20, 30, 1, 2, 1}, {-12, 29, 1, 2, 1}, {-5, 28, 1, 1, 3}, {2, 28, 1, 3, 2}, {9, 24, 0, 1, 0}, {13, 25, 1, 2, 1}, {14, 29, 1, 1, 3}};
+        for (int[] o : at) for (int l = 0; l < o[3] && !sky(o[0], o[1], o[0] + (o[2] == 1 ? 5 : 2), o[1] + (o[2] == 1 ? 2 : 5)); l++) container(o[0], y + l * 2, o[1], o[2] == 1, c[mod(o[4] + l * 3, 4)]);
+        int cx = -16, cz = 15; for (int h = y; h <= 107; h++) for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { boolean corner = i != 1 && j != 1, edge = i != 1 || j != 1; if (corner || edge && mod(h, 5) == 0) add(cx + i, h, cz + j, corner && mod(h, 5) == 2 ? "strip_cargo" : h == y ? "hull_dark" : "panel_cargo"); }
         drum(cx + 1.5, cz + 1.5, 2.9, 100, 100, (a, b, q, r) -> r > 2 ? "hazard" : null); box(cx, 98, cz + 3, cx + 2, 100, cz + 4, "titanium"); box(cx, 99, cz + 4, cx + 2, 99, cz + 4, "glass_clear"); 
         for (int i = -11; i < 27; i++) { int z = cz + 1 + i; for (int j = 0; j < 3; j++) { if (j == 1) { if (mod(i, 3) == 0) add(cx + 1, 101, z, "titanium"); add(cx + 1, 103, z, mod(i, 6) == 0 ? "strip_cargo[axis=z]" : "hull_dark"); } else add(cx + j, 101, z, mod(i, 6) == 0 ? "hazard" : "panel_cargo"); } if (mod(i, 3) == 0) { add(cx, 102, z, "titanium"); add(cx + 2, 102, z, "titanium"); } }
         box(cx, 99, cz - 10, cx + 2, 100, cz - 7, "hull_dark"); bar(cx + 1.5, 107, cz + 2, cx + 1.5, 104, cz + 22, .5, (a, b, q, l) -> "alu"); bar(cx + 1.5, 107, cz + 1, cx + 1.5, 104, cz - 8, .5, (a, b, q, l) -> "alu"); set(cx + 1, 108, cz + 1, "strip_reactor");

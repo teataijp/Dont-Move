@@ -25,7 +25,6 @@ final class MeshNovaHull {
             for (int i = 0; i < 2; i++) { p.yaw(i == 0 ? 0 : (cut[k] - 1) * 2 * Math.PI / n[k]); p.cube(0, 0, R[k], .52, col[k], null, GLOW); }
         }
         for (int i = 0; i < 16; i++) { double l = i % 2 == 0 ? 3.6 : 2.2 + .5 * Math.sin(t * .05 + i); p.at(0, cy, 0).yaw(i * Math.PI / 8 - t * .003).pitch(.7 * Math.sin(i * 2.1)); p.quad(-.22, 0, 1.7, .44, 0, 0, 0, 0, l, Meshes.alpha(0xFFD98A, .3), null, HOLO); }
-        for (int i = 0; i < 4; i++) { p.at(0, cy, 0).yaw(i * Math.PI / 4 + .2); p.quad(-.4, -7.6, .01 * i, .8, 0, 0, 0, 5.8, 0, Meshes.alpha(0xFFE3A0, .12 + .03 * Math.sin(t * .05 + i)), null, HOLO); }
     }
 
     /** Ice and iron on a leash. Its tail streams out behind it, dust to one side and ions straight. Modelled with the tail towards south. */
