@@ -1,9 +1,9 @@
 package com.dontmove.station.deck;
 
-import static com.dontmove.station.deck.PrimeWest.air;
-import static com.dontmove.station.deck.PrimeWest.is;
-import static com.dontmove.station.deck.PrimeWest.rodUp;
-import static com.dontmove.station.deck.PrimeWest.vine;
+import static com.dontmove.station.deck.YardKit.air;
+import static com.dontmove.station.deck.YardKit.is;
+import static com.dontmove.station.deck.YardKit.rodUp;
+import static com.dontmove.station.deck.YardKit.vine;
 
 import com.dontmove.core.Room;
 

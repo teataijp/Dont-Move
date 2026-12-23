@@ -3,18 +3,12 @@ package com.dontmove.station.deck;
 import com.dontmove.core.Room;
 
 import static com.dontmove.station.deck.NovaWards.*;
-import static com.dontmove.station.deck.PrimeWards.at;
-import static com.dontmove.station.deck.PrimeWards.bank;
-import static com.dontmove.station.deck.PrimeWards.beam;
-import static com.dontmove.station.deck.PrimeWards.bed;
-import static com.dontmove.station.deck.PrimeWards.crown;
-import static com.dontmove.station.deck.PrimeWards.gate;
-import static com.dontmove.station.deck.PrimeWards.glazing;
-import static com.dontmove.station.deck.PrimeWards.lantern;
-import static com.dontmove.station.deck.PrimeWards.pier;
-import static com.dontmove.station.deck.PrimeWards.skin;
-import static com.dontmove.station.deck.PrimeWards.soft;
-import static com.dontmove.station.deck.PrimeWards.trunk;
+import static com.dontmove.station.deck.WardsKit.at;
+import static com.dontmove.station.deck.WardsKit.beam;
+import static com.dontmove.station.deck.WardsKit.lantern;
+import static com.dontmove.station.deck.WardsKit.pier;
+import static com.dontmove.station.deck.WardsKit.skin;
+import static com.dontmove.station.deck.WardsKit.soft;
 
 /** Medical, one clear ward: a giant's ribcage breathes under a round skylight, the operating table stands in the north-east, the scanner in the middle, two beds at the east windows. */
 final class NovaWardsMedical {

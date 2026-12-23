@@ -31,7 +31,7 @@ final class NovaBendKit {
             Spec b = v.get(x(a, 0), y, z(a, 0)); if (b == null || b.def == null || !b.opaque()) return; String id = b.def.id;
             if (id.equals("wall_atrium") || id.equals("panel_atrium") || id.equals("titanium_tile") || id.equals("strip_atrium")) v.set(x(a, 0), y, z(a, 0), s);
         }
-        void row(int a, int d, String k, String items) { for (int i = 0; i < items.length(); i++) PrimeWaysKit.item(v, x(a + i, d), F, z(a + i, d), f(), items.charAt(i), k); }
+        void row(int a, int d, String k, String items) { for (int i = 0; i < items.length(); i++) WaysKit.item(v, x(a + i, d), F, z(a + i, d), f(), items.charAt(i), k); }
 
         /** Shopfront between two piers at a0 and a1: goods along the wall, a counter row before them, light under the lintel. */
         void shop(int a0, int a1, String k, String body, String trim, String goods, String front) {
@@ -65,15 +65,4 @@ final class NovaBendKit {
         }
     }
 
-    // ------------------------------------------------------------------ green
-    static void leaf(View v, int x, int y, int z, String s) { if (y < F + 3 || !mine(x, z) || v.get(x, y, z) != null || v.d.sealed(x, y, z) || shaft(x, z) && y < 72 || sweep(x, y, z)) return; v.set(x, y, z, s); }
-    /** Crown of overlapping lobes; r is its radius, h half its height. */
-    static void crown(View v, double x, double top, double z, String leaf, double r, double h, int seed) {
-        for (int l = 0; l < 8; l++) {
-            double a = l * 2.4 + seed, q = l == 0 ? 0 : r * .55, cx = x + Math.cos(a) * q, cz = z + Math.sin(a) * q, cy = top + (l == 0 ? h * .5 : (Math.floorMod(l * 3 + seed, 3) - .9) * h * .45), w = l == 0 ? r * .62 : r * .47, e = h * .6;
-            for (int X = (int) Math.floor(cx - w); X <= cx + w; X++) for (int Z = (int) Math.floor(cz - w); Z <= cz + w; Z++) for (int Y = (int) Math.floor(cy - e); Y <= cy + e; Y++) {
-                double p = (X - cx) / w, s = (Z - cz) / w, t = (Y - cy) / e, d = p * p + s * s + t * t; if (d < 1 && (d < .7 || hash(X + Y, Z, 4) > 0)) leaf(v, X, Y, Z, leaf);
-            }
-        }
-    }
 }

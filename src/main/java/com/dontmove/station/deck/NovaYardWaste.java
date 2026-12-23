@@ -10,7 +10,7 @@ final class NovaYardWaste {
     static void build(View v) {
         mill(v); pit(v); line(v); furnace(v);
         v.task("09/bin1", 6, 36, "south"); v.task("09/bin2", 11, 40, "west"); v.task("09/bin3", -9, 44, "east"); v.task("09/lever", 11, 49, "west"); v.task("09/intake", 1, 36, "south"); v.area(14, 5, 47);
-        high(v); NovaOpen.group(v, -9, 37, "lDl"); NovaOpen.group(v, 8, 36, "SCr"); NovaOpen.group(v, 12, 43, "CDS"); NovaOpen.group(v, -4, 51, "D"); NovaOpen.group(v, 12, 38, "BxC"); PrimeWest.ductTrim(v); floors(v);
+        high(v); NovaOpen.group(v, -9, 37, "lDl"); NovaOpen.group(v, 8, 36, "SCr"); NovaOpen.group(v, 12, 43, "CDS"); NovaOpen.group(v, -4, 51, "D"); NovaOpen.group(v, 12, 38, "BxC"); YardKit.ductTrim(v); floors(v);
     }
 
     // ------------------------------------------------------------------------------------------------ mill

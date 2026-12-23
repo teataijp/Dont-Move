@@ -6,10 +6,10 @@ import com.dontmove.core.Room;
 import java.util.List;
 
 /**
- * Pen for the outside of Asterion Nova: the one of the third map with tighter borders. It also stays off everything glazed, so a
+ * Pen for the outside of Asterion Nova: HullPen with tighter borders. It also stays off everything glazed, so a
  * skylight cut by a room keeps its sky, and off the whole roof of Hydroponics.
  */
-class NovaHullPen extends PrimeHullPen {
+class NovaHullPen extends HullPen {
     static final int WALL = -72, EDGE = 109;
     interface Radius { double at(double s); }
     /** s runs 0..1 along a swept body, q is the distance from its middle, e the distance below its skin. */

@@ -57,6 +57,7 @@ public final class Tour {
         Set<java.util.UUID> actor = Set.of(a.player.getUUID()), camera = Set.of(b.player.getUUID());
         try {
             step("arrival", () -> t.check(t.get(() -> Services.station.shuttleBounds().contains(a.player.position()) && Services.station.shuttleBounds().contains(b.player.position())), "joining players start inside the shuttle"));
+            if (!part.equals("nova") && !part.equals("lobby")) step("first map", () -> { StationTests.use(t, com.dontmove.core.Layout.WHEEL); a.op("settle", 40000); b.op("settle", 40000); }); // these parts walk fixed ways on it
             switch (part) {
                 case "lobby" -> { step("shuttle", this::shuttle); step("host-panel", this::hostPanel); new TourLobby(this).run(); }
                 case "tasks" -> { step("round", () -> round(camera, "citizen", false)); new TourTasks(this).run(); }
@@ -66,8 +67,6 @@ public final class Tour {
                     step("performance", this::performance);
                     new TourFight(this).latency();
                 }
-                case "ship" -> new TourShip(this).run();
-                case "prime" -> new TourPrime(this).run();
                 case "nova" -> new TourNova(this).run();
                 case "vents" -> { TourFight f = new TourFight(this); step("round-alien", () -> round(actor, "alien", true)); step("vent-human", () -> f.vent("human")); step("morph", this::morph); f.creature(); }
                 case "fight" -> {

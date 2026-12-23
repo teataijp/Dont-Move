@@ -29,13 +29,13 @@ public final class StationTests {
         DevMod.add("station/cost", StationTests::cost);
     }
 
-    private static void both(String n, DevMod.Test b) { DevMod.add("station/" + n, b); DevMod.add("ship/" + n, onShip(b)); DevMod.add("prime/" + n, onPrime(b)); DevMod.add("nova/" + n, on(Layout.NOVA, b)); }
-    /** Runs a fixture on Asterion II and puts the first map back afterwards. */
-    static DevMod.Test onShip(DevMod.Test b) { return on(Layout.SHIP, b); }
-    static DevMod.Test onPrime(DevMod.Test b) { return on(Layout.PRIME, b); }
-    private static DevMod.Test on(Layout map, DevMod.Test b) { return t -> { use(t, map); try { b.run(t); } finally { use(t, Layout.WHEEL); } }; }
+    private static void both(String n, DevMod.Test b) { DevMod.add("station/" + n, on(Layout.WHEEL, b)); DevMod.add("nova/" + n, on(Layout.NOVA, b)); }
+    /** Runs a fixture on one map and puts the one that stood before back afterwards. */
+    private static DevMod.Test on(Layout map, DevMod.Test b) { return t -> { Layout was = t.get(Layout::now); use(t, map); try { b.run(t); } finally { use(t, was); } }; }
+    /** Changes the map and the host's setting with it, so that a later settings change does not swap it back. */
     static int use(TestCtx t, Layout map) throws InterruptedException {
         loaded(t); if (t.get(() -> Layout.now() == map)) return 0;
+        t.run(() -> { try { var f = Services.round.getClass().getDeclaredField("store"); f.setAccessible(true); var s = (com.dontmove.round.RecordStore) f.get(Services.round); s.settings = s.settings.with(com.dontmove.core.Setting.MAP, map.index); } catch (ReflectiveOperationException e) { throw new AssertionError(e); } });
         t.run(() -> Services.station.use(t.level(), map)); int n = 0; while (t.get(() -> Services.station.rebuilding()) && n < 1200) { t.ticks(1); n++; }
         t.check(n < 1200, "the other map never finished"); return n;
     }
@@ -43,32 +43,26 @@ public final class StationTests {
     /** The host picks the other map in the lobby: the whole station is exchanged, clients are told, and a round played there starts on finished ground. */
     private static void choice(TestCtx t) throws Exception {
         loaded(t); Bot host = t.bot("Host"), guest = t.bot("Guest"), third = t.bot("Third"); t.ticks(5);
-        t.check(t.get(() -> Layout.now() == Layout.WHEEL && differences(t.level()) == 0), "the first map stands by default");
-        t.run(() -> { guest.clearInbox(); guest.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 1)); }); t.ticks(3);
-        t.check(t.get(() -> Layout.now() == Layout.WHEEL), "guests cannot change the map");
-        long t0 = System.nanoTime(); t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 1)));
-        t.check(t.get(() -> Layout.now() == Layout.SHIP && Services.station.rebuilding()), "the host's choice starts the exchange");
-        t.check(t.get(() -> guest.received(com.dontmove.station.MachineClock.Epoch.class).stream().anyMatch(e -> e.map() == 1)), "everyone is told which map stands");
+        t.check(t.get(() -> Layout.now() == Layout.NOVA && differences(t.level()) == 0), "Asterion Nova stands by default");
+        t.run(() -> { guest.clearInbox(); set(guest, 0); }); t.ticks(3);
+        t.check(t.get(() -> Layout.now() == Layout.NOVA), "guests cannot change the map");
+        long t0 = System.nanoTime(); t.run(() -> set(host, 0));
+        t.check(t.get(() -> Layout.now() == Layout.WHEEL && Services.station.rebuilding()), "the host's choice starts the exchange");
+        t.check(t.get(() -> guest.received(com.dontmove.station.MachineClock.Epoch.class).stream().anyMatch(e -> e.map() == 0)), "everyone is told which map stands");
         // starting right away has to wait for the last block
         t.check(t.get(() -> Services.round.start(t.server, host.id())) == null, "start");
         t.until(1200, "reveal", () -> Services.round.phase() == RoundPhase.REVEAL); t.log("exchange took " + (System.nanoTime() - t0) / 1_000_000 + " ms");
-        int left = t.get(() -> differences(t.level())), old = t.get(() -> leftovers(t.level())); t.log(left + " blocks differ, " + old + " left over"); t.check(left < 40 && old == 0, "the ship is complete and nothing of the wheel is left: " + left + ", " + old);
+        int left = t.get(() -> differences(t.level())), old = t.get(() -> leftovers(t.level())); t.log(left + " blocks differ, " + old + " left over"); t.check(left < 40 && old == 0, "the wheel is complete and nothing of Asterion Nova is left: " + left + ", " + old);
         t.until(400, "active", () -> Services.round.phase() == RoundPhase.ACTIVE); t.ticks(20);
-        for (Bot b : List.of(host, guest, third)) t.check(t.get(() -> b.player.getY() == 64 && Layout.SHIP.zone(b.player.getX(), b.player.getZ()) != null), "standing aboard the ship at " + b.player.position());
+        for (Bot b : List.of(host, guest, third)) t.check(t.get(() -> b.player.getY() == 64 && Layout.WHEEL.zone(b.player.getX(), b.player.getZ()) != null), "standing aboard at " + b.player.position());
         t.run(() -> { for (Bot b : List.of(host, guest, third)) Services.round.onDeath(b.player, Hit.of(1, com.dontmove.core.DamageKind.DEV, null)); });
         t.until(500, "lobby", () -> Services.round.phase() == RoundPhase.LOBBY); t.ticks(5);
         t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.RESET, "", 0))); t.ticks(2);
-        t.check(t.get(() -> Layout.now() == Layout.SHIP), "default values do not swap the map");
-        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 0)));
-        t.until(1200, "wheel again", () -> !Services.station.rebuilding()); t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 3)));
-        t.until(1200, "the fourth map", () -> !Services.station.rebuilding()); t.check(t.get(() -> Layout.now() == Layout.NOVA && differences(t.level()) == 0 && leftovers(t.level()) == 0), "the fourth map stands complete");
-        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 2)));
-        long t1 = System.nanoTime(); t.until(1200, "the third map", () -> !Services.station.rebuilding()); t.log("third map took " + (System.nanoTime() - t1) / 1_000_000 + " ms");
-        t.check(t.get(() -> Layout.now() == Layout.PRIME && differences(t.level()) == 0 && leftovers(t.level()) == 0), "the third map stands complete");
-        t.run(() -> host.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", 0)));
-        t.until(1200, "wheel once more", () -> !Services.station.rebuilding());
-        t.check(t.get(() -> Layout.now() == Layout.WHEEL && differences(t.level()) == 0 && leftovers(t.level()) == 0), "and back without a trace");
+        t.check(t.get(() -> Layout.now() == Layout.WHEEL), "default values do not swap the map");
+        t.run(() -> set(host, 7)); t.until(1200, "Asterion Nova again", () -> !Services.station.rebuilding()); // out of range ends on the last map
+        t.check(t.get(() -> Layout.now() == Layout.NOVA && differences(t.level()) == 0 && leftovers(t.level()) == 0), "and back without a trace");
     }
+    private static void set(Bot b, int map) { b.send(new com.dontmove.round.RoundNet.Action(Services.round.roundId(), com.dontmove.round.RoundNet.Op.SET, "MAP", map)); }
     /** Blocks in deck chunks the current map does not use at all. */
     private static int leftovers(ServerLevel l) {
         int n = 0; for (long k : StationTemplate.get().area()) { if (StationTemplate.get().chunk(ChunkPos.getX(k), ChunkPos.getZ(k)) != null) continue; for (var s : l.getChunk(ChunkPos.getX(k), ChunkPos.getZ(k)).getSections()) if (!s.hasOnlyAir()) n++; }
@@ -76,7 +70,7 @@ public final class StationTests {
     }
 
     private static void loaded(TestCtx t) throws InterruptedException {
-        t.until(900, "deck chunks", () -> { int r = Layout.now().index > 1 ? 8 : 5; for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
+        t.until(900, "deck chunks", () -> { int r = Layout.now().index > 0 ? 8 : 5; for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) if (!t.level().hasChunk(x, z)) return false; return true; });
         t.ticks(40);
     }
     private static int block(ServerLevel l, int x, int y, int z) { return l.getBrightness(LightLayer.BLOCK, new BlockPos(x, y, z)); }
@@ -165,14 +159,14 @@ public final class StationTests {
     /** The crane's load (-1) and the carriages carry whoever stands on them through a whole trip. */
     private static void ride(TestCtx t, int line) throws Exception {
         t.until(200, "crane", () -> t.level().getEntities(StationModule.CRANE.get(), e -> e.line() == line).size() == 1); var crane = t.get(() -> t.level().getEntities(StationModule.CRANE.get(), e -> e.line() == line).get(0));
-        if (line >= 0 && com.dontmove.station.deck.Tram.closed()) { // scenery: it moves, and its roof leaves no room to stand under the ducts
+        if (line >= 0) { // scenery: it moves, and its roof leaves no room to stand under the ducts
             Vec3 a = t.get(crane::position); double most = 0; for (int i = 0; i < 95; i++) { t.ticks(10); most = Math.max(most, t.get(() -> crane.position().distanceTo(a))); }
             t.log("closed carriage travelled " + most); t.check(most > 20 && t.get(() -> crane.getBoundingBox().getYsize()) > 3.9, "closed carriage"); return;
         }
         // players are carried by their own client with this same code; a stand-in body exercises it on the server
         var rider = t.get(() -> { var a2 = new net.minecraft.world.entity.decoration.ArmorStand(t.level(), crane.getX(), 70.05, crane.getZ()); t.level().addFreshEntity(a2); return a2; }); t.ticks(3); Vec3 from = t.get(crane::position); double far = 0;
-        for (int i = 0; i < (line < 0 ? 26 : 95); i++) { t.ticks(10); far = Math.max(far, t.get(() -> crane.position().distanceTo(from))); double off = t.get(() -> Math.hypot(rider.getX() - crane.getX(), rider.getZ() - crane.getZ())); t.check(off < .3 && t.get(() -> rider.getY()) > 69.9, "rider fell off by " + off); }
-        t.run(rider::discard); t.log("line " + line + " travelled " + far); t.check(far > (line < 0 ? 6 : 50), "crane did not move");
+        for (int i = 0; i < 26; i++) { t.ticks(10); far = Math.max(far, t.get(() -> crane.position().distanceTo(from))); double off = t.get(() -> Math.hypot(rider.getX() - crane.getX(), rider.getZ() - crane.getZ())); t.check(off < .3 && t.get(() -> rider.getY()) > 69.9, "rider fell off by " + off); }
+        t.run(rider::discard); t.log("line " + line + " travelled " + far); t.check(far > 6, "crane did not move");
     }
 
     private static void cost(TestCtx t) throws Exception {

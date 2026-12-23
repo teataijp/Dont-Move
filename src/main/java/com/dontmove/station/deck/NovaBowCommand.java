@@ -9,7 +9,7 @@ final class NovaBowCommand {
     private NovaBowCommand() {}
 
     static void build(View view) {
-        v = view; PrimeBow.noBeams(v);
+        v = view; BowKit.noBeams(v);
         helm(); dais(); colonnade(); orrery(); v.task("10/rings", -6, -37, "south");
         v.area(14, 0, -47);
         window(); port();
@@ -20,7 +20,7 @@ final class NovaBowCommand {
 
     // ---- helm: a well one block deep under the window, steps on its south and west side
     private static void helm() {
-        PrimeBow.sink(v, -11, -58, -4, -53, 1, "floor2_command", "panel_command");
+        BowKit.sink(v, -11, -58, -4, -53, 1, "floor2_command", "panel_command");
         for (int x = -11; x <= -4; x++) v.put(x, F - 1, -53, "titanium_stairs[facing=south]");
         for (int z = -56; z <= -54; z++) v.put(-11, F - 1, z, "titanium_stairs[facing=west]");
         for (int x = -11; x <= -4; x++) v.put(x, F - 1, -58, x == -11 || x == -4 ? "greeble" : "console_command[facing=south]");
@@ -45,9 +45,9 @@ final class NovaBowCommand {
 
     // ---- the duct as a beam on piers; bays of different width
     private static void colonnade() {
-        PrimeBow.casing(v, -15, -54, -15, -37, "panel_command", 5); PrimeBow.casing(v, -9, -48, -9, -37, "panel_command", 5);
-        PrimeBow.casing(v, -14, -54, 3, -54, "panel_command", 5); PrimeBow.casing(v, -8, -48, 2, -48, "panel_command", 5); PrimeBow.casing(v, -21, -37, -16, -37, "panel_command", 5);
-        for (int[] p : new int[][]{{-9, -39}}) PrimeBow.pier(v, p[0], p[1], 18, "wall_command");
+        BowKit.casing(v, -15, -54, -15, -37, "panel_command", 5); BowKit.casing(v, -9, -48, -9, -37, "panel_command", 5);
+        BowKit.casing(v, -14, -54, 3, -54, "panel_command", 5); BowKit.casing(v, -8, -48, 2, -48, "panel_command", 5); BowKit.casing(v, -21, -37, -16, -37, "panel_command", 5);
+        for (int[] p : new int[][]{{-9, -39}}) BowKit.pier(v, p[0], p[1], 18, "wall_command");
         // the west side hangs from the vault instead, so that the instrument is seen from the south door
         for (int z : new int[]{-51, -45, -40}) for (int x = -15; x <= -14; x++) for (int y = F + 13 - (x + 15); y < C; y++) soft(x, y, z, y == F + 13 ? "titanium_panel" : "titanium_rib");
         // ribs under the soffit
@@ -79,16 +79,16 @@ final class NovaBowCommand {
 
     // ---- vault: ribs of the fan run together towards the hall, a ring of lamps round the instrument
     private static void ceiling() {
-        v.ceiling(C, (x, z) -> { int h = PrimeBow.hash(x, z) % 100; return h < 4 ? "lamp_warm" : h < 10 ? "inlay_command" : "hull_dark"; });
+        v.ceiling(C, (x, z) -> { int h = BowKit.hash(x, z) % 100; return h < 4 ? "lamp_warm" : h < 10 ? "inlay_command" : "hull_dark"; });
         v.cells((x, z) -> {
             double s = Math.hypot(x + .5 - SX, z + .5 - SZ), r = Math.hypot(x + 14.5, z + 9.5), a = Math.atan2(x + 14.5, -(z + 9.5));
             if (z > -37) return null;
-            if (s < 6.4) { if (s >= 5.3) { soft(x, C - 1, z, "titanium_panel"); soft(x, C - 2, z, PrimeBow.hash(x, z) % 3 == 0 ? "strip_command" : "titanium_rib"); } return null; }
+            if (s < 6.4) { if (s >= 5.3) { soft(x, C - 1, z, "titanium_panel"); soft(x, C - 2, z, BowKit.hash(x, z) % 3 == 0 ? "strip_command" : "titanium_rib"); } return null; }
             double k = (a + .5) / .17, off = Math.abs(k - Math.round(k)) * .17 * r;
             if (Math.abs(r - 34.5) < .5 || Math.abs(r - 41.5) < .5) soft(x, C - 1, z, "strip_command[axis=x]"); else if (off < .5) { soft(x, C - 1, z, "titanium_rib[axis=z]"); if (r > 47) soft(x, C - 2, z, "titanium_rib[axis=z]"); }
             return null;
         });
-        PrimeBow.crown(v, -5, F + 14, -44, C); PrimeBow.crown(v, -19, F + 13, -41, C);
+        BowKit.crown(v, -5, F + 14, -44, C); BowKit.crown(v, -19, F + 13, -41, C);
     }
     /** Distance from a point to a segment. */
     private static double line(double x, double z, double ax, double az, double bx, double bz) { double dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t); }
@@ -100,7 +100,7 @@ final class NovaBowCommand {
             double m = line(X, Z, -11.5, -31, -9.5, -52.5), w = line(X, Z, -20, -39, 4, -51);
             if (m < 2.1) return m < .5 && Math.floorMod(z, 3) == 0 ? "inlay_command" : m >= 1.3 ? "wall_command" : "titanium_tile";
             if (w < 1.7) return w < .5 && Math.floorMod(x, 4) == 0 ? "inlay_command" : "titanium_tile";
-            if (s >= 8.6 && s < 9.6) return PrimeBow.hash(x, z) % 4 == 0 ? "inlay_command" : "floor2_command";
+            if (s >= 8.6 && s < 9.6) return BowKit.hash(x, z) % 4 == 0 ? "inlay_command" : "floor2_command";
             return null;
         });
     }

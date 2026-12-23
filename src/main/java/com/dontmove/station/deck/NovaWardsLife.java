@@ -3,14 +3,11 @@ package com.dontmove.station.deck;
 import com.dontmove.core.Room;
 
 import static com.dontmove.station.deck.NovaWards.*;
-import static com.dontmove.station.deck.PrimeWards.at;
-import static com.dontmove.station.deck.PrimeWards.bank;
-import static com.dontmove.station.deck.PrimeWards.beam;
-import static com.dontmove.station.deck.PrimeWards.bed;
-import static com.dontmove.station.deck.PrimeWards.lantern;
-import static com.dontmove.station.deck.PrimeWards.pier;
-import static com.dontmove.station.deck.PrimeWards.skin;
-import static com.dontmove.station.deck.PrimeWards.soft;
+import static com.dontmove.station.deck.WardsKit.at;
+import static com.dontmove.station.deck.WardsKit.beam;
+import static com.dontmove.station.deck.WardsKit.lantern;
+import static com.dontmove.station.deck.WardsKit.skin;
+import static com.dontmove.station.deck.WardsKit.soft;
 
 /** Life Support, x 9..27, z -2..19: the Green Lung, a glass globe with a living tree, hangs over a round pool; the compressor beats on the east wall; all else is open floor. */
 final class NovaWardsLife {

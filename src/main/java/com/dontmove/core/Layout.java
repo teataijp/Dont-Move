@@ -14,14 +14,10 @@ public final class Layout {
 
     /** The first Asterion: a wheel of twelve departments around the Atrium. */
     public static final Layout WHEEL = new Layout(0, "Asterion", wheel(), List.of());
-    /** Asterion II: a long vessel, bow to the north. */
-    public static final Layout SHIP = new Layout(1, "Asterion II", Plan.ZONES, Plan.DOORS);
-    /** Asterion Prime: a palace of pavilions around a great hall, twice the length of the others. */
-    public static final Layout PRIME = new Layout(2, "Asterion Prime", Grand.ZONES, Grand.DOORS);
-    /** Asterion Nova: an uneven mix of the other three on one level, about the size of the first. */
-    public static final Layout NOVA = new Layout(3, "Asterion Nova", Nova.ZONES, Nova.DOORS);
-    public static final List<Layout> ALL = List.of(WHEEL, SHIP, PRIME, NOVA);
-    private static volatile Layout now = WHEEL;
+    /** Asterion Nova: uneven and open, on one level, about the size of the first. The map a new world starts with. */
+    public static final Layout NOVA = new Layout(1, "Asterion Nova", Nova.ZONES, Nova.DOORS);
+    public static final List<Layout> ALL = List.of(WHEEL, NOVA);
+    private static volatile Layout now = NOVA;
 
     public static Layout now() { return now; }
     public static void use(Layout l) { now = l; }
@@ -44,7 +40,7 @@ public final class Layout {
         double x0 = 0, x1 = 0, z0 = 0, z1 = 0;
         for (Plan.Zone q : zones) { x0 = Math.min(x0, q.x0); x1 = Math.max(x1, q.x1); z0 = Math.min(z0, q.z0); z1 = Math.max(z1, q.z1); }
         minX = (int) Math.floor(x0) - 10; minZ = (int) Math.floor(z0) - 10; w = (int) Math.ceil(x1) + 10 - minX; d = (int) Math.ceil(z1) + 10 - minZ;
-        boolean big = index > 1; midX = big ? (x0 + x1) / 2 : 0; midZ = big ? (z0 + z1) / 2 : 0; reach = big ? Math.max(x1 - x0, z1 - z0) / 2 : 62;
+        boolean big = index > 0; midX = big ? (x0 + x1) / 2 : 0; midZ = big ? (z0 + z1) / 2 : 0; reach = big ? Math.max(x1 - x0, z1 - z0) / 2 : 62;
         cell = new byte[w * d]; near = new byte[w * d]; edge = new short[w * d];
         for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) for (Plan.Zone q : zones) if (q.contains(x + minX + .5, z + minZ + .5)) { cell[x + z * w] = (byte) q.index; break; }
         // nearest zone and distance (in thirds of a block) from every cell; two sweeps of a 3-4 chamfer
@@ -61,10 +57,6 @@ public final class Layout {
         if (doors.isEmpty()) { // every wheel department opens onto the promenade and both neighbours
             for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30 + 15); links.add(new Link(zones.get(i + 1), zones.get((i + 1) % 12 + 1), Math.sin(a) * 43, -Math.cos(a) * 43, 3.5, Math.sin(a), -Math.cos(a), 0)); }
             for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30); links.add(new Link(zones.get(i + 1), zones.get(0), Math.sin(a) * 30, -Math.cos(a) * 30, 3.5, Math.cos(a), Math.sin(a), 0)); }
-        } else if (index == 1) { // corridors run into each other without a doorway
-            Plan.Zone foyer = Plan.named("Foyer"), fw = Plan.named("Fore passage west"), fe = Plan.named("Fore passage east");
-            links.add(new Link(foyer, fw, -11, -23.5, 2.5, 0, 1, 0)); links.add(new Link(foyer, fe, 11, -23.5, 2.5, 0, 1, 0));
-            links.add(new Link(fw, Plan.named("West gallery"), -39.5, -21, 2.5, 1, 0, 0)); links.add(new Link(fe, Plan.named("East gallery"), 39.5, -21, 2.5, 1, 0, 0));
         }
     }
 

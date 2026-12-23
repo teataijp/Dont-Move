@@ -1,14 +1,12 @@
 package com.dontmove.station.deck;
 
 import static com.dontmove.station.deck.NovaWorks.*;
-import static com.dontmove.station.deck.PrimeEast.air;
-import static com.dontmove.station.deck.PrimeEast.at;
-import static com.dontmove.station.deck.PrimeEast.hang;
-import static com.dontmove.station.deck.PrimeEast.in;
-import static com.dontmove.station.deck.PrimeEast.line;
-import static com.dontmove.station.deck.PrimeEast.lockers;
-import static com.dontmove.station.deck.PrimeEast.room;
-import static com.dontmove.station.deck.PrimeEast.stack;
+import static com.dontmove.station.deck.WorksKit.air;
+import static com.dontmove.station.deck.WorksKit.at;
+import static com.dontmove.station.deck.WorksKit.hang;
+import static com.dontmove.station.deck.WorksKit.in;
+import static com.dontmove.station.deck.WorksKit.room;
+import static com.dontmove.station.deck.WorksKit.stack;
 
 /** Engineering, x 42..65, z -47..-3: one long clear hall. The dynamo stands at its south end, the great turbine opens from the east wall, the small one lies along the west wall. */
 final class NovaWorksEngine {
@@ -107,7 +105,7 @@ final class NovaWorksEngine {
 
     // ------------------------------------------------------------------ surfaces
     private static void skin(View v) {
-        PrimeEast.skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 8 || y == 17 ? "panel_engineering" : a == 1 || a == 5 ? "titanium_rib" : a == 3 && y < 4 ? "titanium_tile" : y > 11 ? "titanium_tile" : null);
+        WorksKit.skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 8 || y == 17 ? "panel_engineering" : a == 1 || a == 5 ? "titanium_rib" : a == 3 && y < 4 ? "titanium_tile" : y > 11 ? "titanium_tile" : null);
         v.cells((x, z) -> { if (Frame.rim(x, z) != 1) return null; int k = Math.floorMod(x + z, 6); air(v, x, F + 9, z, k == 0 ? "greeble" : "pipe_engineering"); if (k == 0) air(v, x, F + 10, z, "cable"); return null; });
         v.banner(42, F + 7, -3); v.banner(53, F + 7, -47);
     }

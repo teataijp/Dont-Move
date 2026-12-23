@@ -17,10 +17,7 @@ final class NovaFan {
     static void soft(View v, int x, int y, int z, String s) { if (v.free(x, y, z) && Frame.zone(x, z) != null && Frame.zone(x, z).room == v.room) v.set(x, y, z, s); }
     /** Something with a flat top and an item spot on it. */
     static void top(View v, int x, int z, String block, boolean gun) { v.put(x, z, block); if (gun) v.weapon(x, F + 1, z); else v.prop(x, F + 1, z); }
-    static void bed(View v, int x, int z, String plant, String box) { v.put(x, z, box); if (plant != null) v.put(x, F + 1, z, plant); }
     static void noBeams(View v) { v.cells((x, z) -> { Spec s = v.get(x, TOP - 1, z); if (Math.floorMod(x, 8) == 0 && Frame.rim(x, z) > 2 && s != null && !v.d.ducts.contains(Deck.key(x, 0, z))) v.set(x, TOP - 1, z, null); return null; }); }
-    /** Hangs a lamp on a rod from the ceiling or duct above. */
-    static void hang(View v, int x, int y, int z, String lamp) { v.put(x, y, z, lamp); for (int i = y + 1; i < TOP && v.free(x, i, z); i++) v.set(x, i, z, "rod"); }
 
     interface Skin { String at(int along, int y, int x, int z); }
     /** Refinishes the plain wall blocks that look into a room. along counts blocks outwards on the side walls and round the bend on the curved ones. */

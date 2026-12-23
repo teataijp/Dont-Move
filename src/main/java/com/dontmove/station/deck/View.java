@@ -3,8 +3,6 @@ package com.dontmove.station.deck;
 import com.dontmove.core.Plan;
 import com.dontmove.core.Room;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.SplittableRandom;
 
 /** Drawing helpers for one room, in world coordinates. Room files draw through this, so mistakes surface in the layout checks. */
@@ -19,7 +17,6 @@ final class View {
 
     static float yaw(String facing) { return switch (Defs.dir(facing)) { case 0 -> 180; case 1 -> -90; case 2 -> 0; default -> 90; }; }
     static String opp(String f) { return Defs.DIRS[(Defs.dir(f) + 2) & 3]; }
-    static String cw(String f) { return Defs.DIRS[(Defs.dir(f) + 1) & 3]; }
     static int dx(String f) { return switch (f) { case "east" -> 1; case "west" -> -1; default -> 0; }; }
     static int dz(String f) { return switch (f) { case "south" -> 1; case "north" -> -1; default -> 0; }; }
 

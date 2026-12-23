@@ -14,7 +14,7 @@ final class NovaOpen {
     /** Direction away from the hull for a cell on the rim of its zone, or null inside the room. */
     private static String away(int x, int z) { for (String f : Defs.DIRS) if (Frame.zone(x - View.dx(f), z - View.dz(f)) == null) return f; return null; }
     /**
-     * One group of furniture, items as in PrimeWaysKit. The first item takes the wall cell nearest to x, z, the next ones the cells
+     * One group of furniture, items as in WaysKit. The first item takes the wall cell nearest to x, z, the next ones the cells
      * beside it, so a group follows any wall, straight or curved. Doors, jobs and grates keep their floor.
      */
     static void group(View v, int x, int z, String items) {
@@ -27,6 +27,6 @@ final class NovaOpen {
         }
         l.sort((a, b) -> Double.compare(Math.hypot(a[0] - x, a[1] - z), Math.hypot(b[0] - x, b[1] - z)));
         if (l.size() < items.length()) { v.bad("group " + items, x, F, z, "no wall"); return; }
-        for (int i = 0; i < items.length(); i++) PrimeWaysKit.item(v, l.get(i)[0], F, l.get(i)[1], away(l.get(i)[0], l.get(i)[1]), items.charAt(i), v.k);
+        for (int i = 0; i < items.length(); i++) WaysKit.item(v, l.get(i)[0], F, l.get(i)[1], away(l.get(i)[0], l.get(i)[1]), items.charAt(i), v.k);
     }
 }

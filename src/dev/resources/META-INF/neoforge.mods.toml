@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="dontmove_dev"
-version="1.4.1"
+version="1.5.0"
 displayName="Don't Move - developer fixtures"
 description='''Isolated test harness. Never install this in a live game.'''
 

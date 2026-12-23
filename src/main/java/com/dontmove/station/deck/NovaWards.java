@@ -6,9 +6,6 @@ final class NovaWards {
     private NovaWards() {}
     static void build(Deck d) { NovaWardsMedical.build(d); NovaWardsLab.build(d); NovaWardsLife.build(d); }
 
-    static void stack(View v, int x, int z, String... ids) { for (int i = 0; i < ids.length; i++) if (ids[i] != null) v.put(x, F + i, z, ids[i]); }
-    /** Things on shelves behind the glass of the picture rooms; nobody gets there, so no anchors. */
-    static void rows(View v, int x0, int z0, int x1, int z1, int y, String facing, String... ids) { int i = 0; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) { String s = ids[i++ % ids.length]; if (s != null) PrimeWards.soft(v, x, y, z, s.startsWith("=") ? s.substring(1) : s + "[facing=" + facing + "]"); } }
     /** Opens ceiling and roof within r of a point: glass above, a ring of light below it. The rod of whatever hangs there keeps the bar over the centre. */
     static void skylight(View v, double cx, double cz, double r, String frame) {
         v.cells((x, z) -> {
@@ -20,5 +17,5 @@ final class NovaWards {
         });
     }
     /** End face of a duct that stops inside the room. */
-    static void lid(View v, int x0, int x1, int z, String panel, String cornice) { for (int x = x0; x <= x1; x++) for (int y = 72; y <= 76; y++) PrimeWards.soft(v, x, y, z, y == 72 ? "strip_" + v.k + "[axis=x]" : y == 76 ? cornice : (x + y) % 3 == 0 ? "greeble" : panel); }
+    static void lid(View v, int x0, int x1, int z, String panel, String cornice) { for (int x = x0; x <= x1; x++) for (int y = 72; y <= 76; y++) WardsKit.soft(v, x, y, z, y == 72 ? "strip_" + v.k + "[axis=x]" : y == 76 ? cornice : (x + y) % 3 == 0 ? "greeble" : panel); }
 }

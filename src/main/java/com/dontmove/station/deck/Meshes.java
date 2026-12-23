@@ -14,28 +14,25 @@ public final class Meshes {
     public interface Sink { void quad(double px, double py, double pz, double ux, double uy, double uz, double vx, double vy, double vz, int argb, String tex, int mode); }
 
     private static final List<String> KINDS = List.of("planet", "orrery", "dish", "wave", "samples", "scanner", "turbine", "rings", "crusher", "fire", "aquarium", "disco",
-            "kinetic", "neon", "helm", "mast", "jelly", "mill", "sorter", "claw", "surgeon", "cryo", "pistons", "gears", "rods",
-            // the third map
-            "titan", "pendulum", "constellation", "fountain", "airship", "ribbon", "astrolabe", "aurora", "carousel", "bloom", "sortwheel", "grinder", "flywheel", "plasma", "helix", "heart", "vortex", "brew", "beacon", "sails",
-            // the fourth map
-            "heliostat", "tides", "kite", "clockwork", "samovar", "mobile", "sextant", "choir", "lanterns", "cascade", "carousel_crates", "shredder", "dynamo", "tokamak", "prism", "ribcage", "comet", "halo");
+            // Asterion Nova only
+            "neon", "helm", "mast", "sorter", "claw", "surgeon", "cryo", "pistons", "rods", "heliostat", "tides", "kite", "clockwork", "samovar", "mobile", "sextant", "choir", "lanterns", "shredder", "dynamo", "tokamak", "prism", "ribcage", "comet", "halo");
     private Meshes() {}
     public static int index(String kind) { int i = KINDS.indexOf(kind); if (i < 0) throw new IllegalArgumentException(kind); return i; }
     public static String kind(int i) { return KINDS.get(Math.floorMod(i, KINDS.size())); }
-    public static int count() { return KINDS.size(); }
+    /** Big landmarks, drawn from far away. */
+    public static boolean far(int i) { return i == 0 || i >= KINDS.indexOf("heliostat"); }
     /** Hazard whose cycle drives this machine, or null. */
     public static String hazard(String kind) { return switch (kind) { case "crusher" -> "waste/crusher"; case "fire" -> "waste/incinerator"; default -> null; }; }
     /** Half extents of what a machine draws: x/z, down, up. */
     public static double[] bounds(String kind) {
         return switch (kind) { case "planet" -> new double[]{8, 8, 7}; case "orrery" -> new double[]{4, 4, 3}; case "rings", "disco" -> new double[]{8, 7, 6}; case "aquarium" -> new double[]{6, 6, 1};
-            case "kinetic", "neon" -> MeshConcourse.bounds(kind); case "helm", "mast", "jelly" -> MeshBow.bounds(kind); case "mill", "sorter", "claw" -> MeshWest.bounds(kind); case "surgeon", "cryo", "pistons" -> MeshWards.bounds(kind); case "gears", "rods" -> MeshWorks.bounds(kind);
-            case "titan", "pendulum", "constellation" -> MeshPrimeHall.bounds(kind); case "fountain", "airship", "ribbon" -> MeshPrimeWays.bounds(kind); case "astrolabe", "aurora", "carousel" -> MeshPrimeBow.bounds(kind); case "bloom", "sortwheel", "grinder" -> MeshPrimeWest.bounds(kind); case "flywheel", "plasma", "helix" -> MeshPrimeEast.bounds(kind); case "heart", "vortex", "brew" -> MeshPrimeWards.bounds(kind); case "beacon", "sails" -> MeshPrimeHull.bounds(kind);
+            case "neon" -> MeshConcourse.bounds(kind); case "helm", "mast" -> MeshBow.bounds(kind); case "sorter", "claw" -> MeshWest.bounds(kind); case "surgeon", "cryo", "pistons" -> MeshWards.bounds(kind); case "rods" -> MeshWorks.bounds(kind);
             case "heliostat", "tides" -> MeshNovaHall.bounds(kind);
             case "kite", "clockwork" -> MeshNovaBend.bounds(kind);
             case "samovar", "mobile" -> MeshNovaFan.bounds(kind);
             case "sextant", "choir" -> MeshNovaBow.bounds(kind);
-            case "lanterns", "cascade" -> MeshNovaGreen.bounds(kind);
-            case "carousel_crates", "shredder" -> MeshNovaYard.bounds(kind);
+            case "lanterns" -> MeshNovaGreen.bounds(kind);
+            case "shredder" -> MeshNovaYard.bounds(kind);
             case "dynamo", "tokamak" -> MeshNovaWorks.bounds(kind);
             case "prism", "ribcage" -> MeshNovaWards.bounds(kind);
             case "comet", "halo" -> MeshNovaHull.bounds(kind); default -> new double[]{5, 7, 5}; };
@@ -89,15 +86,14 @@ public final class Meshes {
             case "planet" -> planet(p, t); case "orrery" -> orrery(p, t); case "dish" -> dish(p, t); case "wave" -> wave(p, t); case "samples" -> samples(p, t);
             case "scanner" -> scanner(p, t); case "turbine" -> turbine(p, t); case "rings" -> rings(p, out, t); case "crusher" -> crusher(p, level); case "fire" -> fire(p, t, level);
             case "aquarium" -> aquarium(p, t); case "disco" -> disco(p, t);
-            case "kinetic", "neon" -> MeshConcourse.build(kind, p, t); case "helm", "mast", "jelly" -> MeshBow.build(kind, p, t); case "mill", "sorter", "claw" -> MeshWest.build(kind, p, t);
-            case "surgeon", "cryo", "pistons" -> MeshWards.build(kind, p, t); case "gears", "rods" -> MeshWorks.build(kind, p, t);
-            case "titan", "pendulum", "constellation" -> MeshPrimeHall.build(kind, p, t); case "fountain", "airship", "ribbon" -> MeshPrimeWays.build(kind, p, t); case "astrolabe", "aurora", "carousel" -> MeshPrimeBow.build(kind, p, t); case "bloom", "sortwheel", "grinder" -> MeshPrimeWest.build(kind, p, t); case "flywheel", "plasma", "helix" -> MeshPrimeEast.build(kind, p, t); case "heart", "vortex", "brew" -> MeshPrimeWards.build(kind, p, t); case "beacon", "sails" -> MeshPrimeHull.build(kind, p, t);
+            case "neon" -> MeshConcourse.build(kind, p, t); case "helm", "mast" -> MeshBow.build(kind, p, t); case "sorter", "claw" -> MeshWest.build(kind, p, t);
+            case "surgeon", "cryo", "pistons" -> MeshWards.build(kind, p, t); case "rods" -> MeshWorks.build(kind, p, t);
             case "heliostat", "tides" -> MeshNovaHall.build(kind, p, t);
             case "kite", "clockwork" -> MeshNovaBend.build(kind, p, t);
             case "samovar", "mobile" -> MeshNovaFan.build(kind, p, t);
             case "sextant", "choir" -> MeshNovaBow.build(kind, p, t);
-            case "lanterns", "cascade" -> MeshNovaGreen.build(kind, p, t);
-            case "carousel_crates", "shredder" -> MeshNovaYard.build(kind, p, t);
+            case "lanterns" -> MeshNovaGreen.build(kind, p, t);
+            case "shredder" -> MeshNovaYard.build(kind, p, t);
             case "dynamo", "tokamak" -> MeshNovaWorks.build(kind, p, t);
             case "prism", "ribcage" -> MeshNovaWards.build(kind, p, t);
             case "comet", "halo" -> MeshNovaHull.build(kind, p, t); default -> {}
@@ -228,11 +224,11 @@ public final class Meshes {
     }
 
     /** An open carriage of the promenade line, 2.9 square; its deck is level with the galleries. */
-    public static void tram(double t, boolean moving, boolean closed, Sink out) {
-        Pen p = new Pen(out, 0); if (closed) { p.at(0, 0, 0); for (int s = -1; s <= 1; s += 2) { p.box(-1.27, 2.02, s * 1.34 - .03, 1.27, 2.7, s * 1.34 + .03, -1, "panel_atrium", LIT); p.box(s * 1.34 - .03, 2.02, -1.27, s * 1.34 + .03, 2.7, 1.27, -1, "panel_atrium", LIT); } p.box(-1.25, 3.76, -1.25, 1.25, 3.86, 1.25, -1, "ivory", LIT); p.box(-.5, 2.05, -.5, .5, 2.5, .5, -1, "cushion_medical", LIT); } p.at(0, 0, 0); double h = Tram.HALF; int brass = 0xFFE6B765, dark = 0xFF6A7080;
+    public static void tram(double t, boolean moving, Sink out) {
+        Pen p = new Pen(out, 0); p.at(0, 0, 0); for (int s = -1; s <= 1; s += 2) { p.box(-1.27, 2.02, s * 1.34 - .03, 1.27, 2.7, s * 1.34 + .03, -1, "panel_atrium", LIT); p.box(s * 1.34 - .03, 2.02, -1.27, s * 1.34 + .03, 2.7, 1.27, -1, "panel_atrium", LIT); } p.box(-1.25, 3.76, -1.25, 1.25, 3.86, 1.25, -1, "ivory", LIT); p.box(-.5, 2.05, -.5, .5, 2.5, .5, -1, "cushion_medical", LIT); double h = Tram.HALF; int brass = 0xFFE6B765, dark = 0xFF6A7080;
         p.box(-h, 1.55, -h, h, 2, h, -1, "ivory", LIT); p.box(-h + .15, 1.99, -h + .15, h - .15, 2.02, h - .15, -1, "rug_atrium", LIT); p.box(-h - .02, 1.4, -h - .02, h + .02, 1.55, h + .02, brass, "alu", LIT); p.box(-1.2, .55, -1.2, 1.2, 1.4, 1.2, dark, "titanium_panel", LIT); p.box(-1.22, .9, -1.22, 1.22, 1.0, 1.22, moving ? 0xFF5FE8F0 : 0xFFFFC46A, null, GLOW);
         p.box(-.8, 0, -.8, .8, .55, .8, dark, "greeble", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .72 - .1, -.75, -.7, s * .72 + .1, .3, .7, dark, "alu", LIT); p.box(-.7, -.73, s * .72 - .1, .7, .28, s * .72 + .1, dark, "alu", LIT); }
-        // corner posts and a slim canopy ring; all four sides stay open for boarding
+        // corner posts and a slim canopy ring; glass on all four sides
         for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { p.box(a * 1.36 - .07, 2.1, b * 1.36 - .07, a * 1.36 + .07, 3.72, b * 1.36 + .07, brass, "alu", LIT); p.box(a * 1.36 - .11, 2, b * 1.36 - .11, a * 1.36 + .11, 2.5, b * 1.36 + .11, dark, "titanium_panel", LIT); }
         for (int s = -1; s <= 1; s += 2) { p.box(-h + .02, 3.72, s * 1.36 - .09, h - .02, 3.9, s * 1.36 + .09, brass, "alu", LIT); p.box(s * 1.36 - .09, 3.74, -h + .02, s * 1.36 + .09, 3.88, h - .02, brass, "alu", LIT); p.box(-1.1, 3.67, s * 1.36 - .04, 1.1, 3.72, s * 1.36 + .04, 0xFFFFF0D0, null, GLOW); p.box(s * 1.36 - .04, 3.67, -1.1, s * 1.36 + .04, 3.74, 1.1, 0xFFFFF0D0, null, GLOW); }
         double pulse = .5 + .5 * Math.sin(t * .1); int lamp = 0xFF000000 | (int) (120 + 135 * pulse) << 16 | (int) (90 + 90 * pulse) << 8 | 60; p.box(-.5, 1.2, -h - .03, .5, 1.32, h + .03, moving ? lamp : 0xFF66E08A, null, GLOW);

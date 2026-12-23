@@ -2,14 +2,13 @@ package com.dontmove.station.deck;
 
 import com.dontmove.core.Plan;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pen for the outside of Asterion Prime. It clips to the allowed box and refuses every cell that belongs to the inside: under a
+ * Pen for the outside of a station. It clips to the allowed box and refuses every cell that belongs to the inside: under a
  * roof, in a wall or in the keel. So the exterior can only ever add to the hull and never open it.
  */
-class PrimeHullPen {
+class HullPen {
     static final int F = Deck.F, NORTH = -96, FAR = 139, TOP = 110;
     interface Paint { String at(int x, int y, int z, double r); }
     /** Position on a surface: u and v in blocks, r the distance from its middle. */
@@ -18,8 +17,8 @@ class PrimeHullPen {
     /** Highest and lowest block of the pressure hull per column. */
     private static int[] top, bottom;
 
-    PrimeHullPen(Deck d, List<int[]> lamps) { this.d = d; this.lamps = lamps; }
-    PrimeHullPen(PrimeHullPen o) { this(o.d, o.lamps); }
+    HullPen(Deck d, List<int[]> lamps) { this.d = d; this.lamps = lamps; }
+    HullPen(HullPen o) { this(o.d, o.lamps); }
 
     /** Measures the finished hull once, before anything outside is drawn. */
     static void survey(Deck d) {
@@ -44,8 +43,6 @@ class PrimeHullPen {
     void box(int x0, int y0, int z0, int x1, int y1, int z1, String s) {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, s);
     }
-    /** The same cell on the left (-1) or right (+1) of the ship's axis, which runs between x -1 and 0. */
-    static int mx(int s, int i) { return s > 0 ? i : -1 - i; }
     static int mod(int a, int b) { return Math.floorMod(a, b); }
     static double side(int x) { return Math.abs(x + .5); }
     static String pick(String... s) { return s[0]; }

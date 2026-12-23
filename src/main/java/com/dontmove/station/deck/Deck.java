@@ -58,7 +58,7 @@ public final class Deck {
 
     private Deck(Layout l) {
         layout = l; palette.add(null);
-        Frame.map = l; if (l == Layout.WHEEL) wheel(); else if (l == Layout.SHIP) ship(); else if (l == Layout.PRIME) prime(); else nova();
+        Frame.map = l; if (l == Layout.WHEEL) wheel(); else nova();
         parsed.clear();
     }
     private void wheel() {
@@ -72,43 +72,6 @@ public final class Deck {
         Finish.checkAnchors(this);
         WheelLights.solve(this);
     }
-    private void ship() {
-        Frame.build(this);
-        Ducts.build(this);
-        Underdeck.build(this);
-        Concourse.build(this);
-        Bow.build(this);
-        West.build(this);
-        Wards.build(this);
-        Works.build(this);
-        Exterior.build(this);
-        Signs.build(this);
-        Finish.fitSigns(this);
-        Finish.connect(this);
-        Finish.checkAnchors(this);
-        Lights.solve(this);
-    }
-
-    private void prime() {
-        Frame.build(this);
-        Ducts.build(this);
-        Underdeck.build(this);
-        Tram.build(this);
-        PrimeHall.build(this);
-        PrimeWays.build(this);
-        PrimeBow.build(this);
-        PrimeWest.build(this);
-        PrimeEast.build(this);
-        PrimeWards.build(this);
-        PrimeHull.build(this);
-        Tram.check(this);
-        Signs.build(this);
-        Finish.fitSigns(this);
-        Finish.connect(this);
-        Finish.checkAnchors(this);
-        Lights.solve(this);
-    }
-
     private void nova() {
         Frame.build(this);
         Ducts.build(this);

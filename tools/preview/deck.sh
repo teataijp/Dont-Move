@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fast art loop: textures -> layout (plain JVM, no game) -> ray traced stills. Usage: [MAP=0|1] tools/preview/deck.sh [view ...]   0 is the first Asterion, 1 (default) Asterion II
+# Fast art loop: textures -> layout (plain JVM, no game) -> ray traced stills. Usage: [MAP=0|1] tools/preview/deck.sh [view ...]   0 is Asterion, 1 (default) Asterion Nova
 source "$(dirname "$0")/../env.sh"; cd "$ROOT"; set -e
 O=out/preview; mkdir -p $O/classes
 [ -n "$SKIP" ] || { python3 tools/assets/station.py; python3 tools/assets/noflicker.py block/station; }

@@ -46,7 +46,7 @@ public final class DeckDump {
             }
         }
         src = "crane"; double ct = 170; Meshes.crane(ct, Crane.alongX(), sink(q, Crane.x(ct), Crane.BOTTOM, Crane.z(ct)));
-        src = "carriage"; for (int i = 0; i < com.dontmove.station.deck.Tram.lines(); i++) { double tt = i == 0 ? 300 : 700; Meshes.tram(tt, true, com.dontmove.station.deck.Tram.closed(), sink(q, com.dontmove.station.deck.Tram.x(i, tt), 68, com.dontmove.station.deck.Tram.z(i, tt))); }
+        src = "carriage"; for (int i = 0; i < com.dontmove.station.deck.Tram.lines(); i++) { double tt = 300; Meshes.tram(tt, true, sink(q, com.dontmove.station.deck.Tram.x(i, tt), 68, com.dontmove.station.deck.Tram.z(i, tt))); }
         Files.writeString(out.resolve("extra.txt"), q);
         Files.write(out.resolve("palette.txt"), pal.keySet());
         com.dontmove.station.deck.Report.print(d);

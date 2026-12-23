@@ -5,8 +5,8 @@ final class MeshBow {
     private static final int LIT = Meshes.LIT, GLOW = Meshes.GLOW, HOLO = Meshes.HOLO;
     private static final double TAU = Math.PI * 2;
     private MeshBow() {}
-    static double[] bounds(String kind) { return switch (kind) { case "helm" -> new double[]{4, 3, 3}; case "mast" -> new double[]{3, 7, 6}; default -> new double[]{2, 5, 5}; }; }
-    static void build(String kind, Meshes.Pen p, double t) { switch (kind) { case "helm" -> helm(p, t); case "mast" -> mast(p, t); case "jelly" -> jelly(p, t); default -> {} } }
+    static double[] bounds(String kind) { return switch (kind) { case "helm" -> new double[]{4, 3, 3}; case "mast" -> new double[]{3, 7, 6}; default -> throw new IllegalArgumentException(kind); }; }
+    static void build(String kind, Meshes.Pen p, double t) { switch (kind) { case "helm" -> helm(p, t); case "mast" -> mast(p, t); default -> {} } }
 
     /** Bar from a to b with a square section, in the pen's current base position. */
     private static void bar(Meshes.Pen p, double ax, double ay, double az, double bx, double by, double bz, double w, int c, String tex, int mode) {
@@ -85,32 +85,4 @@ final class MeshBow {
         int red = t % 40 < 8 ? 0xFFFF5040 : 0xFF5A1A18; p.at(0, 3.2, 0); for (int s = -1; s <= 1; s += 2) p.box(s * .5 - .07, -.07, -.07, s * .5 + .07, .07, .07, red, null, GLOW);
     }
 
-    // ---- jelly: three moon jellies rising and sinking in a glass column
-    private static void jelly(Meshes.Pen p, double t) {
-        // light shafts and bubbles
-        for (int i = 0; i < 6; i++) { p.at(0, -3.4, 0).yaw(i * Math.PI / 3 + t * .003); p.quad(-.3, 0, .5, .6, 0, 0, 0, 5.8, .5, Meshes.alpha(i % 2 == 0 ? 0x7A66FF : 0x35A6FF, .07 + .03 * Math.sin(t * .02 + i)), null, HOLO); }
-        for (int i = 0; i < 26; i++) { double k = (t * .004 * (1 + i % 4 * .35) + i * .37) % 1, a = i * 2.4, r = .4 + .85 * ((i * .618) % 1); p.at(Math.cos(a) * r + .06 * Math.sin(t * .07 + i), -3.4 + k * 5.8, Math.sin(a) * r); p.cube(0, 0, 0, .025 + i % 3 * .012, Meshes.alpha(0xD8D0FF, .8 * Math.min(1, (1 - k) * 5)), null, HOLO); }
-        int[] c = {0xFF6FD8, 0x8F7BFF, 0x4FE0FF};
-        for (int i = 0; i < 3; i++) {
-            double beat = t * .055 + i * 2.1, pulse = Math.sin(beat), size = new double[]{.72, .52, .42}[i], a = t * .0045 + i * 2.094, rad = i == 0 ? .3 : .62;
-            double x = Math.cos(a) * rad, z = Math.sin(a) * rad, y = new double[]{.55, -1.35, 1.35}[i] + .55 * Math.sin(t * .008 + i * 2) + .06 * Math.sin(beat - .6), wide = size * (1 + .16 * pulse), tall = size * (.8 - .14 * pulse);
-            double tilt = .16 * Math.sin(t * .007 + i);
-            int m = 16, k = 5;
-            for (int u = 0; u < m; u++) for (int v = 0; v < k; v++) {
-                double b0 = u * TAU / m, b1 = b0 + TAU / m, e0 = v * Math.PI / 2 / k, e1 = (v + 1) * Math.PI / 2 / k, r0 = Math.sin(e0) * wide, r1 = Math.sin(e1) * wide, h0 = Math.cos(e0) * tall, h1 = Math.cos(e1) * tall;
-                p.at(x, y, z).roll(tilt); p.quad(Math.cos(b0) * r1, h1, Math.sin(b0) * r1, (Math.cos(b1) - Math.cos(b0)) * r1, 0, (Math.sin(b1) - Math.sin(b0)) * r1, Math.cos(b0) * (r0 - r1), h0 - h1, Math.sin(b0) * (r0 - r1), Meshes.alpha(c[i], u % 2 == 0 ? .5 : .3), null, HOLO);
-            }
-            p.at(x, y, z).roll(tilt); p.ring(wide, .035, .05, 16, 0xFF000000 | mix(c[i]), null, GLOW, 0); p.at(x, y + tall * .35, z).roll(tilt).yaw(.4); for (int q = 0; q < 4; q++) { p.yaw(Math.PI / 2); p.box(wide * .2, -.03, -.05, wide * .48, .05, .05, 0xFF000000 | mix(c[i]), null, GLOW); }
-            // trailing arms: ribbons with a travelling bend
-            int arms = 10; for (int q = 0; q < arms; q++) {
-                double b = q * TAU / arms, rr = q % 2 == 0 ? wide * .9 : wide * .3; int len = q % 2 == 0 ? 9 : 7; double step = size * (q % 2 == 0 ? .26 : .3), lx = 0, w = q % 2 == 0 ? .022 : .055;
-                for (int s = 0; s < len; s++) {
-                    double nx = .13 * (s + 1) * .32 * Math.sin(beat * .8 - (s + 1) * .55 + q) - (rr * .06 * (s + 1)) * (q % 2 == 0 ? 1 : .4);
-                    p.at(x, y, z).roll(tilt).yaw(b); p.quad(rr + lx, -s * step, -w, 0, 0, 2 * w, nx - lx, -step, 0, Meshes.alpha(q % 2 == 0 ? c[i] : mix(c[i]), .85 * (1 - s / (len + .5))), null, HOLO); lx = nx;
-                }
-            }
-        }
-        p.at(0, -3.45, 0); p.ring(1.2, .06, .06, 24, 0xFF7A66FF, null, GLOW, 3); p.at(0, 2.42, 0); p.ring(1.2, .06, .06, 24, 0xFF7A66FF, null, GLOW, 3);
-    }
-    private static int mix(int c) { return ((c >> 16 & 255) + 255 >> 1) << 16 | ((c >> 8 & 255) + 255 >> 1) << 8 | (c & 255) + 255 >> 1; }
 }

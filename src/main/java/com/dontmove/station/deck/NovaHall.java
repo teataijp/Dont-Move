@@ -42,7 +42,7 @@ final class NovaHall {
         l.sort((p, q) -> Double.compare(bearing(p[0], p[1]), bearing(q[0], q[1]))); return l;
     }
     /** Columns under a grate. */
-    static boolean shaft(int x, int z) { for (int[] g : Ducts.NOVA_VENT) if (Math.abs(g[0] - x) < 2 && Math.abs(g[1] - z) < 2) return true; return false; }
+    static boolean shaft(int x, int z) { for (int[] g : Ducts.VENT) if (Math.abs(g[0] - x) < 2 && Math.abs(g[1] - z) < 2) return true; return false; }
     /** The tall opening towards the Bend, with the space the carriage sweeps. */
     static boolean gate(int x, int z) { return x > -5 && z >= -14 && z <= -5; }
     /** Sets only what is still empty. */

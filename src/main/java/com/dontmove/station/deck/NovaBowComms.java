@@ -10,14 +10,14 @@ final class NovaBowComms {
     private NovaBowComms() {}
 
     static void build(View view) {
-        v = view; PrimeBow.noBeams(v);
+        v = view; BowKit.noBeams(v);
         calibration(); beams(); choir(); mast(); receiver(); dials();
         NovaOpen.group(v, 33, -49, "ogo"); NovaOpen.group(v, 28, -39, "CDC"); NovaOpen.group(v, 29, -57, "bSC"); NovaOpen.group(v, 19, -39, "rCr"); NovaOpen.group(v, 32, -54, "gC");
         ceiling(); floor();
     }
     private static void soft(int x, int y, int z, String s) { if (Frame.zone(x, z) != null && v.free(x, y, z)) v.set(x, y, z, s); }
 
-    // ---- the pad on its stage and the thick wall behind it; the geometry between pad, monitor and reader is the ship's
+    // ---- the pad on its stage and the thick wall behind it; the geometry between pad, monitor and reader is fixed
     private static void calibration() {
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
             String s = x == 1 && z == 1 ? "pad_centre" : x == 1 ? "pad_arrow[facing=" + (z == 0 ? "north" : "south") + "]" : z == 1 ? "pad_arrow[facing=" + (x == 0 ? "west" : "east") + "]" : "pad_corner[facing=" + (z == 0 ? (x == 0 ? "north" : "east") : x == 0 ? "west" : "south") + "]";
@@ -42,8 +42,8 @@ final class NovaBowComms {
 
     // ---- ducts as beams
     private static void beams() {
-        PrimeBow.casing(v, 12, -54, 22, -54, "panel_comms", 5); PrimeBow.casing(v, 12, -48, 17, -48, "panel_comms", 5); PrimeBow.casing(v, 17, -47, 17, -39, "panel_comms", 5);
-        PrimeBow.casing(v, 23, -48, 23, -47, "panel_comms", 5); PrimeBow.casing(v, 23, -46, 33, -46, "panel_comms", 5); PrimeBow.casing(v, 23, -40, 33, -40, "panel_comms", 5);
+        BowKit.casing(v, 12, -54, 22, -54, "panel_comms", 5); BowKit.casing(v, 12, -48, 17, -48, "panel_comms", 5); BowKit.casing(v, 17, -47, 17, -39, "panel_comms", 5);
+        BowKit.casing(v, 23, -48, 23, -47, "panel_comms", 5); BowKit.casing(v, 23, -46, 33, -46, "panel_comms", 5); BowKit.casing(v, 23, -40, 33, -40, "panel_comms", 5);
         for (int z : new int[]{-48, -42}) for (int x = 18; x <= 22; x++) soft(x, Deck.GRATE - 1, z, x == 20 ? "lamp_cool" : "titanium_rib[axis=x]");
         for (int x : new int[]{15, 30}) for (int i = 0; i < 5; i++) soft(x, Deck.GRATE - 1, (x == 15 ? -53 : -45) + i, i == 2 ? "lamp_cool" : "titanium_rib[axis=z]");
     }
@@ -84,7 +84,7 @@ final class NovaBowComms {
     private static void floor() {
         v.floors((x, z) -> {
             double m = Math.hypot(x - 15, z + 44), c = Math.hypot(x - 16, z + 60); int k = (int) (m + .3);
-            if (m < 9.5 && k % 3 == 0 && k > 0) return k == 3 ? "titanium_tile" : PrimeBow.hash(x, z) % 3 == 0 ? "inlay_comms" : "floor2_comms"; if (c < 11 && (int) c % 3 == 0) return "ivory_tile";
+            if (m < 9.5 && k % 3 == 0 && k > 0) return k == 3 ? "titanium_tile" : BowKit.hash(x, z) % 3 == 0 ? "inlay_comms" : "floor2_comms"; if (c < 11 && (int) c % 3 == 0) return "ivory_tile";
             if (x >= 22 && x <= 28 && z >= -48 && z <= -42) return (x + z & 1) == 0 ? "titanium_tile" : "ivory_tile"; return null;
         });
     }

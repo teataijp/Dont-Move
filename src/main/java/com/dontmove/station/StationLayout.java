@@ -54,7 +54,7 @@ final class StationLayout implements StationService {
         for (long k : StationTemplate.get().area()) l.setChunkForced(ChunkPos.getX(k), ChunkPos.getZ(k), true);
         MachineClock.restart(l);
     }
-    void stopped() { dirty.clear(); java.util.Arrays.fill(movers, null); moving = false; vents = null; Layout.use(Layout.WHEEL); }
+    void stopped() { dirty.clear(); java.util.Arrays.fill(movers, null); moving = false; vents = null; Layout.use(Layout.NOVA); }
 
     /** The station is taken down and put up again block by block outside the shuttle's windows, a few seconds of work spread over ticks. */
     @Override public void use(ServerLevel l, Layout map) {

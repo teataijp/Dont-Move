@@ -140,12 +140,8 @@
   "board.dontmove.awards": "%s awards",
   "panel.dontmove.map.0": "Asterion",
   "panel.dontmove.map.0.desc": "The wheel. Twelve rooms around one great hall, doors on every side.",
-  "panel.dontmove.map.1": "Asterion II",
-  "panel.dontmove.map.1.desc": "The long ship. Corridors, walkways, a tunnel below and more vents to hunt from.",
-  "panel.dontmove.map.2": "Asterion Prime",
-  "panel.dontmove.map.2.desc": "The palace. Over twice the size: a great hall, boulevards, glass bridges and carriages to ride.",
-  "panel.dontmove.map.3": "Asterion Nova",
-  "panel.dontmove.map.3.desc": "The mix. A lopsided station on one level: fan rooms, a bent boulevard, bridges and vents everywhere.",
+  "panel.dontmove.map.1": "Asterion Nova",
+  "panel.dontmove.map.1.desc": "Wide open rooms on one level around an uneven hall, a bent boulevard, glass bridges, and vents in every room.",
   "panel.dontmove.map.chosen": "SELECTED",
   "panel.dontmove.map.choose": "Choose"
 }

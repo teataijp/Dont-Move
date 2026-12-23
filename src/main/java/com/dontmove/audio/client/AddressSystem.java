@@ -48,9 +48,7 @@ final class AddressSystem {
         if (com.dontmove.core.Layout.now() == com.dontmove.core.Layout.WHEEL) return new Vec3(ear.x < 0 ? -13.4 : 13.4, 71, ear.z < 0 ? -13.4 : 13.4);
         var q = com.dontmove.core.Layout.now().nearest(ear.x, ear.z);
         if (q != null && q.corridor()) return new Vec3(Math.max(q.x0 + 2, Math.min(q.x1 - 2, ear.x)), 71, Math.max(q.z0 + 2, Math.min(q.z1 - 2, ear.z)));
-        if (com.dontmove.core.Layout.now() == com.dontmove.core.Layout.NOVA) return new Vec3(ear.x < -14 ? -24 : -4, 71, ear.z < -9 ? -18 : 0);
-        if (com.dontmove.core.Layout.now() == com.dontmove.core.Layout.PRIME) return new Vec3(ear.x < 0 ? -20 : 20, 71, ear.z < 18 ? 6 : 30);
-        return new Vec3(ear.x < 0 ? -12 : 12, 71, ear.z < 4 ? -8 : 16);
+        return new Vec3(ear.x < -14 ? -24 : -4, 71, ear.z < -9 ? -18 : 0);
     }
 
     static void tick() { if (text != null && ++age > length) text = null; }

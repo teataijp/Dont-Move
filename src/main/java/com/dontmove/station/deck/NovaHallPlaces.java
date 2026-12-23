@@ -2,7 +2,6 @@ package com.dontmove.station.deck;
 
 import com.dontmove.core.Room;
 
-import java.util.List;
 
 /**
  * Everything in the Round Hall at human scale: a bar and its terrace under the old maple by the gate, a sunken lounge below the
@@ -75,11 +74,13 @@ final class NovaHallPlaces {
         for (int x = -37; x < 9; x++) for (int z = -32; z < 14; z++) { if (Frame.zone(x, z) != null) continue; boolean by = false; for (String f : Defs.DIRS) by |= NovaHall.hall(x + View.dx(f), z + View.dz(f)); if (!by) continue;
             for (int y = F + 1; y < F + 4; y++) { Spec s = v.get(x, y, z); if (s != null && s.def != null && s.def.id.equals("wall_atrium")) v.set(x, y, z, y == F + 3 ? "wood_dark" : "wood"); } }
         Object[][] flag = {{263.0, "command"}, {288.0, "command"}, {207.0, "cafeteria"}, {232.0, "cafeteria"}, {168.0, "hydro"}, {192.0, "hydro"}, {146.0, "lounge"}, {116.0, "lounge"}, {103.0, "cargo"}, {77.0, "cargo"}};
-        for (Object[] o : flag) for (int[] c : NovaHall.rim((Double) o[0] - 4, (Double) o[0] + 4)) { int y = F + 6; if (!v.free(c[0], y, c[1]) || !v.free(c[0], y - 1, c[1]) || v.wall(c[0], y, c[1]) == null || v.wall(c[0], y - 1, c[1]) == null) continue; PrimeHall.flag(v, c[0], y, c[1], (String) o[1]); break; }
+        for (Object[] o : flag) for (int[] c : NovaHall.rim((Double) o[0] - 4, (Double) o[0] + 4)) { int y = F + 6; if (!v.free(c[0], y, c[1]) || !v.free(c[0], y - 1, c[1]) || v.wall(c[0], y, c[1]) == null || v.wall(c[0], y - 1, c[1]) == null) continue; flag(v, c[0], y, c[1], (String) o[1]); break; }
     }
 
     static void spawns(View v) {
         int[][] p = {{-7, -14}, {-5, -14}, {-3, -14}, {-6, -12}, {-4, -12}, {-1, -12}, {-7, -10}, {-3, -10}, {-5, -11}, {-6, -5}, {-7, -7}, {0, -9}, {1, -14}, {0, -15}, {-7, 1}, {-8, -3}};
         for (int i = 0; i < p.length; i++) { int x = p[i][0], z = p[i][1]; v.d.spawns.add(new Deck.Mark("spawn" + i, Room.ATRIUM, x + .5, F, z + .5, (float) Math.toDegrees(Math.atan2(x - NovaHallShell.X, NovaHallShell.Z - z)))); v.d.reserved.add(Deck.key(x, 0, z)); }
     }
+    /** A banner on the wall, two blocks long. */
+    private static void flag(View v, int x, int y, int z, String k) { String f = v.wall(x, y, z); if (f == null) { v.bad("flag", x, y, z, "no wall"); return; } v.put(x, y, z, "banner_" + k + "[facing=" + f + "]"); v.put(x, y - 1, z, "banner_" + k + "_low[facing=" + f + "]"); }
 }

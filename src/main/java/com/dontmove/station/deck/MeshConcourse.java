@@ -1,52 +1,19 @@
 package com.dontmove.station.deck;
 
-import com.dontmove.core.Plan;
 
 /** Moving set pieces of Concourse. t is the machine clock in ticks; everything must be a pure function of it. */
 final class MeshConcourse {
     private MeshConcourse() {}
-    static double[] bounds(String kind) { return kind.equals("kinetic") ? new double[]{23, 12, 4} : new double[]{5, 5, 4}; }
-    /** Each kind draws two different pieces; the block's facing picks one (the pen knows it as a quarter index). */
+    static double[] bounds(String kind) { return new double[]{5, 5, 4}; }
+    /** Two different pieces; the block's facing picks one (the pen knows it as a quarter index). */
     static void build(String kind, Meshes.Pen p, double t) {
-        if (kind.equals("kinetic")) { if (p.q == 0) shoal(p, t); else chart(p, t); } else if (p.q == 0) bowl(p, t); else belt(p, t);
+        if (p.q == 0) bowl(p, t); else belt(p, t);
     }
 
     private static final int LIT = Meshes.LIT, GLOW = Meshes.GLOW, HOLO = Meshes.HOLO;
     private static int mix(int a, int b, double k) { k = Math.max(0, Math.min(1, k)); int o = 0xFF; for (int s = 16; s >= 0; s -= 8) o = o << 8 | (int) ((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return o; }
 
-    /** Side of a lane at a distance along the hall: the stream parts around the planet like water round a stone. */
-    private static double lane(double u, double z) { double g = Math.exp(-Math.pow((z + 10) / 7.5, 4)); return Math.signum(u) * (Math.abs(u) * (1 - .45 * g) + 6.7 * g); }
-    /** Hundreds of hanging fins swim the length of the hall in slow waves. Host block at (0, 83, 4). */
-    private static void shoal(Meshes.Pen p, double t) {
-        double top = 2.4;
-        for (int k = 0; k < 8; k++) {
-            double u = (k - 3.5) * 1.05;
-            for (int i = 0; i < 42; i++) {
-                double z = -20.5 + i * .98 + (k & 1) * .49 + .2 * Math.sin(i * 3.7 + k * 2.3), x = lane(u, z), w = z * .34 - t * .035 + Math.abs(u) * .4, y = -4.4 + 1.6 * Math.sin(w) + .8 * Math.sin(z * .13 + t * .017 + u * .8);
-                double yaw = Math.atan2(lane(u, z + .3) - x, .3), crest = Math.pow(.5 + .5 * Math.sin(w), 5), size = .3 + .09 * Math.sin(i * 1.9 + k * 4.1);
-                p.at(x, y, z); p.quad(-.012, top - y, 0, .024, 0, 0, 0, y - top, 0, 0xFFA8B8CC, null, LIT); p.quad(0, top - y, -.012, 0, 0, .024, 0, y - top, 0, 0xFFA8B8CC, null, LIT);
-                // scales of brass and sea blue, each with a spark that brightens on the crest of the wave
-                boolean brass = (i * 5 + k * 3) % 11 < 4; p.yaw(yaw).pitch(-Math.cos(w) * .55).roll(.55 * Math.sin(w + 1) * Math.signum(u)).yaw(Math.PI / 4);
-                p.box(-size, -.02, -size, size, .02, size, mix(brass ? 0xC98A2E : 0x1B5F86, brass ? 0xFFDF9A : 0x57D8EE, crest), "white", LIT);
-                for (int s = -1; s <= 1; s += 2) p.quad(-size * .45, s * .042, size * .45 * s, size * .9, 0, 0, 0, 0, -size * .9 * s, mix(brass ? 0xFFB040 : 0x2FC4E8, 0xFFFFFF, crest * .9), null, GLOW);
-            }
-        }
-    }
 
-    /** The vessel in light, one coloured outline per room, slowly turning over the foyer plinth. */
-    private static void chart(Meshes.Pen p, double t) {
-        double s = 1 / 36.0, turn = t * .008;
-        p.at(0, .1, 0).pitch(.95).yaw(turn); p.ring(2.25, .05, .03, 40, Meshes.alpha(0x35E6FF, .7), null, HOLO, 4);
-        for (Plan.Zone q : Plan.ZONES) {
-            int c = q.room.color; double h = q.corridor() ? .16 : .06 + q.ceiling * s * .6, y = q.corridor() ? 0 : -.02; double[] o = q.outline;
-            for (int i = 0, n = o.length; i < n; i += 2) {
-                double ax = o[i] * s, az = o[i + 1] * s, bx = o[(i + 2) % n] * s, bz = o[(i + 3) % n] * s;
-                p.quad(ax, y + h, az, bx - ax, 0, bz - az, 0, -h, 0, Meshes.alpha(c, .07), null, HOLO); p.quad(ax, y + h, az, bx - ax, 0, bz - az, 0, -.03, 0, Meshes.alpha(c, .5), null, HOLO); p.quad(ax, y + .03, az, bx - ax, 0, bz - az, 0, -.03, 0, Meshes.alpha(c, .22), null, HOLO);
-            }
-        }
-        // you are here
-        double b = .25 + .06 * Math.sin(t * .12); p.quad(-.04, .55 + b, -23 * s, .08, 0, 0, 0, -.5, 0, 0xFFFFFFFF, null, HOLO); p.at(0, -1.9, 0); for (int i = 0; i < 8; i++) { p.at(0, -1.9, 0).yaw(i * Math.PI / 4 + t * .004); p.quad(-.12, 0, .3, .24, 0, 0, 0, 1.4, 1.2, Meshes.alpha(0x35E6FF, .12), null, HOLO); }
-    }
 
     /** A neon tube between two points of the sign's face, with a soft halo. */
     private static void tube(Meshes.Pen p, double x0, double y0, double x1, double y1, double w, int rgb, double lit) { tube(p, .05, x0, y0, x1, y1, w, rgb, lit); }

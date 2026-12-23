@@ -13,7 +13,7 @@ final class NovaBendWalk {
         w.house(4, 9, "wall_life", "titanium_panel", "life", F + 12, 7);
         w.shop(10, 15, "reactor", "wood", "wood_dark", ".C.S", null); w.house(10, 15, "wall_cafeteria", "wood_dark", "reactor", F + 10, 2);
         w.shop(15, 20, "comms", "wall_comms", "titanium_panel", "....", null); w.house(16, 20, "wall_comms", "titanium_panel", "comms", F + 12, 5);
-        for (int z = 16; z < 20; z++) { if (z == 18) { PrimeWaysKit.item(v, 30, F, z, "east", 'S', "comms"); continue; } String a = z % 2 == 0 ? "arcade_pink" : "arcade_lime"; v.put(30, F, z, face(a + "_low", "east")); v.put(30, F + 1, z, face(a, "east")); }
+        for (int z = 16; z < 20; z++) { if (z == 18) { WaysKit.item(v, 30, F, z, "east", 'S', "comms"); continue; } String a = z % 2 == 0 ? "arcade_pink" : "arcade_lime"; v.put(30, F, z, face(a + "_low", "east")); v.put(30, F + 1, z, face(a, "east")); }
         w.row(22, 1, "life", "ob"); w.house(21, 25, "wall_hydro", "ivory_panel", "hydro", F + 8, 1);
         w.house(26, 31, "wall_reactor", "titanium_panel", "reactor", F + 11, 6);
 

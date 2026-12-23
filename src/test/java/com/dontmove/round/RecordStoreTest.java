@@ -32,6 +32,11 @@ public final class RecordStoreTest {
         Files.writeString(f, "{\"version\":1,");
         RecordStore u = RecordStore.load(f);
         check(u.roundId == 7 && u.problem != null && u.profiles.size() == 2 && Files.exists(f.resolveSibling("records.json.unreadable")), "backup");
+        // Files from before 1.5.0 numbered four maps: they open on the default, while a later choice of the first map is kept.
+        check(RoundSettings.DEFAULT.getInt(Setting.MAP) == com.dontmove.core.Layout.NOVA.index, "Asterion Nova is the default");
+        u.settings = u.settings.with(Setting.MAP, 0); u.savePreset("Wheel", u.settings); u.write(u.toJson());
+        RecordStore w = RecordStore.load(f); check(w.settings.getInt(Setting.MAP) == 0 && w.presets.get("Wheel").getInt(Setting.MAP) == 0, "a chosen map is remembered");
+        for (String n : new String[]{"0", "2", "3"}) { u.write(u.toJson().replace("\"maps\": 2,", "").replaceAll("\"MAP\": 0(\\.0)?", "\"MAP\": " + n)); check(!Files.readString(f).contains("\"maps\""), "old file"); w = RecordStore.load(f); check(w.settings.getInt(Setting.MAP) == 1 && w.presets.get("Wheel").getInt(Setting.MAP) == 1, "old map " + n); }
         // Unknown names from other versions are ignored.
         u.write(u.toJson().replace("\"GRABS\"", "\"REMOVED_STAT\""));
         check(RecordStore.load(f).profiles.get(ann).stat(Stat.GRABS) == 0, "unknown statistic skipped");

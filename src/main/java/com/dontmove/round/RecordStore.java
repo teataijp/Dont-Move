@@ -86,6 +86,7 @@ public final class RecordStore {
     public String toJson() {
         JsonObject o = new JsonObject();
         o.addProperty("version", VERSION);
+        o.addProperty("maps", MAPS);
         o.addProperty("roundId", roundId);
         o.addProperty("dirty", dirty);
         o.add("settings", enumMap(settings.asMap()));
@@ -155,13 +156,18 @@ public final class RecordStore {
         }
     }
 
+    /** Edition of the map list. Files from before 1.5.0 numbered four maps, so they open on today's default. */
+    private static final int MAPS = 2;
+    private static RoundSettings maps(RoundSettings s, boolean old) { return old ? s.with(Setting.MAP, Setting.MAP.def) : s; }
+
     private void read(String text) {
         JsonObject o = JsonParser.parseString(text).getAsJsonObject();
         if (o.get("version").getAsInt() > VERSION) throw new IllegalStateException("written by a newer version of the mod");
         roundId = o.get("roundId").getAsInt();
         dirty = o.has("dirty") && o.get("dirty").getAsBoolean();
-        settings = new RoundSettings(map(Setting.class, o.getAsJsonObject("settings")));
-        for (var e : o.getAsJsonObject("presets").entrySet()) presets.put(e.getKey(), new RoundSettings(map(Setting.class, e.getValue().getAsJsonObject())));
+        boolean old = !o.has("maps") || o.get("maps").getAsInt() < MAPS;
+        settings = maps(new RoundSettings(map(Setting.class, o.getAsJsonObject("settings"))), old);
+        for (var e : o.getAsJsonObject("presets").entrySet()) presets.put(e.getKey(), maps(new RoundSettings(map(Setting.class, e.getValue().getAsJsonObject())), old));
         for (var e : o.getAsJsonObject("profiles").entrySet()) {
             JsonObject j = e.getValue().getAsJsonObject();
             Profile p = profile(UUID.fromString(e.getKey()), j.get("name").getAsString());

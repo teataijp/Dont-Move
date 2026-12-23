@@ -9,45 +9,14 @@ final class MeshNovaYard {
     private static final double TAU = Math.PI * 2;
     private MeshNovaYard() {}
     /** Half extents of what is drawn around the host block: x/z, down, up. */
-    static double[] bounds(String kind) { return kind.equals("shredder") ? new double[]{7, 10, 4} : new double[]{8, 8, 5}; }
-    static void build(String kind, Meshes.Pen p, double t) { if (kind.equals("shredder")) shredder(p, t); else carousel(p, t); }
-    private static double ease(double k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+    static double[] bounds(String kind) { return new double[]{7, 10, 4}; }
+    static void build(String kind, Meshes.Pen p, double t) { shredder(p, t); }
 
     // ------------------------------------------------------------------------------------------------ carousel_crates
     /** Oval track: straight half length and bend radius of its middle line; middle of the machine relative to the host. */
     private static final double A = 3.6, R = 2.1, LEN = 4 * A + TAU * R, MX = -.5, MZ = .5;
     private static final int SLOTS = 13;
     private static final String[] BOX = {"container_teal_t", "container_yellow_t", "container_rust_t", "container_white_t"};
-    /** Local frame on the track after s blocks: x runs along it, z points outward. */
-    private static void track(Meshes.Pen p, double s, double y) {
-        s = (s % LEN + LEN) % LEN; double b = Math.PI * R;
-        if (s < 2 * A) p.at(MX - A + s, y, MZ + R);
-        else if (s < 2 * A + b) { double a = (s - 2 * A) / R; p.at(MX + A + Math.sin(a) * R, y, MZ + Math.cos(a) * R).yaw(a); }
-        else if (s < 4 * A + b) p.at(MX + A - (s - 2 * A - b), y, MZ - R).yaw(Math.PI);
-        else { double a = Math.PI + (s - 4 * A - b) / R; p.at(MX - A + Math.sin(a) * R, y, MZ + Math.cos(a) * R).yaw(a); }
-    }
-    /** Four rings of containers around the lift shaft; neighbours step against each other and the lift serves them in turn. */
-    private static void carousel(Meshes.Pen p, double t) {
-        double pitch = LEN / SLOTS;
-        for (int k = 0; k < 4; k++) {
-            double y = -7.05 + k * 2.8, T = 150 + k * 22, n = t / T + k * .37, i0 = Math.floor(n), go = (i0 + ease((n - i0) * 1.6)) * pitch * (k % 2 == 0 ? 1 : -1); boolean run = (n - i0) * 1.6 < 1;
-            // rail: two straights and two bends of five chords, neighbours a little apart in height
-            for (int s = -1; s <= 1; s += 2) {
-                p.at(MX, y, MZ + s * R).yaw(s > 0 ? 0 : Math.PI); p.box(-A, -.2, -.22, A, -.05, .22, -1, "titanium_panel", LIT); p.quad(-A, -.09, .24, 2 * A, 0, 0, 0, -.07, 0, run ? 0xFFFFD21C : 0xFF8A6A1C, null, GLOW);
-                for (int i = 0; i < 5; i++) { double a = s * Math.PI / 2 + (i - 2) * Math.PI / 5, l = R * Math.tan(Math.PI / 10), h = i % 2 == 0 ? .03 : 0; p.at(MX + s * A, y, MZ).yaw(a); p.box(-l, -.2 - h, R - .2 - h, l, -.05 - h, R + .2 - h, -1, "titanium_panel", LIT); p.quad(-l, -.09 - h, R + .23 - h, 2 * l, 0, 0, 0, -.07, 0, run ? 0xFFFFD21C : 0xFF8A6A1C, null, GLOW); }
-                for (int i = -1; i <= 1; i++) { p.at(MX + i * 3, y, MZ).yaw(s > 0 ? 0 : Math.PI); p.box(-.12, -.42, 1.03, .12, -.24, R + .1, -1, "hazard", LIT); }
-            }
-            for (int i = 0; i < SLOTS; i++) {
-                int c = Math.floorMod(i * 7 + k * 5, 13); if (c == 3 || c == 8 && k != 1) continue; track(p, i * pitch + go, y);
-                p.box(-.75, .06, -.64, .75, 1.42, .64, -1, BOX[Math.floorMod(c + k, 4)], LIT); p.box(-.6, -.04, -.5, .6, .05, .5, -1, "hazard", LIT);
-                p.quad(-.62, 1.3, .665, .3, 0, 0, 0, -.12, 0, c % 3 == 0 ? 0xFF52F08A : 0xFFFFD21C, null, GLOW);
-            }
-        }
-        // lift: rests at each ring for a moment
-        double q = t / 90, j = Math.floor(q), a = stop((long) j), b = stop((long) j + 1), y = a + (b - a) * ease((q - j) * 1.8);
-        p.at(MX, y, MZ); p.box(-.8, -.2, -.8, .8, 0, .8, -1, "titanium_panel", LIT); p.box(-.84, -.14, -.84, .84, -.06, .84, 0xFFFFD21C, null, GLOW); p.box(-.55, .02, -.5, .55, .95, .5, -1, "container_white_t", LIT); for (int s = -1; s <= 1; s += 2) p.box(s * .72 - .03, .02, -.03, s * .72 + .03, 3.4 - y, .03, 0xFF9098A8, "alu", LIT);
-    }
-    private static double stop(long n) { return -7.05 + 2.8 * new int[]{0, 2, 1, 3, 0, 1}[(int) Math.floorMod(n, 6L)]; }
 
     // ------------------------------------------------------------------------------------------------ shredder
     private static final double SY = -8.2, SZ = -5.4, UY = .803, UZ = .596, TILT = -Math.atan2(UY, UZ), L = 11.2, DY = -2, DZ = 2.6;

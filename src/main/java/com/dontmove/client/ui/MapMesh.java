@@ -19,7 +19,7 @@ public final class MapMesh {
 
     /** Cells per side, and the world position of the first one. */
     private final int N, X0, Z0;
-    private MapMesh(Layout l) { int r = l.index > 1 ? (int) Math.ceil(l.reach) + 6 : 74; N = r * 2 + 1; X0 = (int) Math.floor(l.midX) - r; Z0 = (int) Math.floor(l.midZ) - r; }
+    private MapMesh(Layout l) { int r = l.index > 0 ? (int) Math.ceil(l.reach) + 6 : 74; N = r * 2 + 1; X0 = (int) Math.floor(l.midX) - r; Z0 = (int) Math.floor(l.midZ) - r; }
 
     public static Result build(Layout l, Solid s) { return new MapMesh(l).make(l, s); }
     private Result make(Layout l, Solid s) {

@@ -22,7 +22,8 @@ public final class AcousticTest {
     }
 
     public static void main(String[] a) {
-        Acoustics clearShip = new Acoustics(Medium.EMPTY, Layout.SHIP);
+        Layout.use(Layout.WHEEL); // the bearings below are measured on the wheel
+        Acoustics clearNova = new Acoustics(Medium.EMPTY, Layout.NOVA);
         Acoustics clear = new Acoustics(Medium.EMPTY, Layout.WHEEL), deck = new Acoustics(AcousticTest::deck, Layout.WHEEL);
         Point o = new Point(-15, 65.6, 0);
         for (double d : new double[]{9, 11, 29, 31}) {
@@ -86,16 +87,13 @@ public final class AcousticTest {
         near(Hearing.machinery(polar(0, 5), polar(0, 10)), 1, 1e-6, "no machine, no masking");
         check(Hearing.machinery(polar(150, 33), polar(0, 0)) > .8, "fades out");
 
-        // the ship: a wall between Medical and the hall, a doorway in it, a walkway door above
-        Acoustics ship = new Acoustics((x, y, z) -> {
-            if (x >= 15 && x < 17) for (var k : Layout.SHIP.links) if (Math.abs(k.x() - 16) < 1.5 && Math.abs(z + .5 - k.z()) < k.half() && y >= 64 + k.y() && y < 68 + k.y()) return Medium.OPEN;
-            return x >= 15 && x < 17 ? Medium.WALL : Medium.OPEN;
-        }, Layout.SHIP);
-        Route door = ship.route(new Point(10, 65.6, 4), new Point(24, 65.6, 4));
-        check(door.bends() == 1 && Math.abs(door.arrival().z()) < 2.6, "through the doorway " + door);
-        Route upper = ship.route(new Point(12, 71.6, -16), new Point(20, 71.6, -16));
-        check(upper.bends() == 1 && upper.arrival().y() > 70, "the walkway door carries sound up there " + upper);
-        for (var a2 : Layout.SHIP.zones) for (var b2 : Layout.SHIP.zones) check(clearShip.route(new Point(a2.cx, 65.6, a2.cz), new Point(b2.cx, 65.6, b2.cz)) != null, a2.name + " to " + b2.name);
+        // Asterion Nova: the wall between Medical and the boulevard with a doorway in it, and a way from every footprint to every other
+        Layout.Link gate = Layout.NOVA.links.stream().filter(k -> k.a().room == Room.MEDICAL && k.b().corridor() || k.b().room == Room.MEDICAL && k.a().corridor()).findFirst().orElseThrow();
+        check(gate.tx() == 1, "the wall runs east");
+        Acoustics nova = new Acoustics((x, y, z) -> z < -16 || z >= -14 ? Medium.OPEN : Math.abs(x + .5 - gate.x()) < gate.half() && y >= 64 && y < 68 ? Medium.OPEN : Medium.WALL, Layout.NOVA);
+        Route door = nova.route(new Point(gate.x() + 7, 65.6, -20), new Point(gate.x() + 7, 65.6, -10));
+        check(door.bends() == 1 && Math.abs(door.arrival().x() - gate.x()) < gate.half() + .1, "through the doorway " + door);
+        for (var a2 : Layout.NOVA.zones) for (var b2 : Layout.NOVA.zones) check(clearNova.route(new Point(a2.cx, 65.6, a2.cz), new Point(b2.cx, 65.6, b2.cz)) != null, a2.name + " to " + b2.name);
 
         // packet mix survives the float and stays far beyond the voice mod's own curve
         for (int e = 0; e < 16; e++) {

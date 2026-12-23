@@ -157,7 +157,7 @@ final class HostScreen extends Screen {
     private static List<int[]> plan(Layout l) {
         return PLANS.computeIfAbsent(l, k -> {
             List<int[]> out = new ArrayList<>();
-            int r = k.index > 1 ? (int) k.reach + 4 : 76, x0 = (int) Math.floor(k.midX) - r, x1 = x0 + 2 * r, z0 = (int) Math.floor(k.midZ) - r;
+            int r = k.index > 0 ? (int) k.reach + 4 : 76, x0 = (int) Math.floor(k.midX) - r, x1 = x0 + 2 * r, z0 = (int) Math.floor(k.midZ) - r;
             for (int z = z0; z < z0 + 2 * r; z += 2) for (int x = x0; x < x1; ) {
                 var q = k.zone(x + .5, z + 1); if (q == null) { x++; continue; }
                 int e = x + 1; while (e < x1 && k.zone(e + .5, z + 1) == q) e++;
@@ -167,15 +167,15 @@ final class HostScreen extends Screen {
         });
     }
 
-    /** Two by two cards, each with the floor plan drawn to its own scale on the left and the words beside it. */
+    /** One card per map, the default first, each with the floor plan drawn to its own scale on the left and the words beside it. */
     private void maps(GuiGraphics g, RoundNet.Panel p, int top, int mx, int my) {
-        int x = rightX(), gap = 6, cw = (rightW() - gap) / 2, ch = (footY() - 38 - top - gap) / 2, chosen = (int) Math.round(shown(p, Setting.MAP));
+        int x = rightX(), gap = 6, cw = rightW(), ch = (footY() - 38 - top - gap) / 2, chosen = (int) Math.round(shown(p, Setting.MAP));
         for (Layout l : Layout.ALL) {
-            int cx = x + l.index % 2 * (cw + gap), cy = top + l.index / 2 * (ch + gap); boolean on = l.index == chosen, hot = host() && mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
+            int cx = x, cy = top + (Layout.ALL.size() - 1 - l.index) * (ch + gap); boolean on = l.index == chosen, hot = host() && mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
             g.fill(cx, cy, cx + cw, cy + ch, on ? 0x505C7F9A : hot ? 0x40305070 : 0x50101C30);
             int edge = on ? Ui.CYAN : hot ? 0x805FE8F0 : 0x305FE8F0, t = on ? 2 : 1;
             g.fill(cx, cy, cx + cw, cy + t, edge); g.fill(cx, cy + ch - t, cx + cw, cy + ch, edge); g.fill(cx, cy, cx + t, cy + ch, edge); g.fill(cx + cw - t, cy, cx + cw, cy + ch, edge);
-            float wide = l.index > 1 ? (float) l.reach * 2 + 8 : 144; int side = Math.min(ch - 8, cw * 45 / 100); float k = side / wide;
+            float wide = l.index > 0 ? (float) l.reach * 2 + 8 : 144; int side = Math.min(ch - 8, cw * 45 / 100); float k = side / wide;
             g.pose().pushPose(); g.pose().translate(cx + 5 + side / 2f, cy + ch / 2f, 0); g.pose().scale(k, k, 1);
             for (int[] r : plan(l)) g.fill(r[0], r[2], r[1], r[2] + 2, on || hot ? r[3] : (r[3] & 0xFEFEFE) >> 1 | 0xFF000000);
             g.pose().popPose();

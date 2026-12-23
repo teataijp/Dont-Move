@@ -11,7 +11,7 @@ final class NovaYardCargo {
         v.task("05/manifest", -22, 14, "east"); v.task("05/pad1", -22, 30, "east"); v.task("05/pad2", -15, 32, "north"); v.task("05/pad3", 5, 13, "south"); v.task("05/parcels", 18, 32, "west"); v.area(14, -1, 17);
         sorter(v); high(v);
         NovaOpen.group(v, -22, 17, "rCDr"); NovaOpen.group(v, -22, 25, "SlS"); NovaOpen.group(v, 0, 13, "CDS"); NovaOpen.group(v, 13, 33, "sSsC"); NovaOpen.group(v, 18, 22, "CDr"); NovaOpen.group(v, -14, 33, "xDx"); NovaOpen.group(v, 4, 33, "BxD");
-        PrimeWest.ductTrim(v); floors(v);
+        YardKit.ductTrim(v); floors(v);
     }
 
     // ------------------------------------------------------------------------------------------------ structure

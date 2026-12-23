@@ -1,14 +1,11 @@
 package com.dontmove.station.deck;
 
 import static com.dontmove.station.deck.NovaWorks.*;
-import static com.dontmove.station.deck.PrimeEast.air;
-import static com.dontmove.station.deck.PrimeEast.at;
-import static com.dontmove.station.deck.PrimeEast.hang;
-import static com.dontmove.station.deck.PrimeEast.in;
-import static com.dontmove.station.deck.PrimeEast.lockers;
-import static com.dontmove.station.deck.PrimeEast.room;
-import static com.dontmove.station.deck.PrimeEast.stack;
-import static com.dontmove.station.deck.PrimeEast.vessel;
+import static com.dontmove.station.deck.WorksKit.air;
+import static com.dontmove.station.deck.WorksKit.at;
+import static com.dontmove.station.deck.WorksKit.hang;
+import static com.dontmove.station.deck.WorksKit.in;
+import static com.dontmove.station.deck.WorksKit.stack;
 
 /** The Reactor, an octagon round a burning core whose tokamak ring hangs half way up on three piers. Steam risers along the north-east corner, desks on the south wall, the floor is free. */
 final class NovaWorksCore {
@@ -72,7 +69,7 @@ final class NovaWorksCore {
 
     // ------------------------------------------------------------------ surfaces
     private static void walls(View v) {
-        PrimeEast.skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 8 || y == 17 || y == 26 ? "panel_reactor" : a == 1 || a == 5 ? "titanium_rib" : a == 0 ? y > 8 && y < 17 ? "strip_reactor" : null : y > 8 ? "titanium_tile" : a == 3 ? "titanium_panel" : null);
+        WorksKit.skin(v, (a, y) -> y == 1 ? "titanium_panel" : y == 8 || y == 17 || y == 26 ? "panel_reactor" : a == 1 || a == 5 ? "titanium_rib" : a == 0 ? y > 8 && y < 17 ? "strip_reactor" : null : y > 8 ? "titanium_tile" : a == 3 ? "titanium_panel" : null);
         v.cells((x, z) -> { if (Frame.rim(x, z) != 1) return null; int k = Math.floorMod(x + z, 6); air(v, x, F + 9, z, k == 0 ? "greeble" : "pipe_reactor"); air(v, x, F + 25, z, "titanium_panel"); if (k == 0) for (int y = 18; y < 25; y++) air(v, x, F + y, z, "titanium_rib"); return null; });
         // hoops and hangers for both ducts
         for (int x : new int[]{24}) { for (int z = 44; z <= 48; z++) air(v, x, F + 7, z, z == 44 || z == 48 ? "greeble" : "titanium_rib[axis=z]"); hang(v, x, F + 12, 44); hang(v, x, F + 12, 48); }

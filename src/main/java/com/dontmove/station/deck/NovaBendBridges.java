@@ -10,7 +10,7 @@ final class NovaBendBridges {
     private record Span(View v, String name, int x0, int x1, int z0, int z1, int d0, int d1, int gx, int gz, String k) {
         boolean grate(int x, int z) { return Math.abs(x - gx) < 2 && Math.abs(z - gz) < 2; }
         boolean duct(int x, int z) { return NovaBendKit.duct(v, x, z); }
-        void end(int z, String f, String items) { for (int i = 0; i < items.length(); i++) PrimeWaysKit.item(v, x0 + i, F, z, f, items.charAt(i), k); }
+        void end(int z, String f, String items) { for (int i = 0; i < items.length(); i++) WaysKit.item(v, x0 + i, F, z, f, items.charAt(i), k); }
         void bones(String body, String trim, String light) {
             for (int x = x0 - 1; x <= x1 + 1; x++) for (int z = z0 - 1; z <= z1 + 1; z++) {
                 boolean in = View.inZone(x, z, name);
@@ -48,7 +48,7 @@ final class NovaBendBridges {
     /** Boxes on their way from the hold to the street. */
     private static void freight(View v) {
         Span s = new Span(v, "Freight Passage", 22, 27, 25, 32, 26, 30, 25, 28, "cargo"); s.bones("titanium_tile", "titanium_panel", "cargo");
-        v.container(22, F, 25, 24, 25, "rust", "south"); PrimeWaysKit.item(v, 27, F, 25, "south", 'D', "cargo"); v.put(23, 32, "crate"); v.prop(23, F + 1, 32);
+        v.container(22, F, 25, 24, 25, "rust", "south"); WaysKit.item(v, 27, F, 25, "south", 'D', "cargo"); v.put(23, 32, "crate"); v.prop(23, F + 1, 32);
     }
     /** A rowing boat laid up under lanterns, and a tank of harbour water with light in it. */
     private static void harbour(View v) {

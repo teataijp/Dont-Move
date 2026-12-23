@@ -3,14 +3,11 @@ package com.dontmove.station.deck;
 import com.dontmove.core.Room;
 
 import static com.dontmove.station.deck.NovaWards.*;
-import static com.dontmove.station.deck.PrimeWards.at;
-import static com.dontmove.station.deck.PrimeWards.beam;
-import static com.dontmove.station.deck.PrimeWards.bed;
-import static com.dontmove.station.deck.PrimeWards.gate;
-import static com.dontmove.station.deck.PrimeWards.lantern;
-import static com.dontmove.station.deck.PrimeWards.pier;
-import static com.dontmove.station.deck.PrimeWards.skin;
-import static com.dontmove.station.deck.PrimeWards.soft;
+import static com.dontmove.station.deck.WardsKit.at;
+import static com.dontmove.station.deck.WardsKit.beam;
+import static com.dontmove.station.deck.WardsKit.lantern;
+import static com.dontmove.station.deck.WardsKit.pier;
+import static com.dontmove.station.deck.WardsKit.skin;
 
 /** The Laboratory, one bright hall: a white beam crosses it to a turning crystal, and seven colours fan out to the columns of a spectrum organ. Benches on the walls only. */
 final class NovaWardsLab {

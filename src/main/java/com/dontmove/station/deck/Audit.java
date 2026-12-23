@@ -39,7 +39,7 @@ public final class Audit {
             need(!(n.y() >= 72.5 && n.y() < 74.9 && duct(n.x(), n.z())), "citizen inside a duct at " + n); if (n.y() > 75) high++;
             int l = light.at(n.x(), fl(n.y() + .01) + (n.h16() % 16 > 0 ? 1 : 0), n.z()); if (l < 4 && dark++ < 6) bad.add("light " + l + " at " + n);
         }
-        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony || nova, "balcony unreachable"); need(d.layout == Layout.WHEEL || nova || low.size() >= 5, "underdeck reached only below " + low); need(high == 0, "walkable above the ducts: " + high);
+        need(rooms.size() == 13, "rooms reached " + rooms); need(balcony || nova, "balcony unreachable"); need(high == 0, "walkable above the ducts: " + high);
         if (nova) { oneLevel(); for (com.dontmove.core.Plan.Zone q : d.layout.zones) need(d.vents.stream().anyMatch(v -> d.layout.zone(v.x() + .5, v.z() + .5) == q), "no vent in " + q.name); }
         info.add("walkable nodes " + all.size() + " per room " + area);
         doors(); ducts(); anchors(all); pad(); hazards(); if (d.layout != Layout.WHEEL) airtight();
