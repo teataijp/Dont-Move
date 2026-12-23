@@ -1,0 +1,104 @@
+commit 744b6fd47679b959a11925f8007bc3acfac083c0  tour tour/ship  2026-12-23T09:32:35Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/ship: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/ship: STEP OK arrival 7 ms
+[DMTEST]   tour/ship: walk at ticks 5 8 11 14 17 20 23 
+[DMTEST]   tour/ship: STEP OK steady-window 15706 ms
+[DMTEST]   tour/ship: shot map-choice brightness=66 varied=99%
+[DMTEST]   tour/ship: shot map-choice-ship brightness=63 varied=99%
+[DMTEST]   tour/ship: STEP OK choose 32731 ms
+[DMTEST]   tour/ship: shot ship-first-person brightness=104 varied=99%
+[DMTEST]   tour/ship: shot ship-window brightness=75 varied=99%
+[DMTEST]   tour/ship: shot ship-bow brightness=62 varied=99%
+[DMTEST]   tour/ship: shot ship-port brightness=36 varied=99% (world still loading)
+[DMTEST]   tour/ship: shot ship-stern brightness=40 varied=99% (world still loading)
+[DMTEST]   tour/ship: shot ship-hologram brightness=102 varied=99%
+[DMTEST]   tour/ship: STEP OK outside 42065 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/ship: DECK Actor controlMs=2345 chunksMs=0 nearFloorMs=0 allVisibleMs=1918 renderDistance=10
+[DMTEST]   tour/ship: DECK Camera controlMs=2430 chunksMs=0 nearFloorMs=0 allVisibleMs=1654 renderDistance=10
+[DMTEST]   tour/ship: shot active-ship brightness=112 varied=99%
+[DMTEST]   tour/ship: STEP OK round 15358 ms
+[DMTEST]   tour/ship: shot ship-14-foyer-1 brightness=92 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-1 brightness=77 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-2 brightness=100 varied=99%
+[DMTEST]   tour/ship: shot ship-02-command-1 brightness=73 varied=99%
+[DMTEST]   tour/ship: shot ship-13-lounge-1 brightness=63 varied=99%
+[DMTEST]   tour/ship: shot ship-02-command-2 brightness=68 varied=99%
+[DMTEST]   tour/ship: shot ship-02-command-3 brightness=65 varied=99%
+[DMTEST]   tour/ship: shot ship-03-communications-1 brightness=65 varied=99%
+[DMTEST]   tour/ship: shot ship-13-lounge-2 brightness=56 varied=99%
+[DMTEST]   tour/ship: shot ship-15-fore-passage-west-1 brightness=75 varied=99%
+[DMTEST]   tour/ship: shot ship-03-communications-2 brightness=62 varied=99%
+[DMTEST]   tour/ship: shot ship-16-fore-passage-east-1 brightness=90 varied=99%
+[DMTEST]   tour/ship: shot ship-13-lounge-3 brightness=64 varied=99%
+[DMTEST]   tour/ship: shot ship-12-hydroponics-1 brightness=82 varied=99%
+[DMTEST]   tour/ship: shot ship-03-communications-3 brightness=47 varied=99%
+[DMTEST]   tour/ship: shot ship-04-laboratory-1 brightness=96 varied=99%
+[DMTEST]   tour/ship: shot ship-12-hydroponics-2 brightness=88 varied=99%
+[DMTEST]   tour/ship: shot ship-17-west-gallery-1 brightness=82 varied=99%
+[DMTEST]   tour/ship: shot ship-18-east-gallery-1 brightness=84 varied=99%
+[DMTEST]   tour/ship: shot ship-04-laboratory-2 brightness=94 varied=99%
+[DMTEST]   tour/ship: shot ship-11-cafeteria-1 brightness=78 varied=99%
+[DMTEST]   tour/ship: shot ship-05-medical-1 brightness=106 varied=99%
+[DMTEST]   tour/ship: shot ship-11-cafeteria-2 brightness=71 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-3 brightness=96 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-4 brightness=108 varied=99%
+[DMTEST]   tour/ship: shot ship-05-medical-2 brightness=104 varied=99%
+[DMTEST]   tour/ship: shot ship-11-cafeteria-3 brightness=56 varied=99%
+[DMTEST]   tour/ship: shot ship-10-cargo-1 brightness=59 varied=99%
+[DMTEST]   tour/ship: shot ship-05-medical-3 brightness=107 varied=99%
+[DMTEST]   tour/ship: shot ship-06-engineering-1 brightness=68 varied=99%
+[DMTEST]   tour/ship: shot ship-10-cargo-2 brightness=64 varied=99%
+[DMTEST]   tour/ship: shot ship-06-engineering-2 brightness=60 varied=99%
+[DMTEST]   tour/ship: shot ship-10-cargo-3 brightness=59 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-5 brightness=88 varied=99%
+[DMTEST]   tour/ship: shot ship-01-central-atrium-6 brightness=93 varied=99%
+[DMTEST]   tour/ship: shot ship-06-engineering-3 brightness=58 varied=99%
+[DMTEST]   tour/ship: shot ship-12-hydroponics-3 brightness=105 varied=99%
+[DMTEST]   tour/ship: shot ship-04-laboratory-3 brightness=83 varied=99%
+[DMTEST]   tour/ship: shot ship-08-life-support-1 brightness=62 varied=99%
+[DMTEST]   tour/ship: shot ship-09-waste-1 brightness=52 varied=99%
+[DMTEST]   tour/ship: shot ship-09-waste-2 brightness=47 varied=99%
+[DMTEST]   tour/ship: shot ship-09-waste-3 brightness=54 varied=99%
+[DMTEST]   tour/ship: shot ship-08-life-support-2 brightness=67 varied=99%
+[DMTEST]   tour/ship: shot ship-08-life-support-3 brightness=76 varied=99%
+[DMTEST]   tour/ship: shot ship-07-reactor-1 brightness=48 varied=99%
+[DMTEST]   tour/ship: shot ship-07-reactor-2 brightness=53 varied=99%
+[DMTEST]   tour/ship: shot ship-07-reactor-3 brightness=63 varied=99%
+[DMTEST]   tour/ship: shot ship-tunnel-a brightness=29 varied=99%
+[DMTEST]   tour/ship: shot ship-tunnel-b brightness=43 varied=99%
+[DMTEST]   tour/ship: shot ship-atrium-high brightness=97 varied=99%
+[DMTEST]   tour/ship: STEP OK rooms 196301 ms
+[DMTEST]   tour/ship: shot ship-map brightness=65 varied=99%
+[DMTEST]   tour/ship: STEP OK map 5897 ms
+[DMTEST]   tour/ship: shot point-fp brightness=83 varied=99%
+[DMTEST]   tour/ship: shot point-tp brightness=69 varied=99%
+[DMTEST]   tour/ship: STEP OK point 6725 ms
+[DMTEST]   tour/ship: shot surrender-before-fp brightness=89 varied=99%
+[DMTEST]   tour/ship: shot surrender-before-tp brightness=114 varied=99%
+[DMTEST]   tour/ship: shot surrender-fp brightness=82 varied=99%
+[DMTEST]   tour/ship: shot surrender-tp brightness=113 varied=99%
+[DMTEST]   tour/ship: shot surrender-front brightness=69 varied=99%
+[DMTEST]   tour/ship: shot surrender-walk brightness=74 varied=99%
+[DMTEST]   tour/ship: shot surrender-after-fp brightness=76 varied=99%
+[DMTEST]   tour/ship: shot surrender-after-tp brightness=83 varied=99%
+[DMTEST]   tour/ship: STEP OK surrender 8061 ms
+[DMTEST]   tour/ship: STEP OK aliens-gone 1979 ms
+[DMTEST]   tour/ship: verdict at ticks 6 13 20 32 47 60 97 103 109 121 156 233 
+[DMTEST]   tour/ship: STEP OK verdict 23304 ms
+[DMTEST]   tour/ship: Actor glErrors={} heapMb=620
+[DMTEST]   tour/ship: Camera glErrors={} heapMb=457
+[DMTEST]   tour/ship: STEP OK gl-errors 1184 ms
+[DMTEST]   tour/ship: TOUR ok=12 skipped=0 failed=[]
+[DMTEST] PASS tour/ship (434596 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+269:[09:26:05] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+268:[09:26:05] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
