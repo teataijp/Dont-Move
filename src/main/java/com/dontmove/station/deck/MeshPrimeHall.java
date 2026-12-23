@@ -5,7 +5,7 @@ final class MeshPrimeHall {
     private static final int LIT = Meshes.LIT, GLOW = Meshes.GLOW, HOLO = Meshes.HOLO;
     private MeshPrimeHall() {}
     /** Half extents of what is drawn around the host block: x/z, down, up. */
-    static double[] bounds(String kind) { return switch (kind) { case "titan" -> new double[]{9.5, 16, 7}; case "pendulum" -> new double[]{6, 13, 12}; default -> new double[]{9, 9, 9}; }; }
+    static double[] bounds(String kind) { return switch (kind) { case "titan" -> new double[]{9.3, 16, 8.5}; case "pendulum" -> new double[]{5.7, 12.6, 11.7}; default -> new double[]{8.4, 8.4, 7.5}; }; }
     static void build(String kind, Meshes.Pen p, double t) {
         switch (kind) { case "titan" -> titan(p, t); case "pendulum" -> pendulum(p, t); default -> { if (p.q == 2) heavens(p, t); else star(p, t); } }
     }
@@ -33,7 +33,7 @@ final class MeshPrimeHall {
     }
     /** A rounded mass between two points, r wide and q deep at its middle. */
     private static void mass(Meshes.Pen p, double[] hint, int sides, int dark, int light, double x0, double y0, double z0, double x1, double y1, double z1, double r, double q) {
-        double[][] s = new double[6][]; for (int i = 0; i < 6; i++) { double k = i / 5.0, f = Math.sqrt(Math.max(.01, 1 - (2 * k - 1) * (2 * k - 1) * .985)); s[i] = new double[]{x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k, r * f, q * f}; } loft(p, hint, sides, dark, light, s);
+        double[][] s = new double[5][]; for (int i = 0; i < 5; i++) { double k = i / 4.0, f = Math.sqrt(Math.max(.01, 1 - (2 * k - 1) * (2 * k - 1) * .985)); s[i] = new double[]{x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k, r * f, q * f}; } loft(p, hint, sides, dark, light, s);
     }
     /** A limb between two joints; profile holds {part of the way, half width, half depth}. */
     private static void limb(Meshes.Pen p, double[] hint, int sides, int dark, int light, double[] a, double[] b, double[]... f) {
@@ -57,20 +57,20 @@ final class MeshPrimeHall {
         p.at(.5, -9.5, .5);
         double[] hipL = {1.05, 7.7, .1}, kneeL = {1.9, 4.75, 2.5}, ankL = {1.75, .75, 1.9}, hipR = {-1.05, 7.7, -.1}, kneeR = {-1.85, 4.2, -1.0}, ankR = {-2.05, .8, -3.3};
         double[][] thigh = {{-.12, .7, .8}, {.1, 1.12, 1.22}, {.35, 1.15, 1.25}, {.7, .88, .95}, {.95, .68, .76}, {1.06, .5, .5}}, shin = {{-.05, .6, .68}, {.1, .74, .8}, {.3, .86, .98}, {.55, .66, .74}, {.85, .42, .5}, {1.05, .46, .56}};
-        limb(p, FRONT, 10, DARK, GOLD, hipL, kneeL, thigh); limb(p, FRONT, 10, DARK, GOLD, kneeL, ankL, shin); limb(p, FRONT, 10, DARK, GOLD, hipR, kneeR, thigh); limb(p, FRONT, 10, DARK, GOLD, kneeR, ankR, shin);
-        mass(p, FRONT, 8, DARK, GOLD, 1.95, 5.3, 2.75, 1.9, 4.1, 2.85, .5, .4); mass(p, FRONT, 8, DARK, GOLD, -1.8, 4.8, -.5, -1.9, 3.7, -.65, .5, .4);
+        limb(p, FRONT, 8, DARK, GOLD, hipL, kneeL, thigh); limb(p, FRONT, 8, DARK, GOLD, kneeL, ankL, shin); limb(p, FRONT, 8, DARK, GOLD, hipR, kneeR, thigh); limb(p, FRONT, 8, DARK, GOLD, kneeR, ankR, shin);
+        mass(p, FRONT, 7, DARK, GOLD, 1.95, 5.3, 2.75, 1.9, 4.1, 2.85, .5, .4); mass(p, FRONT, 7, DARK, GOLD, -1.8, 4.8, -.5, -1.9, 3.7, -.65, .5, .4);
         foot(p, ankL, 0); foot(p, ankR, -.35);
         // trunk: narrow waist, great barrel of a chest, bowed under the load
         loft(p, FRONT, 12, DARK, GOLD, new double[]{0, 6.7, 0, 1.5, 1.1}, new double[]{0, 7.6, .05, 1.95, 1.4}, new double[]{0, 8.6, .2, 1.72, 1.22}, new double[]{0, 9.6, .4, 1.7, 1.2}, new double[]{0, 10.7, .55, 2.15, 1.42 + b}, new double[]{0, 11.8, .6, 2.6, 1.6 + b}, new double[]{0, 12.8, .6, 2.75, 1.45 + b}, new double[]{0, 13.5, .65, 1.9, 1.0}, new double[]{0, 13.9, .75, .9, .75});
         for (int s = -1; s <= 1; s += 2) {
-            mass(p, FRONT, 8, DARK, GOLD, s * .35, 11.85, 1.75 + b, s * 2.2, 12.25, 1.45 + b, .8, .55);                                     // breast
+            mass(p, FRONT, 7, DARK, GOLD, s * .35, 11.85, 1.75 + b, s * 2.2, 12.25, 1.45 + b, .8, .55);                                     // breast
             for (int k = 0; k < 3; k++) mass(p, FRONT, 6, DARK, GOLD, s * .12, 10.55 - k * .72, 1.68 - k * .13 + b, s * .95, 10.6 - k * .72, 1.5 - k * .13 + b, .34, .26); // belly
-            mass(p, FRONT, 8, DARK, GOLD, s * .5, 12.9, -.7, s * 1.9, 10.2, -.45, .75, .5);                                             // back
+            mass(p, FRONT, 7, DARK, GOLD, s * .5, 12.9, -.7, s * 1.9, 10.2, -.45, .75, .5);                                             // back
             double[] sh = {s * 2.75, 13.0, .55}, el = {s * 5.15, 13.55, .85}, wr = {s * 5.75, 16.1, -.05};
-            mass(p, FRONT, 10, DARK, GOLD, s * 1.9, 13.05, .55, s * 4.0, 13.4, .65, 1.02, 1.05);                                         // shoulder
-            limb(p, FRONT, 10, DARK, GOLD, sh, el, new double[]{.1, .8, .82}, new double[]{.4, .82, .92}, new double[]{.62, .8, .88}, new double[]{.9, .55, .6}, new double[]{1.08, .42, .45});
-            limb(p, FRONT, 10, DARK, GOLD, el, wr, new double[]{-.1, .45, .5}, new double[]{.08, .64, .66}, new double[]{.32, .7, .72}, new double[]{.7, .48, .5}, new double[]{1, .36, .4});
-            limb(p, FRONT, 10, 0x3A5F60, 0xA8E0D0, el, wr, new double[]{.76, .5, .54}, new double[]{.78, .56, .6}, new double[]{.95, .5, .54}, new double[]{.97, .42, .46}); // bracer
+            mass(p, FRONT, 8, DARK, GOLD, s * 1.9, 13.05, .55, s * 4.0, 13.4, .65, 1.02, 1.05);                                         // shoulder
+            limb(p, FRONT, 8, DARK, GOLD, sh, el, new double[]{.1, .8, .82}, new double[]{.4, .82, .92}, new double[]{.62, .8, .88}, new double[]{.9, .55, .6}, new double[]{1.08, .42, .45});
+            limb(p, FRONT, 8, DARK, GOLD, el, wr, new double[]{-.1, .45, .5}, new double[]{.08, .64, .66}, new double[]{.32, .7, .72}, new double[]{.7, .48, .5}, new double[]{1, .36, .4});
+            limb(p, FRONT, 8, 0x3A5F60, 0xA8E0D0, el, wr, new double[]{.76, .5, .54}, new double[]{.78, .56, .6}, new double[]{.95, .5, .54}, new double[]{.97, .42, .46}); // bracer
             // hand spread under the great circle
             p.at(.5 + s * 5.9, -9.5 + 16.75, .5 - .2).roll(-s * .2); p.box(-.5, -.5, -.3, .5, .35, .3, mix(DARK, GOLD, .6), "white", LIT); for (int k = 0; k < 4; k++) p.box(-.5 + k * .26, .3, -.26, -.28 + k * .26, 1.0 - Math.abs(k - 1.5) * .12, .1, mix(DARK, GOLD, .5 + k * .1), "white", LIT); p.at(.5 + s * 5.9, -9.5 + 16.7, .5 - .2).roll(s * .9); p.box(-.13, .1, .0, .13, .9, .28, mix(DARK, GOLD, .7), "white", LIT); p.at(.5, -9.5, .5);
         }
@@ -88,12 +88,12 @@ final class MeshPrimeHall {
         p.box(-.16, .72, .9, .16, 1.32, 1.24, f, "white", LIT); p.box(-.62, 1.28, .84, .62, 1.46, 1.1, f, "white", LIT); for (int s = -1; s <= 1; s += 2) { p.box(s * .36 - .17, 1.05, .9, s * .36 + .17, 1.26, 1.0, sh, "white", LIT); p.box(s * .36 - .07, 1.1, .98, s * .36 + .07, 1.22, 1.03, 0xFFBFF6FF, null, GLOW); p.box(s * .88 - .1, .85, -.15, s * .88 + .1, 1.3, .2, f, "white", LIT); }
         // beard and curls
         loft(p, FRONT, 8, 0x3A2010, 0x9A6230, new double[]{0, .78, .55, .74, .62}, new double[]{0, .4, .6, .78, .68}, new double[]{0, -.15, .72, .6, .55}, new double[]{0, -.75, .85, .3, .3}, new double[]{0, -.95, .9, .08, .08});
-        for (int i = 0; i < 22; i++) { double a = Math.PI * (i % 11) / 10 + Math.PI, r = .92, y = 1.35 + (i / 11) * .5 - .25 * Math.abs(Math.cos(a)) * 0; if (i > 10) r = .72; double x = Math.cos(a) * r, z = Math.sin(a) * r * 1.05 + (i > 10 ? .05 : -.02); p.box(x - .24, y - .3, z - .24, x + .24, y + .26, z + .24, i % 3 == 0 ? h2 : hair, "white", LIT); }
+        for (int i = 0; i < 20; i++) { double a = Math.PI * (i % 10) / 9 + Math.PI, r = .92, y = 1.35 + (i / 10) * .5 - .25 * Math.abs(Math.cos(a)) * 0; if (i > 10) r = .72; double x = Math.cos(a) * r, z = Math.sin(a) * r * 1.05 + (i > 10 ? .05 : -.02); p.box(x - .24, y - .3, z - .24, x + .24, y + .26, z + .24, i % 3 == 0 ? h2 : hair, "white", LIT); }
         p.box(-.9, 1.6, -.95, .9, 1.76, .98, 0xFFFFD98A, "alu", LIT); p.box(-.14, 1.55, .96, .14, 1.95, 1.04, 0xFF8AF0FF, null, GLOW); p.at(.5, -9.5, .5);
     }
     /** A kilt and a long sash that stirs in the draught of the hall. */
     private static void cloth(Meshes.Pen p, double t) {
-        int n = 18; for (int k = 0; k < n; k++) {
+        int n = 16; for (int k = 0; k < n; k++) {
             double a = k * 2 * Math.PI / n, a1 = (k + 1) * 2 * Math.PI / n, f = (k & 1) * .16, sway = .1 * Math.sin(t * .04 + k * .9), len = 3.5 + .7 * Math.sin(a * 2 + .8), y0 = 8.35;
             double x0 = Math.cos(a) * 1.98, z0 = Math.sin(a) * 1.5 + .1, x1 = Math.cos(a1) * 1.98, z1 = Math.sin(a1) * 1.5 + .1, front = Math.sin((a + a1) / 2), out = .55 + .75 * Math.max(0, front) + .5 * Math.max(0, -front), cx = Math.cos((a + a1) / 2) * out * .75, cz = front * out + sway;
             p.quad(x0 * (1 + f * .3), y0, z0, (x1 - x0) * 1.35, 0, (z1 - z0) * 1.35, cx * (1 + f), -len, cz, mix(CLOTH0, CLOTH1, (k & 1) * .55 + .25 * (front + .6)), "white", LIT);

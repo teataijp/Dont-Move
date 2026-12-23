@@ -17,8 +17,8 @@ final class PrimeHallPlaces {
     /** Each place stands on its own floor inside a dark hem. Null is the common floor of the hall. */
     static String ground(int x, int z) {
         double w = PrimeHall.rim(x, z); boolean west = x < 0, north = z < 18; int a = Math.min(x, PrimeHall.mx(x)), b = Math.min(z, PrimeHall.mz(z));
-        if (a >= -28 && a <= -19 && b <= -2 && b >= -9 && a + b >= -33) { // the four quarters
-            boolean hem = a == -19 || b == -2 || b == -9 || w < 1; if (hem) return "floor2_atrium";
+        if (a >= -28 && a <= -19 && b <= (north ? -2 : 1) && b >= -9 && a + b >= -33) { // the four quarters
+            boolean hem = a == -19 || b == (north ? -2 : 1) || b == -9 || w < 1; if (hem) return "floor2_atrium";
             if (west && north) return (x + z & 1) == 0 ? "floor_cafeteria" : "floor2_cafeteria"; if (north) return Math.hypot(x - 21, z + 5) < 4.6 ? "floor2_medical" : "floor_medical";
             if (west) return Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0 ? "floor2_cargo" : "floor_cargo"; return Math.floorMod(x + z, 4) == 0 ? "inlay_life" : Math.floorMod(x + z, 2) == 0 ? "floor2_life" : "floor_life";
         }
@@ -160,7 +160,7 @@ final class PrimeHallPlaces {
         // north-east: observation seats
         v.put(11, UP, -14, "sofa_atrium_arm[facing=south]"); high(v, 12, -14, "sofa_atrium>south"); high(v, 13, -14, "sofa_atrium_arm>south"); high(v, 12, -12, "table_low"); v.prop(12, UP + .5, -12); high(v, 15, -14, "console_atrium>south"); high(v, 16, -14, "drawers>south"); v.weapon(16, UP + 1, -14); high(v, 9, -14, "planter_ivory", "leaves_green", "leaves_green");
         // slanting walks: planters and telescopes in the steps of the wall
-        for (int s = 0; s < 2; s++) for (int t = 0; t < 2; t++) for (int k = 0; k < 4; k++) { int x = -20 - k * 2, z = -11 + k * 2; if (s == 1) x = PrimeHall.mx(x); if (t == 1) z = PrimeHall.mz(z); if (PrimeHall.rim(x, z) > 1.6 || !v.free(x, UP, z)) continue; if (k == 1) { high(v, x, z, "console_atrium>" + (s == 0 ? "east" : "west")); } else { high(v, x, z, "planter_ivory", (s + t + k) % 3 == 0 ? "leaves_magenta" : (s + k) % 2 == 0 ? "leaves_green" : "leaves_deep"); if (k % 2 == 0 && v.free(x, UP + 2, z)) v.put(x, UP + 2, z, "leaves_green"); } }
+        for (int s = 0; s < 2; s++) for (int t = 0; t < 2; t++) for (int k = 0; k < 4; k++) { int x = -20 - k * 2, z = -11 + k * 2; if (s == 1) x = PrimeHall.mx(x); if (t == 1) z = PrimeHall.mz(z); if (t == 1 && k > 0 || PrimeHall.rim(x, z) > 1.6 || !v.free(x, UP, z)) continue; if (k == 1) { high(v, x, z, "console_atrium>" + (s == 0 ? "east" : "west")); } else { high(v, x, z, "planter_ivory", (s + t + k) % 3 == 0 ? "leaves_magenta" : (s + k) % 2 == 0 ? "leaves_green" : "leaves_deep"); if (k % 2 == 0 && v.free(x, UP + 2, z)) v.put(x, UP + 2, z, "leaves_green"); } }
         // west walk: library above the door, seats beside the stair heads
         for (int z = 3; z <= 5; z++) high(v, -30, z, "bookcase>east", "bookcase>east"); high(v, -30, 7, "bench>east"); high(v, -30, 8, "bench>east"); high(v, -30, 9, "drawers>east"); v.weapon(-30, UP + 1, 9); high(v, -27, 3, "chair>west"); high(v, -30, 10, "planter_ivory", "leaves_deep", "leaves_deep");
         high(v, -30, 26, "shelf>east"); v.prop(-29.9, UP + .1, 26); v.prop(-29.9, UP + .57, 26); high(v, -30, 27, "bench>east"); high(v, -30, 28, "bench>east"); high(v, -30, 31, "planter_ivory", "leaves_amber", "leaves_amber"); high(v, -30, 32, "sofa_atrium_arm>east"); high(v, -30, 33, "sofa_atrium_arm>east"); high(v, -28, 32, "table_low"); v.prop(-28, UP + .5, 32);

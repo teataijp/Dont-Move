@@ -75,12 +75,12 @@ final class PrimeHall {
         // square posts carry the balcony edge
         for (int s = 0; s < 2; s++) for (int t = 0; t < 2; t++) for (int[] p : new int[][]{{-26, -1}, {-28, 11}, {-22, -7}, {-18, -10}, {-13, -10}, {-9, -10}}) { int x = s == 0 ? p[0] : mx(p[0]), z = t == 0 ? p[1] : mz(p[1]); if (gallery(x, z)) post(v, x, z); }
     }
-    private static void post(View v, int x, int z) { for (int y = F; y < UP - 1; y++) v.set(x, y, z, y == F ? "titanium" : y == F + 1 ? "titanium_panel" : y == UP - 2 ? "ivory" : "ivory_rib"); }
+    private static void post(View v, int x, int z) { for (int y = F; y < UP - 1; y++) v.set(x, y, z, y == F ? "titanium" : y == UP - 2 ? "ivory_panel" : "ivory_rib"); }
     /** Planted wall that steps down beside a flight. */
     private static void cascade(View v, int side, int z) {
         for (int i = 0; i < 6; i++) {
             int x = side == 0 ? -25 + i : 24 - i, y = UP - 1 - i;
-            for (int h = F; h < y; h++) v.set(x, h, z, h == F ? "titanium" : h == y - 1 ? "ivory_panel" : i % 3 == 1 ? "moss" : "ivory");
+            for (int h = F; h < y; h++) v.set(x, h, z, h == F ? "titanium" : h == y - 1 ? "ivory_panel" : i % 3 == 1 ? "moss" : h == F + 1 ? "strip_command[axis=x]" : i == 0 || i == 3 ? "ivory_rib" : "ivory");
             v.set(x, y, z, "planter_ivory"); v.set(x, y + 1, z, new String[]{"leaves_deep", "fern", "leaves_green", "flower_magenta", "leaves_deep", "flower_white"}[i]);
         }
     }
@@ -108,8 +108,8 @@ final class PrimeHall {
                 for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++) {
                     int a = Math.abs(i), b = Math.abs(j), hi = Math.max(a, b), lo = Math.min(a, b); String s = null;
                     if (h < 2) { if (hi <= 2) s = h == 0 ? "titanium" : hi == 2 && lo == 0 ? "screen_atrium" : "titanium_panel"; }
-                    else if (h < 20 || band) { if (hi == 2 && lo == 1) s = band ? "ivory_panel" : "ivory_rib"; else if (hi == 2 && lo == 0 && (band || h == 2)) s = band ? "strip_command" : "ivory"; else if (hi == 1 && lo == 0) s = "strip_atrium"; else if (hi == 1) s = "ivory"; }
-                    if (h >= 20) { double r = Math.hypot(i, j), q = 2.4 + flare; if (r <= q && r > q - 2.2) s = a == 0 || b == 0 ? "strip_atrium" : r > q - .8 && h == 25 ? "ivory_panel" : "ivory"; }
+                    else if (h < 20 || band) { if (hi == 2 && lo == 1) s = band ? "ivory_panel" : "ivory_rib"; else if (hi == 2 && lo == 0 && (band || h == 2)) s = band ? "panel_atrium" : "ivory"; else if (hi == 1 && lo == 0) s = "strip_command"; else if (hi == 1) s = "ivory"; }
+                    if (h >= 20) { double r = Math.hypot(i, j), q = 2.4 + flare; if (r <= q && r > q - 2.2) s = a == 0 || b == 0 ? "strip_command" : r > q - .8 && h == 25 ? "ivory_panel" : "ivory"; }
                     if (s != null) v.set(g[0] + i, y, g[1] + j, s);
                 }
             }
