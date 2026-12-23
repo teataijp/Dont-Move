@@ -1,0 +1,101 @@
+commit 6cdbe54a26a3b481b71d7efde4621c5c3cc7dcf8  tour tour/lobby  2026-12-23T22:08:26Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/lobby: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/lobby: STEP OK arrival 0 ms
+[DMTEST]   tour/lobby: shot shuttle-first-person brightness=86 varied=99%
+[DMTEST]   tour/lobby: shot shuttle-third-person brightness=92 varied=99%
+[DMTEST]   tour/lobby: shot shuttle-overview-a brightness=83 varied=99%
+[DMTEST]   tour/lobby: shot shuttle-overview-b brightness=78 varied=99%
+[DMTEST]   tour/lobby: shot shuttle-window brightness=81 varied=99%
+[DMTEST]   tour/lobby: shot exterior brightness=61 varied=99%
+[DMTEST]   tour/lobby: STEP OK shuttle 33688 ms
+[DMTEST]   tour/lobby: shot host-panel brightness=64 varied=99%
+[DMTEST]   tour/lobby: shot host-panel-middle brightness=64 varied=99%
+[DMTEST]   tour/lobby: shot host-panel-end brightness=64 varied=99%
+[DMTEST]   tour/lobby: shot host-panel-as-guest brightness=61 varied=99%
+[DMTEST]   tour/lobby: STEP OK host-panel 8131 ms
+[DMTEST]   tour/lobby: shot guide-controls brightness=55 varied=99%
+[DMTEST]   tour/lobby: shot guide-rules brightness=57 varied=99%
+[DMTEST]   tour/lobby: STEP OK guide 1926 ms
+[DMTEST]   tour/lobby: shot basketball-rack brightness=79 varied=99%
+[DMTEST]   tour/lobby: shot bowling-rack brightness=62 varied=99%
+[DMTEST]   tour/lobby: shot take-basketball brightness=64 varied=99%
+[DMTEST]   tour/lobby: shot basketball-hold brightness=89 varied=99%
+[DMTEST]   tour/lobby: shot basketball-scored brightness=86 varied=99%
+[DMTEST]   tour/lobby: basket on try 1
+[DMTEST]   tour/lobby: STEP OK basketball 22727 ms
+[DMTEST]   tour/lobby: shot take-bowling_ball brightness=66 varied=99%
+[DMTEST]   tour/lobby: shot bowling-aim brightness=66 varied=99%
+[DMTEST]   tour/lobby: bowling result: STRIKE!
+[DMTEST]   tour/lobby: shot bowling-score brightness=61 varied=99%
+[DMTEST]   tour/lobby: STEP OK bowling 15250 ms
+[DMTEST]   tour/lobby: shot pool-prompt brightness=48 varied=99%
+[DMTEST]   tour/lobby: shot pool-aim-first-person brightness=55 varied=99%
+[DMTEST]   tour/lobby: shot pool-aim brightness=53 varied=99%
+[DMTEST]   tour/lobby: pool: 14 balls left, call 'POCKET!'
+[DMTEST]   tour/lobby: shot pool-board brightness=55 varied=99%
+[DMTEST]   tour/lobby: STEP OK pool 14675 ms
+[DMTEST]   tour/lobby: shot range-rack brightness=47 varied=99%
+[DMTEST]   tour/lobby: range: 3/3
+[DMTEST]   tour/lobby: shot range-board brightness=55 varied=99%
+[DMTEST]   tour/lobby: STEP OK range 11339 ms
+[DMTEST]   tour/lobby: shot arcade-prompt brightness=37 varied=99%
+[DMTEST]   tour/lobby: shot arcade-1-play brightness=37 varied=99%
+[DMTEST]   tour/lobby: shot arcade-1-later brightness=38 varied=99%
+[DMTEST]   tour/lobby: shot arcade-player brightness=57 varied=99%
+[DMTEST]   tour/lobby: shot arcade-2-play brightness=37 varied=99%
+[DMTEST]   tour/lobby: shot arcade-2-later brightness=37 varied=99%
+[DMTEST]   tour/lobby: shot arcade-3-play brightness=35 varied=99%
+[DMTEST]   tour/lobby: shot arcade-3-later brightness=36 varied=99%
+[DMTEST]   tour/lobby: STEP OK arcade 16496 ms
+[DMTEST]   tour/lobby: shot photobooth-prompt brightness=91 varied=99%
+[DMTEST]   tour/lobby: shot photobooth-stage-first-person brightness=87 varied=99%
+[DMTEST]   tour/lobby: shot photobooth-countdown brightness=66 varied=99%
+[DMTEST]   tour/lobby: shot photobooth-flash brightness=207 varied=99%
+[DMTEST]   tour/lobby: shot photobooth-wall brightness=63 varied=99%
+[DMTEST]   tour/lobby: STEP OK photobooth 22363 ms
+[DMTEST]   tour/lobby: shot strength-prompt brightness=49 varied=99%
+[DMTEST]   tour/lobby: shot strength-windup-first-person brightness=50 varied=99%
+[DMTEST]   tour/lobby: shot strength-windup brightness=50 varied=99%
+[DMTEST]   tour/lobby: strength reading 307
+[DMTEST]   tour/lobby: shot strength-board brightness=57 varied=99%
+[DMTEST]   tour/lobby: STEP OK strength 9509 ms
+[DMTEST]   tour/lobby: shot mirror-first-person brightness=85 varied=99%
+[DMTEST]   tour/lobby: shot mirror-film brightness=69 varied=99%
+[DMTEST]   tour/lobby: STEP OK mirror 6816 ms
+[DMTEST]   tour/lobby: shot vending-prompt brightness=67 varied=99%
+[DMTEST]   tour/lobby: shot vending-snack brightness=67 varied=99%
+[DMTEST]   tour/lobby: shot microphone-booth brightness=42 varied=99%
+[DMTEST]   tour/lobby: shot results-board brightness=82 varied=99%
+[DMTEST]   tour/lobby: shot hologram brightness=100 varied=99%
+[DMTEST]   tour/lobby: shot lounge brightness=61 varied=99%
+[DMTEST]   tour/lobby: STEP OK amenities 9523 ms
+[DMTEST]   tour/lobby: pushed 0.89 blocks
+[DMTEST]   tour/lobby: STEP OK push 7381 ms
+[body] #1 Camera release (-0.427, 90.900, -136.000) cause VOLUNTARY velocity (0.350, 0.000, 0.000)
+[DMTEST]   tour/lobby: shot lobby-ragdoll-first-person brightness=75 varied=99%
+[DMTEST]   tour/lobby: shot lobby-ragdoll-rest brightness=80 varied=99%
+[body] #1 pelvis (1.925, 90.300, -136.000) support block.dontmove.shuttle_court_key stands (1.925, 90.000, -136.000) as STANDING moved 0.000
+[DMTEST]   tour/lobby: RECOVERY lobby-ragdoll: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/lobby: STEP OK lobby-ragdoll 10766 ms
+[DMTEST]   tour/lobby: shot leaderboard-empty-terminal brightness=66 varied=99%
+[DMTEST]   tour/lobby: shot leaderboard-empty brightness=39 varied=99%
+[DMTEST]   tour/lobby: STEP OK leaderboard-empty 2502 ms
+[DMTEST]   tour/lobby: Actor glErrors={} heapMb=579
+[DMTEST]   tour/lobby: Camera glErrors={} heapMb=576
+[DMTEST]   tour/lobby: STEP OK gl-errors 743 ms
+[DMTEST]   tour/lobby: TOUR ok=17 skipped=0 failed=[]
+[DMTEST] PASS tour/lobby (258354 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+INTEGRATED SERVER OK
+--- errors in server
+--- errors in client-Actor
+269:[22:04:07] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+269:[22:04:07] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Solo
+259:[22:08:13] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
