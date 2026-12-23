@@ -53,6 +53,10 @@ Third map: 24,400 square blocks of floor against 10,000 on Asterion II, 30 vents
 
 Fourth map: 9,340 square blocks of floor on one walkable level, 13 rooms, a bent boulevard, five bridges, 29 vents (one or more in every space). The carriage is closed scenery. Overlapping surfaces: `tools/preview/flicker.sh` reports 0 on all four maps (blocks, signs, clocks, and machines at three moments); `tools/assets/noflicker.py --check` reports 0 in 856 models. Some machine parts that swing through each other can still touch for an instant. Layout audit: 0 violations on all four maps; Asterion Nova is airtight. Server fixtures on the new map passed: nova, task, alien, round, scenario, item, body, station. Two start marks one block apart were found there and fixed. station, ship and prime passed on their own maps. Client tours nova, lobby, ship, prime and tasks passed. The fight tour was not run again. Not measured: frame rate on real graphics cards, and a round with real people.
 
+## Version 1.4.1, Asterion Nova as an open plan
+
+Every room of the fourth map redesigned: partitions, hedges, back rows, inner rooms and most free-standing pieces removed; one landmark per room stays, furniture stands in small groups on the walls. Solid blocks between floor and ducts 11,419 before, 5,425 now; floor free of furniture 71% before, 87% now. Audit 0 violations, 0 overlapping surfaces on Asterion Nova. Server fixtures passed on it: nova, task, alien, round, scenario. The other three maps are unchanged. Not measured: how the longer sight lines shift the balance between crew and aliens with real people.
+
 `docs/COMPLIANCE.md` lists sections 01 to 07 requirement by requirement.
 
 ## Open risks, most useful first
