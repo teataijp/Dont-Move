@@ -62,7 +62,7 @@ final class PrimeWestHydro {
         // ---- jobs
         v.task("07/tray1", -83, -10, "east"); v.task("07/harvest", -77, -4, "west"); v.task("07/tray2", -93, 46, "north"); v.task("07/tray3", -105, 27, "east"); v.task("07/cards", -77, 43, "west"); v.area(14, -81, 30);
         field(v); inside(v); arcade(v, true); arcade(v, false); court(v); library(v); blossom(v); banks(v); promenade(v);
-        ribs(v); sky(v); hanging(v); ductGarden(v); greenWall(v); v.rails("rail_glass"); dress(v); floors(v);
+        ribs(v); sky(v); hanging(v); ductGarden(v); greenWall(v); v.rails("rail_glass"); dress(v); meadow(v); floors(v);
     }
 
     // ------------------------------------------------------------------------------------------------ water and rock
@@ -304,6 +304,18 @@ final class PrimeWestHydro {
             boolean e = z == q[0] || z == q[1] || y == 13 || y == 23; if (is(v, -65, F + y, z, "vine")) v.set(-65, F + y, z, null); if (v.get(-65, F + y, z) != null) continue;
             int c = Math.floorMod(z * 3 + y * 2 + (z * y) / 5, 9); v.set(-65, F + y, z, e ? "ivory" : c < 4 ? "leaves_green" : c < 6 ? "leaves_deep" : c < 8 ? "leaves_magenta" : "leaves_violet");
         }
+    }
+    /** Undergrowth on the open moss: drifts of fern and flowers, boulders, low lights along the paths. */
+    private static void meadow(View v) {
+        String[][] drift = {{"fern", "fern", "flower_white"}, {"fern", "flower_violet", "fern"}, {"crop", "fern", "flower_magenta"}, {"fern", "flower_amber", "fern"}};
+        v.cells((x, z) -> {
+            if (v.get(x, F, z) != null || !is(v, x, F - 1, z, "floor") || v.d.reserved.contains(Deck.key(x, 0, z)) || path(x, z) < 2 || x > -75 || Math.abs(x + 81) < 7 && Math.abs(z - 30) < 4 || Math.hypot(x + 95, z - 40) < 5) return null; if (x > GX - 1 && x <= HX && z >= GZ && z <= HZ || x >= -80 && z >= 36) return null;
+            double n = Math.sin(x * .55 + z * .23) + Math.sin(z * .61 - x * .31) + .5 * Math.sin(x * 1.7 + z * 1.3); int c = v.rnd.nextInt(6);
+            if (n > .35 && c < 4) v.set(x, F, z, drift[Math.floorMod((int) Math.floor(x / 6.0) + (int) Math.floor(z / 7.0) * 3, 4)][c % 3]); return null;
+        });
+        for (int[] q : new int[][]{{-93, 4}, {-102, 7}, {-101, 25}, {-91, 28}, {-100, 11}, {-92, 9}}) if (v.free(q[0], F, q[1]) && !v.d.reserved.contains(Deck.key(q[0], 0, q[1])) && !lake(q[0], q[1]) && !stream(q[0], q[1])) { v.set(q[0], F, q[1], "hull"); air(v, q[0], F + 1, q[1], "fern"); if (v.free(q[0] + 1, F, q[1]) && !v.d.reserved.contains(Deck.key(q[0] + 1, 0, q[1]))) v.set(q[0] + 1, F, q[1], "moss"); }
+        for (int[] q : new int[][]{{-102, 12}, {-102, 19}, {-96, 5}, {-93, 29}, {-82, 5}, {-90, 45}}) if (v.free(q[0], F, q[1]) && !v.d.reserved.contains(Deck.key(q[0], 0, q[1]))) { v.set(q[0], F, q[1], "wood_dark"); v.set(q[0], F + 1, q[1], "lantern"); }
+        for (int[] q : new int[][]{{-95, 1}, {-94, 1}}) if (v.free(q[0], F, q[1])) v.put(q[0], q[1], "bench[facing=north]"); v.prop(-94, F + .57, 1);
     }
     private static void dress(View v) {
         // on the walk: seats, telescopes, baskets

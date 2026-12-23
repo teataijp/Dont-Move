@@ -206,6 +206,10 @@ final class PrimeWestCargo {
     private static void walls(View v) {
         for (int z = 30; z <= 69; z++) if (v.free(-33, F + 15, z) && z % 2 == 0) air(v, -33, F + 18, z, "pipe_alu");
         for (int[] q : new int[][]{{-62, 34, 17}, {-62, 48, 16}, {-33, 30, 11}, {-33, 60, 9}, {-80, 60, 15}}) { if (v.wall(q[0], F + q[2], q[1]) != null && v.free(q[0], F + q[2], q[1]) && v.free(q[0], F + q[2] - 1, q[1])) v.banner(q[0], F + q[2], q[1]); }
+        // stowage racks high on the inner wall of the nave
+        for (int[] q : new int[][]{{46, 51, 8}, {46, 51, 12}, {53, 56, 10}, {53, 56, 14}}) for (int z = q[0]; z <= q[1]; z++) { if (v.free(-62, F + q[2], z)) v.put(-62, F + q[2], z, z == q[0] || z == q[1] ? "hazard" : "titanium_rib[axis=z]"); int n = Math.floorMod(z / 3 + q[2], 4); for (int y = 1; y < 3; y++) if (v.free(-62, F + q[2] + y, z)) v.put(-62, F + q[2] + y, z, "container_" + C[n] + (y == 1 ? "_b" : "_t")); }
+        // numerals of light over the avenue and the north door
+        for (int x = -80; x <= -72; x += 4) for (int y = 8; y < 19; y++) if (v.free(x, F + y, 69)) v.put(x, F + y, 69, y == 8 || y == 18 ? "hazard" : y > 9 && y < 15 ? "strip_cargo" : "titanium_rib");
         // work lights
         for (int[] p : new int[][]{{-40, 32, 9}, {-45, 32, 7}, {-41, 45, 13}, {-41, 52, 14}, {-38, 66, 14}, {-76, 58, 12}, {-76, 66, 12}, {-66, 65, 14}, {-60, 65, 14}, {-52, 65, 12}, {-64, 54, 13}}) lamp(v, p[0], F + p[2], p[1], "lamp_warm");
         // cable trays beside the ducts
@@ -216,6 +220,7 @@ final class PrimeWestCargo {
             if (v.d.reserved.contains(Deck.key(x, 0, z)) && String.valueOf(v.get(x, F, z)).equals("outline")) return null;
             if (x >= -59 && x <= -54 && z <= 57) return x == -59 || x == -54 ? "hazard" : (x == -57 || x == -56) && Math.floorMod(z, 4) == 0 ? "inlay_cargo" : "titanium_tile";
             if (z >= 57 && z <= 61 && x < -34) return z == 57 || z == 61 ? "floor2_cargo" : z == 59 && Math.floorMod(x, 3) == 0 ? "inlay_cargo" : null; if (z == 62 && x < -53) return "hazard";
+            double r = Math.hypot(x + 48.5, z - 65); if (r < 4.6 && x > -54) return r > 3.6 ? "hazard" : r < .9 ? "inlay_cargo" : Math.abs(Math.abs(x + 48.5) - Math.abs(z - 65)) < 1 ? "floor2_cargo" : "titanium_tile"; r = Math.hypot(x + 77, z - 66); if (r < 3.6 && x < -73) return r > 2.6 ? "floor2_cargo" : "titanium_tile";
             if (z >= 44 && z <= 47 && x > -50) return (x + z & 1) == 0 ? "titanium_tile" : "floor2_cargo"; if (x >= -43 && x <= -35 && (z > 38 && z < 43 || z > 48 && z < 55)) return z < 43 ? "wood_dark" : (x + z & 1) == 0 ? "floor2_cargo" : "titanium_tile";
             if (z <= 33 && x > -50) return Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 2 ? "inlay_cargo" : (x & 3) == 0 || (z & 3) == 2 ? "floor2_cargo" : null; return (x * 3 + z * 5) % 13 == 0 ? "titanium_tile" : (x + z & 7) == 0 ? "floor2_cargo" : null;
         });

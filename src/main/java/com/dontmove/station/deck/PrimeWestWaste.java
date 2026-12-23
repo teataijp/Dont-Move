@@ -57,7 +57,7 @@ final class PrimeWestWaste {
     private static void grinder(View v) {
         // four legs, two bearing walls, the hopper and the bunker
         for (int x : new int[]{-61, -51}) for (int z : new int[]{89, 96}) for (int y = 0; y < 18; y++) if (v.free(x, F + y, z)) v.put(x, F + y, z, y == 0 ? "titanium" : y == 1 ? "hazard" : y == 3 || y == 4 ? "strip_waste" : y % 5 == 2 ? "titanium_panel" : "titanium_rib");
-        for (int x : new int[]{-61, -51}) for (int z = 90; z <= 95; z++) for (int y : new int[]{8, 12}) v.put(x, F + y, z, y == 8 ? "hazard" : "titanium_rib[axis=z]");
+        for (int x : new int[]{-61, -51}) for (int z = 90; z <= 95; z++) for (int y : new int[]{6, 12}) v.put(x, F + y, z, y == 6 ? "hazard" : "titanium_rib[axis=z]");
         for (int x = -60; x <= -52; x++) for (int y = 8; y <= 12; y++) for (int z : new int[]{88, 97}) { boolean hub = y == 10 && (x == -58 || x == -57 || x == -54 || x == -53); if (Math.abs(y - 10) == 2 || hub || x == -60 || x == -52 || x == -56) v.put(x, F + y, z, hub ? "greeble" : y == 8 ? "hazard" : y == 12 ? "panel_waste" : "titanium_panel"); }
         for (int x : new int[]{-61, -51}) for (int y = 8; y <= 12; y++) for (int z : new int[]{88, 97}) if (y == 8 || y == 12) v.put(x, F + y, z, "titanium_panel");
         for (int y = 13; y < 18; y++) { int o = (y - 13) / 2; for (int x = -60 - o; x <= -52 + o; x++) for (int z = 89 - o; z <= 96 + o; z++) { boolean w = x == -60 - o || x == -52 + o || z == 89 - o || z == 96 + o; if (w && v.free(x, F + y, z)) v.put(x, F + y, z, y == 13 ? "hazard" : Math.floorMod(x + z, 3) == 0 ? "titanium_panel" : "glass_waste"); } }
@@ -112,7 +112,7 @@ final class PrimeWestWaste {
     private static void stores(View v) {
         // pressed bales along the slanted window
         String[] c = {"greeble", "container_rust_t", "hull_dark", "container_teal_b", "container_white_b"};
-        for (int[] q : new int[][]{{-63, 102, 4}, {-62, 103, 3}, {-61, 104, 4}, {-60, 105, 3}, {-59, 106, 3}, {-62, 102, 2}, {-61, 103, 2}, {-60, 104, 2}, {-59, 105, 1}, {-60, 103, 1}, {-61, 102, 1}, {-63, 103, 5}, {-62, 104, 4}, {-61, 105, 5}, {-60, 106, 4}, {-59, 107, 4}, {-58, 107, 2}}) if (Frame.zone(q[0], q[1]) != null) for (int y = 0; y < q[2]; y++) v.put(q[0], F + y, q[1], c[Math.floorMod(q[0] * 3 + q[1] + y * 2, 5)]);
+        for (int[] q : new int[][]{{-63, 102, 4}, {-62, 103, 3}, {-61, 104, 4}, {-60, 105, 3}, {-59, 106, 3}, {-62, 102, 2}, {-61, 103, 2}, {-60, 104, 2}, {-59, 105, 1}, {-60, 103, 1}, {-61, 102, 1}, {-63, 103, 5}, {-62, 104, 4}, {-61, 105, 5}, {-60, 106, 4}, {-59, 107, 4}, {-58, 107, 2}, {-58, 108, 3}}) if (Frame.zone(q[0], q[1]) != null) for (int y = 0; y < q[2]; y++) v.put(q[0], F + y, q[1], c[Math.floorMod(q[0] * 3 + q[1] + y * 2, 5)]);
         v.prop(-61, F + 1, 102); v.weapon(-60, F + 1, 103); v.prop(-59, F + 1, 105);
         // buttress screen between the bay and the grinder, breaks the view from the bridge
         for (int z = 90; z <= 91; z++) for (int y = 0; y < 5; y++) v.put(-49, F + y, z, y == 0 || y == 4 ? "titanium" : y == 1 ? "panel_waste" : "screen_waste"); v.put(-49, 92, "bench[facing=east]"); v.put(-49, 89, "crate"); v.prop(-49, F + 1, 89); v.prop(-49, F + .57, 92); v.put(-50, 90, "rack_waste[facing=west]"); v.put(-50, F + 1, 90, "rack_waste[facing=west]"); v.put(-50, 91, "counter_waste[facing=west]"); v.prop(-50, F + 1, 91);
