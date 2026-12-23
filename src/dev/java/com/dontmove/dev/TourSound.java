@@ -51,6 +51,7 @@ final class TourSound {
             t.check(value("sight") > 0 && v > .6, "a creature in plain view, tension " + v);
             t.check(b.state("audio").contains("sting sight"), "first sight has its stinger");
         });
+        o.step("approach", () -> { a.op("key", "key.keyboard.w", "hold", 50); t.ticks(260); t.log("AUDIO approached " + b.state("audio")); t.check(b.state("audio").contains("hunt="), "the hunting layer plays"); });
         o.step("streams", () -> {
             Matcher m = Pattern.compile("streams (\\d+)/(\\d+)").matcher(b.state("audio"));
             t.check(m.find() && Integer.parseInt(m.group(1)) <= Integer.parseInt(m.group(2)), "streams within the budget: " + b.state("audio"));

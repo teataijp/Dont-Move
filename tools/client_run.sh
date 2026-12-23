@@ -37,6 +37,12 @@ until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
   if ! kill -0 $SRV 2>/dev/null || [ $((SECONDS - T0)) -gt 240 ]; then echo "SERVER DID NOT START"; tail -60 "$OUT/server.log"; exit 1; fi; sleep 1; done
 echo "server up after $((SECONDS - T0)) s"
 
+# Sound really plays: into nothing, or for tour/sound into two recorded sinks (Actor.ogg, Camera.ogg).
+DRIVER=null
+if [ "$TOUR" = tour/sound ] && command -v pulseaudio > /dev/null; then
+  pulseaudio -n --daemonize=yes --exit-idle-time=-1 -L module-native-protocol-unix -L "module-null-sink sink_name=Actor rate=44100" -L "module-null-sink sink_name=Camera rate=44100" 2> "$OUT/pulse.log" && sleep 1 && DRIVER=pulse
+  [ $DRIVER = pulse ] && for n in Actor Camera; do parec -d $n.monitor --rate=44100 --channels=2 --format=s16le > "$R/$n.pcm" 2>> "$OUT/pulse.log" & PIDS+=($!); done
+fi
 client() { # name display
   prepare "$R/$1"; voice "$R/$1"; cd "$R/$1"
   cat > options.txt <<O
@@ -54,11 +60,11 @@ guiScale:2
 fov:0.0
 bobView:true
 glDebugVerbosity:2
-soundCategory_master:0.0
+soundCategory_master:1.0
 realmsNotifications:false
 O
   Xvfb ":$2" -screen 0 "${W}x${H}x24" +extension GLX +render -noreset > /dev/null 2>&1 & PIDS+=($!); sleep 2
-  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null GAME_JVM="-Xmx1500m -Ddontmove.dev=true -Ddontmove.skipGuide=true ${SOLO:-}" \
+  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=$DRIVER PULSE_SINK=$1 GAME_JVM="-Xmx1500m -Ddontmove.dev=true -Ddontmove.skipGuide=true ${SOLO:-}" \
     "$ROOT/build/launch/client.sh" --username "$1" --width "$W" --height "$H" "${@:3}" > "$OUT/client-$1.log" 2>&1 &
   eval "PID_$1=$!"; PIDS+=($!)
 }
@@ -88,6 +94,7 @@ for n in Actor Camera Solo; do
   mkdir -p "$OUT/$n"; for f in "$R/$n"/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$OUT/$n/$(basename "${f%.png}").jpg"; done
   cp -r "$R/$n/crash-reports" "$OUT/$n/" 2>/dev/null; cp "$R/$n"/hs_err* "$OUT/$n/" 2>/dev/null
 done
+for n in Actor Camera; do [ -s "$R/$n.pcm" ] && ffmpeg -v error -y -f s16le -ar 44100 -ac 2 -i "$R/$n.pcm" -q:a 5 "$OUT/$n.ogg"; done
 cp -r "$R/server/crash-reports" "$OUT/server-crash-reports" 2>/dev/null
 FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite|Microphone|TargetDataLine'
 { echo "commit ${GITHUB_SHA:-local}  tour $TOUR  $(date -u +%FT%TZ)"

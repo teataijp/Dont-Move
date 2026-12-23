@@ -181,7 +181,7 @@ for n, s in sounds.items():
         if ns != 'dontmove' or not os.path.exists(f): err('sound %s: missing %s:%s' % (n, ns, path)); continue
         b = open(f, 'rb').read(64)
         if b[:4] != b'OggS' or b[29:35] != b'vorbis': err('%s: not Ogg Vorbis' % rel(f))
-        elif b[39] != 1 and not n.startswith('ambient.'): err('%s: %d channels, positional sounds must be mono' % (rel(f), b[39]))
+        elif b[39] != 1 and not n.startswith(('ambient.deck', 'ambient.shuttle', 'score.', 'round.reveal', 'round.results')): err('%s: %d channels, positional sounds must be mono' % (rel(f), b[39]))
 for f in files(A + '/sounds/**/*.ogg'):
     if rel(f, A + '/sounds')[:-4] not in played: notes.append('%s is never played' % rel(f))
 groups = {n.split('.')[0] for n in sounds}

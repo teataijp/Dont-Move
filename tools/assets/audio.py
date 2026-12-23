@@ -71,9 +71,14 @@ def encode(x, file, rate=44100, q=2.5):
                     '-fflags', '+bitexact', '-serial_offset', '1', file], input=x.astype('<f4').tobytes(), check=True)
 def decode(file): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', file, '-f', 'f32le', '-ar', '44100', '-ac', '1', '-'], capture_output=True, check=True).stdout, '<f4').astype(float)
 
+AIR = {'score.unease': 7, 'score.dread': 10, 'score.hunt': 8, 'score.prowl': 4, 'score.hollow': 3}   # mix pass: the low layers must still read on small speakers
+def open_up(x, db, loop):
+    if not db: return x
+    f = lambda c: hp(np.concatenate([c, c, c]), 650, 1)[len(c):2 * len(c)] if loop else hp(c, 650, 1)
+    g = 10 ** (db / 20) - 1; return x + g * (np.stack([f(x[:, 0]), f(x[:, 1])], 1) if x.ndim == 2 else f(x))
 def render(job):
     n, i, dur, db, loop, pk = job; from human import R as rr
-    o = CAT[n]; r = np.random.default_rng(seed(n, i)); x = finish(o['fn'](r, dur), -6 + (db + 6) * .72, loop, pk, o.get('trim', True))   # recipes give musical distances; the game mix is tighter
+    o = CAT[n]; r = np.random.default_rng(seed(n, i)); x = finish(open_up(o['fn'](r, dur), AIR.get(n) or (6 if n.startswith('ambient.') else 0), loop), -6 + (db + 6) * .72, loop, pk, o.get('trim', True))   # recipes give musical distances; the game mix is tighter
     encode(x, os.path.join(SND, path(n, i) + '.ogg'), q=o.get('q', 2.0 if loop else 3.0))
     return n, i, len(x) / FS, float(np.max(np.abs(x))), loud(x if x.ndim == 1 else x.mean(1))
 
