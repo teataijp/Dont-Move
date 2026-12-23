@@ -22,7 +22,7 @@ final class NovaHullRoofs extends NovaHullPen {
         int y0 = 85; double[][] p = {{50, -39, 4.6, 110}, {53, -29, 4, 106}, {50.5, -20.5, 3.4, 101}, {53, -13, 2.9, 97}, {50.5, -6.5, 2.4, 93}};
         for (double[] o : p) {
             double R = o[2]; int top = (int) o[3];
-            drum(o[0], o[1], R + 1.3, y0 + 1, y0 + 2, (x, y, z, r) -> y == y0 + 1 ? r > R + .3 ? "hull_dark" : "titanium" : r > R + .4 ? null : "hull_dark");
+            drum(o[0], o[1], R + 1.3, y0 + 1, y0 + 2, (x, y, z, r) -> r < R - 1 ? null : y == y0 + 1 ? r > R + .3 ? "hull_dark" : "titanium" : r > R + .4 ? null : "hull_dark");
             drum(o[0], o[1], R + .5, y0 + 3, top, (x, y, z, r) -> { int h = top - y; double w = h < 3 ? R + .5 : R - (h > 6 && mod(h, 11) > 1 ? .35 : 0); if (r > w) return null; if (r < w - 1.35) return y == top - 3 ? r < R * .45 ? "lamp_warm" : "hotplate" : null;
                 return h == 0 ? "hull_dark" : h == 1 ? "titanium" : h == 2 ? "strip_engineering" : h < 6 ? "panel_engineering" : mod(h, 11) < 2 ? "titanium" : rib(x + .5 - o[0], z + .5 - o[1], 8, .2) < .5 ? "titanium_rib" : "hull"; });
             ringLights(o[0], 91, o[1], R + 3, 5); ringLights(o[0], top - 5, o[1], R + 3, 5); light(o[0], top - 1, o[1]);
@@ -37,7 +37,7 @@ final class NovaHullRoofs extends NovaHullPen {
         double cx = 36, cz = 47.5; int y0 = 94;
         for (int x = 20; x < 52; x++) for (int z = 32; z < 63; z++) { double m = facet(x + .5 - cx, z + .5 - cz, 8, Math.PI / 8); if (m < 11.6 && zone(Frame.zone(x, z), "Reactor")) roof(x, z, m > 10.6 ? "titanium" : m > 9.6 ? "inlay_reactor" : mod((int) m, 3) == 0 ? "titanium_tile" : "hull_dark"); }
         drum(cx, cz, 9, y0 + 1, y0 + 1, (x, y, z, r) -> r > 8.1 ? "hazard" : "titanium");
-        shell(cx, y0 + 1, cz, 8, 9.5, 8, 1.15, y0 + 2, (x, y, z, r) -> rib(x + .5 - cx, z + .5 - cz, 6, .3) < .6 ? "titanium" : y == y0 + 5 ? "strip_reactor" : "glass_reactor"); shell(cx, y0 + 1, cz, 5, 7, 5, 3, y0 + 2, (x, y, z, r) -> "reactor_core");
+        shell(cx, y0 + 1, cz, 8, 9.5, 8, 1.15, y0 + 2, (x, y, z, r) -> rib(x + .5 - cx, z + .5 - cz, 6, .3) < .6 ? "titanium" : y == y0 + 5 ? "strip_reactor" : "glass_reactor"); shell(cx, y0 + 1, cz, 5, 7, 5, 1.3, y0 + 2, (x, y, z, r) -> "reactor_core");
         for (int i = 0; i < 8; i++) {
             double a = -Math.PI * .62 + i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); int top = 98 + (int) Math.round(i * 1.72); double lean = (top - y0) / 16.0;
             for (int y = y0 + 1; y <= top; y++) { double k = (double) (y - y0) / 16, own = (double) (y - y0) / (top - y0), q = 11 + 2.4 * Math.sin(own * 2.4) - 5.2 * own * own * own, wide = 1.5 * (1 - own * .75); for (double e = 0; e < 3 * (1 - own * .7); e += .4) for (double u = -wide; u <= wide; u += .4) set((int) Math.floor(cx + c * (q + e) - s * u), y, (int) Math.floor(cz + s * (q + e) + c * u), y == top ? "lamp_warm" : y > top - 3 || y == y0 + 1 ? "hull_dark" : e < .3 ? "strip_reactor" : own > .55 ? "panel_reactor" : y == y0 + 4 ? "hull_dark" : "hull"); }
@@ -74,7 +74,7 @@ final class NovaHullRoofs extends NovaHullPen {
         double[][] p = {{15.5, 5.5, 91, 6.7}, {24, 13.5, 87, 4.2}, {14, 16.5, 85.5, 2.9}};
         for (double[] o : p) { double cx = o[0], cz = o[1], cy = o[2], R = o[3];
             shell(cx, cy, cz, R, R, R, 1.2, 81, (x, y, z, r) -> { double h = (y + .5 - cy) / R; return h > .82 ? "hull_dark" : h > .62 ? "strip_life" : Math.abs(h) < .34 ? rib(x + .5 - cx, z + .5 - cz, 8, .2) < .55 ? "titanium" : "glass_life" : h > 0 ? "ivory" : h > -.55 ? "panel_life" : "ivory"; });
-            shell(cx, cy, cz, R - 1.8, R - 1.8, R - 1.8, 2, 81, (x, y, z, r) -> y < cy + R * .3 ? mod(x + y * 2 + z, 5) == 0 ? "lamp_cool" : "coolant" : null);
+            shell(cx, cy, cz, R - 1.8, R - 1.8, R - 1.8, 1.2, 81, (x, y, z, r) -> y < cy + R * .3 ? mod(x + y * 2 + z, 5) == 0 ? "lamp_cool" : "coolant" : null);
             for (int i = 0; i < 5; i++) { double a = i * 2 * Math.PI / 5 + .4; bar(cx + Math.cos(a) * R * .95, 81, cz + Math.sin(a) * R * .95, cx + Math.cos(a) * R * .8, cy - R * .4, cz + Math.sin(a) * R * .8, .5, (x, y, z, k) -> "hull_dark"); } drum(cx, cz, 1, (int) (cy + R), (int) (cy + R) + 1, (x, y, z, r) -> "titanium");
             ringLights(cx, cy, cz, R + 2.4, 6); light(cx + 2, cy + R + 3, cz); light(cx, 83, cz - R - 1);
         }
@@ -112,7 +112,7 @@ final class NovaHullRoofs extends NovaHullPen {
         drum(cx, cz, 8.8, y0, y0, (x, y, z, r) -> r > 7.8 ? "titanium" : "ivory");
         double[][] tier = {{7.3, 81, 85}, {5.3, 86, 89}, {3.3, 90, 93}};
         for (int i = 0; i < 3; i++) { double R = tier[i][0]; int lo = (int) tier[i][1], hi = (int) tier[i][2], I = i;
-            drum(cx, cz, R, lo, hi, (x, y, z, r) -> { double a = deg(x + .5 - cx, z + .5 - cz); boolean cut = a >= from && a < to && r > .6; if (cut) return null; int h = hi - y; boolean skin = r > R - 1.05, drip = skin && h == 1 && mod((int) a / 12, 2) == 0;
+            drum(cx, cz, R, lo, hi, (x, y, z, r) -> { double a = deg(x + .5 - cx, z + .5 - cz); boolean cut = a >= from && a < to && r > .6; if (cut || r > 1.6 && r < R - 1.05 && y < hi && (a < from - 22 && a > 0 || a > to + 22)) return null; int h = hi - y; boolean skin = r > R - 1.05, drip = skin && h == 1 && mod((int) a / 12, 2) == 0;
                 return h == 0 || drip ? "ivory" : skin ? I == 1 ? "wall_reactor" : "wood" : mod(h, 2) == 1 ? "ivory" : I == 1 ? "leaves_magenta" : "wood_dark"; });
             for (int c = 0; c < 9 - i * 2; c++) { double a = c * 2 * Math.PI / (9 - i * 2) + .3; int g = deg(Math.cos(a), Math.sin(a)); if (g > from - 9 && g < to + 9 || i == 2 && c > 0) continue; double q = i == 2 ? 0 : R - .9; int x = (int) Math.floor(cx + Math.cos(a) * q), z = (int) Math.floor(cz + Math.sin(a) * q); if (!empty(x, hi + 1, z)) continue; add(x, hi + 1, z, i == 2 ? "strip_reactor" : "wall_command"); add(x, hi + 2, z, i == 2 ? "strip_reactor" : "lamp_warm"); if (i == 2) { add(x, hi + 3, z, "strip_reactor"); add(x, hi + 4, z, "lamp_warm"); } } }
         ringLights(cx, 85, cz, 9.6, 8); ringLights(cx, 91, cz, 6.6, 6); light(cx + 1.5, 84, cz - 5.5); light(cx, 98, cz + 1);

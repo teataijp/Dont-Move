@@ -61,7 +61,7 @@ final class NovaHullCrown extends NovaHullPen {
     private void name() {
         int left = 3, c0 = 0; int[] face = new int[40];
         for (int i = 0; i < 40; i++) { int x = 6 - i, z = -50; while (Frame.hull(x, z - 1)) z--; face[i] = z - 1; }
-        for (int i = 1; i < 37; i++) { int lo = Math.min(face[i], Math.min(face[i - 1], face[i + 1])); for (int y = 81; y <= 87; y++) for (int z = face[i]; z >= lo; z--) if (z == face[i] || z > lo) set(6 - i, y, z, y == 81 || y == 87 ? "titanium" : "hull_dark"); if (mod(i, 6) == 2) { light(6 - i, 85, face[i] - 4); if (i > 6) add(6 - i, 88, face[i], "wall_command"); } }
+        for (int i = 1; i < 37; i++) { int lo = Math.min(face[i], Math.min(face[i - 1], face[i + 1])); for (int y = 81; y <= 87; y++) for (int z = face[i]; z >= lo; z--) if (z == face[i] || z > lo) set(6 - i, y, z, y == 81 || y == 87 ? "titanium" : "hull_dark"); if (mod(i, 6) == 2) { light(6 - i, 85, face[i] - 4); } }
         for (String g : NAME) { int w = g.length() / 5; for (int r = 0; r < 5; r++) for (int c = 0; c < w; c++) if (g.charAt(r * w + c) == '1') { int x = left - c0 - c; set(x, 86 - r, face[6 - x], "lamp_cool"); } c0 += w + 1; }
     }
 }
