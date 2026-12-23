@@ -15,7 +15,7 @@ final class NovaHullSpace extends NovaHullPen {
             for (int y = (int) yc - 4; y <= yc + 4; y++) {
                 double h = y + .5 - yc, w = Math.pow(Math.pow(Math.abs(r) / 4, 3) + Math.pow(Math.abs(h) / 3.5, 3), 1 / 3.0); if (w > 1) continue; boolean skin = w > .74; if (!skin) { if (!bare && Math.abs(r) < .6 && Math.abs(h) < .6 && mod((int) run, 6) == 3) set(x, y, z, "lamp_warm"); continue; } String s;
                 boolean corner = Math.abs(r) > 2.2 && Math.abs(h) > 1.7;
-                if (bare) s = seg < 2 ? seg == 0 ? "hull_dark" : "titanium" : corner ? "titanium_rib" : mod((int) run + (int) Math.floor(h), 6) == 0 ? "titanium" : null;
+                if (bare) s = seg < 2 ? w > .86 ? seg == 0 ? "ivory" : "hull" : "hull_dark" : Math.abs(r) > 2.4 && Math.abs(h) > 1.9 ? seg == 7 ? "strip_reactor" : "alu" : null;
                 else s = a - a0 < 1.2 || a > done - .8 ? "hull_dark" : seg == 0 ? "hull_dark" : Math.abs(h) < 1 ? seg > 2 && seg < 11 ? mod(seg, 4) == 2 ? "titanium" : "glass_clear" : "titanium_panel" : h > 2.4 ? Math.abs(r) < 1 ? "strip_engineering" : "hull" : h < -2.4 ? "hull_dark" : seg == 6 ? "panel_engineering" : "hull";
                 if (s != null) set(x, y, z, s);
             }
@@ -32,7 +32,7 @@ final class NovaHullSpace extends NovaHullPen {
     /** One leaf in the plane that faces the shuttle, tip swept outwards, solar cells between glowing veins. */
     private void leaf(double bx, double by, double bz, double L, double W, double lean, double cup) {
         for (int k = 0; k <= L * 2; k++) { double u = k / (L * 2), y = by + L * u * (1 - .12 * u), mid = bx - lean * L * u * u, w = W * Math.pow(Math.sin(Math.PI * Math.pow(u * .97 + .015, .72)), .8), left = w * 1.15, right = w * .8;
-            for (double v = -left; v <= right; v += .5) { int x = (int) Math.floor(mid + v), Y = (int) Math.floor(y), z = (int) Math.floor(bz - cup * (Math.pow(v / W, 2) + u * u * 1.4)); if (!empty(x, Y, z)) continue; boolean edge = v < -left + 1 || v > right - 1, vein = Math.abs(v) < .8, side = mod((int) Math.floor(Y - Math.abs(v) * .8), 7) == 0; add(x, Y, z, edge ? "ivory" : vein ? "strip_hydro" : side ? "panel_hydro" : mod(x + Y, 5) == 0 ? "wall_comms" : "panel_comms"); if (vein) add(x, Y, z + 1, "titanium_rib"); }
+            for (double v = -left; v <= right; v += .5) { int x = (int) Math.floor(mid + v), Y = (int) Math.floor(y), z = (int) Math.floor(bz - cup * (Math.pow(v / W, 2) + u * u * 1.4)); if (!empty(x, Y, z)) continue; boolean edge = v < -left + 1 || v > right - 1, vein = Math.abs(v) < .8, side = mod((int) Math.floor(Y - Math.abs(v) * .8), 7) == 0; add(x, Y, z, edge ? "ivory" : vein ? "strip_hydro" : side ? "wall_hydro" : "panel_comms"); if (vein) add(x, Y, z + 1, "titanium_rib"); }
             if (k % 14 == 7) { for (int s = -1; s <= 1; s++) { light(mid + s * W * .7, y, bz - cup - 4); light(mid + s * W * .7, y, bz + 4); } } }
     }
     private void leaves() {
@@ -42,12 +42,12 @@ final class NovaHullSpace extends NovaHullPen {
         for (int i = 0; i < stem.length; i += 12) { light(stem[i][0], 53, stem[i][2]); light(stem[i][0] - 4, 60, stem[i][2] - 3); } for (int i = 0; i < twig.length; i += 14) light(twig[i][0] - 4, 58, twig[i][2]);
     }
 
-    /** A captured comet off the starboard bow, held on a long arm; the stone and its tail are a machine. */
+    /** A captured comet on a mast in the notch between Cafeteria and Hydroponics; the stone and its tail are a machine. */
     private void comet() {
-        double[][] c = curve(new double[]{36.5, 59, -49}, new double[]{42, 58, -55}, new double[]{47, 60, -61}, new double[]{49.5, 66, -63.5}, new double[]{49.5, 70, -63.5});
-        sweep(c, s -> 2.3 - .9 * s, (x, y, z, s, q, e) -> mod((int) (s * 40), 8) == 0 ? "strip_comms" : mod((int) (s * 40), 8) == 4 ? "hull_dark" : "hull");
-        drum(49.5, -63.5, 3.2, 70, 71, (x, y, z, r) -> y == 71 ? r > 2.2 ? "strip_life" : "titanium" : r > 2.4 ? "hull_dark" : "titanium"); set(49, 72, -64, "machine[facing=east,kind=" + Meshes.index("comet") + "]");
-        light(44, 62, -61); light(40, 62, -56); light(46, 67, -67); light(53, 67, -61); light(49, 63, -69);
+        double cx = -51.5, cz = -41.5;
+        for (int y = 50; y <= 91; y++) { int Y = y; double w = y < 57 ? .8 + (y - 50) * .25 : y < 63 ? 2.6 : y < 88 ? 1.5 : 1.5 + (y - 87) * .5; drum(cx, cz, w, y, y, (x, yy, z, r) -> Y == 91 ? r > w - 1 ? "strip_life" : "titanium" : Y == 90 || Y == 63 || Y == 57 ? "hull_dark" : Y > 63 && Y < 88 ? mod(Y, 6) == 0 ? "strip_life" : "ivory" : "hull"); }
+        set(-52, 92, -42, "machine[facing=west,kind=" + Meshes.index("comet") + "]");
+        bar(-51.5, 60, -40, -50.5, 60, -34, 1, (x, y, z, l) -> mod((int) l, 4) == 0 ? "strip_life" : "hull"); for (int y = 58; y < 94; y += 7) { light(cx - 4, y, cz - 2); light(cx + 3, y, cz - 3); } light(cx, 94, cz); light(cx - 6, 98, cz - 3); light(cx + 6, 98, cz - 3);
     }
 
     /** Drive along z: banded body, waist and a flaring bell with a burning throat. */
@@ -83,7 +83,8 @@ final class NovaHullSpace extends NovaHullPen {
     private void keel() {
         for (Plan.Zone q : Frame.map.zones) if (!q.corridor() && q.index > 1) { String k = Frame.key(q.room); double R = 6 + mod(q.index, 3); drum(q.cx, q.cz, R, 48, 60, (x, y, z, r) -> { int b = bottom(x, z); return y == b - 1 ? r > R - 1 ? "titanium" : r > R - 2.2 ? "strip_" + k : r > 4 ? "hull" : r > 2.8 ? "panel_" + k : "lamp_cool" : y == b - 2 && r > R - 1 ? "hull_dark" : null; }); light(q.cx, bottom((int) q.cx, (int) q.cz) - 4, q.cz); light(q.cx + 7, 51, q.cz); light(q.cx - 7, 51, q.cz); }
         for (int y = 48; y < 58; y++) { int Y = y; double w = 3 + (y - 48) * 1.5, cx = -14 - (57 - y) * .5, cz = -9 + (57 - y) * .5; drum(cx, cz, w, y, y, (x, yy, z, r) -> r < w - 2.6 && Y > 49 ? null : mod(Y, 3) == 0 ? "hull_dark" : rib(x + .5 - cx, z + .5 - cz, 12, Y * .1) < .8 ? "strip_atrium" : "hull"); } ringLights(-16, 51, -7, 14, 8);
-        // beak under Command
-        sweep(curve(new double[]{-12, 58, -52}, new double[]{-11, 57, -62}, new double[]{-8, 57.5, -71}), s -> 4.2 * (1 - s * .8), (x, y, z, s, q, e) -> s > .96 ? "lamp_warm" : e > 1.3 ? null : mod((int) (s * 40), 8) == 0 ? "strip_command" : mod((int) (s * 40), 8) == 4 ? "hull_dark" : "hull"); light(-11, 63, -66); light(-15, 58, -66); light(-6, 58, -66);
+        // a sharp little foredeck, pointing past the shuttle
+        for (int z = WALL; z < -56; z++) { double w = .8 + (z - WALL) * .72, cx = -5 - (z - WALL) * .42; for (int x = -30; x < 8; x++) for (int i = 0; i < 5; i++) { double t = Math.abs(x + .5 - cx), h = w - i * 1.3; if (t > h) continue; boolean edge = t > h - 1; add(x, 61 - i, z, i == 0 ? edge ? mod(z, 3) == 0 ? "lamp_warm" : "hull_dark" : t < 1 ? "inlay_command" : mod(z, 5) == 0 ? "hull_dark" : "hull" : i == 1 && edge ? "strip_command[axis=z]" : mod(i, 2) == 0 ? "hull" : "hull_dark"); } }
+        mast(-6, 62, 67, -71, "strip_reactor"); light(-12, 65, -66); light(-14, 58, -69); light(-2, 58, -67); light(-12, 65, -63);
     }
 }

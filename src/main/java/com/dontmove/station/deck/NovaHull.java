@@ -49,6 +49,7 @@ final class NovaHull extends NovaHullPen {
             if (!fan && n == 1) add(x, F - 2, z, "hull_stairs[facing=" + face(wx, wz) + ",half=top]");
             if (open || q.corridor()) continue; boolean fin = near || mod(wx != 0 ? z : x, 6) == 0; if (!fin) continue;
             double a = Math.atan2(z + .5 - HZ, x + .5 - HX); int up = t + 1 + (fan ? (int) Math.round(1.6 + 1.6 * Math.sin(a * 5 + 1)) : mod((int) Math.floor((wx != 0 ? z : x) / 6.0) * 5, 4)), low = F - 3 - (fan ? (int) Math.round(1.5 + 1.5 * Math.sin(a * 4)) : 1);
+            if (q.room == Room.COMMAND && z < -54) up = 80; // they carry the name
             for (int y = low; y <= up; y++) {
                 String s = y == up ? fan ? "lamp_warm" : "hull_dark" : y == low ? "hull_dark" : y == F - 1 || y == t ? "hull_dark" : y == t - 2 ? "panel_" + k : y > F + 8 && y < F + 12 ? "strip_" + k : fan ? "ivory" : "hull"; set(x, y, z, s);
             }
@@ -68,7 +69,7 @@ final class NovaHull extends NovaHullPen {
             if (h > 0 && low == h) add(x, y + h, z, rib ? "ivory" : ridge ? "titanium_rib" + (leg ? "[axis=x]" : "[axis=z]") : "glass_clear");
             if (ridge && mod(run, 3) == 1) add(x, y + h + 1, z, "strip_atrium" + (leg ? "[axis=x]" : "[axis=z]"));
         }
-        for (int x = 13; x < 32; x += 6) light(x, 88, -9); for (int z = -4; z < 32; z += 6) light(35, 88, z);
+        for (int x = 13; x < 32; x += 6) { light(x, 88, -9); light(x, 83, -8); } for (int z = -4; z < 32; z += 6) { light(35, 88, z); light(36, 83, z); }
     }
 
     /** The bridges: a pointed glass lantern above and a boat-shaped belly below, each with its own number of lamps. */

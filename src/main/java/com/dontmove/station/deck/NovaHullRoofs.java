@@ -36,11 +36,11 @@ final class NovaHullRoofs extends NovaHullPen {
     private void reactor() {
         double cx = 36, cz = 47.5; int y0 = 94;
         for (int x = 20; x < 52; x++) for (int z = 32; z < 63; z++) { double m = facet(x + .5 - cx, z + .5 - cz, 8, Math.PI / 8); if (m < 11.6 && zone(Frame.zone(x, z), "Reactor")) roof(x, z, m > 10.6 ? "titanium" : m > 9.6 ? "inlay_reactor" : mod((int) m, 3) == 0 ? "titanium_tile" : "hull_dark"); }
-        drum(cx, cz, 7.6, y0 + 1, y0 + 1, (x, y, z, r) -> r > 6.7 ? "hazard" : "titanium");
-        shell(cx, y0 + 1, cz, 6.6, 8.4, 6.6, 1.15, y0 + 2, (x, y, z, r) -> rib(x + .5 - cx, z + .5 - cz, 6, .3) < .6 ? "titanium" : y == y0 + 5 ? "strip_reactor" : "glass_reactor"); shell(cx, y0 + 1, cz, 4, 6, 4, 3, y0 + 2, (x, y, z, r) -> "reactor_core");
+        drum(cx, cz, 9, y0 + 1, y0 + 1, (x, y, z, r) -> r > 8.1 ? "hazard" : "titanium");
+        shell(cx, y0 + 1, cz, 8, 9.5, 8, 1.15, y0 + 2, (x, y, z, r) -> rib(x + .5 - cx, z + .5 - cz, 6, .3) < .6 ? "titanium" : y == y0 + 5 ? "strip_reactor" : "glass_reactor"); shell(cx, y0 + 1, cz, 5, 7, 5, 3, y0 + 2, (x, y, z, r) -> "reactor_core");
         for (int i = 0; i < 8; i++) {
             double a = -Math.PI * .62 + i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); int top = 98 + (int) Math.round(i * 1.72); double lean = (top - y0) / 16.0;
-            for (int y = y0 + 1; y <= top; y++) { double k = (double) (y - y0) / 16, q = 11.2 + 2.2 * Math.sin(k * 2.6) - 4.6 * k * k, wide = 1.7 - k * .5; for (double e = 0; e < 2.7 - k * .9; e += .4) for (double u = -wide; u <= wide; u += .4) set((int) Math.floor(cx + c * (q + e) - s * u), y, (int) Math.floor(cz + s * (q + e) + c * u), y == top ? "lamp_warm" : y == top - 1 || y == y0 + 1 ? "hull_dark" : e < .3 && Math.abs(u) < .5 ? "strip_reactor" : y == y0 + 4 ? "panel_reactor" : "hull"); }
+            for (int y = y0 + 1; y <= top; y++) { double k = (double) (y - y0) / 16, own = (double) (y - y0) / (top - y0), q = 11 + 2.4 * Math.sin(own * 2.4) - 5.2 * own * own * own, wide = 1.5 * (1 - own * .75); for (double e = 0; e < 3 * (1 - own * .7); e += .4) for (double u = -wide; u <= wide; u += .4) set((int) Math.floor(cx + c * (q + e) - s * u), y, (int) Math.floor(cz + s * (q + e) + c * u), y == top ? "lamp_warm" : y > top - 3 || y == y0 + 1 ? "hull_dark" : e < .3 ? "strip_reactor" : own > .55 ? "panel_reactor" : y == y0 + 4 ? "hull_dark" : "hull"); }
             light(cx + c * 9, y0 + 4, cz + s * 9); light(cx + c * 17, y0 + 4, cz + s * 17); if (lean > .6) light(cx + c * 16, top - 3, cz + s * 16);
         }
         light(cx, 105, cz);
@@ -97,11 +97,13 @@ final class NovaHullRoofs extends NovaHullPen {
 
     /** Three ship's ventilators, each with its nose in another wind. */
     private void waste() {
-        double[][] p = {{-3, 41, 93, 2.7, -.8, -.6}, {5, 44, 89, 2.2, .6, -.8}, {2, 51, 86, 1.8, -.5, .85}, {9, 51, 92, 2.4, .95, .3}};
-        for (double[] o : p) { double l = Math.hypot(o[4], o[5]), ax = o[4] / l, az = o[5] / l, R = o[3];
-            sweep(curve(new double[]{o[0], 82, o[1]}, new double[]{o[0], o[2] - 3, o[1]}, new double[]{o[0] + ax * 1.2, o[2] + .4, o[1] + az * 1.2}, new double[]{o[0] + ax * 4.8, o[2] + 1.6, o[1] + az * 4.8}), s -> s < .6 ? R : R + (s - .6) * 4.2, (x, y, z, s, q, e) -> e > 1.15 ? s > .72 && s < .8 ? "strip_waste" : null : s > .94 ? "hull_dark" : s > .82 ? "panel_waste" : s < .06 ? "hull_dark" : mod((int) (s * 40), 9) == 0 ? "titanium" : mod((int) (s * 40), 9) == 5 ? "wall_waste" : "ivory");
-            light(o[0] + ax * 7.5, o[2] + 1.5, o[1] + az * 7.5); light(o[0] - ax * 4, o[2] - 2, o[1] - az * 4); light(o[0] + az * 4, o[2] - 4, o[1] - ax * 4); light(o[0] + ax * 4, o[2] + 1.6, o[1] + az * 4); }
-        for (int x = -7; x < 12; x++) add(x, 82, 38, mod(x, 4) == 0 ? "hazard" : "pipe_waste");
+        double[][] p = {{-4, 42, 95, 3, 0, -1}, {5, 41, 90, 2.4, 1, 0}, {-3, 50, 90, 2.1, -1, 0}, {7, 50, 93, 2.6, 0, 1}};
+        for (double[] o : p) { double ax = o[4], az = o[5], R = o[3], y1 = o[2], bend = R + .5; int foot = 82;
+            drum(o[0], o[1], R + 1, foot, foot, (x, y, z, r) -> "hull_dark");
+            sweep(curve(new double[]{o[0], foot + 1, o[1]}, new double[]{o[0], y1 - bend, o[1]}, new double[]{o[0] + ax * bend * .3, y1 - bend * .3, o[1] + az * bend * .3}, new double[]{o[0] + ax * bend, y1, o[1] + az * bend}, new double[]{o[0] + ax * (bend + 3), y1, o[1] + az * (bend + 3)}), s -> s < .78 ? R : R + (s - .78) * 9, (x, y, z, s, q, e) -> {
+                if (e > 1.2) return s > .7 && s < .76 ? "strip_waste" : null; double u = (x + .5 - o[0]) * ax + (z + .5 - o[1]) * az; if (s > .8) return u > bend + 1.7 ? "hull_dark" : "panel_waste"; int h = (int) (y1 - bend) - y; return h > 0 && mod(h, 5) == 0 ? "titanium" : h > 0 && mod(h, 5) == 3 ? "strip_waste" : "ivory"; });
+            light(o[0] + ax * (R + 7), y1, o[1] + az * (R + 7)); light(o[0] - ax * (R + 2) + az * 2, y1 - 4, o[1] - az * (R + 2) + ax * 2); light(o[0] + az * (R + 2), y1 - 6, o[1] - ax * (R + 2)); light(o[0] + ax * (R + 1), y1, o[1] + az * (R + 1)); }
+        for (int x = -7; x < 12; x++) add(x, 82, 37, mod(x, 4) == 0 ? "hazard" : "pipe_waste");
     }
 
     /** Somebody has started on the cake: three tiers with candles, one slice short. */

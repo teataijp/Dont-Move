@@ -21,7 +21,7 @@ final class NovaHullCrown extends NovaHullPen {
             int h = height(X, Z), low = h; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i == 0 || j == 0) low = Math.min(low, height(X + i, Z + j)); boolean lip = low < h - 1, arc = mod((int) Math.floor(w[3] * 24 * (1 + Math.floor(w[2] * 2.2))), 2) == 0; double flute = w[3] * 24 % 1;
             for (int k = Math.max(1, Math.min(h, low + 1)); k <= h; k++) {
                 String s; if (!lip) s = flute < .16 && w[2] > .3 ? "titanium" : w[1] > .8 ? "titanium_tile" : w[1] < .22 ? "ivory" : "ivory_panel";
-                else if (k == h) s = "ivory"; else if (k == h - 1) s = "titanium"; else if (k == low + 1) s = "hull_dark"; else s = arc ? "lamp_warm" : "wall_command";
+                else if (k == h) s = "wall_command"; else if (k == h - 1) s = "titanium"; else if (k == low + 1) s = "hull_dark"; else s = arc ? "lamp_warm" : "ivory";
                 add(x, y0 + k, z, s);
             }
             if (h == 0) roof(x, z, "inlay_command");
@@ -34,16 +34,16 @@ final class NovaHullCrown extends NovaHullPen {
     private static final String[] NOVA = {"10011101101110011001", "111101101101111", "101101101101010", "010101111101101"}, NAME = {"010101111101101", "111100111001111", "111010010010010", "111100110100111", "110101110101101", "111010010010111", "111101101101111", "10011101101110011001"};
     /** A blade between Command and Medical, rooted far below the floor, with the name of the station down its front. */
     private void tower() {
-        for (int y = 48; y <= 108; y++) {
-            double w = y < 60 ? .9 + (y - 48) * .14 : y < 80 ? 2.5 : 3.5, dep = y < 60 ? .6 + (y - 48) * .08 : y < 80 ? 1.5 : 2.5 - Math.max(0, y - 98) * .12;
+        for (int y = 48; y <= 109; y++) {
+            double w = y < 60 ? .9 + (y - 48) * .14 : y < 80 ? 2.5 : 3.5, dep = y < 60 ? .6 + (y - 48) * .08 : y < 80 ? 1.5 : 2.5 - Math.max(0, y - 104) * .1;
             for (int x = -2; x < 9; x++) for (int z = -36; z < -27; z++) {
-                double a = Math.abs(x + .5 - TX), b = Math.abs(z + .5 - TZ); if (a > w || b > dep) continue; boolean side = a > w - 1, front = b > dep - 1, core = !side && !front; if (core && y > 50 && y < 107 && y != 80) continue; String s;
-                if (y == 108 || y == 80 || y == 60 || y == 62) s = "hull_dark"; else if (y < 60) s = mod(y, 4) == 0 ? "strip_atrium" : "hull"; else if (y < 80) s = side && front ? "titanium" : front ? mod(y, 5) == 2 ? "lamp_warm" : "hull" : mod(y, 5) == 2 ? "lamp_warm" : "hull";
+                double a = Math.abs(x + .5 - TX), b = Math.abs(z + .5 - TZ); if (a > w || b > dep) continue; boolean side = a > w - 1, front = b > dep - 1, core = !side && !front; if (core && y > 50 && y < 108 && y != 80) continue; String s;
+                if (y == 109 || y == 80 || y == 60 || y == 62) s = "hull_dark"; else if (y < 60) s = mod(y, 4) == 0 ? "strip_atrium" : "hull"; else if (y < 80) s = side && front ? "titanium" : front ? mod(y, 5) == 2 ? "lamp_warm" : "hull" : mod(y, 5) == 2 ? "lamp_warm" : "hull";
                 else s = side && front ? mod(y, 6) == 0 ? "titanium" : "ivory" : side ? "strip_atrium" : "hull_dark"; set(x, y, z, s);
             }
         }
-        for (int i = 0; i < 4; i++) { String g = NOVA[i]; int w = g.length() / 5, left = w == 4 ? 5 : 4; for (int r = 0; r < 5; r++) for (int c = 0; c < w; c++) if (g.charAt(r * w + c) == '1') set(left - c, 106 - i * 6 - r, -34, "lamp_cool"); }
-        set(3, 109, -32, "machine[facing=south,kind=" + Meshes.index("halo") + "]"); for (int x = 2; x < 5; x++) for (int z = -33; z < -30; z++) add(x, 109, z, "titanium_slab");
+        for (int i = 0; i < 4; i++) { String g = NOVA[i]; int w = g.length() / 5, left = w == 4 ? 5 : 4; for (int r = 0; r < 5; r++) for (int c = 0; c < w; c++) if (g.charAt(r * w + c) == '1') set(left - c, 108 - i * 6 - r, -34, "lamp_cool"); }
+        set(3, 110, -32, "machine[facing=south,kind=" + Meshes.index("halo") + "]"); for (int x = 2; x < 5; x++) for (int z = -33; z < -30; z++) add(x, 110, z, "titanium_slab");
         for (int y = 52; y < 110; y += 8) { light(TX, y, TZ - 5); light(TX, y, TZ + 5); light(TX + 5.5, y, TZ); light(TX - 5.5, y, TZ); }
     }
 
@@ -59,8 +59,9 @@ final class NovaHullCrown extends NovaHullPen {
 
     /** The old name along the brow of Command, off to one side. */
     private void name() {
-        int z = -57, c0 = 0, left = 3; for (int x = -30; x <= 5; x++) if (top(x, z) == 84) for (int y = 85; y <= 91; y++) add(x, y, z, y == 85 || y == 91 ? "titanium" : "hull_dark");
-        for (String g : NAME) { int w = g.length() / 5; for (int r = 0; r < 5; r++) for (int c = 0; c < w; c++) if (g.charAt(r * w + c) == '1' && !empty(left - c0 - c, 90 - r, z)) set(left - c0 - c, 90 - r, z, "lamp_cool"); c0 += w + 1; }
-        for (int x = -24; x < 3; x += 6) for (int i = 0; i < 4; i++) add(x, 89 - i, z + 1 + i, "titanium_stairs[facing=north]"); for (int x = -28; x < 5; x += 6) light(x, 88, z - 4);
+        int left = 3, c0 = 0; int[] face = new int[40];
+        for (int i = 0; i < 40; i++) { int x = 6 - i, z = -50; while (Frame.hull(x, z - 1)) z--; face[i] = z - 1; }
+        for (int i = 1; i < 37; i++) { int lo = Math.min(face[i], Math.min(face[i - 1], face[i + 1])); for (int y = 81; y <= 87; y++) for (int z = face[i]; z >= lo; z--) if (z == face[i] || z > lo) set(6 - i, y, z, y == 81 || y == 87 ? "titanium" : "hull_dark"); if (mod(i, 6) == 2) { light(6 - i, 85, face[i] - 4); if (i > 6) add(6 - i, 88, face[i], "wall_command"); } }
+        for (String g : NAME) { int w = g.length() / 5; for (int r = 0; r < 5; r++) for (int c = 0; c < w; c++) if (g.charAt(r * w + c) == '1') { int x = left - c0 - c; set(x, 86 - r, face[6 - x], "lamp_cool"); } c0 += w + 1; }
     }
 }
