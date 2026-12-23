@@ -10,7 +10,7 @@ final class MeshNovaWorks {
 
     /** A ring of straight boxes like the pen's own, but neighbours differ a little in height, so that their faces never share a plane where they meet. n is even. */
     private static void hoop(Meshes.Pen p, double r, double w, double h, int n, int c, String tex, int mode, int skip) {
-        double a = 2 * Math.PI / n, l = r * Math.tan(a / 2) + w * .05; for (int i = 0; i < n; i++, p.yaw(a)) { if (skip > 0 && i % skip == 0) continue; double k = h / 2 - (i & 1) * .022; p.box(-l, -k, r - w / 2, l, k, r + w / 2, c, tex, mode); }
+        double a = 2 * Math.PI / n, l = r * Math.tan(a / 2) + w * .05 - (mode == GLOW && skip > 0 ? .04 : 0); /* bands of light end short of the ring they lie on */ for (int i = 0; i < n; i++, p.yaw(a)) { if (skip > 0 && i % skip == 0) continue; double k = h / 2 - (i & 1) * .022; p.box(-l, -k, r - w / 2, l, k, r + w / 2, c, tex, mode); }
     }
 
     /** Turns once in this many ticks; the upper wheel runs the other way, half as fast again. */
@@ -31,7 +31,7 @@ final class MeshNovaWorks {
             double w = i * 2 * Math.PI / 9, pole = (w - a) * 10 / (2 * Math.PI), near = Math.pow(.5 + .5 * Math.cos(pole * 2 * Math.PI), 6);
             p.at(0, 0, 0).yaw(w); p.box(-.52, -1.56, 2.72, .52, 1.56, 3.42, COPPER, "alu", LIT); for (int k = -1; k <= 1; k++) p.box(-.58, k * .95 - .13, 2.66, .58, k * .95 + .13, 3.48, 0xFFB86A3C, "panel_engineering", LIT);
             // the spark climbs from the pole below, over the winding, to the counter wheel
-            if (near > .05) for (int k = 0; k < 3; k++) { double x = .3 * Math.sin(t * 1.7 + i * 2 + k * 2.4), y = .3 * Math.sin(t * 2.3 + i + k * 1.9); p.quad(k == 0 ? -.2 : x - .06, -2.3 + k * 1.4, 3.62 + k * .02, .16, 0, 0, y - x, 1.4, 0, Meshes.alpha(k % 2 == 0 ? 0xFFD48A : 0xFF9A3C, .95 * near), null, HOLO); }
+            if (near > .05) for (int k = 0; k < 3; k++) { double x = .3 * Math.sin(t * 1.7 + i * 2 + k * 2.4), y = .3 * Math.sin(t * 2.3 + i + k * 1.9); p.quad(k == 0 ? -.2 : x - .06, -2.3 + k * 1.4, 3.55 + k * .02, .16, 0, 0, y - x, 1.4, 0, Meshes.alpha(k % 2 == 0 ? 0xFFD48A : 0xFF9A3C, .95 * near), null, HOLO); }
         }
         // counter wheel, smaller and quicker
         p.at(0, 3, 0).yaw(b); hoop(p, 2.75, .5, .8, 18, 0xFFFFA060, "panel_engineering", LIT, 0); hoop(p, 2.75, .54, .2, 18, 0xFF8AD8FF, null, GLOW, 2); hoop(p, 1.9, .34, 1.1, 12, DARK, "titanium_panel", LIT, 0);

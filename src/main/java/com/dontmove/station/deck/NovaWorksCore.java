@@ -93,7 +93,7 @@ final class NovaWorksCore {
         v.screen(31, 34, 31, 37, 4); v.set(31, F + 1, 35, "screen_reactor"); v.set(31, F + 1, 36, "screen_reactor"); v.screen(40, 34, 40, 36, 4); v.set(40, F + 1, 35, "screen_reactor");
         for (int[] c : new int[][]{{33, 39}, {41, 40}}) { stack(v, c[0], c[1], "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); }
         v.put(34, 39, "planter_titanium"); v.put(34, F + 1, 39, "leaves_magenta"); v.put(42, 40, "planter_titanium"); v.put(42, F + 1, 40, "leaves_magenta"); v.put(33, 40, at("bench", "south"));
-        v.put(28, 36, at("drawers", "south")); 
+        v.put(28, 36, at("drawers", "south")); v.weapon(28, F + 1, 36); v.put(42, 38, "table_low"); v.prop(42, F + .5, 38); v.put(41, 38, at("chair", "east"));
     }
     /** North-west: transport casks between the foot of the Span and the yard. */
     private static void vault(View v) {
@@ -106,6 +106,7 @@ final class NovaWorksCore {
         v.put(49, 45, at("drawers", "west")); v.weapon(49, F + 1, 45); v.put(49, 46, "barrel"); v.prop(49, F + 1, 46);
         vessel(v, 49, 50, 9, "pipe_reactor"); vessel(v, 49, 52, 6, "pipe_reactor"); vessel(v, 47, 54, 11, "pipe_reactor"); stack(v, 49, 51, "greeble", "pipe_reactor", "greeble"); unit(v, 49, 53, "west"); low(v, 49, 49, "west", false);
         v.put(48, 54, "greeble"); v.put(48, F + 1, 54, "pipe_reactor"); v.put(48, F + 2, 54, "greeble"); barrel(v, 47, 53); crates(v, 44, 53, 1, true); v.put(45, 53, "crate"); v.put(45, F + 1, 53, "crate");
+        stack(v, 32, 43, "titanium", "screen_reactor", "strip_reactor", "panel_reactor", "lamp_warm"); low(v, 33, 43, "north", false);
         for (int x = 46; x <= 47; x++) v.put(x, 41, at("bench", "north")); low(v, 48, 41, "west", true); crates(v, 45, 39, 1, false);
         v.divider(43, 40, 43, 42);
     }

@@ -174,7 +174,7 @@ final class NovaWorksEngine {
         v.counter(44, -15, 46, -15, "north", 2); v.put(45, F + 1, -15, "lantern"); v.put(47, -15, at("locker_low", "north")); v.prop(47, F + 1, -15);
         v.put(47, -21, at("bench", "west")); v.put(47, -22, at("bench", "west")); v.put(47, -17, "stool_dark");
         // an opened motor on the island bench between the two work places
-        v.counter(44, -19, 45, -19, "north", 1); v.counter(44, -18, 45, -18, "south", 0); v.put(44, F + 1, -18, "greeble"); v.put(45, F + 1, -18, "pipe_alu"); v.put(44, F + 2, -18, "titanium_slab");
+        v.counter(44, -19, 45, -19, "north", 1); v.counter(44, -18, 45, -18, "south", 0); v.put(44, F + 1, -18, "greeble"); v.put(45, F + 1, -18, "pipe_alu");
         lamp(v, 45, F + 6, -20); lamp(v, 45, F + 6, -17);
         // stock behind the small turbine
         for (int x = 42; x <= 43; x++) { v.shelf(x, F, -23, "south", false); v.shelf(x, F + 1, -23, "south", x == 43); }
