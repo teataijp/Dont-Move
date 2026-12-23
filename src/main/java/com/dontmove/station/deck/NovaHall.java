@@ -16,7 +16,7 @@ final class NovaHall {
     /** Middle of the hall. */
     static final double MX = -14, MZ = -9;
     /** Bearings (degrees, east = 0, south = 90) of the piers that carry the vault; deliberately uneven. */
-    private static final double[] PIER = {24, 47, 71, 108, 149, 166, 203, 239, 263, 300, 318, 338};
+    static final double[] PIER = {24, 47, 71, 108, 149, 166, 203, 239, 263, 300, 318, 338};
     /** Upper storeys behind glass: from, to, inner radius, floor course, clear height, kind. */
     private static final double[][] FLAT = {{21, 78, 16.6, 75, 4, 0}, {101, 163, 17.1, 77, 3, 1}, {197, 264, 16.4, 75, 5, 2}, {209, 252, 17.4, 83, 3, 0}};
     private NovaHall() {}

@@ -99,7 +99,7 @@ final class NovaHallPlaces {
     // ------------------------------------------------------------------ desks along the wall
     private static void purser(View v) {
         int n = 0; for (int[] c : NovaHall.rim(236, 262)) { String f = NovaHall.inward(c[0], c[1]); n++; if (!open(v, c[0], c[1])) continue; if (n % 6 == 2) stock(v, c[0], c[1], f, n == 2 || n == 14); else if (n % 6 == 5) low(v, c[0], c[1], "locker>" + f, "locker>" + f); else low(v, c[0], c[1], "rack_atrium>" + f, n % 2 == 0 ? "rack_atrium>" + f : "monitor_atrium>" + f); }
-        n = 0; for (int x = -28; x < -12; x++) for (int z = -29; z < -18; z++) { double b = NovaHall.bearing(x, z); if (b < 238 || b > 256 || !arc(x, z, 15.6)) continue; low(v, x, z, "counter_atrium>" + NovaHall.inward(x, z)); if (n % 4 == 3) v.put(x, F + 1, z, "monitor_atrium[facing=" + View.opp(NovaHall.inward(x, z)) + "]"); else if (n % 2 == 0) v.prop(x, F + 1, z); if (n == 1) v.weapon(x, F + 1, z); n++; }
+        n = 0; for (int x = -28; x < -12; x++) for (int z = -29; z < -18; z++) { double b = NovaHall.bearing(x, z); if (b < 235 || b > 260 || !arc(x, z, 15.6)) continue; low(v, x, z, "counter_atrium>" + NovaHall.inward(x, z)); if (n % 4 == 3) v.put(x, F + 1, z, "monitor_atrium[facing=" + View.opp(NovaHall.inward(x, z)) + "]"); else if (n % 2 == 0) v.prop(x, F + 1, z); if (n == 1) v.weapon(x, F + 1, z); n++; }
     }
     private static void post(View v) {
         int n = 0; for (int[] c : NovaHall.rim(101, 117)) { String f = NovaHall.inward(c[0], c[1]); n++; if (!open(v, c[0], c[1])) continue; if (n % 3 == 0) stock(v, c[0], c[1], f, n == 6); else if (n % 3 == 1) low(v, c[0], c[1], "crate", n % 2 == 0 ? "crate" : "barrel"); else low(v, c[0], c[1], "locker>" + f, "locker>" + f); }

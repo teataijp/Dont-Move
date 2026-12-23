@@ -9,8 +9,13 @@ final class MeshNovaHall {
     static void build(String kind, Meshes.Pen p, double t) { if (kind.equals("heliostat")) heliostat(p, t); else tides(p, t); }
 
     private static int mix(int a, int b, double k) { k = Math.max(0, Math.min(1, k)); int o = 0xFF; for (int s = 16; s >= 0; s -= 8) o = o << 8 | (int) ((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return o; }
-    /** Length of a level ray from the mirror to the wall of the hall. */
-    private static double reach(double a) { double ox = -3.5, oz = -1.5, dx = Math.sin(a), dz = Math.cos(a), b = ox * dx + oz * dz; return -b + Math.sqrt(b * b + 18.3 * 18.3 - ox * ox - oz * oz); }
+    /** Length of a level ray from the mirror to what it lights: a storey, a pier or the bare wall. */
+    private static double reach(double a) {
+        double l = ray(a, 18.9), b = (Math.toDegrees(Math.atan2(-1.5 + Math.cos(a) * l, -3.5 + Math.sin(a) * l)) + 360) % 360;
+        if (b > 195 && b < 266) return ray(a, 16.2); if (b > 99 && b < 165) return ray(a, 16.9); if (b > 19 && b < 80) return ray(a, 17.4);
+        for (double p : NovaHall.PIER) if (NovaHall.turn(p, b) < 5.5) return ray(a, 17.7); return l;
+    }
+    private static double ray(double a, double r) { double ox = -3.5, oz = -1.5, b = ox * Math.sin(a) + oz * Math.cos(a); return -b + Math.sqrt(b * b + r * r - ox * ox - oz * oz); }
     /** Square tube of light along local z. */
     private static void ray(Meshes.Pen p, double w, double from, double to, int c) {
         p.quad(-w, w, from, 2 * w, 0, 0, 0, 0, to - from, c, null, HOLO); p.quad(-w, -w, from, 2 * w, 0, 0, 0, 0, to - from, c, null, HOLO);
@@ -69,11 +74,15 @@ final class MeshNovaHall {
         p.at(0, -.1, 0).yaw(-m); p.box(-.34, -.38, -.34, .34, .2, .34, GOLD, "alu", LIT); p.box(-1.5, -.06, -.07, 1.75, .06, .07, GOLD, "alu", LIT); p.box(-1.95, -.24, -.24, -1.5, .24, .24, DARK, "titanium_panel", LIT); p.box(1.68, -.05, -.05, 1.8, .75, .05, GOLD, "alu", LIT);
         p.ring(1.2, .05, .05, 28, 0xFFFFD890, null, GLOW, 0);
         // moon in slices, lit from the side of the tower, phases run through a month
-        double lit = t * 2 * Math.PI / 4800; int n = 7; double R = .92;
-        for (int i = 0; i < n; i++) {
+        double lit = t * 2 * Math.PI / 4800; int n = 9; double R = .92;
+        for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 2; k++) { p.at(Math.cos(m) * 1.74, 1.66 + s * (R * Math.cos(Math.PI / n) - .06), Math.sin(m) * 1.74).yaw(k * Math.PI / 4); double w = R * Math.sin(Math.PI / n) * .9; p.box(-w, -.05 - k * .025, -w, w, .05 + k * .025, w, s > 0 ? 0xFFE4E8F4 : 0xFF6A78A8, null, GLOW); }
+        p.at(Math.cos(m) * 1.74, 1.66, Math.sin(m) * 1.74).yaw(.3); p.cube(0, 0, 0, .5, 0xFF8C98C0, null, GLOW);
+        for (int i = 1; i < n - 1; i++) {
             double b0 = Math.PI * i / n, b1 = Math.PI * (i + 1) / n, y0 = -Math.cos(b0) * R, y1 = -Math.cos(b1) * R, q0 = Math.sin(b0) * R, q1 = Math.sin(b1) * R, q = (q0 + q1) / 2; int s = 14;
+            // a slightly smaller skin, half a facet on, closes the seams
+            for (int k = 0; k < s; k++) { double w = k * 2 * Math.PI / s, half = q * Math.tan(Math.PI / s), g = .95; p.at(Math.cos(m) * 1.74, 1.66, Math.sin(m) * 1.74).yaw(w); p.quad(-half, y0 * g, q0 * g, 2 * half, 0, 0, 0, (y1 - y0) * g, (q1 - q0) * g, mix(0x33406A, 0xFFFDF0, .5 + Math.cos(w - lit) * Math.sin((b0 + b1) / 2) * 1.2), null, GLOW); }
             for (int k = 0; k < s; k++) {
-                double w = (k + .5) * 2 * Math.PI / s, half = q * Math.tan(Math.PI / s) * 1.04; double sun = Math.cos(w - lit) * Math.sin((b0 + b1) / 2); boolean sea = Math.sin(k * 2.3 + i * 1.9) + Math.sin(k * 1.1 - i * 2.7) > .8;
+                double w = (k + .5) * 2 * Math.PI / s, half = q * Math.tan(Math.PI / s) * 1.02; double sun = Math.cos(w - lit) * Math.sin((b0 + b1) / 2); boolean sea = Math.sin(k * 2.3 + i * 1.9) + Math.sin(k * 1.1 - i * 2.7) > .8;
                 p.at(Math.cos(m) * 1.74, 1.66, Math.sin(m) * 1.74).yaw(w); p.quad(-half, y0, q0, 2 * half, 0, 0, 0, y1 - y0, q1 - q0, mix(0x33406A, sea ? 0xBFC8E0 : 0xFFFDF0, .5 + sun * 1.2), null, GLOW);
             }
         }
