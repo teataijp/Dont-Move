@@ -11,9 +11,9 @@ final class NovaBendRow {
         // ---- north side, under the arcade: post office, tea house, lamp maker, clockmaker
         n.shop(8, 12, "command", "wood", "wood_dark", "lSl", null); sign(n, 9, 11, "command");
         n.shop(18, 22, "cafeteria", "wood", "wood_dark", "wSw", "C.n"); n.awning(19, 21, "cafeteria"); v.put(21, F + 1, -13, "lantern");
-        n.shop(22, 26, "lounge", "wood_dark", "wood_dark", "sSk", "n.D"); sign(n, 23, 25, "lounge"); v.put(23, F + 1, -13, "lantern");
+        n.shop(22, 26, "lounge", "wood_dark", "wood_dark", "sSk", ".nD"); sign(n, 23, 25, "lounge"); v.put(24, F + 1, -13, "lantern");
         n.row(27, 1, "cafeteria", "fbg"); for (int x = 27; x <= 29; x++) { n.paint(x, F + 1, "wood"); n.paint(x, F + 2, x == 28 ? "lamp_warm" : "wood"); n.paint(x, F + 3, "wood_dark"); }
-        n.shop(30, 37, "command", "wood", "wood_dark", "kSmdSr", ".C..D."); sign(n, 32, 35, "command"); v.put(32, F + 1, -13, "lantern"); n.row(38, 1, "command", "yp");
+        n.shop(30, 37, "command", "wood", "wood_dark", "kSmdSr", "C.nD.."); sign(n, 32, 35, "command"); v.put(33, F + 1, -13, "lantern"); n.row(38, 1, "command", "yp");
 
         // ---- south side, tall fronts under the open sky: florist, bakery, the plane tree, bookbinder
         s.shop(8, 12, "hydro", "ivory", "wood_dark", "vSf", null); s.awning(9, 11, "hydro"); s.house(8, 12, "wall_hydro", "wood_dark", "hydro", F + 11, 3); s.balcony(9, 11, F + 9, "flower_magenta");
@@ -56,6 +56,7 @@ final class NovaBendRow {
         v.put(20, F + 1, -9, "crop"); 
         for (int x : new int[]{18, 22}) for (int y = 0; y < 3; y++) v.put(x, F + y, -10, y == 0 ? "wood" : "rod");
         for (int x = 18; x <= 22; x++) for (int z = -11; z <= -9; z++) { String s = (x & 1) == 0 ? "wall_hydro_slab" : "ivory_slab"; soft(v, x, F + 3, z, s + (z == -10 ? "[type=top]" : "[type=bottom]")); }
+        for (int x = 18; x <= 22; x++) soft(v, x, F + 4, -10, x % 2 == 0 ? "wall_hydro_slab" : "ivory_slab");
         v.put(20, F + 2, -10, "chandelier");
     }
 

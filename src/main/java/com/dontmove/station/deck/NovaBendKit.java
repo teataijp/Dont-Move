@@ -41,9 +41,9 @@ final class NovaBendKit {
             row(a0 + 1, 1, k, goods); if (front != null) row(a0 + 1, 2, k, front);
             for (int a = a0; a <= a1; a++) soft(a, F + 4, 1, a == a0 || a == a1 ? trim : "strip_" + k + axis());
         }
-        /** Striped cloth over the pavement, deeper below the arcade than where it would hide the sky. */
+        /** Striped cloth over a shopfront, one block deep so that nobody finds a place to stand on it. */
         void awning(int a0, int a1, String k) {
-            for (int a = a0; a <= a1; a++) { String s = (a - a0) % 2 == 0 ? "wall_" + k + "_slab" : "ivory_slab"; put(a, F + 3, 2, s + "[type=top]"); if (duct(v, x(a, 3), z(a, 3))) put(a, F + 3, 3, s + "[type=bottom]"); }
+            for (int a = a0; a <= a1; a++) { String s = (a - a0) % 2 == 0 ? "wall_" + k + "_slab" : "ivory_slab"; put(a, F + 3, 2, s + "[type=top]"); }
         }
         /**
          * House front from the lintel to its eaves: lit and sleeping windows, sills, a roof with an overhang. Pure picture, one block
@@ -54,7 +54,7 @@ final class NovaBendKit {
                 boolean post = a == a0 || a == a1;
                 for (int y = F + 5; y <= top; y++) {
                     int r = (y - F - 5) % 4; boolean win = !post && ((a - a0) % 2 == 1 || a1 - a0 < 4) && y < top;
-                    soft(a, y, 1, post ? trim : r == 3 || y == top ? trim : r == 0 ? hash(a, y, 3) == 0 ? "panel_" + k : body : !win ? body : hash(a + seed, (y - F) / 4, 5) < 3 ? "lamp_warm" : "titanium_tile");
+                    soft(a, y, 1, post ? trim : r == 3 || y == top ? trim : r == 0 ? hash(a, y, 3) == 0 ? "panel_" + k : body : !win ? body : hash(a + seed, (y - F) / 4, 5) < 4 ? "lamp_warm" : "titanium_tile");
                 }
                 soft(a, top + 1, 1, face(trim.equals("wood_dark") || trim.equals("wood") ? "wood_stairs" : trim.startsWith("ivory") ? "ivory_stairs" : trim.startsWith("alu") ? "alu_stairs" : "titanium_stairs", back()));
             }

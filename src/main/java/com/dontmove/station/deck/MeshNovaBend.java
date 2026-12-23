@@ -72,6 +72,8 @@ final class MeshNovaBend {
         int brass = 0xFFE2B45C, dark = 0xFF8A6234, pale = 0xFFFFF0C8; double tick = Math.floor(t / 20) + smooth((t / 20 - Math.floor(t / 20)) * 4), sec = tick * Math.PI / 30, min = t * 2 * Math.PI / 1200, hour = min / 12 + 1.9;
         for (int f = 0; f < 4; f++) {
             double yaw = f * Math.PI / 2; hoop(p, 0, 2.12, yaw, 1.86, .34, .12, 16, 0xFFFFFFFF, "ivory"); hoop2(p, yaw, brass);
+            // moonlit glass behind the hands, cut into strips that never overlap
+            p.at(0, 0, 0).yaw(yaw); for (int i = 0; i < 6; i++) { double y = -1.5 + i * .5, w = Math.sqrt(1.66 * 1.66 - Math.pow(Math.abs(y + .25), 2)); p.quad(-w, y, 1.93, 2 * w, 0, 0, 0, .5, 0, Meshes.alpha(0xFFDFA0, .2), null, HOLO); }
             for (int i = 0; i < 12; i++) { p.at(0, 0, 0).yaw(yaw).roll(i * Math.PI / 6); double w = i % 3 == 0 ? .09 : .045, l = i % 3 == 0 ? .3 : .24; p.quad(-w, 2.0, 2.215, 2 * w, 0, 0, 0, -l, 0, 0xFFC8641E, null, GLOW); }
             p.at(0, 0, 0).yaw(yaw).roll(-hour); p.box(-.085, -.25, 2.0, .085, 1.02, 2.04, 0xFFFFB84A, null, GLOW); p.at(0, 0, 0).yaw(yaw).roll(-min); p.box(-.055, -.35, 2.07, .055, 1.6, 2.105, 0xFFFFD27A, null, GLOW); p.at(0, 0, 0).yaw(yaw).roll(-sec); p.box(-.022, -.5, 2.14, .022, 1.68, 2.16, 0xFFFF5A3C, null, GLOW);
             gear(p, -.38, .3, 1.5, yaw, .8, .09, 10, tick * Math.PI / 20, brass, 0xFFFFD27A); gear(p, .69, -.45, 1.45, yaw, .42, .07, 6, -tick * Math.PI / 12 + .26, dark, 0xFFFF8A4A);
