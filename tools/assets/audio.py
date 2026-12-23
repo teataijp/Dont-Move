@@ -81,21 +81,27 @@ def render(job):
 def speak(lines):
     try: import espeakng_loader as e
     except ImportError: print('espeakng-loader not installed: keeping existing announcement voices'); return
-    lib = ctypes.CDLL(e.get_library_path()); chunks = []
+    import studio; lib = ctypes.CDLL(e.get_library_path()); chunks = []
     rate = lib.espeak_Initialize(2, 0, e.get_data_path().encode(), 0); CB = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.c_void_p)
     def got(w, k, ev):
         if k > 0: chunks.append(np.ctypeslib.as_array(w, (k,)).copy())
         return 0
     cb = CB(got); lib.espeak_SetSynthCallback(cb); lib.espeak_SetVoiceByName(b'en-us+f3')
-    for k, v in ((1, 148), (3, 46), (4, 28), (7, 2)): lib.espeak_SetParameter(k, v, 0)   # rate, pitch, range, word gap
+    for k, v in ((1, 146), (3, 40), (4, 24), (7, 2)): lib.espeak_SetParameter(k, v, 0)   # rate, pitch, range, word gap
     for i, s in enumerate(lines):
         chunks.clear(); b = s.encode(); lib.espeak_Synth(b, len(b) + 1, 0, 0, 0, 1, None, None); lib.espeak_Synchronize()
         v = np.concatenate(chunks) / 32768.0; from scipy.signal import resample_poly
-        v = resample_poly(v, FS, rate); r = np.random.default_rng(seed('pa', i)); n = len(v) + N(.5); y = np.zeros(n); y[N(.12):N(.12) + len(v)] = v
-        y = bp(y, 380, 3900, 2); y = y + reso(y, 1250, 2.5) * .5 + reso(y, 2600, 4) * .3; y = drive(y / np.max(np.abs(y)), 2.6)
-        z = y.copy(); [put(z, lp(y, 2600), t, g) for t, g in ((.031, .28), (.067, .17), (.113, .1))]   # neighbouring speakers and the ceiling
-        z = z + bp(white(r, n), 500, 3500, 1) * .006; click = strike(r, 'plastic', 900, .04); put(z, click, .02, .15); put(z, click, n / FS - .06, .12)
-        encode(finish(z, -17), os.path.join(SND, f'pa/line_{i}.ogg'), 22050, 1.5)
+        v = resample_poly(v, FS, rate); r = np.random.default_rng(seed('pa', i)); lead = .2
+        # the machine: a worn message tape, wow under one percent and a motor that sags on the last word
+        n = len(v); w = 1 + .008 * wander(r, n, 2.2, -1, 1) + .0015 * np.sin(2 * np.pi * 8.3 * T(n)) - .035 * np.clip((T(n) - n / FS + .7) / .7, 0, 1) ** 2; t = np.cumsum(w); v = np.interp(np.arange(0, t[-1]), t, v)
+        # the line: levelled, consonants lifted, then an old horn driver pushed a little too hard
+        v = v / np.max(np.abs(v)); v = studio.comp(v + hp(v, 1700, 1) * 1.1, .2, 3, .004, .07); n = N(lead) + len(v) + N(.6); y = np.zeros(n); y[N(lead):N(lead) + len(v)] = v
+        y = bp(y, 330, 4300, 2); y = studio.sat(y + reso(y, 870, 3) * .3 + reso(y, 1750, 3) * .35 + reso(y, 2700, 4) * .3, 1.9, .2); y = bp(y, 300, 4800, 1)
+        # carrier: relay closes, squelch opens, hum and hiss stay under the voice, everything drops out at the end
+        off = n - N(.42); on = np.zeros(n); on[N(.03):off] = 1; on = lp(on, 60, 1); y += bp(studio.unit(white(r, n)) * .05 + saw(100, n, .8, 30) * .006, 400, 3600, 1) * on * (.8 + .2 * wander(r, n, 6))
+        for at, g in ((0, 1), (off / FS, .8)): put(y, bp(studio.unit(hd_console.relay(r, 1300, .1, 1)), 250, 4500, 1), at, .5 * g); put(y, bp(white(r, N(.06)), 600, 3600, 1) * decay(N(.06), .05, .004), at + .02, .16 * g)
+        z = y.copy(); [put(z, lp(y, f), t, g) for t, g, f in ((.043, .18, 2600), (.112, .19, 2200), (.203, .11, 1600))]; z = z + lp(studio.place(r, y, 'hall', 1., .8)[:n] - y * .5, 2200) * .08   # the next horns down the hall, then the hall
+        encode(finish(z * adsr(n, .001, .2), -17), os.path.join(SND, f'pa/line_{i}.ogg'), 22050, 1.5)
 
 def inspect(f):
     """Decodes a finished file and reports what a listener could object to."""
