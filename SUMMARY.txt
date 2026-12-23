@@ -1,0 +1,79 @@
+commit fa53ea70e7441057a5028330d6f33a9eee828a14  tour tour/nova  2026-12-23T22:55:26Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/nova: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/nova: STEP OK arrival 3 ms
+[DMTEST]   tour/nova: shot nova-default brightness=64 varied=99%
+[DMTEST]   tour/nova: shot wheel-choice brightness=58 varied=99%
+[DMTEST]   tour/nova: shot nova-choice brightness=60 varied=99%
+[DMTEST]   tour/nova: STEP OK choose 23361 ms
+[DMTEST]   tour/nova: shot nova-first-person brightness=110 varied=99%
+[DMTEST]   tour/nova: shot nova-window brightness=89 varied=99%
+[DMTEST]   tour/nova: shot nova-bow brightness=65 varied=99%
+[DMTEST]   tour/nova: shot nova-port brightness=36 varied=99% (world still loading)
+[DMTEST]   tour/nova: shot nova-stern brightness=48 varied=99% (world still loading)
+[DMTEST]   tour/nova: shot nova-hologram brightness=102 varied=99%
+[DMTEST]   tour/nova: STEP OK outside 52820 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/nova: DECK Actor controlMs=2611 chunksMs=0 nearFloorMs=0 allVisibleMs=987 renderDistance=10
+[DMTEST]   tour/nova: DECK Camera controlMs=2644 chunksMs=0 nearFloorMs=0 allVisibleMs=1324 renderDistance=10
+[DMTEST]   tour/nova: shot active-nova brightness=114 varied=99%
+[DMTEST]   tour/nova: STEP OK round 11421 ms
+[DMTEST]   tour/nova: shot nova-hall-south brightness=99 varied=99%
+[DMTEST]   tour/nova: shot nova-hall-east brightness=95 varied=99%
+[DMTEST]   tour/nova: shot nova-hall-west brightness=110 varied=99%
+[DMTEST]   tour/nova: shot nova-hall-up brightness=81 varied=99%
+[DMTEST]   tour/nova: shot nova-bend-west brightness=76 varied=99%
+[DMTEST]   tour/nova: shot nova-bend-south brightness=69 varied=99%
+[DMTEST]   tour/nova: shot nova-bend-corner brightness=69 varied=99%
+[DMTEST]   tour/nova: STEP OK vistas 26700 ms
+[DMTEST]   tour/nova: shot nova-02-command-1 brightness=80 varied=99%
+[DMTEST]   tour/nova: shot nova-01-round-hall-1 brightness=117 varied=99%
+[DMTEST]   tour/nova: shot nova-11-cafeteria-1 brightness=74 varied=99%
+[DMTEST]   tour/nova: shot nova-01-round-hall-2 brightness=115 varied=99%
+[DMTEST]   tour/nova: shot nova-12-hydroponics-1 brightness=96 varied=99%
+[DMTEST]   tour/nova: shot nova-01-round-hall-3 brightness=121 varied=99%
+[DMTEST]   tour/nova: shot nova-13-lounge-1 brightness=82 varied=99%
+[DMTEST]   tour/nova: shot nova-14-the-bend-1 brightness=71 varied=99%
+[DMTEST]   tour/nova: shot nova-10-cargo-1 brightness=70 varied=99%
+[DMTEST]   tour/nova: shot nova-12-hydroponics-2 brightness=90 varied=99%
+[DMTEST]   tour/nova: shot nova-13-lounge-2 brightness=81 varied=99%
+[DMTEST]   tour/nova: shot nova-11-cafeteria-2 brightness=75 varied=99%
+[DMTEST]   tour/nova: shot nova-02-command-2 brightness=68 varied=99%
+[DMTEST]   tour/nova: shot nova-05-medical-1 brightness=116 varied=99%
+[DMTEST]   tour/nova: shot nova-03-communications-1 brightness=68 varied=99%
+[DMTEST]   tour/nova: shot nova-05-medical-2 brightness=113 varied=99%
+[DMTEST]   tour/nova: shot nova-03-communications-2 brightness=72 varied=99%
+[DMTEST]   tour/nova: shot nova-16-signal-bridge-1 brightness=64 varied=99%
+[DMTEST]   tour/nova: shot nova-06-engineering-1 brightness=61 varied=99%
+[DMTEST]   tour/nova: shot nova-15-captains-bridge-1 brightness=70 varied=99%
+[DMTEST]   tour/nova: shot nova-06-engineering-2 brightness=55 varied=99%
+[DMTEST]   tour/nova: shot nova-04-laboratory-1 brightness=100 varied=99%
+[DMTEST]   tour/nova: shot nova-04-laboratory-2 brightness=103 varied=99%
+[DMTEST]   tour/nova: shot nova-08-life-support-1 brightness=71 varied=99%
+[DMTEST]   tour/nova: shot nova-08-life-support-2 brightness=76 varied=99%
+[DMTEST]   tour/nova: shot nova-10-cargo-2 brightness=67 varied=99%
+[DMTEST]   tour/nova: shot nova-18-freight-passage-1 brightness=45 varied=99%
+[DMTEST]   tour/nova: shot nova-07-reactor-1 brightness=53 varied=99%
+[DMTEST]   tour/nova: shot nova-09-waste-1 brightness=55 varied=99%
+[DMTEST]   tour/nova: shot nova-17-ember-bridge-1 brightness=55 varied=99%
+[DMTEST]   tour/nova: shot nova-07-reactor-2 brightness=51 varied=99%
+[DMTEST]   tour/nova: shot nova-09-waste-2 brightness=59 varied=99%
+[DMTEST]   tour/nova: shot nova-19-harbour-bridge-1 brightness=67 varied=99%
+[DMTEST]   tour/nova: STEP OK rooms 94609 ms
+[DMTEST]   tour/nova: shot nova-map brightness=53 varied=99%
+[DMTEST]   tour/nova: STEP OK map 4327 ms
+[DMTEST]   tour/nova: Actor glErrors={} heapMb=578
+[DMTEST]   tour/nova: Camera glErrors={} heapMb=695
+[DMTEST]   tour/nova: STEP OK gl-errors 994 ms
+[DMTEST]   tour/nova: TOUR ok=8 skipped=0 failed=[]
+[DMTEST] PASS tour/nova (267357 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+268:[22:51:27] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+268:[22:51:27] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
