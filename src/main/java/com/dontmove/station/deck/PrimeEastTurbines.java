@@ -22,7 +22,7 @@ final class PrimeEastTurbines {
     static void build(View v) {
         nave(v); window(v);
         deck(v, PrimeEastTurbines::gallery, (x, z) -> in(x, z, 93, 28, 101, 33) || in(x, z, 64, -12, 67, 4) ? (x + z) % 5 == 0 ? "titanium_panel" : "titanium_tile" : "catwalk");
-        v.flight(68, 2, "east", 2, "titanium", null); hollow(v, 68, 2, "east", 2, "panel_engineering", "strip_engineering[axis=x]");
+        v.flight(65, 5, "south", 2, "titanium", null); hollow(v, 65, 5, "south", 2, "panel_engineering", "strip_engineering[axis=z]");
         v.flight(67, 42, "east", 2, "titanium", null); hollow(v, 67, 42, "east", 2, "panel_engineering", "strip_engineering[axis=x]");
         v.flight(101, 26, "west", 2, "titanium", null); hollow(v, 101, 26, "west", 2, "panel_engineering", "strip_engineering[axis=x]");
         wheel(v); gearwall(v); for (int i = 0; i < 4; i++) giant(v, SET[i], i);
