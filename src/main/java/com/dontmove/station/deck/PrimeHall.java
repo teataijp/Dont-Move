@@ -38,7 +38,7 @@ final class PrimeHall {
     static boolean gallery(int x, int z) {
         if (!hall(x, z)) return false; int a = Math.min(x, mx(x));
         if (a > -7) return false;
-        return z >= 11 && z <= 24 ? a <= -28 || a <= -19 && z >= 17 && z <= 19 : rim(x, z) < 5;
+        return z >= 11 && z <= 24 ? a <= -28 || a <= -19 && z >= 17 && z <= 19 : (Math.abs(x + .5) < 29 - 3.6 && Math.abs(z + .5 - 18) < 27 ? rim(x, z) < 4.2 : rim(x, z) < 5) && !grate(x, z);
     }
     static boolean glass(int x, int z) { return z >= 11 && z <= 24; }
     static boolean tribune(int x, int z) { return x >= -8 && x <= 7 && z >= 30 && z <= 35; }
@@ -46,6 +46,7 @@ final class PrimeHall {
     static boolean open(int x, int z) { return hall(x, z) && !deck(x, z); }
     /** Columns under a grate, with a hand's width around them. */
     static boolean shaft(int x, int z) { for (int[] g : Ducts.PRIME_VENT) if (Math.abs(g[0] - x) < 3 && Math.abs(g[1] - z) < 3) return true; return false; }
+    private static boolean grate(int x, int z) { for (int[] g : Ducts.PRIME_VENT) if (Math.abs(g[0] - x) < 2 && Math.abs(g[1] - z) < 2) return true; return false; }
     /** Everything a carriage sweeps, one cell wider. */
     static boolean swept(int x, int z) {
         int a = Math.min(x, mx(x)), b = Math.min(z, mz(z));
@@ -69,7 +70,7 @@ final class PrimeHall {
         // a lit beam under every free edge
         for (int x = -30; x < 30; x++) for (int z = -14; z < 50; z++) if (gallery(x, z)) {
             boolean ew = open(x - 1, z) || open(x + 1, z), ns = open(x, z - 1) || open(x, z + 1); if (!ew && !ns || v.d.stairs.contains(Deck.key(x, 0, z))) continue;
-            if (v.free(x, UP - 2, z)) v.set(x, UP - 2, z, ew && ns || Math.floorMod(ew ? z : x, 6) == 2 ? "ivory" : "strip_atrium[axis=" + (ew ? "z" : "x") + "]");
+            if (v.free(x, UP - 2, z)) v.set(x, UP - 2, z, ew && ns || glass(x, z) && Math.floorMod(ew ? z : x, 5) != 2 || Math.floorMod(ew ? z : x, 6) == 2 ? "ivory" : "strip_atrium[axis=" + (ew ? "z" : "x") + "]");
         }
         // square posts carry the balcony edge
         for (int s = 0; s < 2; s++) for (int t = 0; t < 2; t++) for (int[] p : new int[][]{{-26, -1}, {-28, 11}, {-22, -7}, {-18, -10}, {-13, -10}, {-9, -10}}) { int x = s == 0 ? p[0] : mx(p[0]), z = t == 0 ? p[1] : mz(p[1]); if (gallery(x, z)) post(v, x, z); }
@@ -149,12 +150,12 @@ final class PrimeHall {
 
     // ------------------------------------------------------------------ walls: pilasters, the upper terrace and its arches
     private static final int LEDGE = F + 17;
-    private static boolean crest(int x, int z, int y) { double a = Math.abs(rim(x, z) - (30 - Math.abs(x + .5))) < .01 ? z + .5 - 18 : x + .5; return Math.abs(a) < 6 && y >= F + 14 && y <= F + 25; }
+    private static boolean crest(int x, int z, int y) { double a = Math.abs(rim(x, z) - (30 - Math.abs(x + .5))) < .01 ? z + .5 - 18 : x + .5; return Math.abs(a) < 7 && y >= F + 14 && y <= F + 27; }
     private static void walls(View v) {
         for (int x = -30; x < 30; x++) for (int z = -14; z < 50; z++) {
             if (!hall(x, z)) continue; double r = rim(x, z); int a = Math.abs(2 * x + 1) / 2, b = Math.abs(2 * z - 35) / 2; boolean side = a == 29, end = b == 31, diag = !side && !end;
             if (r < 1.1) {
-                int m = Math.floorMod(side ? z : x, 6); boolean pier = diag ? Math.floorMod(x, 3) == 0 : m == 0 || m == 5; int low = side && z >= 11 && z <= 24 || end && a <= 8 ? F + 14 : side ? F + 8 : UP;
+                int m = Math.floorMod(side ? z : x, 6); boolean pier = diag ? Math.floorMod(x, 3) == 0 : m == 0 || m == 5; int low = side && z >= 11 && z <= 24 || end && a <= 8 ? F + 14 : side ? F + 8 : UP + 4;
                 if (pier) for (int y = low; y < C; y++) if (v.free(x, y, z) && !crest(x, z, y)) v.set(x, y, z, y == LEDGE - 1 || y == C - 5 ? "ivory_panel" : "ivory_rib");
                 // round heads between the piers
                 if (!diag) for (int y = C - 4; y < C; y++) { int e = m == 1 || m == 4 ? 4 : m == 2 || m == 3 ? 2 : 0; if (!pier && C - y <= e) v.set(x, y, z, C - y == e ? "ivory_stairs[half=top,facing=" + (side ? m < 3 ? "north" : "south" : m < 3 ? "west" : "east") + "]" : "ivory"); }
@@ -166,13 +167,16 @@ final class PrimeHall {
     }
 
     /** Crest over each portal in the colours of the pavilion at its far end. */
-    private static final String[] STAR = {"...#...", "...#...", "..###..", "#######", "..###..", "...#...", "...#..."}, ATOM = {"..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."}, LEAF = {".....##", "...####", "..####.", ".####..", ".###...", ".#.....", "#......"}, GEAR = {"..#.#..", ".#####.", "##...##", ".#...#.", "##...##", ".#####.", "..#.#.."};
+    private static final String[] STAR = {"....##....", "....##....", "...####...", "##########", ".########.", "..######..", "..######..", ".###..###.", ".##....##.", "#........#"},
+            ATOM = {"...####...", "..#....#..", ".#......#.", "#...##...#", "#..####..#", "#..####..#", "#...##...#", ".#......#.", "..#....#..", "...####..."},
+            LEAF = {".....#####", "...#######", "..#####.##", ".#####.###", ".####.####", ".###.####.", ".##.#####.", ".#.#####..", ".#..###...", "#........."},
+            GEAR = {"...#..#...", ".########.", ".########.", "####..####", ".##....##.", ".##....##.", "####..####", ".########.", ".########.", "...#..#..."};
     private static void crests(View v) { crest(v, 0, "command", STAR); crest(v, 1, "engineering", GEAR); crest(v, 2, "reactor", ATOM); crest(v, 3, "hydro", LEAF); }
     private static void crest(View v, int side, String k, String[] art) {
-        for (int i = -6; i <= 5; i++) for (int j = -6; j <= 6; j++) {
-            double r = Math.hypot(i + .5, j); if (r > 6.1) continue; int y = F + 20 - j, x = side == 1 ? 29 : side == 3 ? -30 : i, z = side == 0 ? -14 : side == 2 ? 49 : i + 18; int col = side == 1 || side == 0 ? i : -1 - i;
-            int c = (col + 6) * 7 / 12, w = (j + 6) * 7 / 13; boolean on = r < 4.4 && art[Math.min(6, w)].charAt(Math.max(0, Math.min(6, c))) == '#';
-            v.set(x, y, z, r > 5.1 ? (i + j & 3) == 0 ? "ivory_panel" : "ivory" : r > 4.3 ? "strip_" + k + "[axis=" + (Math.abs(j) > 3 ? side % 2 == 0 ? "x" : "z" : "y") + "]" : on ? "lamp_warm" : "panel_" + k);
+        for (int i = -7; i <= 6; i++) for (int j = -7; j <= 6; j++) {
+            double r = Math.hypot(i + .5, j + .5); if (r > 7.2) continue; int y = F + 20 - j, x = side == 1 ? 29 : side == 3 ? -30 : i, z = side == 0 ? -14 : side == 2 ? 49 : i + 18, col = (side == 1 || side == 0 ? i : -1 - i) + 5, row = j + 5;
+            boolean on = col >= 0 && col < 10 && row >= 0 && row < 10 && art[row].charAt(col) == '#';
+            v.set(x, y, z, r > 6.3 ? "ivory" : r > 5.6 && !on ? "strip_" + k + "[axis=" + (Math.abs(j + .5) > 3.6 ? side % 2 == 0 ? "x" : "z" : "y") + "]" : on ? k.equals("command") ? "panel_cargo" : "ivory" : k.equals("command") ? "floor2_comms" : "panel_" + k);
         }
         for (int s : new int[]{-9, 8}) { int x = side == 1 ? 29 : side == 3 ? -30 : s, z = side == 0 ? -14 : side == 2 ? 49 : s + 18; if (v.free(x, F + 15, z) && v.free(x, F + 14, z) && v.wall(x, F + 15, z) != null) flag(v, x, F + 15, z, k); }
     }
@@ -218,13 +222,14 @@ final class PrimeHall {
     private static void floor(View v) {
         v.floors((x, z) -> {
             if (!hall(x, z)) return null; int a = Math.abs(2 * x + 1) / 2, b = Math.abs(2 * z - 35) / 2; double r = rad(x, z), w = rim(x, z), h = Math.hypot(x + .5, z + .5);
-            if (r < 10.6) return "ivory_panel"; if (r < 11.5) return "floor2_atrium"; if (r < 12.2) return "inlay_atrium";
+            if (r < 10.6) return "ivory_panel"; if (r < 11.5) return "floor2_atrium"; if (r < 12.3) return Math.floorMod(x + z, 3) == 0 ? "inlay_atrium" : "ivory_tile";
             if (h < 5) { double t = Math.atan2(z + .5, x + .5); return h < 1.3 ? "inlay_command" : h > 4.1 ? "floor2_command" : Math.abs(Math.sin(t * 3)) < .3 ? "inlay_command" : "floor2_comms"; } if (h < 6.2) return "ivory_tile";
+            String own = PrimeHallPlaces.ground(x, z); if (own != null) return own;
             if (w < 1) return "floor2_atrium"; if (w >= 5 && w < 6) return "floor2_atrium";
             if (w < 5) return Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 0 ? "inlay_atrium" : null;
             // the track below the beams and the two great axes
             if ((a == 16 && b <= 23 || b == 23 && a >= 4 && a <= 16 || a == 4 && b > 23)) return "floor2_atrium";
-            if (a == 7 && b > 12 || b == 6 && a > 12 && a < 25) return "inlay_atrium"; if (a < 7 && b > 12 || b < 6 && a > 12 && a < 25) return (x + z & 1) == 0 ? "floor2_atrium" : null;
+            if (a == 7 && b > 12 || b == 6 && a > 12 && a < 25) return Math.floorMod(a == 7 ? z : x, 3) == 0 ? "inlay_atrium" : "floor2_atrium"; if (a < 7 && b > 12 || b < 6 && a > 12 && a < 25) return (x + z & 1) == 0 ? "floor2_atrium" : null;
             return Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? "ivory_tile" : null;
         });
     }

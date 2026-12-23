@@ -27,8 +27,8 @@ final class MeshPrimeHall {
                 double q0 = s[i + 1][c] + u[c] * s[i + 1][3] * Math.cos(a0) + w[c] * s[i + 1][4] * Math.sin(a0), q1 = s[i + 1][c] + u[c] * s[i + 1][3] * Math.cos(a1) + w[c] * s[i + 1][4] * Math.sin(a1);
                 m0[c] = (p0 + p1) / 2; m1[c] = (q0 + q1) / 2; e[c] = (p1 - p0 + q1 - q0) / 2 * 1.05;
             }
-            double lit = .5 + .5 * Math.sin((k + .3) * 2 * Math.PI / sides) * w[2] + .22 * ((k + i & 1) - .5);
-            p.quad(m0[0] - e[0] / 2, m0[1] - e[1] / 2, m0[2] - e[2] / 2, e[0], e[1], e[2], m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2], mix(dark, light, lit), "white", LIT);
+            double lit = .5 + .5 * Math.sin((k + .3) * 2 * Math.PI / sides) * w[2] + .1 * ((k + i & 1) - .5);
+            p.quad(m0[0] - e[0] / 2, m0[1] - e[1] / 2, m0[2] - e[2] / 2, e[0], e[1], e[2], m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2], mix(dark, light, lit), "ivory", LIT);
         }
     }
     /** A rounded mass between two points, r wide and q deep at its middle. */
@@ -50,7 +50,7 @@ final class MeshPrimeHall {
     private static void line(Meshes.Pen p, double[] a, double[] b, double w, int c, int mode) { p.quad(a[0], a[1] - w, a[2], b[0] - a[0], b[1] - a[1], b[2] - a[2], 0, 2 * w, 0, c, null, mode); p.quad(a[0] - w, a[1], a[2] - w, b[0] - a[0], b[1] - a[1], b[2] - a[2], 2 * w, 0, 2 * w, c, null, mode); }
 
     // ------------------------------------------------------------------ the titan. Host block at (0, F + 14, 18); his plinth ends 9.5 below.
-    private static final int DARK = 0x6B3F1C, GOLD = 0xE0A050, CLOTH0 = 0x1D4F52, CLOTH1 = 0x5FA79C;
+    private static final int DARK = 0x6E4720, GOLD = 0xFFD27A, CLOTH0 = 0x24544E, CLOTH1 = 0x86C8B4;
     private static final double[] FRONT = {0, 0, 1};
     private static void titan(Meshes.Pen p, double t) {
         double b = .05 * Math.sin(t * .03); // he breathes
@@ -94,10 +94,14 @@ final class MeshPrimeHall {
     /** A kilt and a long sash that stirs in the draught of the hall. */
     private static void cloth(Meshes.Pen p, double t) {
         int n = 18; for (int k = 0; k < n; k++) {
-            double a = k * 2 * Math.PI / n, a1 = (k + 1) * 2 * Math.PI / n, f = (k & 1) * .16, sway = .1 * Math.sin(t * .04 + k * .9), len = 2.7 + .5 * Math.sin(a * 2 + .8), y0 = 8.35;
+            double a = k * 2 * Math.PI / n, a1 = (k + 1) * 2 * Math.PI / n, f = (k & 1) * .16, sway = .1 * Math.sin(t * .04 + k * .9), len = 3.5 + .7 * Math.sin(a * 2 + .8), y0 = 8.35;
             double x0 = Math.cos(a) * 1.98, z0 = Math.sin(a) * 1.5 + .1, x1 = Math.cos(a1) * 1.98, z1 = Math.sin(a1) * 1.5 + .1, front = Math.sin((a + a1) / 2), out = .55 + .75 * Math.max(0, front) + .5 * Math.max(0, -front), cx = Math.cos((a + a1) / 2) * out * .75, cz = front * out + sway;
             p.quad(x0 * (1 + f * .3), y0, z0, (x1 - x0) * 1.35, 0, (z1 - z0) * 1.35, cx * (1 + f), -len, cz, mix(CLOTH0, CLOTH1, (k & 1) * .55 + .25 * (front + .6)), "white", LIT);
+            p.quad(x0 * (1 + f * .3) + cx * (1 + f) * 1.01, y0 - len + .22, z0 + cz * 1.02, (x1 - x0) * 1.35, 0, (z1 - z0) * 1.35, 0, -.24, 0, 0xFFE8B860, "alu", LIT);
         }
+        // a fold of the mantle crosses the chest and falls down the back
+        double[][] m = {{-1.9, 8.6, 1.2}, {-1.2, 9.6, 1.95}, {-.2, 10.7, 2.3}, {.9, 11.8, 2.45}, {1.9, 12.9, 1.95}, {2.35, 13.9, .8}, {2.1, 13.6, -.6}, {1.3, 12.2, -1.35}, {.2, 10.6, -1.45}, {-.9, 9.2, -1.6}};
+        for (int i = 0; i + 1 < m.length; i++) for (int k = 0; k < 3; k++) { double o = (k - 1) * .42; p.quad(m[i][0] - o * .8 - .2, m[i][1] + o * .75 + .15, m[i][2] + (k == 1 ? .1 : 0), m[i + 1][0] - m[i][0], m[i + 1][1] - m[i][1], m[i + 1][2] - m[i][2], .36, -.36, i > 4 ? -.05 : .05, mix(CLOTH0, CLOTH1, .25 + .3 * k), "white", LIT); }
         p.at(.5, -9.5 + 8.35, .5 + .1); hoop(p, 1.62, .34, .42, 14, 0xFFE8B860, "alu", LIT); p.at(.5, -9.5, .5);
         double[] q = {-1.6, 8.3, -1.0}; for (int i = 0; i < 9; i++) { double k = i / 9.0, wv = .5 * Math.sin(t * .045 - i * .75) * k; double[] r = {-1.6 - .22 * i + wv * .6, 8.3 - .62 * i - .1 * Math.sin(i), -1.0 - .34 * i + wv}; p.quad(q[0] - .6, q[1], q[2], 1.2, 0, -.35, r[0] - q[0], r[1] - q[1], r[2] - q[2], mix(CLOTH0, CLOTH1, .35 + .4 * Math.sin(i * 1.3 - t * .045)), "white", LIT); q = r; }
     }
