@@ -145,9 +145,15 @@ public final class StationTests {
         } finally { undo.run(); }
     }
 
+    /** Three free belt cells in a row, so there is a distance to be carried. */
+    private static boolean run(ServerLevel l, BlockPos p) {
+        var f = l.getBlockState(p).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        for (int i = 0; i < 3; i++) { BlockPos q = p.relative(f, i); if (!l.getBlockState(q).is(StationBlocks.block("conveyor")) || !l.getBlockState(q.above()).getCollisionShape(l, q.above()).isEmpty()) return false; }
+        return true;
+    }
     private static void moving(TestCtx t) throws Exception {
         loaded(t); Bot belt = t.bot("Belt");
-        BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-112, 64, -96, 112, 64, 132)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
+        BlockPos b = t.get(() -> { BlockPos last = null; for (BlockPos p : BlockPos.betweenClosed(-112, 64, -96, 112, 64, 132)) if (t.level().getBlockState(p).is(StationBlocks.block("conveyor")) && run(t.level(), p) && (last == null || p.getX() > last.getX())) last = p.immutable(); return last; });
         t.run(() -> belt.player.teleportTo(b.getX() + .5, 64.9, b.getZ() + .5)); t.ticks(4); Vec3 a = t.get(() -> belt.player.position());
         // the same move-then-friction step a real client runs for its own player
         t.run(() -> { belt.physics = false; var p = belt.player; p.setDeltaMovement(Vec3.ZERO); for (int i = 0; i < 20; i++) { Vec3 v = p.getDeltaMovement(); p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(v.x, -.08, v.z)); p.setDeltaMovement(p.getDeltaMovement().multiply(.546, 0, .546)); } });
