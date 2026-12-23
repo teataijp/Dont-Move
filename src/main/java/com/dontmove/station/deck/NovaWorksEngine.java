@@ -173,6 +173,8 @@ final class NovaWorksEngine {
         v.put(42, -22, at("drawers", "east")); v.prop(42, F + 1, -22); v.onWall(42, F + 2, -22, "monitor_engineering"); v.put(42, -15, at("drawers", "east")); v.weapon(42, F + 1, -15);
         v.counter(44, -15, 46, -15, "north", 2); v.put(45, F + 1, -15, "lantern"); v.put(47, -15, at("locker_low", "north")); v.prop(47, F + 1, -15);
         v.put(47, -21, at("bench", "west")); v.put(47, -22, at("bench", "west")); v.put(47, -17, "stool_dark");
+        // an opened motor on the island bench between the two work places
+        v.counter(44, -19, 45, -19, "north", 1); v.counter(44, -18, 45, -18, "south", 0); v.put(44, F + 1, -18, "greeble"); v.put(45, F + 1, -18, "pipe_alu"); v.put(44, F + 2, -18, "titanium_slab");
         lamp(v, 45, F + 6, -20); lamp(v, 45, F + 6, -17);
         // stock behind the small turbine
         for (int x = 42; x <= 43; x++) { v.shelf(x, F, -23, "south", false); v.shelf(x, F + 1, -23, "south", x == 43); }
@@ -206,6 +208,7 @@ final class NovaWorksEngine {
         low(v, 59, -20, "east", true); v.put(59, -19, at("drawers", "east")); v.prop(59, F + 1, -19);
         stack(v, 65, -27, "titanium_panel", "screen_engineering", "greeble"); stack(v, 64, -27, "greeble", "pipe_engineering", "pipe_engineering", "greeble"); stack(v, 65, -26, "greeble", "pipe_engineering", "greeble"); v.put(65, -23, at("drawers", "west")); v.prop(65, F + 1, -23); v.put(65, -22, "barrel"); v.prop(65, F + 1, -22);
         v.put(62, -18, "stool_dark"); v.put(61, -18, "table_low"); v.prop(61, F + .5, -18);
+        stack(v, 61, -21, "titanium", "screen_engineering", "greeble", "panel_engineering"); stack(v, 62, -21, "titanium_panel", "greeble", "titanium_slab"); v.put(61, -20, at("bench", "south")); v.put(62, -20, at("bench", "south"));
         lamp(v, 63, F + 6, -22);
     }
     /** South end: what one passes between the boulevard, the laboratory and the dynamo. */

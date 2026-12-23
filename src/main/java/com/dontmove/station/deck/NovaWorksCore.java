@@ -61,7 +61,7 @@ final class NovaWorksCore {
             double u = Math.abs(t + 3.45) / 14.2, top = 27.4 * Math.pow(Math.max(0, 1 - Math.pow(u, 4)), .25); int thick = u > .93 ? 30 : u > .8 ? 7 : u > .6 ? 4 : 3;
             int x = (int) Math.floor(CX + .5 + t * s - w * s), z = (int) Math.floor(CZ + .5 + t * s + w * s), h = (int) Math.round(top); if (u > .93) h = 21;
             double near = Math.hypot(Math.max(0, Math.abs(x - CX) - .5), Math.max(0, Math.abs(z - CZ) - .5)); // the ring and the rods below need their room
-            for (int k = 0; k < thick; k++) { int y = h - k; if (y < 0) break; if (t > 0 && y < 18 && near < 8.65 || near < 2.2 && y < 26) continue; boolean mid = w > -.1 && w < .1, foot = u > .93; air(v, x, F + y, z, foot ? y == 0 ? "titanium" : y % 7 == 6 ? "panel_reactor" : mid && y < 15 ? "strip_reactor" : "titanium_rib" : k == thick - 1 ? mid ? Math.floorMod((int) Math.floor(t * 2), 9) < 3 ? "lamp_warm" : "strip_reactor" : "panel_reactor" : k == 0 ? "titanium_panel" : "titanium_tile"); }
+            for (int k = 0; k < thick; k++) { int y = h - k; if (y < 0) break; if (t > 0 && y < 18 && near < 8.65 || near < 2.2 && y < 26) continue; boolean mid = w > -.1 && w < .1, foot = u > .93; air(v, x, F + y, z, foot ? y == 0 ? "titanium" : y % 7 == 6 ? "panel_reactor" : mid && y < 15 ? "strip_reactor" : y % 7 == 5 || y % 7 == 0 ? "titanium_panel" : "alu_panel" : k == thick - 1 ? mid ? Math.floorMod((int) Math.floor(t), 6) < 1 ? "lamp_warm" : "strip_reactor" : "panel_reactor" : Math.floorMod((int) Math.floor(t), 6) < 1 ? "titanium_panel" : "alu_panel"); }
         }
     }
     /** Steam header along the cut corner: seven risers, each taller than the one before, all fed from one lit chest. */
@@ -137,7 +137,11 @@ final class NovaWorksCore {
         v.banner(22, F + 7, 49); v.banner(49, F + 7, 46); v.banner(30, F + 7, 60);
     }
     private static void ceiling(View v) {
-        v.ceiling(F + 28, (x, z) -> { double r = off(x, z); if (r < 4) return r < 2 ? "reactor_core" : "titanium_panel"; int a = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z - CZ, x - CX))) + (int) (r * 3), 30); return r < 5.2 ? "inlay_reactor" : Math.abs(r - 12.5) < .6 ? "inlay_reactor" : a < 5 && r > 7 ? "lamp_warm" : r > 12.5 ? "titanium_tile" : "titanium_panel"; });
+        v.ceiling(F + 28, (x, z) -> {
+            double r = off(x, z); if (r < 4) return r < 2 ? "reactor_core" : "titanium_panel"; int i = Math.abs(x - CX), j = Math.abs(z - CZ); if (r < 5.2 || Math.abs(r - 13) < .55) return "inlay_reactor";
+            // eight straight lamp rays that stop at the ring, longer ones in the open west
+            boolean ray = i == 0 || j == 0 || i == j; if (ray && r > 6.5 && (r < 11.5 || x < CX && r > 14.5 && r < 19)) return "lamp_warm"; return r > 13 ? "titanium_tile" : "titanium_panel";
+        });
     }
     private static void floor(View v) {
         // coolant runs under a grating from the pool to the core and on to the exchangers
