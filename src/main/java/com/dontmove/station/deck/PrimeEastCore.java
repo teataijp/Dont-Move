@@ -38,14 +38,14 @@ final class PrimeEastCore {
     private static void core(View v) {
         v.disc(CX, CZ, 1.6, F, F, "titanium_panel");
         for (int x = CX - 1; x <= CX + 1; x++) for (int z = CZ - 1; z <= CZ + 1; z++) for (int y = 1; y < 25; y++) {
-            boolean mid = x == CX && z == CZ, cor = x != CX && z != CZ; if (cor && y >= 11) continue;
-            v.put(x, F + y, z, cor ? "titanium_rib" : mid ? "reactor_core" : y < 10 ? y % 5 == 2 ? "panel_reactor" : "glass_reactor" : y > 11 && y < 23 ? y % 4 == 0 ? "panel_reactor" : "strip_reactor" : "titanium_panel");
+            boolean mid = x == CX && z == CZ, cor = x != CX && z != CZ; if (cor && (y >= 11 || y > 2 && y < 8)) continue;
+            v.put(x, F + y, z, cor ? "titanium_rib" : mid ? "reactor_core" : y < 10 ? y % 5 == 2 ? "panel_reactor" : y == 1 ? "titanium_panel" : "strip_reactor" : y > 11 && y < 23 ? y % 4 == 0 ? "panel_reactor" : "strip_reactor" : "titanium_panel");
         }
         v.machine(CX, F + 5, CZ + 2, "rings");
         // vessel: a flared collar, thirteen courses of glass between eight ribs, a lid with the rod well
         for (int x = -6; x <= 6; x++) for (int z = CZ - 6; z <= CZ + 6; z++) {
             double r = off(x, z); boolean rib = r > 3.6 && (x == 0 || z == CZ || Math.abs(Math.abs(x) - Math.abs(z - CZ)) < 1);
-            if (r > 1.5 && r < 3.3) v.put(x, F + 9, z, "titanium_panel"); if (r > 1.5 && r < 4.7) v.put(x, F + 10, z, r > 3.6 ? "strip_reactor[axis=" + (Math.abs(x) > Math.abs(z - CZ) ? "z" : "x") + "]" : "titanium_tile"); if (r > 1.5 && r < 4.7 && r > 3.6) v.put(x, F + 11, z, "panel_reactor");
+            if (r > 1.5 && r < 3.3) v.put(x, F + 9, z, r > 2.5 ? "panel_reactor" : "inlay_reactor"); if (r > 1.5 && r < 4.7) v.put(x, F + 10, z, r > 3.6 ? "strip_reactor[axis=" + (Math.abs(x) > Math.abs(z - CZ) ? "z" : "x") + "]" : "titanium_tile"); if (r > 1.5 && r < 4.7 && r > 3.6) v.put(x, F + 11, z, "panel_reactor");
             if (r > 3.6 && r < 4.7) for (int y = 12; y < 24; y++) v.put(x, F + y, z, rib ? "titanium_rib" : y == 17 ? "strip_reactor[axis=" + (Math.abs(x) > Math.abs(z - CZ) ? "z" : "x") + "]" : "glass_reactor");
             if (r > 1.5 && r < 4.7) v.put(x, F + 24, z, r > 3.6 ? "panel_reactor" : "titanium_panel"); if (r > 2.3 && r < 3.7) v.put(x, F + 25, z, "titanium_panel");
             // crown under the roof
@@ -65,14 +65,14 @@ final class PrimeEastCore {
             double px = c[0] + (c[0] < 0 ? 0 : 1), pz = c[1] + 1 - .0, dx = CX + .5 - px, dz = CZ + .5 - pz, l = Math.hypot(dx, dz); dx /= l; dz /= l; double run = l - 5.6;
             for (double u = 0; u <= run; u += .3) {
                 double k = u / run, top = 20 + 12 * Math.sqrt(1 - (1 - k) * (1 - k)); int thick = k < .12 ? 7 : k < .3 ? 4 : 3;
-                for (double w = -.5; w <= .5; w += 1) { int x = (int) Math.floor(px + dx * u - dz * w * .9), z = (int) Math.floor(pz + dz * u + dx * w * .9); for (int t = 0; t < thick; t++) { int y = (int) Math.round(top) - t; if (y > 33) continue; air(v, x, F + y, z, t == thick - 1 ? "strip_reactor[axis=" + (Math.abs(dx) > Math.abs(dz) ? "x" : "z") + "]" : t == 0 ? "titanium_panel" : "titanium_tile"); } }
+                for (double w = -.5; w <= .5; w += 1) { int x = (int) Math.floor(px + dx * u - dz * w * .9), z = (int) Math.floor(pz + dz * u + dx * w * .9); for (int t = 0; t < thick; t++) { int y = (int) Math.round(top) - t; if (y > 33) continue; air(v, x, F + y, z, t == thick - 1 ? (int) (u / .3) % 14 < 3 ? "lamp_warm" : "panel_reactor" : t == 0 ? "titanium_panel" : "titanium_tile"); } }
             }
         }
         // upper storey between the piers: a cornice at the window transom with cold columns standing on it
         v.cells((x, z) -> {
             int rim = Frame.rim(x, z); if (rim > 2) return null; int k = Math.floorMod(x + z, 6);
-            air(v, x, F + 17, z, rim == 1 ? "titanium_panel" : "panel_reactor"); if (rim == 2 && k % 2 == 0) air(v, x, F + 16, z, "strip_reactor[axis=" + (Math.abs(x) > Math.abs(z - CZ) ? "z" : "x") + "]");
-            if (rim == 1 && k == 0) { air(v, x, F + 18, z, "tank_cap"); for (int y = 19; y < 24; y++) air(v, x, F + y, z, "tank_reactor"); air(v, x, F + 24, z, "tank_top"); for (int y = 25; y < 33; y++) air(v, x, F + y, z, "pipe_reactor"); }
+            air(v, x, F + 17, z, rim == 1 ? "titanium_panel" : "panel_reactor"); if (rim == 2 && k == 3) air(v, x, F + 16, z, "strip_reactor[axis=" + (Math.abs(x) > Math.abs(z - CZ) ? "z" : "x") + "]");
+            if (rim == 1 && k == 0 && x % 2 == 0) { air(v, x, F + 18, z, "tank_cap"); for (int y = 19; y < 24; y++) air(v, x, F + y, z, "tank_reactor"); air(v, x, F + 24, z, "tank_top"); for (int y = 25; y < 33; y++) air(v, x, F + y, z, "pipe_reactor"); }
             return null;
         });
     }

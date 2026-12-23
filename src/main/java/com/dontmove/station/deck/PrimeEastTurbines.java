@@ -115,7 +115,8 @@ final class PrimeEastTurbines {
             else if (i == 0) s = a == 2 && y < 5 || y == 4 || y == 0 && a < 3 ? "panel_engineering" : y == 0 ? "titanium" : "titanium_panel";
             else if (i == 1) s = y == 0 ? "titanium" : "strip_engineering[axis=" + (y > 5 ? "z" : "y") + "]";
             else if (y == 0) s = "titanium";
-            else if (x == 84 || x == END || i == 5) s = "panel_engineering";
+            else if (x == END) s = a == 3 || y > 5 || y == 1 && a > 1 ? "panel_engineering" : a == 0 && y == 3 ? "lamp_warm" : a < 2 && y > 1 && y < 5 ? "titanium_tile" : a == 2 && y == 3 ? gen ? "screen_engineering" : "strip_engineering" : a < 2 ? "greeble" : "titanium_rib";
+            else if (x == 84 || i == 5) s = "panel_engineering";
             else if (tail) s = gen ? x % 2 == 0 ? "titanium_rib" : "greeble" : y == 3 ? "strip_engineering[axis=x]" : x % 2 == 0 ? "titanium_panel" : "titanium_rib[axis=x]";
             else s = y == 3 && a == 3 ? gen ? "greeble" : "strip_engineering[axis=x]" : i % 3 == 0 ? "titanium_rib" : y > 5 ? "alu_panel" : i % 3 == 1 ? "alu_panel" : "alu";
             v.put(x, F + y, zc + w, s);
@@ -145,10 +146,20 @@ final class PrimeEastTurbines {
         tesla(v, 94, -8, 11); tesla(v, 93, 3, 11);
         for (int[] c : new int[][]{{98, 4}, {102, 5}, {97, 1}, {102, 1}}) stack(v, c[0], c[1], "titanium", "alu_panel", "strip_engineering", "alu_panel", "lamp_warm");
         for (int x = 100; x <= 100; x++) v.put(x, 6, "greeble"); v.put(100, F + 1, 6, "pipe_alu"); v.put(99, 6, "locker_low[facing=north]"); v.weapon(99, F + 1, 6);
+        // capacitor bank stepping along the cut corner, the test desk in the lee of the first turbine set
+        for (int i = 0; i < 5; i++) { int x = 97 + i, z = -8 + i; for (int k = 0; k < (i % 2 == 0 ? 4 : 3); k++) v.put(x, F + k, z, k == 0 ? "titanium" : k == 2 ? "strip_engineering" : i % 2 == 0 ? "alu_panel" : "greeble"); }
+        for (int x = 91; x <= 92; x++) v.put(x, -13, at("console_engineering", "south")); v.prop(91, F + .7, -13.38); v.put(92, -11, at("chair", "north")); v.put(90, -13, at("drawers", "south")); v.weapon(90, F + 1, -13); 
+        v.put(98, -3, at("bench", "west")); v.put(98, -2, at("bench", "west"));
     }
+    /** Storage coil: a lit core through a stack of insulator plates, with a wide ring of bare metal on top. */
     private static void tesla(View v, int x, int z, int h) {
-        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { boolean c = i != 0 && j != 0; for (int y = 0; y < h; y++) { if (c && y > 0 && y < h - 2) continue; if (y > h - 2 && c) continue; v.put(x + i, F + y, z + j, y == 0 ? "titanium" : i == 0 && j == 0 ? "strip_engineering" : y >= h - 2 ? "alu" : y % 2 == 0 ? "alu_panel" : "titanium_rib"); } }
-        v.put(x, F + h, z, "lamp_warm"); v.put(x, F + h + 1, z, "alu"); hang(v, x, F + h + 2, z);
+        for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+            int m = Math.max(Math.abs(i), Math.abs(j)); boolean mid = m == 0, corner = Math.abs(i) == 2 && Math.abs(j) == 2; if (!room(v, x + i, z + j)) continue;
+            if (m < 2) for (int y = 0; y < h - 1; y++) if (mid || y % 2 == 0) v.put(x + i, F + y, z + j, y == 0 ? "titanium" : mid ? "strip_engineering" : y > h - 4 ? "alu" : y % 4 == 2 ? "titanium_panel" : "alu_panel");
+            if (m == 1) v.put(x + i, F + 1, z + j, "panel_engineering");
+            if (!corner) { air(v, x + i, F + h - 1, z + j, mid ? "lamp_warm" : m == 2 ? "alu" : "titanium_panel"); if (m == 2) air(v, x + i, F + h, z + j, "alu"); }
+        }
+        v.put(x, F + h, z, "titanium_rib"); v.put(x, F + h + 1, z, "lamp_warm"); hang(v, x, F + h + 2, z);
     }
 
     // ------------------------------------------------------------------ places
@@ -169,7 +180,7 @@ final class PrimeEastTurbines {
         rotor(v, 71, -10); 
         // north wall east of the door
         for (int x = 78; x <= 81; x++) { v.put(x, -14, at("console_engineering", "south")); if (x % 2 == 0) v.prop(x, F + .7, -14.38); v.onWall(x, F + 2, -14, "monitor_engineering"); }
-        v.put(77, -14, at("locker_low", "south")); v.weapon(77, F + 1, -14); lockers(v, 83, -14, 86, -14, "south"); v.put(87, -14, at("bench", "south")); v.put(88, -14, at("bench", "south")); v.put(89, -14, "crate"); v.prop(89, F + 1, -14); v.put(90, -14, "barrel");
+        v.put(77, -14, at("locker_low", "south")); v.weapon(77, F + 1, -14); lockers(v, 83, -14, 86, -14, "south"); v.put(87, -14, at("bench", "south")); v.put(88, -14, at("bench", "south")); v.put(89, -14, "crate"); v.prop(89, F + 1, -14); 
         // screens break the walk where it meets the nave
         v.divider(71, 8, 74, 8); v.divider(71, 27, 71, 32); v.divider(72, 38, 75, 38);
         // relay kiosk between the exhaust and the southern door
@@ -246,7 +257,7 @@ final class PrimeEastTurbines {
             if (in(x, z, 66, 14, 95, 21)) { if (z == 14 || z == 21) return x % 2 == 0 ? "inlay_engineering" : "titanium_tile"; if (z == 15 || z == 20) return "titanium_tile"; return Math.floorMod(x + Math.abs(2 * z - 35) / 2, 6) == 0 ? "inlay_engineering" : Math.floorMod(x, 6) < 3 ? "floor2_engineering" : null; }
             if (in(x, z, 92, 10, 95, 27)) return (x + z) % 2 == 0 ? "titanium_tile" : "floor2_engineering";
             for (int s : SET) if (x == MOUTH - 1 && Math.abs(z - s) < 4) return "hazard"; if (in(x, z, 72, 29, 76, 31)) return "titanium_tile"; if (in(x, z, 72, 28, 76, 32)) return "hazard";
-            if (in(x, z, 98, 1, 102, 5)) return in(x, z, 99, 2, 101, 3) ? "hotplate" : "hazard"; if (in(x, z, 91, -13, 104, 5)) return (x + z) % 2 == 0 ? "rubber" : "titanium_tile";
+            if (in(x, z, 98, 1, 102, 5)) return in(x, z, 99, 2, 101, 3) ? "hotplate" : "hazard"; { double e = Math.hypot(x - 94, z + 8), g = Math.hypot(x - 93, z - 3); if (e > 2.3 && e < 3.4 || g > 2.3 && g < 3.4 && z < 7) return "inlay_engineering"; } if (in(x, z, 91, -13, 104, 5)) return (x + z) % 2 == 0 ? "rubber" : "titanium_tile";
             if (in(x, z, 64, -12, 68, 4)) return (x + z) % 2 == 0 ? "titanium_tile" : "rubber";
             if (x == 70 && (z < 11 || z > 24) || x == 75 && (z < 11 || z > 24)) return "inlay_engineering"; if (x > 70 && x < 75 && (z < 9 || z > 26)) return Math.floorMod(z, 4) == 0 ? "titanium_tile" : "floor2_engineering";
             if (z == 47 && x > 72 && x < 93) return "hazard"; if (in(x, z, 94, 29, 100, 32)) return "titanium_tile"; if (x > 95 && z > 36) return (x + z) % 2 == 0 ? "floor2_engineering" : "titanium_tile";
