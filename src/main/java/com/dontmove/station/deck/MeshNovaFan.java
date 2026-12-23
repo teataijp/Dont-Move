@@ -6,7 +6,7 @@ final class MeshNovaFan {
     private static final double TAU = Math.PI * 2;
     private MeshNovaFan() {}
     /** Half extents of what is drawn around the host block: x/z, down, up. */
-    static double[] bounds(String kind) { return kind.equals("samovar") ? new double[]{4, 5, 6} : new double[]{6, 6, 2}; }
+    static double[] bounds(String kind) { return kind.equals("samovar") ? new double[]{4, 5, 6} : new double[]{6, 12, 2}; }
     static void build(String kind, Meshes.Pen p, double t) { if (kind.equals("samovar")) samovar(p, t); else mobile(p, t); }
 
     private static int mix(int a, int b, double k) { k = Math.max(0, Math.min(1, k)); int o = 0xFF; for (int s = 16; s >= 0; s -= 8) o = o << 8 | (int) ((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return o; }
@@ -45,7 +45,7 @@ final class MeshNovaFan {
             p.at(s * .95, b + 2.12, cz + z * 1.72).yaw(.5 * Math.sin(t * .02 + s + e)); p.box(-.2, 0, -.03, .2, .07, .03, BRASS, null, GLOW); double run = Math.sin(t * .028 + s * 1.7 + e); if (run > .45) { p.at(s * .95, b, cz + z * 1.9); p.box(-.022, .62, -.022, .022, 1.55, .022, 0xFFC9702A, null, GLOW); }
         }
         // handles
-        for (int s = -1; s <= 1; s += 2) { p.at(0, b, cz); double[][] h = {{1.8, 3.75}, {2.25, 3.95}, {2.5, 3.6}, {2.42, 3.05}, {1.86, 2.85}}; for (int i = 0; i < 4; i++) bar(p, s * h[i][0], h[i][1], 0, s * h[i + 1][0], h[i + 1][1], 0, .14, i == 1 || i == 2 ? 0xFF3A2016 : BRASS); }
+        for (int s = -1; s <= 1; s += 2) { p.at(0, b, cz); double[][] h = {{1.8, 3.75}, {2.25, 3.95}, {2.5, 3.6}, {2.42, 3.05}, {1.86, 2.85}}; for (int i = 0; i < 4; i++) bar(p, s * h[i][0], h[i][1], 0, s * h[i + 1][0], h[i + 1][1], 0, i % 2 == 0 ? .1 : .15, i == 1 || i == 2 ? 0xFF3A2016 : BRASS); }
         // crown, with cups that ride round it on hooks
         p.at(0, b, cz).yaw(t * .01); band(p, 2.5, .1, .07, 5.45, 28, GOLD); for (int i = 0; i < 6; i++) { double a = i * TAU / 6; bar(p, Math.sin(a) * .8, 5.2, Math.cos(a) * .8, Math.sin(a) * 2.52, 5.45, Math.cos(a) * 2.52, .07, BRASS); }
         int[] china = {0xFFF6EFE2, 0xFFE8573C, 0xFFF6EFE2, 0xFF3FA79C, 0xFFF6EFE2, 0xFFF0B63C};
@@ -59,9 +59,9 @@ final class MeshNovaFan {
 
     /** A balanced mobile of three storeys: moons, leaves and a small sun, each arm drifting at its own pace. Hangs from the ceiling a block and a half above the host. */
     private static void mobile(Meshes.Pen p, double t) {
-        p.at(0, 0, 0); p.box(-.35, 1.3, -.35, .35, 1.48, .35, 0xFF6E7488, null, GLOW); p.box(-.03, .5, -.03, .03, 1.3, .03, 0xFFC8CEDC, null, GLOW);
+        p.at(0, 0, 0); p.box(-.35, 1.3, -.35, .35, 1.48, .35, 0xFF6E7488, null, GLOW); p.box(-.03, .6, -.03, .03, 1.3, .03, 0xFFC8CEDC, null, GLOW);
         double a = t * .0045, dip = .16 * Math.sin(t * .011);
-        double[] l = arm(p, 0, .5, 0, a, 3.2, 3.85, dip); moon(p, l[3], l[4] - 1.35, l[5], 1.0, a * 2, 0xFF6FA8FF, 0xFFE6F0FF, l[4]);
+        double[] l = arm(p, 0, .5, 0, a, 3.0, 3.8, dip); moon(p, l[3], l[4] - 1.35, l[5], 1.0, a * 2, 0xFF6FA8FF, 0xFFE6F0FF, l[4]);
         double b = -t * .0085 + .8, dip2 = .14 * Math.sin(t * .017 + 1); wire(p, l[0], l[1], l[2], .8); double[] m = arm(p, l[0], l[1] - .8, l[2], b, 1.35, 1.5, dip2);
         leaf(p, m[3], m[4], m[5], b * 1.4, 1.25, 0xFFFF5CC0, 0xFF7A2A78); wire(p, m[0], m[1], m[2], .9);
         double c = t * .013 + 2; double[] n = arm(p, m[0], m[1] - .9, m[2], c, .0, 0, 0); sun(p, n[0], n[1] - .15, n[2], t);

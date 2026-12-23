@@ -56,7 +56,7 @@ final class NovaFanCafeteria {
         for (int z = -29; z <= -25; z++) bedTop(v, -32, F + 5, z, z % 2 == 0 ? "leaves_amber" : "leaves_green");
         int i = 0; for (int z = -29; z <= -26; z++) cabinet(v, -35, z, "east", i++); cabinet(v, -34, -25, "north", i++); cabinet(v, -33, -25, "north", i);
         for (int x = -34; x <= -33; x++) for (int z = -30; z <= -26; z++) v.floor(x, z, "dance_floor"); v.put(-34, -28, "stool_dark"); v.put(-34, -26, "stool_dark");
-        top(v, -35, -30, at("drawers", "east"), true); v.shelf(-35, F, -31, "north", false);
+        top(v, -35, -30, at("drawers", "east"), true); v.shelf(-35, F, -31, "north", true);
         for (int z = -29; z <= -26; z++) soft(v, -35, F + 3, z, "neon_lounge[facing=east,half=bottom]");
         
         bed(v, -32, -24, "leaves_green", "planter_wood");
@@ -69,7 +69,7 @@ final class NovaFanCafeteria {
         v.row(-25, -32, -23, -32, at("booth", "south")); v.table(-24, -31, "table_wood"); v.table(-23, -31, "table_wood"); v.row(-25, -30, -23, -30, at("booth", "north"));
         for (int y = 0; y < 5; y++) v.put(-26, F + y, -32, y == 0 ? "titanium" : y == 4 ? "wood_dark" : y == 2 ? "strip_cafeteria" : "wood"); for (int x = -25; x <= -23; x++) v.put(x, F + 4, -32, "wood_dark"); for (int x = -26; x <= -23; x++) bedTop(v, x, F + 5, -32, x % 2 == 0 ? "leaves_amber" : "fern");
         hang(v, -24, F + 3, -31, "chandelier"); v.put(-23, -33, at("rack_cafeteria", "north")); v.put(-23, F + 1, -33, "lantern");
-        top(v, -25, -35, at("drawers", "west"), true); v.shelf(-24, F, -35, "north", false);
+        top(v, -25, -35, at("drawers", "west"), true); v.shelf(-24, F, -35, "north", true);
         // round table between the grate and the pass
         v.table(-37, -33, "table_wood"); v.put(-36, -33, at("chair", "west")); v.put(-37, -34, at("chair", "south"));
     }
@@ -100,7 +100,7 @@ final class NovaFanCafeteria {
         // parasol: eight ribs and stepped rings of boards round the samovar's crown, tiled fan beyond
         v.cells((x, z) -> {
             double r = ring(x, z), a = Math.atan2(z - SZ - .5, x - SX), k = Math.abs(Math.sin(a * 4)) * r; boolean rib = k < .75 * 4 / 2.6 && r > 2.5;
-            if (r < 9.5 && z < -36 && x > -40) { int y = r < 5 ? 12 : r < 7.6 ? 11 : 10; if (r > 2.6) { if (rib) for (int h = y - 1; h < 13; h++) soft(v, x, F + h, z, "wood_dark"); else soft(v, x, F + y, z, (int) r == 4 || (int) r == 8 ? "lamp_warm" : ((int) (r * 1.0) & 1) == 0 ? "wood" : "panel_cafeteria"); } }
+            if (r < 9.5 && z < -36 && x > -40 && (x > -37 || z < -40)) { int y = r < 5 ? 12 : r < 7.6 ? 11 : 10; if (r > 2.6) { if (rib) for (int h = y - 1; h < 13; h++) soft(v, x, F + h, z, "wood_dark"); else soft(v, x, F + y, z, (int) r == 4 || (int) r == 8 ? "lamp_warm" : ((int) (r * 1.0) & 1) == 0 ? "wood" : "panel_cafeteria"); } }
             return null;
         });
         v.ceiling(TOP, (x, z) -> { double r = ring(x, z); if (r < 2.7) return r < 1.6 ? "lamp_warm" : "wood_dark"; int b = Math.floorMod((int) Math.floor(bearing(x, z) * 23), 4), q = Math.floorMod((int) far(x, z), 5); return q == 0 ? "wood_dark" : b == 0 ? "wood_dark" : q == 2 && b == 2 ? "lamp_warm" : "wood"; });

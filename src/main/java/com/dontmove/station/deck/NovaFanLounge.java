@@ -41,7 +41,7 @@ final class NovaFanLounge {
     private static void aquarium(View v) {
         for (int x = -35; x <= -33; x++) for (int z = 9; z <= 17; z++) for (int y = 0; y < 11; y++) {
             boolean end = z == 9 || z == 17, mid = x == -34; int h = Math.floorMod(z * 7, 5);
-            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "strip_lounge" : end || !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h == 3 ? "leaves_violet" : h < 3 ? "moss" : "leaves_deep" : "water_block");
+            v.put(x, F + y, z, y == 0 ? "titanium_panel" : y == 10 ? mid ? "titanium_panel" : "strip_lounge[axis=z]" : end && !mid ? "strip_lounge" : !mid ? "glass_clear" : y == 1 ? h == 0 ? "leaves_magenta" : h == 3 ? "leaves_violet" : h < 3 ? "moss" : "leaves_deep" : "water_block");
         }
         // the fish stay above the plants: two shoals, one over the other
         v.machine(-36, F + 7, 13, "aquarium", "west"); v.machine(-32, F + 10, 13, "aquarium", "east");
@@ -57,7 +57,7 @@ final class NovaFanLounge {
         for (int z = 8; z <= 10; z++) { v.put(-29, z, at("counter_lounge", "west")); if (z != 9) v.prop(-29, F + 1, z); else v.weapon(-29, F + 1, z); v.put(-30, z, "stool_dark"); }
         for (int z = 8; z <= 11; z++) { v.put(-29, F + 4, z, z == 9 ? "lamp_warm" : "wood_dark"); v.put(-30, F + 4, z, "wood_slab[type=top]"); } for (int y = 5; y < 13; y++) soft(v, -29, F + y, 9, "rod");
         for (int x = -28; x <= -25; x++) { boolean post = x == -28 || x == -25; for (int y = 0; y < 9; y++) v.put(x, F + y, 11, y == 0 ? at("drawers", "north") : y == 5 ? "wood_dark" : y == 8 ? "strip_lounge[axis=x]" : post ? y < 5 ? "strip_lounge" : "wood_dark" : y == 1 ? "wood_dark" : at("bottle_shelf", "north")); }
-        v.put(-25, 10, at("fridge", "west")); v.put(-25, F + 1, 10, at("fridge", "west")); v.drawers(-27, 9, "west", false); v.pot(-28, 8, "leaves_violet");
+        v.put(-25, 10, at("fridge", "west")); v.put(-25, F + 1, 10, at("fridge", "west")); v.drawers(-27, 9, "west", true); v.pot(-28, 8, "leaves_violet");
     }
 
     private static void dance(View v) {
@@ -73,14 +73,14 @@ final class NovaFanLounge {
         for (int x = -39; x <= -34; x++) for (int y = 0; y < 6; y++) { boolean post = x == -39 || x == -34; v.put(x, F + y, 24, y == 0 ? "wood_dark" : y == 5 ? "planter_titanium" : post ? y == 4 ? "wood_dark" : "strip_lounge" : y == 4 ? "wood_dark" : at("bookcase", x < -37 ? "north" : "south")); }
         for (int x = -39; x <= -34; x++) v.put(x, F + 6, 24, (x & 1) == 0 ? "leaves_violet" : "leaves_deep");
         for (int[] c : new int[][]{{-40, 26}, {-39, 27}, {-37, 28}}) for (int y = 0; y < 3; y++) v.put(c[0], F + y, c[1], y == 1 && c[0] == -39 ? at("monitor_lounge", "east") : at("bookcase", "east"));
-        v.shelf(-36, F, 25, "south", true); v.shelf(-36, F + 1, 25, "south", false); v.prop(-40, F + 3, 26); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
+        v.shelf(-34, F, 25, "south", true); v.shelf(-34, F + 1, 25, "south", false); v.prop(-40, F + 3, 26); v.table(-37, 26, "table_wood"); v.put(-38, 26, at("chair", "east")); top(v, -33, 29, at("drawers", "north"), true); top(v, -33, 28, at("drawers", "west"), false);
         v.sofa(-32, 24, -32, 25, "west"); hang(v, -37, F + 5, 26, "chandelier"); v.pot(-32, 26, "leaves_magenta");
     }
 
     private static void piano(View v) {
         for (int x = -52; x <= -50; x++) { v.put(x, F, 6, "titanium"); v.put(x, F, 7, "titanium"); v.put(x, F, 8, "ivory_slab[type=top]"); v.put(x, F + 1, 6, at("titanium_stairs", "north")); if (x < -50) v.put(x, F + 1, 7, "titanium_slab"); } v.prop(-50, F + 1, 7); v.put(-51, 9, "stool_dark");
         for (int x = -53; x <= -50; x++) v.pot(x, 5, x % 2 == 0 ? "leaves_magenta" : "leaves_violet"); v.pot(-52, 11, "leaves_deep"); top(v, -52, 12, at("drawers", "east"), true); v.shelf(-51, F, 14, "east", false);
-        v.pot(-42, 2, "leaves_violet"); top(v, -53, 7, at("drawers", "east"), false); v.shelf(-53, F, 8, "east", false); v.put(-42, 3, at("sofa_lounge_arm", "west")); v.shelf(-36, F, 0, "south", true); v.shelf(-36, F + 1, 0, "south", false); v.pot(-50, 16, "leaves_magenta");
+        v.pot(-42, 2, "leaves_violet"); top(v, -53, 7, at("drawers", "east"), false); v.shelf(-53, F, 8, "east", true); v.put(-42, 3, at("sofa_lounge_arm", "west")); v.shelf(-36, F, 0, "south", true); v.shelf(-36, F + 1, 0, "south", false); v.pot(-50, 16, "leaves_magenta");
     }
 
     private static void walls(View v) {
