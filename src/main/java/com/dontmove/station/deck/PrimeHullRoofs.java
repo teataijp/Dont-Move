@@ -82,8 +82,8 @@ final class PrimeHullRoofs extends PrimeHullPen {
     /** Two spherical water tanks on legs with a window round the waist. */
     private void life() {
         double cx = 47; for (double cz : new double[]{39, 57}) { double cy = 92, R = 7.8;
-            shell(cx, cy, cz, R, R, R, 1.3, 83, (x, y, z, r) -> { boolean rib = rib(x + .5 - cx, z + .5 - cz, 12, 0) < .55; double h = y + .5 - cy; return Math.abs(h) < 2 ? rib ? "titanium" : "glass_life" : Math.abs(h) < 3 ? "titanium" : h > 6.4 ? "hull_dark" : h > 5 ? "strip_life" : h > 0 ? "ivory" : "panel_life"; });
-            shell(cx, cy, cz, 5.6, 5.6, 5.6, 2, 89, (x, y, z, r) -> y < 95 ? "coolant" : null);
+            shell(cx, cy, cz, R, R, R, 1.3, 83, (x, y, z, r) -> { boolean rib = rib(x + .5 - cx, z + .5 - cz, 12, 0) < .55; double h = y + .5 - cy; return Math.abs(h) < 2 ? rib ? "titanium" : "glass_clear" : Math.abs(h) < 3 ? "titanium" : h > 6.4 ? "hull_dark" : h > 5 ? "strip_life" : h > 0 ? "ivory" : "panel_life"; });
+            shell(cx, cy, cz, 5.6, 5.6, 5.6, 2, 89, (x, y, z, r) -> y < 95 ? mod(x + y * 2 + z, 4) == 0 ? "lamp_cool" : "coolant" : null);
             for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4 + Math.PI / 8; bar(cx + Math.cos(a) * 7.6, 82, cz + Math.sin(a) * 7.6, cx + Math.cos(a) * 6.8, 90, cz + Math.sin(a) * 6.8, .5, (x, y, z, k) -> "hull_dark"); light(cx + Math.cos(a) * 10, 92, cz + Math.sin(a) * 10); light(cx + Math.cos(a) * 5, 100, cz + Math.sin(a) * 5); light(cx + Math.cos(a) * 9, 85, cz + Math.sin(a) * 9); }
             drum(cx, cz, 1.6, 100, 102, (x, y, z, r) -> y == 102 ? "strip_life" : "titanium"); drum(cx, cz, 2.2, 83, 84, (x, y, z, r) -> "titanium_rib");
         }

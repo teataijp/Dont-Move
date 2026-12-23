@@ -76,7 +76,7 @@ class PrimeHullPen {
     }
     /** A dish opening along (ax, ay, az) with its vertex at the given point. */
     void dish(double vx, double vy, double vz, double ax, double ay, double az, double r, String k) {
-        double l = Math.sqrt(ax * ax + ay * ay + az * az); ax /= l; ay /= l; az /= l; light(vx + ax * r, vy + ay * r, vz + az * r); double foc = r * .62; int n = (int) r + 3;
+        double l = Math.sqrt(ax * ax + ay * ay + az * az); ax /= l; ay /= l; az /= l; light(vx + ax * r, vy + ay * r, vz + az * r); double foc = r * .62; if (r > 6) for (int i = 0; i < 6; i++) { double b = i * Math.PI / 3, e1 = az, e2 = -ax, m = Math.hypot(e1, e2), ux = e1 / m, uz = e2 / m, wx = ay * uz, wy = az * ux - ax * uz, wz = -ay * ux, c = Math.cos(b) * r * .55, s = Math.sin(b) * r * .55; light(vx + ax * r * .4 + ux * c + wx * s, vy + ay * r * .4 + wy * s, vz + az * r * .4 + uz * c + wz * s); } int n = (int) r + 3;
         for (int x = (int) vx - n; x <= vx + n; x++) for (int y = (int) vy - n; y <= vy + n; y++) for (int z = (int) vz - n; z <= vz + n; z++) {
             double px = x + .5 - vx, py = y + .5 - vy, pz = z + .5 - vz, u = px * ax + py * ay + pz * az, q = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - u * u)); if (q > r) continue; double e = u - q * q / (r * 2.1);
             if (e > -.62 && e <= .5) set(x, y, z, q > r - 1 ? "hull_dark" : Math.abs(q - r * .62) < .55 ? "wall_" + k : "ivory");

@@ -34,13 +34,13 @@ final class PrimeHullCrown extends PrimeHullPen {
         double cx = 0, cz = 18, R = 25; int n = 24;
         for (int x = -31; x < 31; x++) for (int z = -15; z < 51; z++) {
             double q = Math.hypot(x + .5 - cx, z + .5 - cz); if (q > R || top(x, z) != HALL) continue;
-            roof(x, z, q < 3 ? "lamp_warm" : Math.abs(q - 9) < .6 || Math.abs(q - 17) < .6 ? "inlay_atrium" : rib(x + .5, z + .5 - cz, 12, 0) < .6 ? "titanium" : mod(x * 7 + z * 13 + x * z, 17) == 0 ? "lamp_cool" : "wall_atrium");
+            roof(x, z, q < 3 ? "lamp_warm" : Math.abs(q - 9) < .6 || Math.abs(q - 17) < .6 ? "inlay_atrium" : rib(x + .5, z + .5 - cz, 12, 0) < .6 ? "titanium" : mod(x + z, 3) == 0 ? "lamp_warm" : "wall_atrium");
         }
         drum(cx, cz, R + 1.4, 103, 104, (x, y, z, r) -> r < R - 1 ? null : y == 103 ? r > R ? "hull_dark" : "titanium" : r > R + .2 ? null : rib(x + .5, z + .5 - cz, n, 0) < .9 ? "ivory" : "strip_atrium");
         for (int x = -26; x < 26; x++) for (int z = -8; z < 44; z++) {
             double q = Math.hypot(x + .5 - cx, z + .5 - cz); if (q > R - 1) continue; double h = 6.6 * Math.sqrt(1 - q * q / (R * R)), out = 6.6 * Math.sqrt(Math.max(0, 1 - (q + 1.2) * (q + 1.2) / (R * R)));
-            boolean rib = rib(x + .5, z + .5 - cz, q < 12 ? n / 2 : n, 0) < .62; int hi = 103 + (int) Math.round(h), lo = Math.min(hi, 104 + (int) Math.round(out));
-            for (int y = Math.max(104, lo); y <= hi; y++) set(x, y, z, q < 3.2 ? "titanium" : Math.abs(q - 12) < .6 ? "hull_dark" : rib ? "ivory" : "glass_clear");
+            boolean rib = rib(x + .5, z + .5 - cz, n / 2, 0) < 1; int hi = 103 + (int) Math.round(h), lo = Math.min(hi, 104 + (int) Math.round(out));
+            for (int y = Math.max(104, lo); y <= hi; y++) set(x, y, z, q < 3.2 ? "titanium" : rib ? "ivory" : Math.abs(q - 13) < .7 ? "strip_command" : Math.abs(q - 20) < .6 ? "titanium" : "glass_frost");
         }
         drum(cx, cz, 2.6, TOP, TOP, (x, y, z, r) -> r < 1.5 ? "lamp_warm" : "ivory");
         for (int i = 0; i < 12; i++) { double a = Math.PI / 12 + i * Math.PI / 6; light(cx + Math.cos(a) * 14, 105, cz + Math.sin(a) * 14); light(cx + Math.cos(a) * 29, 105, cz + Math.sin(a) * 29); light(cx + Math.cos(a) * 21, 108, cz + Math.sin(a) * 21); }
@@ -57,7 +57,7 @@ final class PrimeHullCrown extends PrimeHullPen {
         int z = -16; box(-18, 103, z, 17, 109, z, "hull_dark"); box(-18, 103, z, 17, 103, z, "titanium"); box(-18, TOP, z, 17, TOP, z, "titanium_slab"); for (int x : new int[]{-19, 18}) box(x, 103, z, x, TOP, z, "strip_atrium");
         write(NAME, 16, 108, z, "lamp_cool"); for (int x = -15; x < 16; x += 5) for (int i = 0; i < 5; i++) add(x, 108 - i, z + 1 + i, "titanium_stairs[facing=north]");
         for (int s = -1; s <= 1; s += 2) for (int i : new int[]{5, 6}) for (int y = 85; y <= 102; y++) add(mx(s, i), y, -17, y == 102 ? "lamp_warm" : y > 92 && y < 99 ? "strip_atrium" : "hull");
-        drum(0, -11, 3.2, 103, 109, (x, y, zz, r) -> y > 104 ? r < 2.4 ? "titanium" : null : r > 2.2 && y == 104 ? "strip_atrium" : "hull_dark"); set(0, 110, -11, "machine[facing=south,kind=" + Meshes.index("beacon") + "]"); set(-1, 110, -11, "titanium_slab"); set(-1, 110, -12, "titanium_slab"); set(0, 110, -12, "titanium_slab");
+        drum(0, -11, 3.2, 103, 107, (x, y, zz, r) -> y > 104 ? r < 2.4 ? "titanium" : null : r > 2.2 && y == 104 ? "strip_atrium" : "hull_dark"); set(0, 108, -11, "machine[facing=south,kind=" + Meshes.index("beacon") + "]"); set(-1, 108, -11, "titanium_slab"); set(-1, 108, -12, "titanium_slab"); set(0, 108, -12, "titanium_slab");
         for (int x = -16; x < 18; x += 8) { light(x, 106, z - 3); light(x, 98, -20); light(x, 90, -20); }
     }
     /** PRIME, in gold, on the gable of the fore boulevard. */
@@ -70,7 +70,7 @@ final class PrimeHullCrown extends PrimeHullPen {
     private void avenue() {
         for (int z = -86; z <= -49; z++) for (int x = -8; x < 8; x++) {
             double t = side(x), half = Math.min(4.6, 1.6 + (z + 86) * .55); int m = mod(z, 5); boolean rib = m == 0 || z == -86 || z == -49;
-            if (t < half) { roof(x, z, t < 1 ? "lamp_warm" : m == 0 ? "titanium" : "inlay_command"); add(x, 87, z, z == -86 ? "ivory_stairs[facing=south]" : rib ? "ivory" : "glass_clear"); if (mod(z, 10) == 0 && t < half - 1) add(x, 88, z, t < 1 ? "lamp_warm" : "ivory_slab"); }
+            if (t < half) { roof(x, z, t < 1 ? "lamp_warm" : m == 0 ? "titanium" : "inlay_command"); add(x, 87, z, z == -86 ? "ivory_stairs[facing=south]" : rib ? "ivory" : "glass_clear"); if (rib && z > -86 && t > half - 1) add(x, 88, z, "ivory_slab"); }
             else if (t < half + 1) add(x, 87, z, rib ? "hull" : "strip_command[axis=z]"); else if (t < half + 2) roof(x, z, "titanium");
         }
         double[][] p = {{13, -79, 93}, {17, -72, 98}, {18.5, -65, 103}, {18.5, -58, 108}, {15.5, -51, 110}};
