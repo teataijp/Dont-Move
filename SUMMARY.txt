@@ -1,0 +1,154 @@
+commit 2417c39e290d5c4a138618be3056aafcb53c7527  tour tour/fight  2026-12-24T07:40:19Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/fight: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/fight: STEP OK arrival 6 ms
+[DMTEST]   tour/fight: STEP OK first map 12903 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/fight: shot reveal-alien-actor brightness=18 varied=66%
+[DMTEST]   tour/fight: shot reveal-alien-camera brightness=26 varied=66%
+[DMTEST]   tour/fight: shot control-alien-actor brightness=115 varied=99%
+[DMTEST]   tour/fight: shot control-alien-camera brightness=113 varied=99%
+[DMTEST]   tour/fight: DECK Actor controlMs=4407 chunksMs=0 nearFloorMs=0 allVisibleMs=4993 renderDistance=12
+[DMTEST]   tour/fight: DECK Camera controlMs=4352 chunksMs=0 nearFloorMs=0 allVisibleMs=1718 renderDistance=12
+[DMTEST]   tour/fight: shot active-alien brightness=114 varied=99%
+[DMTEST]   tour/fight: STEP OK round-alien 12742 ms
+[DMTEST]   tour/fight: shot hud-quiet brightness=104 varied=99%
+[DMTEST]   tour/fight: shot hud-health-hit brightness=105 varied=99%
+[DMTEST]   tour/fight: shot hud-health-healing brightness=104 varied=99%
+[DMTEST]   tour/fight: shot hud-stamina-sprint brightness=103 varied=99%
+[DMTEST]   tour/fight: shot crouch brightness=111 varied=99%
+[DMTEST]   tour/fight: shot point-first-person brightness=98 varied=99%
+[DMTEST]   tour/fight: shot point brightness=107 varied=99%
+[DMTEST]   tour/fight: STEP OK hud 13042 ms
+[DMTEST]   tour/fight: shot prompt-pick-up brightness=109 varied=99%
+[DMTEST]   tour/fight: shot hud-slots brightness=112 varied=99%
+[DMTEST]   tour/fight: shot throw-charge-first-person brightness=103 varied=99%
+[DMTEST]   tour/fight: shot throw-charge brightness=105 varied=99%
+[DMTEST]   tour/fight: STEP OK pickup-throw 5795 ms
+[body] #1 Camera release (-0.028, 64.900, 18.573) cause VOLUNTARY velocity (0.000, 0.000, 0.350)
+[DMTEST]   tour/fight: shot ragdoll-first-person brightness=103 varied=99%
+[DMTEST]   tour/fight: shot ragdoll-rest brightness=113 varied=99%
+[body] #1 pelvis (-0.028, 64.300, 20.925) support block.dontmove.station.floor2_atrium stands (-0.028, 64.000, 20.925) as STANDING moved 0.000
+[DMTEST]   tour/fight: RECOVERY ragdoll: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/fight: STEP OK ragdoll 12096 ms
+[body] #2 Camera release (0.500, 64.900, 13.500) cause THROWN velocity (0.000, 0.420, 0.620)
+[body] #2 first impact (0.500, 64.300, 22.635) after 9.67 blocks
+[body] #2 pelvis (0.500, 64.300, 22.884) support block.dontmove.station.floor2_atrium stands (0.500, 64.000, 22.884) as STANDING moved 0.000
+[DMTEST]   tour/fight: RECOVERY flight: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/fight: STEP OK ragdoll-flight 10669 ms
+[DMTEST]   tour/fight: shot taser-aim brightness=104 varied=99%
+[body] #3 Bot4 release (0.500, 64.900, 18.000) cause TASER velocity (-0.000, -0.014, 0.119)
+[body] #3 pelvis (0.500, 64.300, 18.575) support block.dontmove.station.floor2_atrium stands (0.500, 64.000, 18.575) as STANDING moved 0.000
+[DMTEST]   tour/fight: STEP OK taser 14168 ms
+[DMTEST]   tour/fight: shotgun: target 20.0 -> 0.0 HP, alive false
+[DMTEST]   tour/fight: shot shotgun-corpse brightness=106 varied=99%
+[DMTEST]   tour/fight: STEP OK shotgun 16511 ms
+[DMTEST]   tour/fight: desert_eagle: target 20.0 -> 9.0 HP, alive true
+[DMTEST]   tour/fight: shot desert_eagle-corpse brightness=106 varied=99%
+[DMTEST]   tour/fight: STEP OK desert-eagle 16312 ms
+[DMTEST]   tour/fight: shot vent-human-prompt brightness=81 varied=99%
+[DMTEST]   tour/fight: shot vent-human-duct-first-person brightness=72 varied=99%
+[DMTEST]   tour/fight: crawled 5.1 blocks along the duct
+[DMTEST]   tour/fight: shot vent-human-duct brightness=63 varied=99%
+[DMTEST]   tour/fight: shot vent-human-duct-back brightness=71 varied=99%
+[DMTEST]   tour/fight: shot vent-human-exit-prompt brightness=89 varied=99%
+[DMTEST]   tour/fight: shot vent-human-through-the-grate brightness=108 varied=99%
+[DMTEST]   tour/fight: STEP OK vent-human 26450 ms
+[DMTEST]   tour/fight: STEP OK steady 416 ms
+[DMTEST]   tour/fight: shot morph-1 brightness=108 varied=99%
+[DMTEST]   tour/fight: shot morph-2 brightness=108 varied=99%
+[DMTEST]   tour/fight: shot morph-3 brightness=108 varied=99%
+[DMTEST]   tour/fight: shot morph-4 brightness=106 varied=99%
+[DMTEST]   tour/fight: shot morph-5 brightness=104 varied=99%
+[DMTEST]   tour/fight: shot creature-front brightness=102 varied=99%
+[DMTEST]   tour/fight: shot creature-back brightness=100 varied=99%
+[DMTEST]   tour/fight: shot creature-side brightness=112 varied=99%
+[DMTEST]   tour/fight: shot creature-claw brightness=112 varied=99%
+[DMTEST]   tour/fight: shot creature-tail brightness=101 varied=99%
+[DMTEST]   tour/fight: STEP OK morph 20117 ms
+[DMTEST]   tour/fight: shot creature-fp-silent brightness=100 varied=99%
+[DMTEST]   tour/fight: shot creature-fp-pulse brightness=102 varied=99%
+[DMTEST]   tour/fight: shot creature-fp-listen brightness=87 varied=99%
+[DMTEST]   tour/fight: STEP OK creature-view 9438 ms
+[DMTEST]   tour/fight: shot crawl-wall brightness=78 varied=99%
+[DMTEST]   tour/fight: shot crawl-wall-fp brightness=62 varied=99%
+[DMTEST]   tour/fight: climb 0 at (-46.39999997615814, 67.45, 25.12667137912528) on (1.0, -0.0, -0.0) yaw -90.0 pitch -73.651825 way Climb[end=ceiling, height=11.100000000000009, from=(-45.07567692936866, 64.0, 23.96716256187104), dir=(-0.882947592858927, 0.0, 0.46947156278589075)]
+[DMTEST]   tour/fight: climb 20 at (-46.39999997615814, 72.7, 25.12667137912528) on (1.0, -0.0, -0.0) yaw -90.0 pitch -73.651825 way Climb[end=ceiling, height=11.100000000000009, from=(-45.07567692936866, 64.0, 23.96716256187104), dir=(-0.882947592858927, 0.0, 0.46947156278589075)]
+[DMTEST]   tour/fight: shot crawl-ceiling brightness=52 varied=99%
+[DMTEST]   tour/fight: shot crawl-ceiling-fp brightness=94 varied=99%
+[DMTEST]   tour/fight: STEP OK surface-crawl 11721 ms
+[DMTEST]   tour/fight: shot grab-victim-fp brightness=83 varied=99%
+[DMTEST]   tour/fight: shot grab-alien-fp brightness=23 varied=99%
+[DMTEST]   tour/fight: shot grab-third-person brightness=100 varied=99%
+[body] #4 Camera release (0.500, 65.300, 14.400) cause THROWN velocity (0.000, 0.434, 1.261)
+[DMTEST]   tour/fight: shot throw-release brightness=108 varied=99%
+[DMTEST]   tour/fight: shot throw-flight brightness=112 varied=99%
+[body] #4 first impact (0.500, 64.300, 28.428) after 14.40 blocks
+[DMTEST]   tour/fight: shot throw-flight-2 brightness=113 varied=99%
+[DMTEST]   tour/fight: throw: lane 0, flew 23.54 blocks
+[DMTEST]   tour/fight: shot throw-rest brightness=91 varied=99%
+[body] #4 pelvis (0.500, 64.300, 37.940) support block.dontmove.station.floor_life stands (0.500, 64.000, 37.940) as STANDING moved 0.000
+[DMTEST]   tour/fight: recovery error 0.000 blocks
+[DMTEST]   tour/fight: shot throw-recovered brightness=88 varied=99%
+[DMTEST]   tour/fight: STEP OK grab-throw 11500 ms
+[DMTEST]   tour/fight: shot vent-creature-prompt brightness=72 varied=99%
+[DMTEST]   tour/fight: shot vent-creature-duct-first-person brightness=56 varied=99%
+[DMTEST]   tour/fight: crawled 6.7 blocks along the duct
+[DMTEST]   tour/fight: shot vent-creature-duct brightness=63 varied=99%
+[DMTEST]   tour/fight: shot vent-creature-duct-back brightness=57 varied=99%
+[DMTEST]   tour/fight: shot vent-creature-exit-prompt brightness=67 varied=99%
+[DMTEST]   tour/fight: shot vent-creature-through-the-grate brightness=78 varied=99%
+[DMTEST]   tour/fight: STEP OK vent-creature 33179 ms
+[DMTEST]   tour/fight: shot revert-mid brightness=107 varied=99%
+[DMTEST]   tour/fight: shot revert-done brightness=107 varied=99%
+[DMTEST]   tour/fight: STEP OK revert 2140 ms
+[DMTEST]   tour/fight: 3 corpses
+[DMTEST]   tour/fight: shot corpse-1-side brightness=88 varied=99%
+[DMTEST]   tour/fight: shot corpse-1-above brightness=128 varied=99%
+[DMTEST]   tour/fight: shot corpse-2-side brightness=106 varied=99%
+[DMTEST]   tour/fight: shot corpse-2-above brightness=127 varied=99%
+[DMTEST]   tour/fight: shot corpse-3-side brightness=103 varied=99%
+[DMTEST]   tour/fight: shot corpse-3-above brightness=125 varied=99%
+[DMTEST]   tour/fight: STEP OK corpses 14166 ms
+[DMTEST]   tour/fight: shot ghost-sees-ghost brightness=108 varied=99%
+[DMTEST]   tour/fight: shot ghost-third-person brightness=82 varied=99%
+[DMTEST]   tour/fight: shot living-sees-no-ghost brightness=106 varied=99%
+[DMTEST]   tour/fight: shot ghost-menu brightness=62 varied=99%
+[DMTEST]   tour/fight: STEP OK ghosts 9404 ms
+[DMTEST]   tour/fight: shot final-minute brightness=105 varied=99%
+[DMTEST]   tour/fight: shot final-minute-map brightness=94 varied=99%
+[DMTEST]   tour/fight: shot final-seconds brightness=106 varied=99%
+[DMTEST]   tour/fight: STEP OK final-minute 5653 ms
+[DMTEST]   tour/fight: results pictures at ticks 7 14 22 34 62 94 103 119 145 173 220 250 287 / at ticks 18 47 114 202 
+[DMTEST]   tour/fight: shot lobby-after-aliens brightness=87 varied=99%
+[DMTEST]   tour/fight: STEP OK results-aliens 25263 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/fight: shot reveal-citizen-actor brightness=26 varied=66%
+[DMTEST]   tour/fight: shot reveal-citizen-camera brightness=18 varied=66%
+[DMTEST]   tour/fight: shot control-citizen-actor brightness=109 varied=99%
+[DMTEST]   tour/fight: shot control-citizen-camera brightness=113 varied=99%
+[DMTEST]   tour/fight: DECK Actor controlMs=2879 chunksMs=0 nearFloorMs=0 allVisibleMs=309 renderDistance=12
+[DMTEST]   tour/fight: DECK Camera controlMs=2918 chunksMs=0 nearFloorMs=0 allVisibleMs=180 renderDistance=12
+[DMTEST]   tour/fight: shot active-citizen brightness=108 varied=99%
+[DMTEST]   tour/fight: STEP OK round-citizen 9573 ms
+[DMTEST]   tour/fight: results pictures at ticks 6 14 20 36 61 94 105 120 145 173 219 251 286 / at ticks 17 46 113 201 
+[DMTEST]   tour/fight: shot lobby-after-citizens brightness=86 varied=99%
+[DMTEST]   tour/fight: STEP OK results-citizens 17188 ms
+[DMTEST]   tour/fight: shot leaderboard-terminal brightness=67 varied=99%
+[DMTEST]   tour/fight: shot leaderboard brightness=43 varied=99%
+[DMTEST]   tour/fight: STEP OK leaderboard 2161 ms
+[DMTEST]   tour/fight: Actor glErrors={} heapMb=474
+[DMTEST]   tour/fight: Camera glErrors={} heapMb=619
+[DMTEST]   tour/fight: STEP OK gl-errors 652 ms
+[DMTEST]   tour/fight: TOUR ok=26 skipped=0 failed=[]
+[DMTEST] PASS tour/fight (380846 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+146:[07:34:20] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+116:[07:34:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
