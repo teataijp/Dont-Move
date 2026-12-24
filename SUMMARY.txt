@@ -1,0 +1,39 @@
+commit 2417c39e290d5c4a138618be3056aafcb53c7527  tour tour/sound  2026-12-24T07:37:08Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/sound: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/sound: STEP OK arrival 11 ms
+[DMTEST]   tour/sound: STEP OK first map 15569 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/sound: DECK Actor controlMs=6856 chunksMs=0 nearFloorMs=0 allVisibleMs=2771 renderDistance=10
+[DMTEST]   tour/sound: DECK Camera controlMs=6851 chunksMs=0 nearFloorMs=0 allVisibleMs=6357 renderDistance=10
+[DMTEST]   tour/sound: shot active-alien brightness=112 varied=99%
+[DMTEST]   tour/sound: STEP OK round-alien 15456 ms
+[DMTEST]   tour/sound: AUDIO calm tension 0.00 sight 0.00 stems [hollow=23 unease=0 dread=0 hunt=0] streams 7/7 sting none ship none beds [ambient.atrium=27 ambient.life_support=6 ambient.deck=35] acoustics 2.6s/1.00 on
+[DMTEST]   tour/sound: STEP OK calm 3389 ms
+[DMTEST]   tour/sound: AUDIO alien tension 0.04 sight 0.00 stems [hollow=2 unease=0 dread=0 hunt=0 prowl=59] streams 7/7 sting none ship ship.works_far@33s=25 beds [ambient.command=74 ambient.deck=42] acoustics 1.1s/0.60 on
+[DMTEST]   tour/sound: STEP OK morph-far-away 54800 ms
+[DMTEST]   tour/sound: AUDIO before tension 0.08 sight 0.00 stems [hollow=17 unease=0 dread=0 hunt=0] streams 7/7 sting none ship ship.works_far@33s=48 beds [ambient.atrium=24 ambient.life_support=5 ambient.deck=42] acoustics 2.6s/1.00 on
+[DMTEST]   tour/sound: hidden 13.6 blocks away
+[DMTEST]   tour/sound: AUDIO hidden tension 0.10 sight 0.00 stems [hollow=22 unease=0 dread=0 hunt=0] streams 7/7 sting none ship ship.works_far@33s=48 beds [ambient.atrium=25 ambient.life_support=5 ambient.deck=42] acoustics 2.6s/1.00 on
+[DMTEST]   tour/sound: shot heard-through-wall brightness=83 varied=99%
+[DMTEST]   tour/sound: STEP OK creature-behind-wall 7113 ms
+[DMTEST]   tour/sound: AUDIO in view tension 0.91 sight 0.97 stems [hollow=43 unease=43 dread=47 hunt=28] streams 7/7 sting sight ship ship.works_far@33s=48 beds [ambient.atrium=12 ambient.life_support=2 ambient.deck=20] acoustics 2.6s/1.00 on
+[DMTEST]   tour/sound: STEP OK creature-in-view 3619 ms
+[DMTEST]   tour/sound: AUDIO approached tension 0.69 sight 0.00 stems [hollow=46 unease=50 dread=55 hunt=2] streams 7/7 sting sight ship ship.wet_far@92s skipped beds [ambient.atrium=14 ambient.life_support=2 ambient.deck=22] acoustics 2.6s/1.00 on
+[DMTEST]   tour/sound: STEP OK approach 16170 ms
+[DMTEST]   tour/sound: STEP OK streams 277 ms
+[DMTEST]   tour/sound: Actor glErrors={} heapMb=532
+[DMTEST]   tour/sound: Camera glErrors={} heapMb=558
+[DMTEST]   tour/sound: STEP OK gl-errors 938 ms
+[DMTEST]   tour/sound: TOUR ok=10 skipped=0 failed=[]
+[DMTEST] PASS tour/sound (174512 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+133:[07:34:47] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+118:[07:34:47] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
