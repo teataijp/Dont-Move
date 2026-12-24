@@ -288,9 +288,11 @@ def sign(m):
     def f(c):
         if c.face not in ('north', 'south'): return
         c.put((abs(c.lx - 8) < (8.8 - c.ly) * .5) & (c.ly > 4.6) & (c.ly < 8.8), BLACK); c.put((abs(c.lx - 8) < .26) & (c.ly > 5.9) & (c.ly < 7.8), 0xFFD21F); c.put((abs(c.lx - 8) < .26) & (abs(c.ly - 5.2) < .26), 0xFFD21F)
-        c.put((abs(c.lx - 8) < 2) & (abs(c.ly - 3.4) < .25), BLACK); c.put((abs(c.lx - 8) < 1.4) & (abs(c.ly - 2.5) < .25), BLACK); c.put((c.ly < .9) & (abs(c.lx - 8) < 2), 0x000000, 0)
+        c.put((abs(c.lx - 8) < 2) & (abs(c.ly - 3.4) < .25), BLACK); c.put((abs(c.lx - 8) < 1.4) & (abs(c.ly - 2.5) < .25), BLACK)
     y = Mat(0xFFD21F, edge=.16, fn=f)
-    for s, z in ((-1, 7.1), (1, 8.9)): m.box(4.8, 0, z - .4, 11.2, 11.4, z + .4, y, ('x', 22.5 * -s, (8, 11.6, 8)))
+    for s, z in ((-1, 7.1), (1, 8.9)):
+        t = ('x', 22.5 * -s, (8, 11.6, 8)); m.box(4.8, .9, z - .4, 11.2, 11.4, z + .4, y, t)
+        for x in (4.8, 10): m.box(x, 0, z - .4, x + 1.2, .9, z + .4, y.but(fn=None), t)      # feet: solid pieces, a painted gap would show the inside
     m.box(6.6, 10.7, 7, 9.4, 12.4, 9, y.but(fn=None))
 
 

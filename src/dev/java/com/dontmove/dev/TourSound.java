@@ -42,6 +42,7 @@ final class TourSound {
             o.place(a.player, hide, eye); o.place(b.player, SPOT, hide.add(0, 1, 0)); t.ticks(100);
             t.log(String.format(Locale.ROOT, "hidden %.1f blocks away", hide.distanceTo(eye)));
             t.check(value("sight") == 0 && tension("hidden") <= Math.max(before, .25), "a hidden creature changed the sound");
+            t.run(() -> Services.noise.player(b.player, com.dontmove.core.NoiseKind.SHOTGUN, 1)); t.ticks(4); o.shot(a, "heard-through-wall");   // the listener as the creature hears it: own skin, through the wall
         });
         o.step("creature-in-view", () -> {
             o.needCreature();

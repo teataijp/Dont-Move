@@ -61,7 +61,6 @@ public final class DirectorTest {
             Stems.levels(t, 40, v); if (t > 0) for (int i = 0; i < 4; i++) check(Math.abs(v[i] - o[i]) < .06f, "jump in layer " + i + " at " + t);
             check(v[0] * v[0] + v[1] * v[1] + v[2] * v[2] + v[3] * v[3] < Levels.SCORE_POWER, "power"); System.arraycopy(v, 0, o, 0, 4);
         }
-        check(Stems.bpm(0, 1) == 60 && Math.abs(Stems.bpm(1, 1) - 150) < .01, "heart rate"); check(Stems.heart(.3f, 1) == 0 && Stems.heart(.9f, 1) > .3f && Stems.heart(0, .1f) > .3f, "heart level");
         for (int i = 0; i < 20000; i++) check(Math.abs(Stems.drift(i % 40, i * .7)) <= 1, "drift");
         // 8 streaming channels: four layers and three beds, with prowl and clock never more than seven together
         check(Stems.budget(8) == 7 && Stems.budget(5) == 4 && Stems.budget(2) == 2, "budget");

@@ -13,8 +13,8 @@ def opaque(m, q):
         p = '%s/textures/%s.png' % (ROOT, t.split(':')[-1]); alpha[t] = Image.open(p).convert('RGBA').getchannel('A') if ':' in t and os.path.exists(p) else None
     a = alpha[t]
     if a is None: return False
-    s = a.width / 16; u0, v0, u1, v1 = q['uv']; b = (int(min(u0, u1) * s), int(min(v0, v1) * s), max(int(max(u0, u1) * s + .999), int(min(u0, u1) * s) + 1), max(int(max(v0, v1) * s + .999), int(min(v0, v1) * s) + 1))
-    return a.crop((b[0], b[1], min(b[2], a.width), min(b[3], a.width))).getextrema()[0] > 250
+    s, z = a.width / 16, a.height / 16; u0, v0, u1, v1 = q['uv']; x, y = int(min(u0, u1) * s + 1e-6), int(min(v0, v1) * z + 1e-6)
+    return a.crop((x, y, max(x + 1, min(a.width, int(max(u0, u1) * s + .999))), max(y + 1, min(a.height, int(max(v0, v1) * z + .999))))).getextrema()[0] > 250
 def default_uv(f, a, b):
     x0, y0, z0 = a; x1, y1, z1 = b
     return {'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0], 'west': [z0, 16 - y1, z1, 16 - y0], 'east': [16 - z1, 16 - y1, 16 - z0, 16 - y0], 'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0]}[f]

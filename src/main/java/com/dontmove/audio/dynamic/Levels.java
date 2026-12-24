@@ -23,9 +23,7 @@ public final class Levels {
     public static final float STING_SIGHT = 0.9f, STING_AGAIN = 0.55f, STING_BODY = 0.75f, STING_GRAB = 0.8f, STING_HURT = 0.6f, STING_RELEASE = 0.5f;
 
     // ---- private body (Players slider)
-    public static final float HEART = 0.7f, HEART_FROM = 0.4f, HEART_HEALTH = 0.4f;
-    public static final float BREATH_TIRED = 0.4f, BREATH_FEAR = 0.3f, BREATH_HURT = 0.4f, TINNITUS = 0.35f;
-    public static final float FEAR_BREATH_FROM = 0.6f, HURT_BREATH_BELOW = 0.35f;
+    public static final float BREATH_TIRED = 0.4f, TINNITUS = 0.35f;
 
     // ---- room beds and station life (Ambient slider)
     public static final float BED_ROOM = 0.8f, BED_DECK = 0.35f, BED_SHUTTLE = 0.5f;

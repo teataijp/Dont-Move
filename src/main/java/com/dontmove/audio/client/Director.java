@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 /**
- * Turns what this player perceives into tension, and tension into score, body, beds and quiet. Fairness: a creature, body or
+ * Turns what this player perceives into tension, and tension into score, beds and quiet. Fairness: a creature, body or
  * companion counts only after {@link #seen} (on screen, nothing in between) or as a sound that reached the ear. Being on this
  * client's entity list means nothing, and no role but the player's own is ever looked at.
  */
@@ -75,7 +75,7 @@ final class Director {
         Score.Mode mode = playing ? Score.Mode.ROUND : ClientState.phase == RoundPhase.REVEAL || ClientState.phase == RoundPhase.PREPARING ? Score.Mode.OFF : Score.Mode.HOLLOW;
         float hollow = ClientState.phase == RoundPhase.LOBBY ? Levels.HOLLOW_LOBBY : ClientState.phase == RoundPhase.ACTIVE && ClientState.ghost ? Levels.HOLLOW_GHOST : ClientState.phase == RoundPhase.ACTIVE ? Levels.HOLLOW_LOBBY : Levels.HOLLOW_RESULTS;
         Score.tick(mode, hollow, TENSION.value(), creature, ClientState.remainingTicks, seconds, DUCKS.score());
-        Body.tick(playing && now == Form.HUMAN, TENSION.value(), health, ClientState.stamina);
+        Body.tick(playing && now == Form.HUMAN, ClientState.stamina);
         Ambience.tick(ear, TENSION.value(), seconds, DUCKS.beds());
     }
 
@@ -183,6 +183,6 @@ final class Director {
     }
 
     static String status() {
-        return String.format(Locale.ROOT, "tension %.2f sight %.2f heart %d stems [%s] streams %d/%d sting %s ship %s beds [%s]", TENSION.value(), sight, Body.bpm(), Score.playing(), Loop.count(), Cues.budget(), lastSting, lastShip, Ambience.playing());
+        return String.format(Locale.ROOT, "tension %.2f sight %.2f stems [%s] streams %d/%d sting %s ship %s beds [%s]", TENSION.value(), sight, Score.playing(), Loop.count(), Cues.budget(), lastSting, lastShip, Ambience.playing());
     }
 }

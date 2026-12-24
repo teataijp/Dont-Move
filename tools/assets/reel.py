@@ -23,13 +23,10 @@ bed('score/unease', 32, 96, .6, (0, 0), (.12, 1), (.9, 1), (1, 0)); at(33, 'ship
 for i in range(6): at(37 + i * .9, v('alien/vent_move', i % 5), .5, -.8 + i * .28, 1800)
 at(44, 'alien/vent_exit', .55, .8, 900); at(47, 'pa/chime', .5); at(48.7, 'pa/line_3', .5)
 bed('score/dread', 46, 96, .7, (0, 0), (.2, 1), (.85, 1), (1, 0)); at(54, 'alien/breath', .6, .6); at(56, 'alien/skull_click', .6, .6); at(57.6, 'alien/listen', .7, .5)
-for i in range(16): at(52 + i * 1.0 * .97, v('self/heart', i % 4), .45, 0, 0, 0)
 # 60-84 seen
 for k, t in (('start', 0), ('spine', .35), ('claws', .65), ('skull', .95), ('tail', 1.25)): at(61 + t, 'alien/morph_' + k, .7, .3)
 at(63.2, 'score/sting_sight', .7, 0, 0, 0); bed('score/hunt', 63, 86, .75, (0, 0), (.06, 1), (.85, 1), (1, 0))
 for i in range(9): at(65 + i * .5, v('alien/step', i % 5), .35 + i * .05, .5 - i * .06)
-for i in range(30): at(64 + i * .62, v('self/heart', i % 4), .5, 0, 0, 0)
-for i in range(10): at(64 + i * 1.7, v('self/breath_fear', i % 5), .35, 0, 0, 0)
 at(70, 'weapon/shotgun_fire', .8); at(70.7, 'alien/hurt', .8, .2); at(71, 'weapon/shotgun_pump', .6); at(72.2, 'weapon/shotgun_fire_1', .8); at(72.5, 'self/tinnitus', .35, 0, 0, 0); at(74, 'alien/lunge_charge', .7, .2); at(74.35, 'alien/lunge_leap', .8, .1); at(74.9, 'alien/lunge_hit', .8)
 at(76.5, 'alien/grab_reach', .7); at(77, 'alien/grab_catch', .8); at(77.05, 'score/sting_grab', .55, 0, 0, 0); at(79.5, 'alien/struggle', .7); at(80.6, 'alien/escape', .8); at(83, 'weapon/pistol_far', .6, -.7); at(84, 'weapon/shotgun_far', .6, -.7); at(87, 'score/sting_release', .6, 0, 0, 0)
 # 96-116 last minute clock

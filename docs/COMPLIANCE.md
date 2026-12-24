@@ -89,7 +89,7 @@ Fixture runs for this audit, all passing: scenario, smoke, player, body (40) and
 | Morph drops both slots once | Done | morphKey | F t12-morph, review/carry-components |
 | Locks: minimum stay, attack, damage; taser overrides | Done | MorphRules | U MorphRulesTest; F t12-morph |
 | Fit check before and in ducts | Done | settle | F alien/t12-fit |
-| Humans visible inside 3 blocks, else silhouettes that follow the emitter | Done | AlienVision, NoiseEngine | F audio/pulse-entitled-only, tracking-expiry; C creature-fp-pulse |
+| Humans visible inside 3 blocks, else in their own skin, through walls, while a pulse lasts | Done | AlienVision, NoiseEngine | F audio/pulse-entitled-only, tracking-expiry; C creature-fp-pulse |
 | Thrown object marks the impact, not the thrower | Done | NoiseEngine.world | F audio/world-is-anonymous |
 | Ability table: damage, cooldowns, once per attack | Done | Attack | F alien/attacks |
 | Listen: stationary, exactly 5 s, double range | Done | listen | F alien/t13-listen, audio/radii-and-listen. The 20 s cooldown counts from the end of listening |

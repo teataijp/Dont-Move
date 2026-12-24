@@ -3859,54 +3859,6 @@
    }
   ]
  },
- "self.breath_fear": {
-  "sounds": [
-   {
-    "name": "dontmove:self/breath_fear",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_fear_1",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_fear_2",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_fear_3",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_fear_4",
-    "attenuation_distance": 16
-   }
-  ]
- },
- "self.breath_hurt": {
-  "sounds": [
-   {
-    "name": "dontmove:self/breath_hurt",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_hurt_1",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_hurt_2",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_hurt_3",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/breath_hurt_4",
-    "attenuation_distance": 16
-   }
-  ]
- },
  "self.breath_tired": {
   "sounds": [
    {
@@ -3927,26 +3879,6 @@
    },
    {
     "name": "dontmove:self/breath_tired_4",
-    "attenuation_distance": 16
-   }
-  ]
- },
- "self.heart": {
-  "sounds": [
-   {
-    "name": "dontmove:self/heart",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/heart_1",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/heart_2",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "dontmove:self/heart_3",
     "attenuation_distance": 16
    }
   ]

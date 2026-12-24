@@ -109,9 +109,9 @@ def unease(r, d):
     s.put(speed(scrape(r, 1.6, 18, 7, 210), .8), 16.6, .08, .6, .9, .4)
     return s.out(r, 4.2, 2600, 70, 0).tone((2400, -2, .8), lo=55, hi=9000)
 def dread(r, d):
-    """Low clusters that swell and never resolve, a sub that breathes, bow wood on dead wire, metal under load."""
+    """Low clusters that swell and never resolve, a steady sub, bow wood on dead wire, metal under load."""
     s = Stage(d, True); n = s.n
-    b = cyc(n, (0, .1), (2.2, 1), (4.6, .12), (8.2, .9), (10.8, .08), (13.2, .7), (15.2, .15), (18.6, 1), (22, .1), (24.4, .8), (26.6, .15), (29.4, .95))   # in, hold, out: never even
+    b = cyc(n, (0, .5), (5, .66), (11, .52), (18, .7), (25, .55))   # slow weather; a sub that rises and falls every few seconds sounds like breathing
     sub = looptone(n, HULL) + .5 * looptone(n, HULL * 1.0145, 1) + .28 * looptone(n, HULL * 2 * 1.008, 2); s.bed(np.stack([sub, sub], 1) * b[:, None], .2); s.bed(pair(r, n, pinkband(90, 380, 2)) * (b ** 1.6)[:, None], .06)
     for at, sec, notes, g in ((28.8, 9.6, (0, 1, 2, 5), 1), (5.6, 9.6, (2, 3, 4, 6), .85), (12.0, 8, (1, 2, 5), .7), (17.6, 12.8, (0, 1, 3, 5, 6), 1.15)):
         for i, k in enumerate(notes):
@@ -131,7 +131,7 @@ def hunt(r, d):
         assert sum(bar) == 40
         for i, m in enumerate(bar):
             t = k * SIX; a = (1 if m == 3 else .8) * r.uniform(.85, 1) * (.7 if q == 2 and i < 5 else 1); f = (52, 49, 55, 46)[q] * (1 if m != 2 else 1.12)
-            s.put(skin(r, f, .62, .9 if m == 3 else .4), t, .46 * a, 0, .16)
+            s.put(hp(skin(r, f * 2.7, .5, .9 if m == 3 else .5), 130), t, .4 * a, r.uniform(-.3, .3), .3)   # plate and bolts, no low thud: that would be a heartbeat
             if i % 4 != 3: s.put(lp(wire(r, .42, W[(0, 1, 0, 2)[q]] * 2, 16, .7, 3, .0002, .4, .2, 6), 700) * decay(N(.42), .4, .006), t + .004, .2 * a, r.uniform(-.25, .25), .15)   # a low bow stroke bites on the blow
             for j in range(1, m):
                 if r.random() < (.75, .85, .3, .95)[q]: s.put(legno(r, r.choice([170, 205, 260]), r.uniform(.4, .9)) if r.random() < .6 else lp(strike(r, 'iron', r.uniform(230, 330), .16, .5, ring=.25), 1300), t + j * SIX + r.normal(0, .004), .42, r.choice([-.6, -.35, .4, .65]), .2)
@@ -216,7 +216,6 @@ def sting_hurt(r, d):
     v = r.integers(3); s = Stage(d); s.put(lp(skin(r, 47, .9, .6), 700), 0, .7, 0, .3); s.put(lp(strike(r, 'bone', 210, .1, 1), 1500), .0, .5, .2, .2)
     for i, c in enumerate((1, 1.06, 1.45, 2.05)):   # everything loses its tuning at once
         f = 155 * c * (1, 1.12, .9)[v]; x = wire(r, d - .1, ((0, f * 1.1), (.05, f), (.4, f * .86), (1, f * .62)), 10, .8, 2.5, .0005, .6, .35, 6); s.put(sweep_lp(x, 2600, 260, .5) * decay(len(x), 2.1, .008), .004 * i, .19, (i - 1.5) * .5, .4, .8)
-    for at in ((.62, .9), (.7, 1.02), (.55, .8))[v]: s.put(lp(thud(r, 50, .4, 1.6, .3, .4), 420), at, .5, 0, .2)
     s.put(bp(white(r, N(1.7)), 160, 700, 1) * hump(N(1.7), .12, 1.6), .0, .12, 0, .4)
     s.put(lp(scrape(r, .6, 210, 60, 130), 1800), .02 + .08 * v, .35, -.6, .4)
     return ending(soft(s.out(r, 1.8, 1700, 50, 0, .01).tone((3000, -5, 1), hi=6500), 1.5), rel=.9)
@@ -235,14 +234,6 @@ add('score.sting_hurt', sting_hurt, db=-15, dur=2.8, var=3, **STING)
 add('score.sting_release', sting_release, db=-22, dur=4.0, var=3, **STING)
 
 # ---- the player's own body ----
-def heart(r, d):
-    """Lub-dub from inside the chest: valve knock at 100-200 Hz for small speakers, wall movement below it."""
-    y = buf(d); gap = r.uniform(.225, .265); k = r.uniform(.94, 1.06)
-    for at, f, g, t, v in ((.004, 44, 1, .2, 128), (gap, 53, r.uniform(.55, .72), .13, 168)):
-        n = N(t * 1.25); e = decay(n, t, .009); w = sine(f * k * (1 + .55 * np.exp(-T(n) * 34)), n) * e; m = N(.13); vv = v * k * r.uniform(.96, 1.04)
-        x = sine(vv * (1 + .3 * np.exp(-T(m) * 60)), m) * decay(m, .085, .006) + .45 * sine(vv * 1.52, m, 1) * decay(m, .06, .005); z = lp(white(r, m), 340) * decay(m, .07, .006); put(y, w, at, g * .8); put(y, x, at + .003, g * 1.0); put(y, z, at + .006, g * 1.1)
-    n = N(.2); put(y, lp(bp(white(r, n), 70, 260, 1), 260) * hump(n, .35, 1.5), .05, .25)   # the rush between the valves
-    return sat(lp(y, 620), 1.5, .2)
 def air(r, sec, a, b, peak=.35, sharp=1.4, wet=.15, open=5200, flow=.35):
     """One stroke of breath close to the ear: turbulence whose mouth changes shape from a to b ((Hz, q, gain) lists), a soft
     low puff of moving air, and the roughness of a moist throat."""
@@ -259,13 +250,6 @@ def lips(r): return lp(strike(r, 'rubber', r.uniform(700, 1000), .03, .3), 2600)
 def breath_tired(r, d):
     k = r.uniform(.93, 1.07); y = buf(d); a = d * r.uniform(.36, .43); p = r.uniform(.02, .09); first = r.random() < .3   # now and then only the way out is heard strongly
     put(y, air(r, a, shape(k, *IN0), shape(k, *IN1), r.uniform(.55, .7), 1.3, .1, 6000, .15), 0, .45 if first else .75); put(y, air(r, d - a - p, shape(k, *EX0), shape(k, *EX1), r.uniform(.14, .24), 1.2, .16, 4600, .5), a + p, 1); put(y, lips(r), .004, .03); return hp(y, 70)
-def breath_fear(r, d):
-    k = r.uniform(.95, 1.08); y = buf(d); hits = r.integers(2, 4); t = 0.0   # drawn in by jerks, held, let go shaking
-    for i in range(hits): m = r.uniform(.15, .22); put(y, air(r, m, shape(k * (1 + .05 * i), *IN0), shape(k * (1 + .05 * i), *IN1), .45, 1.1, .08, 6200, .12), t, .55 + .2 * i); t += m * r.uniform(.72, .9)
-    t += r.uniform(.05, .14); m = d - t - .02; n = N(m); shake = 1 - .55 * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(r.uniform(8, 10.5) * (1 + .15 * wander(r, n, 5, -1, 1))) / FS)); put(y, air(r, m, shape(k, *EX0), shape(k, *EX1), .2, 1.3, .12, 4300, .3) * shake, t, .75); return hp(y, 80)
-def breath_hurt(r, d):
-    k = r.uniform(.92, 1.05); y = buf(d); a = r.uniform(.24, .36); put(y, air(r, a, shape(k, *IN0), shape(k, *IN1), .7, 1.0, .25, 5600, .15), 0, .7); put(y, creak(r, .09, 90, 60, k), a - .05, .18)   # caught at the top
-    m = d - a - .07; e = air(r, m, shape(k, *EX0), shape(k * .94, *EX1), .1, 1.0, .35, 4000, .5); put(y, e, a + .06, 1); put(y, unit(creak(r, m * r.uniform(.5, .8), r.uniform(62, 78), r.uniform(28, 38), k)), a + .07, r.uniform(.22, .38)); put(y, air(r, .16, shape(k, *EX0), shape(k, *EX1), .2, 1, .3, 3600, .5), a + .06 + m * r.uniform(.55, .7), .35); return hp(y, 70)
 def tinnitus(r, d):
     """The blow, then pressure in the ear: a few unsteady bands that beat against each other and let go one by one."""
     n = N(d); y = buf(d); put(y, lp(thud(r, 58, .5, 1.8, .4, .7), 420), 0, .55); y += lp(pink(r, n), 340) * curve(n, (0, 0), (.02, 1), (.3, .45), (1, 0)) ** 1.4 * .28; b = r.uniform(2750, 3050)
@@ -273,10 +257,7 @@ def tinnitus(r, d):
         e = np.interp(np.linspace(0, 1, n), (0, a, a + .1, z, 1), (0, 1, .85, 0, 0)) ** 1.7; tn = sine(f * (1 - .006 * np.linspace(0, 1, n) + .0012 * wander(r, n, 6, -1, 1)), n) * (.7 + .3 * wander(r, n, 5)); y += (tn * .7 + reso(white(r, n), f, 90) * 1.6) * e * g * .11
     return y * adsr(n, .001, .5)
 SELF = dict(range=16, sub=None, hd=True)
-add('self.heart', heart, db=-20, dur=.5, var=4, **SELF)
 add('self.breath_tired', breath_tired, db=-28, dur=1.5, var=5, **SELF)
-add('self.breath_fear', breath_fear, db=-29, dur=1.25, var=5, **SELF)
-add('self.breath_hurt', breath_hurt, db=-26, dur=1.35, var=5, **SELF)
 add('self.tinnitus', tinnitus, db=-26, dur=3.6, var=2, **SELF)
 
 # ---- the round ----

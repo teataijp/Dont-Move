@@ -24,12 +24,6 @@ public final class Stems {
     /** 0 while the beds are free to breathe, 1 while the station holds its breath. */
     public static float hush(float tension) { return Tension.clamp((tension - BED_HOLD_FROM) / (BED_HOLD_FULL - BED_HOLD_FROM)); }
 
-    public static float bpm(float tension, float health) { return 60 + 90 * Math.max((float) Math.pow(Tension.clamp(tension), 1.3), 0.75f * Tension.clamp((HEART_HEALTH - health) / HEART_HEALTH)); }
-    public static float heart(float tension, float health) {
-        float v = Math.max(Tension.clamp((tension - HEART_FROM) / (1 - HEART_FROM)), 0.8f * Tension.clamp((HEART_HEALTH - health) / HEART_HEALTH));
-        return HEART * (float) Math.pow(v, 0.8);
-    }
-
     /** How many room beds may play beside this many score streams. */
     public static int beds(int streams, int score) { return Math.max(1, streams - score); }
     /** Streams we allow ourselves on a device with this many streaming channels: one always stays free for others. */

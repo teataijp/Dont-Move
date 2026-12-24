@@ -1,6 +1,5 @@
 package com.dontmove.alien.client;
 
-import com.dontmove.DontMove;
 import com.dontmove.api.NoiseService;
 import com.dontmove.api.Services;
 import com.dontmove.client.ClientState;
@@ -8,6 +7,7 @@ import com.dontmove.core.Form;
 import com.dontmove.core.NoiseKind;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,18 +23,19 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 
 import java.util.*;
+import java.util.function.Function;
 
 /**
- * What a transformed alien sees. The room is untouched; other living people exist only within three blocks, or as a flat
- * silhouette that moves with them while a server-authorised pulse lasts. Called by the audio module.
+ * What a transformed alien sees. The room is untouched; other living people exist only within three blocks, or in their own
+ * skin, through walls, while a server-authorised pulse lasts. Called by the audio module.
  */
 public final class AlienVision {
     public static final double CLOSE = 3;
     private static final int COLOR = 0x8FE9F2, MAX_PULSE = 60, RIPPLE = 18;
-    private static final ResourceLocation WHITE = DontMove.id("textures/misc/white.png");
-    /** Entity id to the tick at which the silhouette ends. */
+    /** Entity id to the tick at which the pulse ends. */
     private static final Map<Integer, Integer> PULSES = new HashMap<>();
     private record Ripple(Vec3 at, int start, int ticks, float size) {}
     private static final List<Ripple> RIPPLES = new ArrayList<>();
@@ -67,7 +68,7 @@ public final class AlienVision {
         return AlienViews.station && me != null && ClientState.living() && ClientState.form(me.getUUID()).creaturePool();
     }
 
-    /** The dead are never part of a living creature's world, neither as bodies nor as silhouettes. */
+    /** The dead are never part of a living creature's world, neither as bodies nor as pulses. */
     private static boolean ghost(Entity e) { return e instanceof Player p && p != Minecraft.getInstance().player && ClientState.ghosts.contains(p.getUUID()); }
 
     private static boolean human(Entity e) {
@@ -80,7 +81,7 @@ public final class AlienVision {
 
     /** True when nothing of this entity may be drawn: body, gear, shadow, name, particles. Bodies drawn elsewhere must ask too. */
     public static boolean hides(Entity e) { return active() && (ghost(e) || human(e) && !close(e) && !pulsing(e)); }
-    /** Visible only as an outline because it was heard. */
+    /** Shown, with an outline, only because it was heard. */
     public static boolean outlined(Entity e) { return active() && human(e) && !close(e) && pulsing(e); }
     public static int outlineColor() { return COLOR; }
 
@@ -107,22 +108,32 @@ public final class AlienVision {
 
     // ---------------------------------------------------------------- drawing
 
-    /** Redraws a heard person as one flat shape: no skin, no gear, no name. */
-    static void silhouette(RenderPlayerEvent.Pre e, AbstractClientPlayer p) {
+    /** Redraws a heard person in their own skin, fully lit and in front of any wall, until the pulse fades. No gear, no name. */
+    static void reveal(RenderPlayerEvent.Pre e, AbstractClientPlayer p) {
         if (nested || !outlined(p)) return;
         e.setCanceled(true);
-        RenderType body = RenderType.entityTranslucent(p.getSkin().texture()), flat = RenderType.entityTranslucent(WHITE);
+        ResourceLocation texture = p.getSkin().texture();
+        RenderType body = RenderType.entityTranslucent(texture), heard = Heard.OF.apply(texture);
         float left = Mth.clamp((PULSES.getOrDefault(p.getId(), clock) - clock - e.getPartialTick()) / 6f, 0, 1);
         MultiBufferSource inner = e.getMultiBufferSource();
-        MultiBufferSource only = t -> t == body ? new Flat(inner.getBuffer(flat), (int) (150 * left)) : VOID;
+        MultiBufferSource only = t -> t == body ? new Faded(inner.getBuffer(heard), left) : VOID;
         nested = true;
         try { e.getRenderer().render(p, p.getYRot(), e.getPartialTick(), e.getPoseStack(), only, LightTexture.FULL_BRIGHT); } finally { nested = false; }
     }
 
-    private record Flat(VertexConsumer to, int alpha) implements VertexConsumer {
+    /** The ordinary translucent entity look, squeezed into the nearest slice of the depth buffer: it beats every wall and still sorts within itself. */
+    private static final class Heard extends RenderType {
+        private static final LayeringStateShard FRONT = new LayeringStateShard("dontmove_front", () -> GL11.glDepthRange(0, 0.05), () -> GL11.glDepthRange(0, 1));
+        static final Function<ResourceLocation, RenderType> OF = Util.memoize(skin -> create("dontmove_heard", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(skin, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setLayeringState(FRONT).createCompositeState(true)));
+        private Heard() { super("dontmove_heard", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 0, false, false, () -> {}, () -> {}); }
+    }
+
+    private record Faded(VertexConsumer to, float alpha) implements VertexConsumer {
         @Override public VertexConsumer addVertex(float x, float y, float z) { to.addVertex(x, y, z); return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { to.setColor(COLOR >> 16 & 255, COLOR >> 8 & 255, COLOR & 255, alpha); return this; }
-        @Override public VertexConsumer setUv(float u, float v) { to.setUv(0.5f, 0.5f); return this; }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { to.setColor(r, g, b, (int) (a * alpha)); return this; }
+        @Override public VertexConsumer setUv(float u, float v) { to.setUv(u, v); return this; }
         @Override public VertexConsumer setUv1(int u, int v) { to.setUv1(u, v); return this; }
         @Override public VertexConsumer setUv2(int u, int v) { to.setUv2(u, v); return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { to.setNormal(x, y, z); return this; }

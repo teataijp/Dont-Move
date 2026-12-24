@@ -67,7 +67,7 @@ public final class ClapperRender {
     static void player(RenderPlayerEvent.Pre e) {
         if (!AlienViews.station || !(e.getEntity() instanceof AbstractClientPlayer p)) return;
         AlienView v = AlienViews.get(p.getUUID());
-        if (v == null || v.form == Form.HUMAN) { AlienVision.silhouette(e, p); if (v != null && v.passage() != null) through(v, p, e.getPartialTick(), e.getPoseStack()); return; }
+        if (v == null || v.form == Form.HUMAN) { AlienVision.reveal(e, p); if (v != null && v.passage() != null) through(v, p, e.getPartialTick(), e.getPoseStack()); return; }
         float partial = e.getPartialTick();
         PoseStack ps = e.getPoseStack();
         ps.pushPose();

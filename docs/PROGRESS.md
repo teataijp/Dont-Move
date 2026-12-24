@@ -1,5 +1,11 @@
 # Progress and acceptance record
 
+## 1.6.2
+
+- A heard player is shown to the creature in their own skin, through walls, until the pulse fades (was a flat blue shape).
+- See-through items: the overlap pass of 1.4.0 read the height of non-square item textures wrongly and lifted solid faces off their bodies. Fixed, item models rebuilt; `tools/assets/noholes.py` now looks at every model from 74 sides.
+- Heartbeat, frightened and wounded breathing removed; the tension layers lost their low thuds and the swelling sub that could pass for them. Out-of-breath after a run stays.
+
 ## 1.6.1
 
 All 42 alien events rebuilt around the owner's reference recordings: no pitched bone knocks, growl, tearing and weight instead. Ranges unchanged, levels 1 to 2.5 dB up.
