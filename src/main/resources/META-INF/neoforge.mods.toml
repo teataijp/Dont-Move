@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="dontmove"
-version="1.6.0"
+version="1.6.1"
 displayName="Don't Move"
 description='''Social deduction and creature horror aboard Asterion, a luxury orbital station. Select the Don't Move world preset to play.'''
 

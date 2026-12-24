@@ -1,5 +1,9 @@
 # Progress and acceptance record
 
+## 1.6.1
+
+All 42 alien events rebuilt around the owner's reference recordings: no pitched bone knocks, growl, tearing and weight instead. Ranges unchanged, levels 1 to 2.5 dB up.
+
 ## 1.6.0
 
 All sounds redesigned (`docs/sound/BRIEF.md`, `tools/assets/audiolib/hd_*.py`), dynamic sound layer (`audio/dynamic`, `audio/client`), crawling in ducts now sounds like sheet metal.
