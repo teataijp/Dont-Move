@@ -1,0 +1,178 @@
+commit 2417c39e290d5c4a138618be3056aafcb53c7527  tour tour/items  2026-12-24T07:40:12Z
+mod geckolib-neoforge-1.21.1-4.9.6.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod stalker-neoforge-1.21.1-1.0.0.jar
+mod voicechat-neoforge-1.21.1-2.6.22.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[DMTEST]   tour/items: both clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits)
+[DMTEST]   tour/items: STEP OK arrival 0 ms
+[DMTEST]   tour/items: STEP OK first map 14454 ms
+[DMTEST]   forced roles in phase PREPARING
+[DMTEST]   tour/items: DECK Actor controlMs=6511 chunksMs=443 nearFloorMs=0 allVisibleMs=6984 renderDistance=10
+[DMTEST]   tour/items: DECK Camera controlMs=6371 chunksMs=0 nearFloorMs=0 allVisibleMs=2532 renderDistance=10
+[DMTEST]   tour/items: shot active-citizen brightness=107 varied=99%
+[DMTEST]   tour/items: STEP OK round 15208 ms
+[DMTEST]   tour/items: shot room-00-atrium brightness=106 varied=99%
+[DMTEST]   tour/items: shot room-00-atrium-b brightness=91 varied=99%
+[DMTEST]   tour/items: shot room-01-command-in brightness=83 varied=99%
+[DMTEST]   tour/items: shot room-01-command-out brightness=72 varied=99%
+[DMTEST]   tour/items: shot room-02-communications-in brightness=76 varied=99%
+[DMTEST]   tour/items: shot room-02-communications-out brightness=74 varied=99%
+[DMTEST]   tour/items: shot room-03-laboratory-in brightness=92 varied=99%
+[DMTEST]   tour/items: shot room-03-laboratory-out brightness=94 varied=99%
+[DMTEST]   tour/items: shot room-04-medical-in brightness=99 varied=99%
+[DMTEST]   tour/items: shot room-04-medical-out brightness=108 varied=99%
+[DMTEST]   tour/items: shot room-05-engineering-in brightness=63 varied=99%
+[DMTEST]   tour/items: shot room-05-engineering-out brightness=54 varied=99%
+[DMTEST]   tour/items: shot room-06-reactor-in brightness=66 varied=99%
+[DMTEST]   tour/items: shot room-06-reactor-out brightness=62 varied=99%
+[DMTEST]   tour/items: shot room-07-life_support-in brightness=80 varied=99%
+[DMTEST]   tour/items: shot room-07-life_support-out brightness=75 varied=99%
+[DMTEST]   tour/items: shot room-08-waste-in brightness=60 varied=99%
+[DMTEST]   tour/items: shot room-08-waste-out brightness=55 varied=99%
+[DMTEST]   tour/items: shot room-09-cargo-in brightness=71 varied=99%
+[DMTEST]   tour/items: shot room-09-cargo-out brightness=78 varied=99%
+[DMTEST]   tour/items: shot room-10-cafeteria-in brightness=83 varied=99%
+[DMTEST]   tour/items: shot room-10-cafeteria-out brightness=83 varied=99%
+[DMTEST]   tour/items: shot room-11-hydroponics-in brightness=83 varied=99%
+[DMTEST]   tour/items: shot room-11-hydroponics-out brightness=88 varied=99%
+[DMTEST]   tour/items: shot room-12-lounge-in brightness=73 varied=99%
+[DMTEST]   tour/items: shot room-12-lounge-out brightness=58 varied=99%
+[DMTEST]   tour/items: shot atrium-first-person brightness=114 varied=99%
+[DMTEST]   tour/items: STEP OK rooms 81616 ms
+[DMTEST]   tour/items: shot tab-map brightness=98 varied=99%
+[DMTEST]   tour/items: shot tab-map-turned-right brightness=91 varied=99%
+[DMTEST]   tour/items: shot tab-map-turned-left brightness=86 varied=99%
+[DMTEST]   tour/items: shot tab-map-closed brightness=91 varied=99%
+[DMTEST]   tour/items: STEP OK map 12647 ms
+[DMTEST]   tour/items: shot vent-atrium brightness=82 varied=99%
+[DMTEST]   tour/items: shot vent-engineering brightness=55 varied=99%
+[DMTEST]   tour/items: STEP OK vents 5032 ms
+[DMTEST]   tour/items: 75 items: [mop, sample_rack, data_cartridge, mouse, foam_dart, mask, calculator, crowbar, mug, briefcase, pan, pill_bottle, plush_toy, pen, cushion, pressure_monitor, rubber_duck, microscope_slide, squeeze_bottle, knife, rubber_chicken, plate, pool_cue, toolbox, numbered_mug, taser, keyboard, hammer, desk_phone, burger, air_horn, wet_floor_sign, vial, battery, rolling_pin, desert_eagle, banana_peel, bowling_pin, bread, parcel, stapler, wrench, filter_cartridge, cable_spool, trash_bag, screwdriver, papers, chemical_container, cup_noodles, coolant_cell, foam_launcher, specimen_jar, soda, trowel, basketball, banana, plant_tray, bulb_horn, extinguisher, antenna, chair, syringe, fork, spoon, crushed_can, gloves, shotgun, health_scanner, magazine, pool_ball, bowling_ball, watering_can, fuel_container, traffic_cone, clipboard]
+[DMTEST]   tour/items: shot item-mop-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-sample_rack-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-data_cartridge-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-mouse-fp brightness=111 varied=99%
+[DMTEST]   tour/items: shot item-foam_dart-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-mask-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-calculator-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-crowbar-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-crowbar-tp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-crowbar-aim brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-crowbar-aim-tp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-mug-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-briefcase-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-pan-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-pill_bottle-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-plush_toy-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-pen-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-cushion-fp brightness=102 varied=99%
+[DMTEST]   tour/items: shot item-pressure_monitor-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-rubber_duck-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-microscope_slide-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-squeeze_bottle-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-knife-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-knife-tp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-knife-aim brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-knife-aim-tp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-rubber_chicken-fp brightness=111 varied=99%
+[DMTEST]   tour/items: shot item-plate-fp brightness=116 varied=99%
+[DMTEST]   tour/items: shot item-pool_cue-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-toolbox-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-numbered_mug-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-taser-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-taser-tp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-taser-aim brightness=103 varied=99%
+[DMTEST]   tour/items: shot item-taser-aim-tp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-keyboard-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-hammer-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-desk_phone-fp brightness=103 varied=99%
+[DMTEST]   tour/items: shot item-burger-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-air_horn-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-wet_floor_sign-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-vial-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-battery-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-rolling_pin-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-desert_eagle-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-desert_eagle-tp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-desert_eagle-aim brightness=102 varied=99%
+[DMTEST]   tour/items: shot item-desert_eagle-aim-tp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-banana_peel-fp brightness=112 varied=99%
+[DMTEST]   tour/items: shot item-bowling_pin-fp brightness=113 varied=99%
+[DMTEST]   tour/items: shot item-bread-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-parcel-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-stapler-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-wrench-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-filter_cartridge-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-cable_spool-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-trash_bag-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-screwdriver-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-papers-fp brightness=116 varied=99%
+[DMTEST]   tour/items: shot item-chemical_container-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-cup_noodles-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-coolant_cell-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-foam_launcher-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-specimen_jar-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-soda-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-trowel-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-basketball-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-banana-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-plant_tray-fp brightness=102 varied=99%
+[DMTEST]   tour/items: shot item-bulb_horn-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-extinguisher-fp brightness=100 varied=99%
+[DMTEST]   tour/items: shot item-antenna-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-chair-fp brightness=100 varied=99%
+[DMTEST]   tour/items: shot item-syringe-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-fork-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-spoon-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-crushed_can-fp brightness=109 varied=99%
+[DMTEST]   tour/items: shot item-gloves-fp brightness=110 varied=99%
+[DMTEST]   tour/items: shot item-shotgun-fp brightness=98 varied=99%
+[DMTEST]   tour/items: shot item-shotgun-tp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-shotgun-aim brightness=100 varied=99%
+[DMTEST]   tour/items: shot item-shotgun-aim-tp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-health_scanner-fp brightness=105 varied=99%
+[DMTEST]   tour/items: shot item-magazine-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-pool_ball-fp brightness=107 varied=99%
+[DMTEST]   tour/items: shot item-bowling_ball-fp brightness=104 varied=99%
+[DMTEST]   tour/items: shot item-watering_can-fp brightness=103 varied=99%
+[DMTEST]   tour/items: shot item-fuel_container-fp brightness=106 varied=99%
+[DMTEST]   tour/items: shot item-traffic_cone-fp brightness=108 varied=99%
+[DMTEST]   tour/items: shot item-clipboard-fp brightness=115 varied=99%
+[DMTEST]   tour/items: STEP OK items 87570 ms
+[DMTEST]   tour/items: PERF ATRIUM Actor frames=31 avgMs=211.4 p50Ms=204.8 p95Ms=252.7 p99Ms=279.6 maxMs=279.6
+[DMTEST]   tour/items: PERF ATRIUM Camera frames=31 avgMs=208.2 p50Ms=208.9 p95Ms=223.8 p99Ms=230.1 maxMs=230.1
+[DMTEST]   tour/items: PERF REACTOR Actor frames=39 avgMs=165.9 p50Ms=165.0 p95Ms=183.5 p99Ms=187.2 maxMs=187.2
+[DMTEST]   tour/items: PERF REACTOR Camera frames=40 avgMs=162.5 p50Ms=162.0 p95Ms=179.6 p99Ms=183.2 maxMs=183.2
+[DMTEST]   tour/items: PERF server tick p50=1.68 ms p95=6.26 ms max=8.05 ms
+[DMTEST]   tour/items: STEP OK performance 23800 ms
+[DMTEST]   tour/items: latency 0: answers take 195 ms, frame time included
+[body] #1 Camera release (0.500, 64.900, 18.573) cause VOLUNTARY velocity (0.000, 0.000, 0.350)
+[body] #1 pelvis (0.500, 64.300, 20.925) support block.dontmove.station.floor2_atrium stands (0.500, 64.000, 20.925) as STANDING moved 0.000
+[DMTEST]   tour/items: RECOVERY latency-0: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/items: STEP OK latency-0 11452 ms
+[DMTEST]   tour/items: latency 80: answers take 343 ms, frame time included
+[body] #2 Camera release (0.500, 64.900, 18.573) cause VOLUNTARY velocity (0.000, 0.000, 0.350)
+[DMTEST]   tour/items: shot latency-80-first-person brightness=103 varied=99%
+[DMTEST]   tour/items: shot latency-80-rest brightness=113 varied=99%
+[body] #2 pelvis (0.500, 64.300, 20.925) support block.dontmove.station.floor2_atrium stands (0.500, 64.000, 20.925) as STANDING moved 0.000
+[DMTEST]   tour/items: RECOVERY latency-80: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/items: STEP OK latency-80 15089 ms
+[DMTEST]   tour/items: latency 180: answers take 404 ms, frame time included
+[body] #3 Camera release (0.500, 64.900, 19.273) cause VOLUNTARY velocity (0.000, 0.000, 0.350)
+[DMTEST]   tour/items: shot latency-180-first-person brightness=101 varied=99%
+[DMTEST]   tour/items: shot latency-180-rest brightness=115 varied=99%
+[body] #3 pelvis (0.500, 64.300, 21.625) support block.dontmove.station.floor2_atrium stands (0.500, 64.000, 21.625) as STANDING moved 0.000
+[DMTEST]   tour/items: RECOVERY latency-180: distance from the resting body: server 0.000, own client 0.000, other client 0.000 blocks; largest step per tick while getting up: own 0.000, other 0.000
+[DMTEST]   tour/items: STEP OK latency-180 15541 ms
+[DMTEST]   tour/items: Actor glErrors={} heapMb=506
+[DMTEST]   tour/items: Camera glErrors={} heapMb=746
+[DMTEST]   tour/items: STEP OK gl-errors 948 ms
+[DMTEST]   tour/items: TOUR ok=12 skipped=0 failed=[]
+[DMTEST] PASS tour/items (346659 ms)
+[DMTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+146:[07:34:51] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
+--- errors in client-Camera
+117:[07:34:51] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=API, type=OTHER, severity=MEDIUM, message='FBO incomplete: no attachments and default width or height is 0 [-1]
