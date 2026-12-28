@@ -1,5 +1,6 @@
 package com.dontmove.audio;
 
+import java.util.Random;
 import com.dontmove.audio.acoustic.*;
 import com.dontmove.core.Layout;
 import com.dontmove.core.Room;
@@ -103,7 +104,7 @@ public final class AcousticTest {
         check(new Mix(0, 18000, 0, 1, 0).encode() > 0 && Mix.decode(new Mix(0, 18000, 0, 1, 0).encode()).gain() == 0, "silence"); check(Mix.decode(48) == null && Mix.decode(16) == null, "ordinary packets");
         check(Mix.fresh(1, 15) && Mix.fresh(3, 3) && !Mix.fresh(2, 3) && !Mix.fresh(15, 1), "epochs wrap");
 
-        dsp(); loudness();
+        dsp(); echo(); loudness();
         // cost: a full 12 player refresh is 66 pairs
         long t0 = System.nanoTime(); int n = 0;
         for (int i = 0; i < 20000; i++) if (deck.route(polar(i % 360, 35 + i % 17), polar(i * 7 % 360, 33 + i % 19)) != null) n++;
@@ -114,6 +115,27 @@ public final class AcousticTest {
     static double rms(short[] b) { double s = 0; for (short v : b) s += (double) v * v; return Math.sqrt(s / b.length) / 32768; }
     static short[] tone(double hz, double amp, int frame) { short[] b = new short[960]; for (int i = 0; i < 960; i++) b[i] = (short) (Math.sin(2 * Math.PI * hz * (i + frame * 960) / 48000) * amp * 32767); return b; }
     static double run(double hz, float g, float cut, float wet) { VoiceDsp d = new VoiceDsp(); double r = 0; for (int f = 0; f < 20; f++) { short[] b = tone(hz, .3, f); d.process(b, g, cut, wet, 1); r = rms(b); } return r; }
+
+    /** Echo against the voice itself in dB, after the settings went through the packet. */
+    static double echo(float wet, float decay) {
+        Mix m = Mix.decode(new Mix(1, 18000, wet, decay, 0).encode()); VoiceDsp w = new VoiceDsp(), d = new VoiceDsp(); Random r = new Random(4); double e = 0, v = 0;
+        for (int f = 0; f < 150; f++) {
+            short[] a = new short[960]; for (int i = 0; i < 960; i++) a[i] = (short) (r.nextGaussian() * 2000); short[] b = a.clone(); w.process(a, 1, 18000, m.wet(), m.decay()); d.process(b, 1, 18000, 0, 1);
+            if (f > 60) for (int i = 0; i < 960; i++) { double x = a[i] - b[i]; e += x * x; v += (double) b[i] * b[i]; }
+        }
+        return 10 * Math.log10(e / v + 1e-9);
+    }
+    static void echo() {
+        for (float room : new float[]{.6f, 1.3f, 2.6f, 3.2f}) {
+            StringBuilder o = new StringBuilder("  echo in a room of " + room + " s, before > now:"); double last = -99;
+            for (int d : new int[]{1, 3, 5, 8, 12, 16, 20, 26}) {
+                double was = echo((float) Math.min(.45, (.05 + .2 * d / 30) * (.4 + room / 2.4)), room), now = echo(Hearing.wet(d, 0, room), Hearing.tail(d, room));
+                o.append(String.format("  %dm %.0f>%.0f", d, was, now)); check(now >= last - 1.5, "echo grows with distance at " + d); last = now;
+                if (d <= 5) check(now < -22 , "a voice " + d + " blocks away is nearly dry: " + now); if (d <= 8) check(now < was - 8, "far less echo than before at " + d);
+            }
+            System.out.println(o);
+        }
+    }
 
     static void dsp() {
         double in = .3 / Math.sqrt(2);

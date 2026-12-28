@@ -43,6 +43,17 @@ public final class Hearing {
         return (float) (spread * w * (crouched ? 0.8 : 1));
     }
 
+    /** 0 for a voice next to you, 1 from 24 blocks: how much of the room comes with it. */
+    private static double far(double distance) { double t = Math.max(0, Math.min(1, (distance - 3) / 21)); return t * t * (3 - 2 * t); }
+
+    /** Echo level of a voice. Someone in the same conversation is nearly dry; the room takes over with distance. */
+    public static float wet(double distance, int bends, float decay) {
+        return (float) (Math.min(0.45, (0.05 + 0.2 * distance / STANDING_CAP + 0.05 * bends) * (0.4 + decay / 2.4)) * (0.1 + 0.9 * far(distance)));
+    }
+
+    /** Echo length in seconds, shorter up close as well. */
+    public static float tail(double distance, float decay) { return (float) (decay * (0.4 + 0.6 * far(distance))); }
+
     /** Low-pass corner for a treble fraction. */
     public static float cutoff(float treble) { return (float) (18000 * Math.pow(420 / 18000.0, 1 - Math.max(0, Math.min(1, treble)))); }
 }

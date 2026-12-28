@@ -201,7 +201,6 @@ public final class VoiceRouter implements VoiceService {
         p.arrival = p.arrival == null || p.arrival.distance(r.arrival()) > 16 ? r.arrival() : p.arrival.lerp(r.arrival(), 0.5);
         Room room = to.z < -98 ? null : Room.at(to.x, to.z);
         float decay = room == null ? 0.9f : room.reverb;
-        float wet = (float) Math.min(0.45, (0.05 + 0.2 * r.distance() / Hearing.STANDING_CAP + 0.05 * r.bends()) * (0.4 + decay / 2.4));
-        return new Leg(l.getUUID(), p.arrival.x(), p.arrival.y(), p.arrival.z(), new Mix(gain, Hearing.cutoff(r.treble()), wet, decay, voices.get(s.getUUID()).epoch).encode());
+        return new Leg(l.getUUID(), p.arrival.x(), p.arrival.y(), p.arrival.z(), new Mix(gain, Hearing.cutoff(r.treble()), Hearing.wet(r.distance(), r.bends(), decay), Hearing.tail(r.distance(), decay), voices.get(s.getUUID()).epoch).encode());
     }
 }

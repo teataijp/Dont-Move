@@ -2,7 +2,7 @@
 
 ## 1.6.3
 
-Ghosts hear the living as well as each other, at the usual distance and through the same walls. The living still neither hear nor see ghosts.
+Ghosts hear the living as well as each other, at the usual distance and through the same walls. The living still neither hear nor see ghosts. Nearby voices are almost free of echo; the room comes in with distance.
 
 ## 1.6.2
 
