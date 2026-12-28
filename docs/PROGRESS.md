@@ -1,5 +1,9 @@
 # Progress and acceptance record
 
+## 1.6.3
+
+Ghosts hear the living as well as each other, at the usual distance and through the same walls. The living still neither hear nor see ghosts.
+
 ## 1.6.2
 
 - A heard player is shown to the creature in their own skin, through walls, until the pulse fades (was a flat blue shape).

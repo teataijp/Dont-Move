@@ -62,6 +62,6 @@
   "dontmove.guide.rule5": "Caught?",
   "dontmove.guide.rule5.text": "Alternate your left and right keys to break free. Friends can stun the creature or hit it hard to make it let go.",
   "dontmove.guide.rule6": "Dead is dead",
-  "dontmove.guide.rule6.text": "You stay for the round as a ghost. Other ghosts can hear you, the living cannot.",
+  "dontmove.guide.rule6.text": "You stay as a ghost. You hear everyone nearby, but only other ghosts hear you.",
   "dontmove.guide.key.surrender": "Put your hands up. You drop what you hold"
 }

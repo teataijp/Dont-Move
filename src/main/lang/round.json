@@ -128,7 +128,7 @@
   "notice.dontmove.host_moved": "Host transferred",
   "observer.dontmove.title": "ROUND IN PROGRESS",
   "observer.dontmove.ghost": "Watch as a ghost",
-  "observer.dontmove.ghost.desc": "Walk or fly around Asterion. Only other ghosts see and hear you.",
+  "observer.dontmove.ghost.desc": "Fly around and hear everyone. Only ghosts see and hear you.",
   "observer.dontmove.shuttle": "Wait in the shuttle",
   "observer.dontmove.shuttle.desc": "Stay with the other observers until the next round.",
   "observer.dontmove.trial": "Leave the trial",

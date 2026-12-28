@@ -20,7 +20,11 @@ import java.util.function.Function;
  * the voice mod's own proximity, whisper, spectator or group rules.
  */
 public final class VoiceRouter implements VoiceService {
-    public enum Audience { ALL, LOBBY, LIVING, GHOST }
+    public enum Audience {
+        ALL, LOBBY, LIVING, GHOST;
+        /** Everyone hears their own kind. Ghosts also hear the living, never the other way round. */
+        public boolean hears(Audience speaker) { return this == speaker || this == GHOST && speaker == LIVING; }
+    }
 
     /** One listener of one speaker, ready to send. mix is a Mix encoded for the packet. */
     public record Leg(UUID listener, double x, double y, double z, float mix) {}
@@ -91,10 +95,10 @@ public final class VoiceRouter implements VoiceService {
             v.legs = List.of();
             if (next == null) next = new HashMap<>(table);
             next.put(p.getUUID(), new Speaker(v.epoch, List.of()));
-            // and stop everything on its way to this player
+            // and stop everything on its way to this player that it may no longer hear
             for (var e : voices.entrySet()) {
                 Voice o = e.getValue();
-                if (o == v || o.audience == a || o.legs.stream().noneMatch(l -> l.listener.equals(p.getUUID()))) continue;
+                if (o == v || a.hears(o.audience) || o.legs.stream().noneMatch(l -> l.listener.equals(p.getUUID()))) continue;
                 o.legs = o.legs.stream().filter(l -> !l.listener.equals(p.getUUID())).toList();
                 next.put(e.getKey(), new Speaker(o.epoch, o.legs));
                 cut(server, p.getUUID(), e.getKey(), o.epoch);
@@ -164,11 +168,12 @@ public final class VoiceRouter implements VoiceService {
             for (ServerPlayer l : all) {
                 if (l == s) continue;
                 Pair pair = mine.computeIfAbsent(l.getUUID(), k -> new Pair());
-                Leg leg = voices.get(l.getUUID()).audience == v.audience ? leg(s, l, v.crouched, pair, active, acoustics) : null;
+                boolean entitled = voices.get(l.getUUID()).audience.hears(v.audience);
+                Leg leg = entitled ? leg(s, l, v.crouched, pair, active, acoustics) : null;
                 if (leg != null) { legs.add(leg); pair.open = true; }
                 else if (pair.open) {   // one last interval at zero gain lets the client fade out inside a single packet
                     pair.open = false;
-                    if (pair.arrival != null && voices.get(l.getUUID()).audience == v.audience)
+                    if (pair.arrival != null && entitled)
                         legs.add(new Leg(l.getUUID(), pair.arrival.x(), pair.arrival.y(), pair.arrival.z(), new Mix(0, 18000, 0, 1, v.epoch).encode()));
                     pair.arrival = null;
                 }
